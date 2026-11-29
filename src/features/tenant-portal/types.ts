@@ -1,4 +1,8 @@
 import type {
+  GatewayCallbackOutcome,
+  PaymentGateway,
+} from "@/features/payment-gateways/constants";
+import type {
   InvoiceItemSourceType,
   InvoiceStatus,
 } from "@/features/invoices/constants";
@@ -159,3 +163,30 @@ export type GetMyLeasesResponse = PagedResult<MyLease>;
 export type GetMyInvoicesResponse = PagedResult<MyInvoice>;
 export type GetMyPaymentsResponse = PagedResult<MyPayment>;
 export type GetMyUtilityReadingsResponse = PagedResult<MyUtilityReading>;
+
+export type CreateOnlinePaymentPayload = {
+  gateway: PaymentGateway;
+};
+
+export type MyOnlinePaymentGateway = {
+  gateway: PaymentGateway;
+};
+
+export type OnlineCheckout = {
+  paymentId: string;
+  gateway: PaymentGateway;
+  amount: number;
+  paymentUrl: string;
+  expiresAt: string;
+};
+
+export type SubmitOnlinePaymentReturnPayload = {
+  params: Record<string, string>;
+};
+
+export type OnlinePaymentReturnResult = {
+  paymentId: string;
+  invoiceId: string;
+  outcome: GatewayCallbackOutcome;
+  paymentStatus: PaymentStatus;
+};

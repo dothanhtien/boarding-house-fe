@@ -8,6 +8,7 @@ import { useOrganization } from "@/features/organizations/queries";
 import { OrganizationInfoCard } from "@/features/organizations/components/OrganizationInfoCard";
 import { OrganizationMembersCard } from "@/features/organizations/components/OrganizationMembersCard";
 import { OrganizationSettingsCard } from "@/features/organizations/components/OrganizationSettingsCard";
+import { OrganizationPaymentGatewaysCard } from "@/features/payment-gateways/components/OrganizationPaymentGatewaysCard";
 import { RoleSlugs } from "@/enums/roles";
 import { useUserRole } from "@/hooks/useUserRole";
 import { ChevronLeftIcon } from "@/icons";
@@ -59,6 +60,8 @@ export const OrganizationEditView: React.FC<OrganizationEditViewProps> = ({
         {organization && <OrganizationInfoCard organization={organization} />}
 
         <OrganizationSettingsCard organizationId={organizationId} />
+
+        <OrganizationPaymentGatewaysCard organizationId={organizationId} />
 
         {organization && (
           <OrganizationMembersCard organization={organization} />

@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatusBadge } from "@/features/invoices/components/InvoiceStatusBadge";
 import {
@@ -12,12 +13,19 @@ import {
   formatBillingMonth,
   isInvoiceOverdue,
 } from "@/features/invoices/utils";
+import { PaymentStatus } from "@/features/payments/constants";
+import { isManualPaymentMethod } from "@/features/payments/utils";
 import { isQrAvailable } from "@/features/vietqr/utils";
 import { formatCurrency } from "@/utils/currency";
 import { DateFormat, formatDate } from "@/utils/date";
-import { useMyInvoice, useMyPayments } from "../queries";
+import {
+  useMyInvoice,
+  useMyInvoiceOnlineGateways,
+  useMyPayments,
+} from "../queries";
 import type { MyInvoiceDetail } from "../types";
 import { isInvoiceUnpaid } from "../utils";
+import { MyInvoiceOnlinePaymentCard } from "./MyInvoiceOnlinePaymentCard";
 import { MyInvoicePaymentQrCard } from "./MyInvoicePaymentQrCard";
 import { MyPaymentCard } from "./MyPaymentCard";
 import { DetailState } from "./ui/DetailState";
@@ -147,8 +155,37 @@ export const MyInvoiceDetailView: React.FC<MyInvoiceDetailViewProps> = ({
   invoiceId,
 }) => {
   const { data: invoice, isLoading, error } = useMyInvoice(invoiceId);
-  const hasQr = !!invoice && isQrAvailable(invoice);
-  const mainColumnClassName = hasQr ? "lg:col-span-2" : "lg:col-span-3";
+  const isPayable = !!invoice && isQrAvailable(invoice);
+  const gatewaysQuery = useMyInvoiceOnlineGateways(invoiceId, {
+    enabled: isPayable,
+  });
+  const paymentsQuery = useMyPayments(
+    { invoiceId, pageSize: PAYMENTS_PAGE_SIZE },
+    { enabled: isPayable },
+  );
+  const onlineGateways = gatewaysQuery.data;
+  const payments =
+    paymentsQuery.isSuccess && !paymentsQuery.isPlaceholderData
+      ? paymentsQuery.data
+      : undefined;
+  const onlinePaymentError = gatewaysQuery.error ?? paymentsQuery.error;
+  const retryOnlinePayment = () => {
+    if (gatewaysQuery.isError) void gatewaysQuery.refetch();
+    if (paymentsQuery.isError) void paymentsQuery.refetch();
+  };
+  const pendingPayments =
+    payments?.items.filter(
+      (payment) => payment.status === PaymentStatus.Pending,
+    ) ?? [];
+  const hasManualPaymentPending = pendingPayments.some((payment) =>
+    isManualPaymentMethod(payment.method),
+  );
+  const hasOnlinePaymentPending = pendingPayments.some(
+    (payment) => !isManualPaymentMethod(payment.method),
+  );
+  const mainColumnClassName = `contents lg:flex lg:flex-col lg:gap-6 ${
+    isPayable ? "lg:col-span-2" : "lg:col-span-3"
+  }`;
 
   return (
     <div>
@@ -185,19 +222,47 @@ export const MyInvoiceDetailView: React.FC<MyInvoiceDetailViewProps> = ({
       {invoice && (
         <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-3">
           <div className={mainColumnClassName}>
-            <AmountSummary invoice={invoice} />
+            <div className="order-1">
+              <AmountSummary invoice={invoice} />
+            </div>
+            <div className="order-3">
+              <ItemsSection invoice={invoice} />
+            </div>
+            <div className="order-3">
+              <PaymentsSection invoiceId={invoice.id} />
+            </div>
           </div>
-          {hasQr && (
-            <div className="lg:sticky lg:top-32 lg:col-start-3 lg:row-span-3 lg:row-start-1">
+          {isPayable && (
+            <div className="order-2 space-y-4 md:space-y-6 lg:sticky lg:top-32 lg:order-0">
+              {onlinePaymentError && (
+                <PortalSection title="Pay online">
+                  <p className="text-error-500 mb-3 text-sm" role="alert">
+                    {onlinePaymentError.message}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={retryOnlinePayment}
+                  >
+                    Try again
+                  </Button>
+                </PortalSection>
+              )}
+              {!onlinePaymentError &&
+                payments &&
+                onlineGateways &&
+                onlineGateways.length > 0 && (
+                  <MyInvoiceOnlinePaymentCard
+                    invoice={invoice}
+                    gateways={onlineGateways.map(({ gateway }) => gateway)}
+                    awaitingConfirmation={hasManualPaymentPending}
+                    onlinePaymentInProgress={hasOnlinePaymentPending}
+                  />
+                )}
               <MyInvoicePaymentQrCard invoice={invoice} />
             </div>
           )}
-          <div className={mainColumnClassName}>
-            <ItemsSection invoice={invoice} />
-          </div>
-          <div className={mainColumnClassName}>
-            <PaymentsSection invoiceId={invoice.id} />
-          </div>
         </div>
       )}
     </div>

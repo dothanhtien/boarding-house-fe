@@ -104,6 +104,22 @@ describe("canConfirmPayment / canVoidPayment", () => {
       canVoidPayment(admin, payment({ status: PaymentStatus.Voided })),
     ).toBe(false);
   });
+
+  it("leaves pending online payments to the gateway", () => {
+    const admin = RoleSlugs.OrganizationAdmin;
+    const online = payment({ method: PaymentMethod.VnPay });
+    expect(canConfirmPayment(online)).toBe(false);
+    expect(canVoidPayment(admin, online)).toBe(false);
+    expect(
+      canVoidPayment(
+        admin,
+        payment({
+          method: PaymentMethod.VnPay,
+          status: PaymentStatus.Confirmed,
+        }),
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("toPaymentDate", () => {

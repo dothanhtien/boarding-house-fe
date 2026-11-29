@@ -10,7 +10,11 @@ import type { Invoice } from "@/features/invoices/types";
 import { RecordPaymentModal } from "@/features/payments/components/RecordPaymentModal";
 import { PaymentMethod } from "@/features/payments/constants";
 import { useInvoicePayments } from "@/features/payments/queries";
-import { canRecordPayment, sumPending } from "@/features/payments/utils";
+import {
+  canConfirmPayment,
+  canRecordPayment,
+  sumPending,
+} from "@/features/payments/utils";
 import { useInvoicePaymentQr } from "@/features/vietqr/queries";
 import type { InvoicePaymentQr } from "@/features/vietqr/types";
 import {
@@ -49,7 +53,7 @@ const QrContent: React.FC<QrContentProps> = ({
   onRecordTransfer,
 }) => {
   const { data: payments } = useInvoicePayments(invoice.id);
-  const pendingTotal = sumPending(payments ?? []);
+  const pendingTotal = sumPending((payments ?? []).filter(canConfirmPayment));
 
   return (
     <PaymentQrPanel

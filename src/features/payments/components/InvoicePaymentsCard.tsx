@@ -3,10 +3,10 @@
 import React, { useState } from "react";
 import Button from "@/components/ui/button/Button";
 import type { Invoice } from "@/features/invoices/types";
-import { PaymentStatus } from "@/features/payments/constants";
 import { useInvoicePayments } from "@/features/payments/queries";
 import type { Payment } from "@/features/payments/types";
 import {
+  canConfirmPayment,
   canRecordPayment,
   canVoidPayment,
   sumPending,
@@ -35,9 +35,7 @@ export const InvoicePaymentsCard: React.FC<InvoicePaymentsCardProps> = ({
   const newestFirst = [...(payments ?? [])].sort((a, b) =>
     b.paymentDate.localeCompare(a.paymentDate),
   );
-  const pending = newestFirst.filter(
-    (payment) => payment.status === PaymentStatus.Pending,
-  );
+  const pending = newestFirst.filter(canConfirmPayment);
 
   return (
     <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">

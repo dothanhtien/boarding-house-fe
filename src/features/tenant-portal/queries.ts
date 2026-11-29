@@ -13,8 +13,11 @@ import type {
   GetMyUtilityReadingsParams,
   MyInvoiceDetail,
   MyLeaseDetail,
+  MyOnlinePaymentGateway,
   Tenancy,
 } from "./types";
+
+type RefetchInterval = number | false | (() => number | false);
 
 export const tenantPortalKeys = {
   all: ["tenant-portal"] as const,
@@ -29,6 +32,8 @@ export const tenantPortalKeys = {
   invoice: (id: string) => [...tenantPortalKeys.all, "invoice", id] as const,
   invoicePaymentQr: (id: string) =>
     [...tenantPortalKeys.invoice(id), "payment-qr"] as const,
+  invoiceOnlineGateways: (id: string) =>
+    [...tenantPortalKeys.invoice(id), "online-payment-gateways"] as const,
   payments: (params: GetMyPaymentsParams) =>
     [...tenantPortalKeys.all, "payments", params] as const,
 };
@@ -92,11 +97,16 @@ export function useMyInvoices(
   });
 }
 
-export function useMyInvoice(id: string) {
+export function useMyInvoice(
+  id: string,
+  options: { enabled?: boolean; refetchInterval?: RefetchInterval } = {},
+) {
   return useQuery<MyInvoiceDetail, ApiError>({
     queryKey: tenantPortalKeys.invoice(id),
     queryFn: ({ signal }) => tenantPortalApi.getInvoice(id, signal),
     retry: false,
+    enabled: options.enabled ?? true,
+    refetchInterval: options.refetchInterval,
   });
 }
 
@@ -113,10 +123,28 @@ export function useMyInvoicePaymentQr(
   });
 }
 
-export function useMyPayments(params: GetMyPaymentsParams) {
+export function useMyInvoiceOnlineGateways(
+  id: string,
+  options: { enabled?: boolean } = {},
+) {
+  return useQuery<MyOnlinePaymentGateway[], ApiError>({
+    queryKey: tenantPortalKeys.invoiceOnlineGateways(id),
+    queryFn: ({ signal }) =>
+      tenantPortalApi.getInvoiceOnlineGateways(id, signal),
+    enabled: options.enabled ?? true,
+    retry: false,
+  });
+}
+
+export function useMyPayments(
+  params: GetMyPaymentsParams,
+  options: { enabled?: boolean; refetchInterval?: RefetchInterval } = {},
+) {
   return useQuery({
     queryKey: tenantPortalKeys.payments(params),
     queryFn: ({ signal }) => tenantPortalApi.getPayments(params, signal),
     placeholderData: keepPreviousData,
+    enabled: options.enabled ?? true,
+    refetchInterval: options.refetchInterval,
   });
 }

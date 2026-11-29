@@ -20,12 +20,23 @@ export const canRecordPayment = (invoice: Invoice) =>
   invoice.status !== InvoiceStatus.Cancelled &&
   getRecordableAmount(invoice) >= 1;
 
-export const canConfirmPayment = (payment: Payment) =>
-  payment.status === PaymentStatus.Pending;
+export const isManualPaymentMethod = (method: PaymentMethod) =>
+  method === PaymentMethod.Cash || method === PaymentMethod.BankTransfer;
 
-export const canVoidPayment = (roleSlug: string | null, payment: Payment) =>
+export const canConfirmPayment = (
+  payment: Pick<Payment, "method" | "status">,
+) =>
+  payment.status === PaymentStatus.Pending &&
+  isManualPaymentMethod(payment.method);
+
+export const canVoidPayment = (
+  roleSlug: string | null,
+  payment: Pick<Payment, "method" | "status">,
+) =>
   roleSlug === RoleSlugs.OrganizationAdmin &&
-  payment.status !== PaymentStatus.Voided;
+  payment.status !== PaymentStatus.Voided &&
+  (payment.status !== PaymentStatus.Pending ||
+    isManualPaymentMethod(payment.method));
 
 const sumByStatus = (payments: Payment[], status: PaymentStatus) =>
   payments
