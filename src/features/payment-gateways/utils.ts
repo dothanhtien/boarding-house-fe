@@ -1,3 +1,4 @@
+import { PaymentMethod } from "@/features/payments/constants";
 import { PaymentGateway } from "./constants";
 
 const ORDER_REF_PATTERN = /^[0-9a-f]{32}$/i;
@@ -23,3 +24,12 @@ export function paymentIdFromGatewayOrderRef(
 
 export const usesAccessKey = (gateway: PaymentGateway) =>
   gateway === PaymentGateway.Momo;
+
+const PAYMENT_METHOD_GATEWAYS: Partial<Record<PaymentMethod, PaymentGateway>> =
+  {
+    [PaymentMethod.VnPay]: PaymentGateway.VnPay,
+    [PaymentMethod.Momo]: PaymentGateway.Momo,
+  };
+
+export const gatewayOfPaymentMethod = (method: PaymentMethod) =>
+  PAYMENT_METHOD_GATEWAYS[method] ?? null;

@@ -11,6 +11,7 @@ import {
   PAYMENT_GATEWAY_LABELS,
   type PaymentGateway,
 } from "@/features/payment-gateways/constants";
+import { PaymentGatewayLogo } from "@/features/payment-gateways/components/PaymentGatewayLogo";
 import { PaymentStatus } from "@/features/payments/constants";
 import { formatCurrency } from "@/utils/currency";
 import { OnlinePaymentReturnState } from "../constants";
@@ -240,6 +241,13 @@ export const OnlinePaymentReturnView: React.FC<
               <dt className="text-gray-500 dark:text-gray-400">Invoice</dt>
               <dd className="font-medium text-gray-800 dark:text-white/90">
                 {invoice.invoiceNumber}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-gray-500 dark:text-gray-400">Paid with</dt>
+              <dd className="flex items-center gap-2 font-medium text-gray-800 dark:text-white/90">
+                <PaymentGatewayLogo gateway={gateway} size="sm" />
+                {PAYMENT_GATEWAY_LABELS[gateway]}
               </dd>
             </div>
             {payment && (

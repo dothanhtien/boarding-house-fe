@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CreditCard, Settings2, SquarePen } from "lucide-react";
+import { Settings2, SquarePen } from "lucide-react";
 import Badge from "@/components/ui/badge/Badge";
 import { formatDate } from "@/utils/date";
 import {
@@ -12,6 +12,7 @@ import {
 import { useOrganizationPaymentGateways } from "../queries";
 import type { OrganizationPaymentGateway } from "../types";
 import { PaymentGatewayEditModal } from "./PaymentGatewayEditModal";
+import { PaymentGatewayLogo } from "./PaymentGatewayLogo";
 
 interface OrganizationPaymentGatewaysCardProps {
   organizationId: string;
@@ -45,9 +46,7 @@ const GatewayRow: React.FC<{
 }> = ({ gateway, account, onEdit }) => (
   <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
     <div className="flex min-w-0 items-start gap-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-300">
-        <CreditCard className="h-5 w-5" aria-hidden />
-      </div>
+      <PaymentGatewayLogo gateway={gateway} />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-semibold text-gray-800 dark:text-white/90">

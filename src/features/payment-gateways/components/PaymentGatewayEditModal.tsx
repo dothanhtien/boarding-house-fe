@@ -14,6 +14,7 @@ import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { PAYMENT_GATEWAY_LABELS, PaymentGateway } from "../constants";
 import { useUpsertOrganizationPaymentGateway } from "../mutations";
+import { PaymentGatewayLogo } from "./PaymentGatewayLogo";
 import {
   createPaymentGatewaySchema,
   type PaymentGatewayFormValues,
@@ -109,12 +110,15 @@ export const PaymentGatewayEditModal: React.FC<
       labelledBy="paymentGatewayEditTitle"
     >
       <div className="relative flex max-h-[90vh] w-full max-w-[560px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
-        <h4
-          id="paymentGatewayEditTitle"
-          className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90"
-        >
-          {isNew ? `Configure ${label}` : `Edit ${label}`}
-        </h4>
+        <div className="mb-2 flex items-center gap-3">
+          <PaymentGatewayLogo gateway={gateway} />
+          <h4
+            id="paymentGatewayEditTitle"
+            className="text-2xl font-semibold text-gray-800 dark:text-white/90"
+          >
+            {isNew ? `Configure ${label}` : `Edit ${label}`}
+          </h4>
+        </div>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
           The merchant account issued by {label} for this organization.
         </p>
