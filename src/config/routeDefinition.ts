@@ -47,5 +47,6 @@ export const ROUTES = {
   tenantPortalInvoiceDetail: (id: string) => `/tenant-portal/invoices/${id}`,
   tenantPortalPayments: "/tenant-portal/payments",
   tenantPortalVnPayReturn: "/tenant-portal/payments/vnpay-return",
+  tenantPortalMoMoReturn: "/tenant-portal/payments/momo-return",
   tenantPortalProfile: "/tenant-portal/profile",
 };

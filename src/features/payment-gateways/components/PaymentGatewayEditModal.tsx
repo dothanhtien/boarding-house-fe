@@ -20,6 +20,13 @@ import {
   toUpsertPaymentGatewayPayload,
 } from "../schemas";
 import type { OrganizationPaymentGateway } from "../types";
+import { usesAccessKey } from "../utils";
+
+/** What each gateway calls the merchant code in its own portal. */
+const MERCHANT_CODE_PLACEHOLDERS: Record<PaymentGateway, string> = {
+  [PaymentGateway.VnPay]: "TMN code",
+  [PaymentGateway.Momo]: "Partner code",
+};
 
 interface PaymentGatewayEditModalProps {
   organizationId: string;
@@ -36,6 +43,7 @@ export const PaymentGatewayEditModal: React.FC<
   const upsertMutation = useUpsertOrganizationPaymentGateway();
   const isNew = !account;
   const label = PAYMENT_GATEWAY_LABELS[gateway];
+  const hasAccessKey = usesAccessKey(gateway);
 
   const {
     register,
@@ -44,9 +52,15 @@ export const PaymentGatewayEditModal: React.FC<
     setError,
     formState: { errors },
   } = useForm<PaymentGatewayFormValues>({
-    resolver: zodResolver(createPaymentGatewaySchema(isNew)),
+    resolver: zodResolver(
+      createPaymentGatewaySchema({
+        requireSecret: isNew,
+        requireAccessKey: hasAccessKey,
+      }),
+    ),
     defaultValues: {
       merchantCode: account?.merchantCode ?? "",
+      accessKey: account?.accessKey ?? "",
       secret: "",
       isActive: account?.isActive ?? true,
     },
@@ -65,7 +79,9 @@ export const PaymentGatewayEditModal: React.FC<
       {
         organizationId,
         gateway,
-        payload: toUpsertPaymentGatewayPayload(values),
+        payload: toUpsertPaymentGatewayPayload(values, {
+          includeAccessKey: hasAccessKey,
+        }),
       },
       {
         onSuccess: () => {
@@ -75,7 +91,7 @@ export const PaymentGatewayEditModal: React.FC<
         onError: (error: ApiError) => {
           applyApiFormErrors(
             error,
-            ["merchantCode", "secret", "isActive"],
+            ["merchantCode", "accessKey", "secret", "isActive"],
             setError,
             setGeneralError,
           );
@@ -115,14 +131,28 @@ export const PaymentGatewayEditModal: React.FC<
             <Input
               id="merchantCode"
               type="text"
-              placeholder={
-                gateway === PaymentGateway.VnPay ? "TMN code" : undefined
-              }
+              placeholder={MERCHANT_CODE_PLACEHOLDERS[gateway]}
               error={!!errors.merchantCode}
               hint={errors.merchantCode?.message}
               {...register("merchantCode")}
             />
           </div>
+
+          {hasAccessKey && (
+            <div>
+              <Label htmlFor="accessKey">
+                Access key <span className="text-error-500">*</span>
+              </Label>
+              <Input
+                id="accessKey"
+                type="text"
+                autoComplete="off"
+                error={!!errors.accessKey}
+                hint={errors.accessKey?.message}
+                {...register("accessKey")}
+              />
+            </div>
+          )}
 
           <div>
             <Label htmlFor="secret">

@@ -8,15 +8,18 @@ import { Ban, CircleCheck, CircleX, Clock, LoaderCircle } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import {
-  PaymentGateway,
-  VnPayResponseCode,
+  PAYMENT_GATEWAY_LABELS,
+  type PaymentGateway,
 } from "@/features/payment-gateways/constants";
-import { paymentIdFromVnPayTxnRef } from "@/features/payment-gateways/utils";
 import { PaymentStatus } from "@/features/payments/constants";
 import { formatCurrency } from "@/utils/currency";
 import { OnlinePaymentReturnState } from "../constants";
 import { useSubmitOnlinePaymentReturn } from "../mutations";
-import { getOnlinePaymentReturnState } from "../onlinePaymentReturn";
+import {
+  getOnlinePaymentReturnState,
+  isGatewayReturnIncomplete,
+  readGatewayReturn,
+} from "../onlinePaymentReturn";
 import { tenantPortalKeys, useMyInvoice, useMyPayments } from "../queries";
 import type { GetMyPaymentsResponse, MyInvoiceDetail } from "../types";
 import { DetailState } from "./ui/DetailState";
@@ -28,10 +31,12 @@ const POLL_INTERVAL_MS = 2500;
 const POLL_TIMEOUT_MS = 30_000;
 const PAYMENTS_PAGE_SIZE = 50;
 
-const STATE_CONTENT: Record<
+const getStateContent = (
+  gatewayLabel: string,
+): Record<
   OnlinePaymentReturnState,
   { icon: React.ReactNode; title: string; description: string }
-> = {
+> => ({
   [OnlinePaymentReturnState.Confirming]: {
     icon: (
       <LoaderCircle
@@ -40,8 +45,7 @@ const STATE_CONTENT: Record<
       />
     ),
     title: "Confirming your payment...",
-    description:
-      "We're waiting for VNPay to confirm the payment. This usually takes a few seconds.",
+    description: `We're waiting for ${gatewayLabel} to confirm the payment. This usually takes a few seconds.`,
   },
   [OnlinePaymentReturnState.Confirmed]: {
     icon: <CircleCheck className="text-success-500 h-10 w-10" aria-hidden />,
@@ -51,8 +55,7 @@ const STATE_CONTENT: Record<
   [OnlinePaymentReturnState.Cancelled]: {
     icon: <Ban className="h-10 w-10 text-gray-400" aria-hidden />,
     title: "Payment cancelled",
-    description:
-      "You cancelled the payment on VNPay. No money was taken. You can pay again from the invoice.",
+    description: `You cancelled the payment on ${gatewayLabel}. No money was taken. You can pay again from the invoice.`,
   },
   [OnlinePaymentReturnState.Failed]: {
     icon: <CircleX className="text-error-500 h-10 w-10" aria-hidden />,
@@ -63,20 +66,21 @@ const STATE_CONTENT: Record<
   [OnlinePaymentReturnState.Delayed]: {
     icon: <Clock className="text-warning-500 h-10 w-10" aria-hidden />,
     title: "Still waiting for confirmation",
-    description:
-      "VNPay hasn't confirmed the payment yet. The invoice will update on its own once it does, so there's no need to pay again.",
+    description: `${gatewayLabel} hasn't confirmed the payment yet. The invoice will update on its own once it does, so there's no need to pay again.`,
   },
-};
+});
 
-export const VnPayReturnView: React.FC = () => {
+interface OnlinePaymentReturnViewProps {
+  gateway: PaymentGateway;
+}
+
+export const OnlinePaymentReturnView: React.FC<
+  OnlinePaymentReturnViewProps
+> = ({ gateway }) => {
   const searchParams = useSearchParams();
   const invoiceId = searchParams.get("invoiceId") ?? "";
-  const responseCode = searchParams.get("vnp_ResponseCode");
-  const paymentId = paymentIdFromVnPayTxnRef(searchParams.get("vnp_TxnRef"));
-  const isLinkIncomplete =
-    !invoiceId ||
-    (!paymentId &&
-      (!responseCode || responseCode === VnPayResponseCode.Success));
+  const gatewayReturn = readGatewayReturn(gateway, searchParams);
+  const { paymentId, result } = gatewayReturn;
 
   const queryClient = useQueryClient();
   const [pollRound, setPollRound] = useState(0);
@@ -85,16 +89,13 @@ export const VnPayReturnView: React.FC = () => {
   const submitReturn = useSubmitOnlinePaymentReturn();
   const { mutate: submitReturnParams } = submitReturn;
   const submittedRef = useRef(false);
+  const query = searchParams.toString();
   const sendReturnParams = useCallback(() => {
-    const params = Object.fromEntries(
-      [...searchParams.entries()].filter(([key]) => key.startsWith("vnp_")),
-    );
-    submitReturnParams({
-      gateway: PaymentGateway.VnPay,
-      invoiceId,
-      payload: { params },
-    });
-  }, [submitReturnParams, invoiceId, searchParams]);
+    const { params } = readGatewayReturn(gateway, new URLSearchParams(query));
+    submitReturnParams({ gateway, invoiceId, payload: { params } });
+  }, [submitReturnParams, gateway, invoiceId, query]);
+
+  const isLinkIncomplete = isGatewayReturnIncomplete(invoiceId, gatewayReturn);
 
   useEffect(() => {
     if (submittedRef.current || !invoiceId || !paymentId) return;
@@ -123,7 +124,7 @@ export const VnPayReturnView: React.FC = () => {
     invoice: MyInvoiceDetail | undefined,
   ) =>
     getOnlinePaymentReturnState({
-      responseCode,
+      result,
       payment: resolvePaymentStatus(payments),
       invoice,
       timedOut,
@@ -169,13 +170,13 @@ export const VnPayReturnView: React.FC = () => {
     });
   }, [isFinal, isLinkIncomplete, invoiceId, queryClient]);
 
-  function checkAgain() {
+  const checkAgain = () => {
     setTimedOut(false);
     setPollRound((round) => round + 1);
     if (submitReturn.isError) sendReturnParams();
     void invoiceQuery.refetch();
     void paymentsQuery.refetch();
-  }
+  };
 
   if (isLinkIncomplete) {
     return (
@@ -200,7 +201,7 @@ export const VnPayReturnView: React.FC = () => {
     );
   }
 
-  const content = STATE_CONTENT[state];
+  const content = getStateContent(PAYMENT_GATEWAY_LABELS[gateway])[state];
 
   return (
     <div>

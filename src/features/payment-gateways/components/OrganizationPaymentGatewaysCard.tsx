@@ -60,7 +60,16 @@ const GatewayRow: React.FC<{
             Merchant code{" "}
             <span className="font-mono tracking-wide text-gray-700 dark:text-gray-300">
               {account.merchantCode}
-            </span>{" "}
+            </span>
+            {account.accessKey && (
+              <>
+                {" "}
+                · Access key{" "}
+                <span className="font-mono tracking-wide text-gray-700 dark:text-gray-300">
+                  {account.accessKey}
+                </span>
+              </>
+            )}{" "}
             · Updated {formatDate(account.updatedAt ?? account.createdAt)}
           </p>
         ) : (
