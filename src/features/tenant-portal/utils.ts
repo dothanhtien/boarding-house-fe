@@ -21,5 +21,6 @@ const UNPAID_STATUSES: InvoiceStatus[] = [
   InvoiceStatus.Overdue,
 ];
 
-export const isInvoiceUnpaid = (invoice: MyInvoice) =>
-  UNPAID_STATUSES.includes(invoice.status) && invoice.remainingAmount > 0;
+export const isInvoiceUnpaid = (
+  invoice: Pick<MyInvoice, "status" | "remainingAmount">,
+) => UNPAID_STATUSES.includes(invoice.status) && invoice.remainingAmount > 0;

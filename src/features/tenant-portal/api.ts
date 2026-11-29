@@ -1,6 +1,8 @@
+import type { PaymentGateway } from "@/features/payment-gateways/constants";
 import type { InvoicePaymentQr } from "@/features/vietqr/types";
 import { api } from "@/lib/axios";
 import type {
+  CreateOnlinePaymentPayload,
   GetMyInvoicesParams,
   GetMyInvoicesResponse,
   GetMyLeasesParams,
@@ -11,6 +13,10 @@ import type {
   GetMyUtilityReadingsResponse,
   MyInvoiceDetail,
   MyLeaseDetail,
+  MyOnlinePaymentGateway,
+  OnlineCheckout,
+  OnlinePaymentReturnResult,
+  SubmitOnlinePaymentReturnPayload,
   Tenancy,
 } from "./types";
 
@@ -73,6 +79,39 @@ export const tenantPortalApi = {
     const res = await api.get<InvoicePaymentQr>(
       `/me/invoices/${id}/payment-qr`,
       { signal },
+    );
+    return res.data;
+  },
+
+  async getInvoiceOnlineGateways(
+    id: string,
+    signal?: AbortSignal,
+  ): Promise<MyOnlinePaymentGateway[]> {
+    const res = await api.get<MyOnlinePaymentGateway[]>(
+      `/me/invoices/${id}/online-payment-gateways`,
+      { signal },
+    );
+    return res.data;
+  },
+
+  async createOnlinePayment(
+    id: string,
+    payload: CreateOnlinePaymentPayload,
+  ): Promise<OnlineCheckout> {
+    const res = await api.post<OnlineCheckout>(
+      `/me/invoices/${id}/online-payments`,
+      payload,
+    );
+    return res.data;
+  },
+
+  async submitOnlinePaymentReturn(
+    gateway: PaymentGateway,
+    payload: SubmitOnlinePaymentReturnPayload,
+  ): Promise<OnlinePaymentReturnResult> {
+    const res = await api.post<OnlinePaymentReturnResult>(
+      `/me/payments/${gateway}/return`,
+      payload,
     );
     return res.data;
   },
