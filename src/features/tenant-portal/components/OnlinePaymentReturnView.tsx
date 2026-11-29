@@ -244,7 +244,9 @@ export const OnlinePaymentReturnView: React.FC<
               </dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-gray-500 dark:text-gray-400">Paid with</dt>
+              <dt className="text-gray-500 dark:text-gray-400">
+                Payment gateway
+              </dt>
               <dd className="flex items-center gap-2 font-medium text-gray-800 dark:text-white/90">
                 <PaymentGatewayLogo gateway={gateway} size="sm" />
                 {PAYMENT_GATEWAY_LABELS[gateway]}
