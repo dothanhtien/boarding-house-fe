@@ -1,11 +1,18 @@
 import { z } from "zod";
 import {
+  GATEWAY_ACCESS_KEY_MAX_LENGTH,
   GATEWAY_SECRET_MAX_LENGTH,
   MERCHANT_CODE_MAX_LENGTH,
 } from "./constants";
 import type { UpsertOrganizationPaymentGatewayPayload } from "./types";
 
-export const createPaymentGatewaySchema = (requireSecret: boolean) =>
+export const createPaymentGatewaySchema = ({
+  requireSecret,
+  requireAccessKey,
+}: {
+  requireSecret: boolean;
+  requireAccessKey: boolean;
+}) =>
   z.object({
     merchantCode: z
       .string()
@@ -15,6 +22,16 @@ export const createPaymentGatewaySchema = (requireSecret: boolean) =>
         MERCHANT_CODE_MAX_LENGTH,
         `Merchant code exceeds ${MERCHANT_CODE_MAX_LENGTH} characters`,
       ),
+    accessKey: z
+      .string()
+      .trim()
+      .max(
+        GATEWAY_ACCESS_KEY_MAX_LENGTH,
+        `Access key exceeds ${GATEWAY_ACCESS_KEY_MAX_LENGTH} characters`,
+      )
+      .refine((value) => !requireAccessKey || value.length > 0, {
+        message: "Access key is required",
+      }),
     secret: z
       .string()
       .max(
@@ -36,11 +53,13 @@ export type PaymentGatewayFormValues = z.infer<
 
 export function toUpsertPaymentGatewayPayload(
   values: PaymentGatewayFormValues,
+  { includeAccessKey }: { includeAccessKey: boolean },
 ): UpsertOrganizationPaymentGatewayPayload {
   const payload: UpsertOrganizationPaymentGatewayPayload = {
     merchantCode: values.merchantCode.trim(),
     isActive: values.isActive,
   };
+  if (includeAccessKey) payload.accessKey = values.accessKey.trim();
   if (values.secret) payload.secret = values.secret;
   return payload;
 }

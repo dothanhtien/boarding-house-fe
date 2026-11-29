@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { CreditCard } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import {
   PAYMENT_GATEWAY_LABELS,
   type PaymentGateway,
 } from "@/features/payment-gateways/constants";
+import { PaymentGatewayLogo } from "@/features/payment-gateways/components/PaymentGatewayLogo";
 import { formatCurrency } from "@/utils/currency";
 import { useCreateOnlinePayment } from "../mutations";
 import type { MyInvoice } from "../types";
@@ -92,7 +92,7 @@ export const MyInvoiceOnlinePaymentCard: React.FC<
             type="button"
             className="w-full"
             disabled={isBusy}
-            startIcon={<CreditCard className="h-4 w-4" aria-hidden />}
+            startIcon={<PaymentGatewayLogo gateway={gateway} size="sm" />}
             onClick={() => pay(gateway)}
           >
             {isBusy && createMutation.variables?.payload.gateway === gateway

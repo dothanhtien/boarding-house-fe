@@ -14,12 +14,20 @@ import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { PAYMENT_GATEWAY_LABELS, PaymentGateway } from "../constants";
 import { useUpsertOrganizationPaymentGateway } from "../mutations";
+import { PaymentGatewayLogo } from "./PaymentGatewayLogo";
 import {
   createPaymentGatewaySchema,
   type PaymentGatewayFormValues,
   toUpsertPaymentGatewayPayload,
 } from "../schemas";
 import type { OrganizationPaymentGateway } from "../types";
+import { usesAccessKey } from "../utils";
+
+/** What each gateway calls the merchant code in its own portal. */
+const MERCHANT_CODE_PLACEHOLDERS: Record<PaymentGateway, string> = {
+  [PaymentGateway.VnPay]: "TMN code",
+  [PaymentGateway.Momo]: "Partner code",
+};
 
 interface PaymentGatewayEditModalProps {
   organizationId: string;
@@ -36,6 +44,7 @@ export const PaymentGatewayEditModal: React.FC<
   const upsertMutation = useUpsertOrganizationPaymentGateway();
   const isNew = !account;
   const label = PAYMENT_GATEWAY_LABELS[gateway];
+  const hasAccessKey = usesAccessKey(gateway);
 
   const {
     register,
@@ -44,9 +53,15 @@ export const PaymentGatewayEditModal: React.FC<
     setError,
     formState: { errors },
   } = useForm<PaymentGatewayFormValues>({
-    resolver: zodResolver(createPaymentGatewaySchema(isNew)),
+    resolver: zodResolver(
+      createPaymentGatewaySchema({
+        requireSecret: isNew,
+        requireAccessKey: hasAccessKey,
+      }),
+    ),
     defaultValues: {
       merchantCode: account?.merchantCode ?? "",
+      accessKey: account?.accessKey ?? "",
       secret: "",
       isActive: account?.isActive ?? true,
     },
@@ -65,7 +80,9 @@ export const PaymentGatewayEditModal: React.FC<
       {
         organizationId,
         gateway,
-        payload: toUpsertPaymentGatewayPayload(values),
+        payload: toUpsertPaymentGatewayPayload(values, {
+          includeAccessKey: hasAccessKey,
+        }),
       },
       {
         onSuccess: () => {
@@ -75,7 +92,7 @@ export const PaymentGatewayEditModal: React.FC<
         onError: (error: ApiError) => {
           applyApiFormErrors(
             error,
-            ["merchantCode", "secret", "isActive"],
+            ["merchantCode", "accessKey", "secret", "isActive"],
             setError,
             setGeneralError,
           );
@@ -93,12 +110,15 @@ export const PaymentGatewayEditModal: React.FC<
       labelledBy="paymentGatewayEditTitle"
     >
       <div className="relative flex max-h-[90vh] w-full max-w-[560px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
-        <h4
-          id="paymentGatewayEditTitle"
-          className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90"
-        >
-          {isNew ? `Configure ${label}` : `Edit ${label}`}
-        </h4>
+        <div className="mb-2 flex items-center gap-3">
+          <PaymentGatewayLogo gateway={gateway} />
+          <h4
+            id="paymentGatewayEditTitle"
+            className="text-2xl font-semibold text-gray-800 dark:text-white/90"
+          >
+            {isNew ? `Configure ${label}` : `Edit ${label}`}
+          </h4>
+        </div>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
           The merchant account issued by {label} for this organization.
         </p>
@@ -115,14 +135,28 @@ export const PaymentGatewayEditModal: React.FC<
             <Input
               id="merchantCode"
               type="text"
-              placeholder={
-                gateway === PaymentGateway.VnPay ? "TMN code" : undefined
-              }
+              placeholder={MERCHANT_CODE_PLACEHOLDERS[gateway]}
               error={!!errors.merchantCode}
               hint={errors.merchantCode?.message}
               {...register("merchantCode")}
             />
           </div>
+
+          {hasAccessKey && (
+            <div>
+              <Label htmlFor="accessKey">
+                Access key <span className="text-error-500">*</span>
+              </Label>
+              <Input
+                id="accessKey"
+                type="text"
+                autoComplete="off"
+                error={!!errors.accessKey}
+                hint={errors.accessKey?.message}
+                {...register("accessKey")}
+              />
+            </div>
+          )}
 
           <div>
             <Label htmlFor="secret">

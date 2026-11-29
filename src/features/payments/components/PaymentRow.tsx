@@ -11,6 +11,7 @@ import { canConfirmPayment } from "@/features/payments/utils";
 import { useActorName } from "@/hooks/useActorName";
 import { formatCurrency } from "@/utils/currency";
 import { DateFormat, formatDate } from "@/utils/date";
+import { PaymentMethodIcon } from "./PaymentMethodIcon";
 import { PaymentStatusBadge } from "./PaymentStatusBadge";
 
 interface PaymentRowProps {
@@ -52,12 +53,15 @@ export const PaymentRow: React.FC<PaymentRowProps> = ({
             </span>
             <PaymentStatusBadge status={payment.status} />
           </div>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            {PAYMENT_METHOD_LABELS[payment.method]} ·{" "}
-            {formatDate(payment.paymentDate, DateFormat.Date)}
-            {payment.payerName && ` · ${payment.payerName}`}
-            {payment.transactionReference &&
-              ` · Ref ${payment.transactionReference}`}
+          <p className="mt-1 flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+            <PaymentMethodIcon method={payment.method} size="sm" />
+            <span className="min-w-0 pt-0.5">
+              {PAYMENT_METHOD_LABELS[payment.method]} ·{" "}
+              {formatDate(payment.paymentDate, DateFormat.Date)}
+              {payment.payerName && ` · ${payment.payerName}`}
+              {payment.transactionReference &&
+                ` · Ref ${payment.transactionReference}`}
+            </span>
           </p>
           {isVoided && payment.voidReason && (
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">

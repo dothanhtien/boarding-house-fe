@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { VnPayReturnView } from "@/features/tenant-portal/components/VnPayReturnView";
+import { PaymentGateway } from "@/features/payment-gateways/constants";
+import { OnlinePaymentReturnView } from "@/features/tenant-portal/components/OnlinePaymentReturnView";
 
 export const metadata: Metadata = {
   title: "Online payment | Boarding House",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <VnPayReturnView />;
+  return <OnlinePaymentReturnView gateway={PaymentGateway.VnPay} />;
 }

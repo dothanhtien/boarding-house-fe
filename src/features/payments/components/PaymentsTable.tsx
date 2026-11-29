@@ -12,6 +12,7 @@ import {
 import type { Payment } from "@/features/payments/types";
 import { formatCurrency } from "@/utils/currency";
 import { DateFormat, formatDate } from "@/utils/date";
+import { PaymentMethodIcon } from "./PaymentMethodIcon";
 import { PaymentStatusBadge } from "./PaymentStatusBadge";
 
 interface PaymentsTableProps {
@@ -71,7 +72,12 @@ export const PaymentsTable: React.FC<PaymentsTableProps> = ({
     },
     {
       label: "Method",
-      render: (payment) => PAYMENT_METHOD_LABELS[payment.method],
+      render: (payment) => (
+        <span className="inline-flex items-center gap-2 whitespace-nowrap">
+          <PaymentMethodIcon method={payment.method} size="sm" />
+          {PAYMENT_METHOD_LABELS[payment.method]}
+        </span>
+      ),
     },
     {
       label: "Reference",

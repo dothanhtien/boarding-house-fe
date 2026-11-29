@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ROUTES } from "@/config/routeDefinition";
+import { PaymentMethodIcon } from "@/features/payments/components/PaymentMethodIcon";
 import { PaymentStatusBadge } from "@/features/payments/components/PaymentStatusBadge";
 import { PAYMENT_METHOD_LABELS } from "@/features/payments/constants";
 import { formatCurrency } from "@/utils/currency";
@@ -22,9 +23,12 @@ export const MyPaymentCard: React.FC<MyPaymentCardProps> = ({
         <p className="font-semibold text-gray-800 tabular-nums dark:text-white/90">
           {formatCurrency(payment.amount)}
         </p>
-        <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-          {PAYMENT_METHOD_LABELS[payment.method]} ·{" "}
-          {formatDate(payment.paymentDate, DateFormat.DateTime)}
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-gray-500 dark:text-gray-400">
+          <PaymentMethodIcon method={payment.method} size="sm" />
+          <span>
+            {PAYMENT_METHOD_LABELS[payment.method]} ·{" "}
+            {formatDate(payment.paymentDate, DateFormat.DateTime)}
+          </span>
         </p>
       </div>
       <PaymentStatusBadge status={payment.status} />
