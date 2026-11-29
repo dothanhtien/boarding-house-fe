@@ -12,6 +12,7 @@ import {
   VnPayResponseCode,
 } from "@/features/payment-gateways/constants";
 import { paymentIdFromVnPayTxnRef } from "@/features/payment-gateways/utils";
+import { PaymentStatus } from "@/features/payments/constants";
 import { formatCurrency } from "@/utils/currency";
 import { OnlinePaymentReturnState } from "../constants";
 import { useSubmitOnlinePaymentReturn } from "../mutations";
@@ -107,17 +108,23 @@ export const VnPayReturnView: React.FC = () => {
     paymentId
       ? payments?.items.find((item) => item.id === paymentId)
       : undefined;
+  const resolvePaymentStatus = (
+    payments: GetMyPaymentsResponse | undefined,
+  ) => {
+    const listed = findPayment(payments);
+    if (listed && listed.status !== PaymentStatus.Pending) return listed;
+    if (returnResult?.paymentId === paymentId) {
+      return { status: returnResult.paymentStatus };
+    }
+    return listed;
+  };
   const resolveState = (
     payments: GetMyPaymentsResponse | undefined,
     invoice: MyInvoiceDetail | undefined,
   ) =>
     getOnlinePaymentReturnState({
       responseCode,
-      payment:
-        findPayment(payments) ??
-        (returnResult && returnResult.paymentId === paymentId
-          ? { status: returnResult.paymentStatus }
-          : undefined),
+      payment: resolvePaymentStatus(payments),
       invoice,
       timedOut,
     });

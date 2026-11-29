@@ -1,8 +1,8 @@
+import { InvoiceStatus } from "@/features/invoices/constants";
 import { VnPayResponseCode } from "@/features/payment-gateways/constants";
 import { PaymentStatus } from "@/features/payments/constants";
 import { OnlinePaymentReturnState } from "./constants";
 import type { MyInvoice, MyPayment } from "./types";
-import { isInvoiceUnpaid } from "./utils";
 
 export function getOnlinePaymentReturnState({
   responseCode,
@@ -12,7 +12,7 @@ export function getOnlinePaymentReturnState({
 }: {
   responseCode: string | null;
   payment: Pick<MyPayment, "status"> | undefined;
-  invoice: Pick<MyInvoice, "status" | "remainingAmount"> | undefined;
+  invoice: Pick<MyInvoice, "status"> | undefined;
   timedOut: boolean;
 }): OnlinePaymentReturnState {
   const cancelled = responseCode === VnPayResponseCode.CancelledByCustomer;
@@ -30,7 +30,7 @@ export function getOnlinePaymentReturnState({
       ? OnlinePaymentReturnState.Cancelled
       : OnlinePaymentReturnState.Failed;
   }
-  if (!payment && invoice && !isInvoiceUnpaid(invoice)) {
+  if (!payment && invoice?.status === InvoiceStatus.Paid) {
     return OnlinePaymentReturnState.Confirmed;
   }
   return timedOut

@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatusBadge } from "@/features/invoices/components/InvoiceStatusBadge";
 import {
@@ -155,13 +156,23 @@ export const MyInvoiceDetailView: React.FC<MyInvoiceDetailViewProps> = ({
 }) => {
   const { data: invoice, isLoading, error } = useMyInvoice(invoiceId);
   const isPayable = !!invoice && isQrAvailable(invoice);
-  const { data: onlineGateways } = useMyInvoiceOnlineGateways(invoiceId, {
+  const gatewaysQuery = useMyInvoiceOnlineGateways(invoiceId, {
     enabled: isPayable,
   });
-  const { data: payments } = useMyPayments(
+  const paymentsQuery = useMyPayments(
     { invoiceId, pageSize: PAYMENTS_PAGE_SIZE },
     { enabled: isPayable },
   );
+  const onlineGateways = gatewaysQuery.data;
+  const payments =
+    paymentsQuery.isSuccess && !paymentsQuery.isPlaceholderData
+      ? paymentsQuery.data
+      : undefined;
+  const onlinePaymentError = gatewaysQuery.error ?? paymentsQuery.error;
+  const retryOnlinePayment = () => {
+    if (gatewaysQuery.isError) void gatewaysQuery.refetch();
+    if (paymentsQuery.isError) void paymentsQuery.refetch();
+  };
   const pendingPayments =
     payments?.items.filter(
       (payment) => payment.status === PaymentStatus.Pending,
@@ -223,14 +234,32 @@ export const MyInvoiceDetailView: React.FC<MyInvoiceDetailViewProps> = ({
           </div>
           {isPayable && (
             <div className="order-2 space-y-4 md:space-y-6 lg:sticky lg:top-32 lg:order-0">
-              {onlineGateways && onlineGateways.length > 0 && (
-                <MyInvoiceOnlinePaymentCard
-                  invoice={invoice}
-                  gateways={onlineGateways.map(({ gateway }) => gateway)}
-                  awaitingConfirmation={hasManualPaymentPending}
-                  onlinePaymentInProgress={hasOnlinePaymentPending}
-                />
+              {onlinePaymentError && (
+                <PortalSection title="Pay online">
+                  <p className="text-error-500 mb-3 text-sm" role="alert">
+                    {onlinePaymentError.message}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={retryOnlinePayment}
+                  >
+                    Try again
+                  </Button>
+                </PortalSection>
               )}
+              {!onlinePaymentError &&
+                payments &&
+                onlineGateways &&
+                onlineGateways.length > 0 && (
+                  <MyInvoiceOnlinePaymentCard
+                    invoice={invoice}
+                    gateways={onlineGateways.map(({ gateway }) => gateway)}
+                    awaitingConfirmation={hasManualPaymentPending}
+                    onlinePaymentInProgress={hasOnlinePaymentPending}
+                  />
+                )}
               <MyInvoicePaymentQrCard invoice={invoice} />
             </div>
           )}
