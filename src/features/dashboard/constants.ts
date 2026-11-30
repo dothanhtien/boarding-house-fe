@@ -1,0 +1,5 @@
+export const EXPIRING_LEASE_WINDOW_DAYS = 30;
+
+export const EXPIRING_LEASE_WARNING_DAYS = 7;
+
+export const DASHBOARD_MONTH_LOOKBACK = 24;

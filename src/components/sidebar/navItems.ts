@@ -46,7 +46,7 @@ export const propertiesNavItem: NavItem = {
 export const leasesNavItem: NavItem = {
   icon: DocsIcon,
   name: "Leases",
-  path: ROUTES.leases,
+  path: ROUTES.leases(),
 };
 
 export const utilityReadingsNavItem: NavItem = {
@@ -58,13 +58,13 @@ export const utilityReadingsNavItem: NavItem = {
 export const invoicesNavItem: NavItem = {
   icon: ReceiptIcon,
   name: "Invoices",
-  path: ROUTES.invoices,
+  path: ROUTES.invoices(),
 };
 
 export const paymentsNavItem: NavItem = {
   icon: WalletIcon,
   name: "Payments",
-  path: ROUTES.payments,
+  path: ROUTES.payments(),
 };
 
 export const organizationDetailNavItem = (organizationId: string): NavItem => {

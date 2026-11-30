@@ -123,3 +123,14 @@ export function buildTenantChanges(
 
 export const parseLeaseOrigin = (value: unknown): LeaseOrigin | undefined =>
   value === LeaseOrigin.Room ? value : undefined;
+
+export const isLeaseStatus = (value: unknown): value is LeaseStatus =>
+  Object.values<unknown>(LeaseStatus).includes(value);
+
+export const parseLeaseListQuery = (query: URLSearchParams) => {
+  const status = query.get("status");
+  return {
+    propertyId: query.get("propertyId") ?? "",
+    status: isLeaseStatus(status) ? status : "",
+  } as const;
+};

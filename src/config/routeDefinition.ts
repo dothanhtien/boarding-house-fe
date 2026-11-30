@@ -28,11 +28,15 @@ export const ROUTES = {
     `/properties/${propertyId}/rooms/${roomId}/edit`,
   utilityReadings: (params: { propertyId?: string; month?: string } = {}) =>
     `/utility-readings${toQueryString(params)}`,
-  invoices: "/invoices",
+  invoices: (
+    params: { propertyId?: string; status?: string; month?: string } = {},
+  ) => `/invoices${toQueryString(params)}`,
   invoiceDetail: (id: string) => `/invoices/${id}`,
   createInvoice: "/invoices/new",
-  payments: "/payments",
-  leases: "/leases",
+  payments: (params: { propertyId?: string; status?: string } = {}) =>
+    `/payments${toQueryString(params)}`,
+  leases: (params: { propertyId?: string; status?: string } = {}) =>
+    `/leases${toQueryString(params)}`,
   createLease: (roomId?: string) =>
     roomId ? `/leases/new?roomId=${encodeURIComponent(roomId)}` : "/leases/new",
   leaseDetail: (id: string, origin?: string) =>

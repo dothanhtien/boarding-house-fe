@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -15,6 +15,7 @@ import {
   type InvoiceStatus,
 } from "@/features/invoices/constants";
 import { useInvoices } from "@/features/invoices/queries";
+import { parseInvoiceListQuery } from "@/features/invoices/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useListPageState } from "@/hooks/useListPageState";
 import { PlusIcon } from "@/icons";
@@ -26,6 +27,7 @@ const PAGE_SIZE = 20;
 
 export const InvoicesView: React.FC = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const {
     page,
     search,
@@ -36,9 +38,12 @@ export const InvoicesView: React.FC = () => {
     handlePageChange,
     resetPage,
   } = useListPageState();
-  const [propertyId, setPropertyId] = useState("");
-  const [status, setStatus] = useState<InvoiceStatus | "">("");
-  const [month, setMonth] = useState("");
+  const [initialFilters] = useState(() => parseInvoiceListQuery(searchParams));
+  const [propertyId, setPropertyId] = useState(initialFilters.propertyId);
+  const [status, setStatus] = useState<InvoiceStatus | "">(
+    initialFilters.status,
+  );
+  const [month, setMonth] = useState(initialFilters.month);
 
   const { data: properties = [] } = usePropertyLookup();
   const { data, isLoading, isFetching, error } = useInvoices({
