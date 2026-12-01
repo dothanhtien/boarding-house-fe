@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import DatePicker from "@/components/form/DatePicker";
 import Label from "@/components/form/Label";
@@ -14,9 +15,13 @@ import {
   type PaymentStatus,
 } from "@/features/payments/constants";
 import { usePayments } from "@/features/payments/queries";
-import { isDateRangeValid } from "@/features/payments/utils";
+import {
+  isDateRangeValid,
+  parsePaymentListQuery,
+} from "@/features/payments/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useListPageState } from "@/hooks/useListPageState";
+import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
 import { PaymentsTable } from "./PaymentsTable";
 
 const PAGE_SIZE = 20;
@@ -32,11 +37,25 @@ export const PaymentsView: React.FC = () => {
     handlePageChange,
     resetPage,
   } = useListPageState();
-  const [propertyId, setPropertyId] = useState("");
+  const searchParams = useSearchParams();
+  const [initialFilters] = useState(() => parsePaymentListQuery(searchParams));
+  const [propertyId, setPropertyId] = useState(initialFilters.propertyId);
   const [method, setMethod] = useState<PaymentMethod | "">("");
-  const [status, setStatus] = useState<PaymentStatus | "">("");
+  const [status, setStatus] = useState<PaymentStatus | "">(
+    initialFilters.status,
+  );
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+
+  useSearchParamsChange((query) => {
+    const filters = parsePaymentListQuery(query);
+    setPropertyId(filters.propertyId);
+    setStatus(filters.status);
+    setMethod("");
+    setFrom("");
+    setTo("");
+    resetPage();
+  });
   const isRangeValid = isDateRangeValid(from, to);
 
   const { data: properties = [] } = usePropertyLookup();

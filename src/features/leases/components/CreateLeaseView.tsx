@@ -26,7 +26,7 @@ export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
   const backPath =
     initialRoomId && initialRoom
       ? ROUTES.roomDetail(initialRoom.propertyId, initialRoom.id)
-      : ROUTES.leases;
+      : ROUTES.leases();
 
   return (
     <div>

@@ -127,7 +127,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
 
   const roomPath = lease && ROUTES.roomDetail(lease.propertyId, lease.roomId);
   const isFromRoom = origin === LeaseOrigin.Room;
-  const backPath = isFromRoom && roomPath ? roomPath : ROUTES.leases;
+  const backPath = isFromRoom && roomPath ? roomPath : ROUTES.leases();
 
   return (
     <div>

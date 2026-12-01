@@ -114,3 +114,14 @@ export function toRecordPaymentPayload(
 
 export const isDateRangeValid = (from: string, to: string) =>
   !from || !to || to >= from;
+
+export const isPaymentStatus = (value: unknown): value is PaymentStatus =>
+  Object.values<unknown>(PaymentStatus).includes(value);
+
+export const parsePaymentListQuery = (query: URLSearchParams) => {
+  const status = query.get("status");
+  return {
+    propertyId: query.get("propertyId") ?? "",
+    status: isPaymentStatus(status) ? status : "",
+  } as const;
+};

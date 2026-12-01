@@ -5,6 +5,7 @@ import {
   getCurrentLocalMonth,
   getCurrentUtcMonth,
   getMonthOptions,
+  isMonthValue,
   toBillingMonth,
 } from "@/utils/month";
 import {
@@ -180,3 +181,16 @@ export function buildInvoicePatch(
 
   return patch;
 }
+
+export const isInvoiceStatus = (value: unknown): value is InvoiceStatus =>
+  Object.values<unknown>(InvoiceStatus).includes(value);
+
+export const parseInvoiceListQuery = (query: URLSearchParams) => {
+  const status = query.get("status");
+  const month = query.get("month");
+  return {
+    propertyId: query.get("propertyId") ?? "",
+    status: isInvoiceStatus(status) ? status : "",
+    month: isMonthValue(month) ? month : "",
+  } as const;
+};

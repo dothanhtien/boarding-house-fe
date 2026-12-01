@@ -22,8 +22,16 @@ export const isTenantPortalPath = (pathname: string) =>
 export const getWorkspaceFromPath = (pathname: string): Workspace =>
   isTenantPortalPath(pathname) ? Workspace.Portal : Workspace.Manage;
 
-export const getWorkspaceHomePath = (workspace: Workspace) =>
-  workspace === Workspace.Portal ? ROUTES.tenantPortal : ROUTES.dashboard;
+export const getManageHomePath = (user: Pick<AuthUser, "organizations">) =>
+  user.organizations.length > 0 ? ROUTES.dashboard : ROUTES.organizations;
+
+export const getWorkspaceHomePath = (
+  workspace: Workspace,
+  user: Pick<AuthUser, "organizations">,
+) =>
+  workspace === Workspace.Portal
+    ? ROUTES.tenantPortal
+    : getManageHomePath(user);
 
 export function getHomePath(
   user: Pick<AuthUser, "platformRole" | "organizations">,
@@ -34,10 +42,10 @@ export function getHomePath(
   const tenant = !!tenancy && isTenant(tenancy);
 
   if (manage && tenant) {
-    return getWorkspaceHomePath(lastWorkspace ?? Workspace.Manage);
+    return getWorkspaceHomePath(lastWorkspace ?? Workspace.Manage, user);
   }
   if (tenant) return ROUTES.tenantPortal;
-  return ROUTES.dashboard;
+  return getManageHomePath(user);
 }
 
 export const needsTenancyForHome = (
@@ -55,12 +63,14 @@ export type WorkspaceAccess =
 export function resolveWorkspaceAccess({
   workspace,
   canManage: manage,
+  manageHomePath,
   tenancy,
   isTenancyLoading,
   isTenancyError,
 }: {
   workspace: Workspace;
   canManage: boolean;
+  manageHomePath: string;
   tenancy: Tenancy | undefined;
   isTenancyLoading: boolean;
   isTenancyError: boolean;
@@ -74,7 +84,7 @@ export function resolveWorkspaceAccess({
 
   if (workspace === Workspace.Portal) {
     if (tenant) return { kind: "allow" };
-    if (manage) return { kind: "redirect", to: ROUTES.dashboard };
+    if (manage) return { kind: "redirect", to: manageHomePath };
     return { kind: "noAccess" };
   }
 

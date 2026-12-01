@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
@@ -14,8 +14,10 @@ import {
 } from "@/features/leases/constants";
 import { useLeases } from "@/features/leases/queries";
 import type { Lease } from "@/features/leases/types";
+import { parseLeaseListQuery } from "@/features/leases/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useListPageState } from "@/hooks/useListPageState";
+import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
 import { PlusIcon } from "@/icons";
 import { DeleteLeaseDialog } from "./DeleteLeaseDialog";
 import { LeasesTable } from "./LeasesTable";
@@ -35,8 +37,17 @@ export const LeasesView = () => {
     resetPage,
   } = useListPageState();
   const router = useRouter();
-  const [status, setStatus] = useState<LeaseStatus | "">("");
-  const [propertyId, setPropertyId] = useState("");
+  const searchParams = useSearchParams();
+  const [initialFilters] = useState(() => parseLeaseListQuery(searchParams));
+  const [status, setStatus] = useState<LeaseStatus | "">(initialFilters.status);
+  const [propertyId, setPropertyId] = useState(initialFilters.propertyId);
+
+  useSearchParamsChange((query) => {
+    const filters = parseLeaseListQuery(query);
+    setStatus(filters.status);
+    setPropertyId(filters.propertyId);
+    resetPage();
+  });
   const [deletingLease, setDeletingLease] = useState<Lease | null>(null);
 
   const { data: properties = [] } = usePropertyLookup();

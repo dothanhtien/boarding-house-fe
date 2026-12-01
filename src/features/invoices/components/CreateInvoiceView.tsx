@@ -17,7 +17,7 @@ export const CreateInvoiceView: React.FC = () => {
       <PageBreadcrumb pageTitle="New invoice" />
 
       <Link
-        href={ROUTES.invoices}
+        href={ROUTES.invoices()}
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
