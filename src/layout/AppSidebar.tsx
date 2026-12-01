@@ -6,10 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
 import { useTheme } from "../context/ThemeContext";
 import { useAllowedNavItems } from "@/hooks/useAllowedNavItems";
-import {
-  getWorkspaceFromPath,
-  getWorkspaceHomePath,
-} from "@/features/auth/workspace";
+import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath";
 import {
   type NavItem,
   WORKSPACE_HOME_PATHS,
@@ -25,6 +22,7 @@ const AppSidebar: React.FC = () => {
   const pathname = usePathname();
 
   const visibleNavItems = useAllowedNavItems();
+  const homePath = useWorkspaceHomePath();
 
   const renderMenuItems = (
     navItems: NavItem[],
@@ -135,7 +133,7 @@ const AppSidebar: React.FC = () => {
           !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
         }`}
       >
-        <Link href={getWorkspaceHomePath(getWorkspaceFromPath(pathname))}>
+        <Link href={homePath}>
           {isExpanded || isHovered || isMobileOpen ? (
             <Image
               src={

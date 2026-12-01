@@ -121,7 +121,9 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
         queryClient.removeQueries({ queryKey }),
       );
     }
-    router.push(ROUTES.dashboard);
+    router.push(
+      option.kind === "platform" ? ROUTES.organizations : ROUTES.dashboard,
+    );
   };
 
   const renderOption = (option: Option) => (

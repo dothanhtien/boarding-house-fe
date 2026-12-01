@@ -12,6 +12,7 @@ import { useMe } from "@/features/auth/queries";
 import {
   type Workspace,
   canManage,
+  getManageHomePath,
   resolveWorkspaceAccess,
 } from "@/features/auth/workspace";
 import { useTenancy } from "@/features/tenant-portal/queries";
@@ -125,9 +126,11 @@ export const WorkspaceGuard: React.FC<WorkspaceGuardProps> = ({
   const tenancyQuery = useTenancy({ enabled: !!user });
 
   const manage = !!user && canManage(user);
+  const manageHomePath = user ? getManageHomePath(user) : ROUTES.dashboard;
   const access = resolveWorkspaceAccess({
     workspace,
     canManage: manage,
+    manageHomePath,
     tenancy: tenancyQuery.data,
     isTenancyLoading: tenancyQuery.isLoading,
     isTenancyError: tenancyQuery.isError && !tenancyQuery.data,
@@ -155,7 +158,7 @@ export const WorkspaceGuard: React.FC<WorkspaceGuardProps> = ({
           onRetry={() => tenancyQuery.refetch()}
           isRetrying={tenancyQuery.isFetching}
           onGoToDashboard={
-            manage ? () => router.replace(ROUTES.dashboard) : undefined
+            manage ? () => router.replace(manageHomePath) : undefined
           }
         />
       );

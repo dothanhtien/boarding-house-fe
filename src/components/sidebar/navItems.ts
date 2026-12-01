@@ -81,16 +81,8 @@ const ORG_SCOPED_ROLE_SLUGS: string[] = [
 ];
 
 export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
-  [RoleSlugs.PlatformAdmin]: [
-    dashboardNavItem,
-    organizationsNavItem,
-    usersNavItem,
-  ],
-  [RoleSlugs.PlatformStaff]: [
-    dashboardNavItem,
-    organizationsNavItem,
-    usersNavItem,
-  ],
+  [RoleSlugs.PlatformAdmin]: [organizationsNavItem, usersNavItem],
+  [RoleSlugs.PlatformStaff]: [organizationsNavItem, usersNavItem],
   [RoleSlugs.OrganizationAdmin]: [
     dashboardNavItem,
     organizationsNavItem,
@@ -110,8 +102,6 @@ export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
     paymentsNavItem,
   ],
 };
-
-export const DEFAULT_NAV_ITEMS: NavItem[] = [dashboardNavItem];
 
 export const getOrgRoleNavItems = (
   orgRoleSlug: string | null,

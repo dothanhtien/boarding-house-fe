@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import GridShape from "@/components/common/GridShape";
-import { ROUTES } from "@/config/routeDefinition";
 import { useTheme } from "@/context/ThemeContext";
+import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath";
 
 export const Unauthorized: React.FC = () => {
   const { theme } = useTheme();
+  const homePath = useWorkspaceHomePath();
 
   return (
     <div className="relative z-1 flex flex-1 flex-col items-center overflow-hidden p-6">
@@ -27,7 +28,7 @@ export const Unauthorized: React.FC = () => {
         </p>
 
         <Link
-          href={ROUTES.dashboard}
+          href={homePath}
           className="shadow-theme-xs inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-3.5 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
         >
           Back to Home Page

@@ -10,17 +10,15 @@ import { WorkspaceSwitcher } from "@/components/header/WorkspaceSwitcher";
 import { useSidebar } from "@/context/SidebarContext";
 import { ROUTES } from "@/config/routeDefinition";
 import { useTheme } from "@/context/ThemeContext";
-import {
-  Workspace,
-  getWorkspaceFromPath,
-  getWorkspaceHomePath,
-} from "@/features/auth/workspace";
+import { Workspace, getWorkspaceFromPath } from "@/features/auth/workspace";
+import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const { theme } = useTheme();
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
   const workspace = getWorkspaceFromPath(usePathname());
+  const homePath = useWorkspaceHomePath();
 
   const handleToggle = () => {
     if (window.innerWidth >= 1024) {
@@ -80,7 +78,7 @@ const AppHeader: React.FC = () => {
             <WorkspaceSwitcher />
           </div>
 
-          <Link href={getWorkspaceHomePath(workspace)} className="lg:hidden">
+          <Link href={homePath} className="lg:hidden">
             <Image
               width={200}
               height={32}
