@@ -21,6 +21,7 @@ import {
 } from "@/features/payments/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useListPageState } from "@/hooks/useListPageState";
+import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
 import { PaymentsTable } from "./PaymentsTable";
 
 const PAGE_SIZE = 20;
@@ -45,6 +46,16 @@ export const PaymentsView: React.FC = () => {
   );
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+
+  useSearchParamsChange((query) => {
+    const filters = parsePaymentListQuery(query);
+    setPropertyId(filters.propertyId);
+    setStatus(filters.status);
+    setMethod("");
+    setFrom("");
+    setTo("");
+    resetPage();
+  });
   const isRangeValid = isDateRangeValid(from, to);
 
   const { data: properties = [] } = usePropertyLookup();

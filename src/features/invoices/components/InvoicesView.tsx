@@ -18,6 +18,7 @@ import { useInvoices } from "@/features/invoices/queries";
 import { parseInvoiceListQuery } from "@/features/invoices/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useListPageState } from "@/hooks/useListPageState";
+import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
 import { PlusIcon } from "@/icons";
 import { toBillingMonth } from "@/utils/month";
 import { InvoiceMonthSelect } from "./InvoiceMonthSelect";
@@ -44,6 +45,14 @@ export const InvoicesView: React.FC = () => {
     initialFilters.status,
   );
   const [month, setMonth] = useState(initialFilters.month);
+
+  useSearchParamsChange((query) => {
+    const filters = parseInvoiceListQuery(query);
+    setPropertyId(filters.propertyId);
+    setStatus(filters.status);
+    setMonth(filters.month);
+    resetPage();
+  });
 
   const { data: properties = [] } = usePropertyLookup();
   const { data, isLoading, isFetching, error } = useInvoices({

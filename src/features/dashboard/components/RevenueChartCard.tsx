@@ -113,21 +113,28 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
       );
     }
     return (
-      <div
-        className={`custom-scrollbar -ml-3 max-w-full overflow-x-auto transition-opacity ${
-          isFetching ? "opacity-60" : ""
-        }`}
-      >
-        <div className={range > 12 ? "min-w-[900px]" : "min-w-[560px]"}>
-          <ReactApexChart
-            key={theme}
-            options={options}
-            series={series}
-            type="bar"
-            height={CHART_HEIGHT}
-          />
+      <>
+        {error && (
+          <p className="text-error-500 mb-3 text-sm">
+            Couldn&apos;t refresh the chart: {error.message}
+          </p>
+        )}
+        <div
+          className={`custom-scrollbar -ml-3 max-w-full overflow-x-auto transition-opacity ${
+            isFetching || error ? "opacity-60" : ""
+          }`}
+        >
+          <div className={range > 12 ? "min-w-[900px]" : "min-w-[560px]"}>
+            <ReactApexChart
+              key={theme}
+              options={options}
+              series={series}
+              type="bar"
+              height={CHART_HEIGHT}
+            />
+          </div>
         </div>
-      </div>
+      </>
     );
   };
 

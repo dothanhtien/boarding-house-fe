@@ -17,6 +17,7 @@ import type { Lease } from "@/features/leases/types";
 import { parseLeaseListQuery } from "@/features/leases/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useListPageState } from "@/hooks/useListPageState";
+import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
 import { PlusIcon } from "@/icons";
 import { DeleteLeaseDialog } from "./DeleteLeaseDialog";
 import { LeasesTable } from "./LeasesTable";
@@ -40,6 +41,13 @@ export const LeasesView = () => {
   const [initialFilters] = useState(() => parseLeaseListQuery(searchParams));
   const [status, setStatus] = useState<LeaseStatus | "">(initialFilters.status);
   const [propertyId, setPropertyId] = useState(initialFilters.propertyId);
+
+  useSearchParamsChange((query) => {
+    const filters = parseLeaseListQuery(query);
+    setStatus(filters.status);
+    setPropertyId(filters.propertyId);
+    resetPage();
+  });
   const [deletingLease, setDeletingLease] = useState<Lease | null>(null);
 
   const { data: properties = [] } = usePropertyLookup();

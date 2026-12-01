@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Badge from "@/components/ui/badge/Badge";
 import { ROUTES } from "@/config/routeDefinition";
+import { LeaseStatus } from "@/features/leases/constants";
 import { DateFormat, formatDate } from "@/utils/date";
 import {
   EXPIRING_LEASE_WARNING_DAYS,
@@ -14,6 +15,7 @@ import { DashboardCard, dashboardLinkClassName } from "./DashboardCard";
 interface ExpiringLeasesCardProps {
   leases: DashboardLeases;
   today: string;
+  propertyId?: string;
 }
 
 const daysLeftColor = (days: number) => {
@@ -25,6 +27,7 @@ const daysLeftColor = (days: number) => {
 export const ExpiringLeasesCard: React.FC<ExpiringLeasesCardProps> = ({
   leases,
   today,
+  propertyId,
 }) => {
   const { expiringSoon, expiringLeases } = leases;
   const hiddenCount = expiringSoon - expiringLeases.length;
@@ -79,7 +82,10 @@ export const ExpiringLeasesCard: React.FC<ExpiringLeasesCardProps> = ({
           {hiddenCount > 0 && (
             <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
               And {hiddenCount} more.{" "}
-              <Link href={ROUTES.leases()} className={dashboardLinkClassName}>
+              <Link
+                href={ROUTES.leases({ propertyId, status: LeaseStatus.Active })}
+                className={dashboardLinkClassName}
+              >
                 View leases
               </Link>
             </p>

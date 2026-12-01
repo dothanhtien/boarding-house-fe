@@ -92,7 +92,11 @@ const OrganizationDashboard: React.FC = () => {
               collections={summary.collections}
               propertyId={selectedPropertyId}
             />
-            <ExpiringLeasesCard leases={summary.leases} today={getUtcToday()} />
+            <ExpiringLeasesCard
+              leases={summary.leases}
+              today={getUtcToday()}
+              propertyId={selectedPropertyId}
+            />
           </div>
           <div className="col-span-12 space-y-4 md:space-y-6 xl:col-span-5">
             <ReceivablesCard

@@ -22,7 +22,10 @@ export function useDashboardSummary(
   return useQuery({
     queryKey: dashboardKeys.summary(params),
     queryFn: ({ signal }) => dashboardApi.getSummary(params, signal),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[2].propertyId === params.propertyId
+        ? previousData
+        : undefined,
     staleTime: 0,
     enabled: options.enabled ?? true,
   });
