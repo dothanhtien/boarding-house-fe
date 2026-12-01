@@ -1,0 +1,167 @@
+"use client";
+
+import React, { useState } from "react";
+import dynamic from "next/dynamic";
+import type { ApexOptions } from "apexcharts";
+import { useTheme } from "@/context/ThemeContext";
+import { formatCurrency } from "@/utils/currency";
+import { formatMonth } from "@/utils/month";
+import { REVENUE_RANGE_OPTIONS, type RevenueRange } from "../constants";
+import { useDashboardRevenue } from "../queries";
+import { formatCompactAmount, getRevenueRange } from "../utils";
+import { DashboardCard } from "./DashboardCard";
+
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
+
+const CHART_HEIGHT = 300;
+
+const SERIES = [
+  { key: "invoicedAmount", name: "Invoiced", color: "#465fff" },
+  { key: "collectedAmount", name: "Collected", color: "#12b76a" },
+  { key: "outstandingAmount", name: "Outstanding", color: "#f79009" },
+] as const;
+
+interface RevenueChartCardProps {
+  month: string;
+  propertyId?: string;
+}
+
+export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
+  month,
+  propertyId,
+}) => {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+  const [range, setRange] = useState<RevenueRange>(REVENUE_RANGE_OPTIONS[0]);
+
+  const { data, isLoading, isFetching, error } = useDashboardRevenue({
+    propertyId,
+    ...getRevenueRange(month, range),
+  });
+  const months = data ?? [];
+
+  const axisLabelColor = isDark ? "#98a2b3" : "#667085";
+  const options: ApexOptions = {
+    chart: {
+      type: "bar",
+      fontFamily: "Outfit, sans-serif",
+      toolbar: { show: false },
+      zoom: { enabled: false },
+      background: "transparent",
+    },
+    theme: { mode: isDark ? "dark" : "light" },
+    colors: SERIES.map((series) => series.color),
+    plotOptions: {
+      bar: {
+        columnWidth: range > 12 ? "70%" : "55%",
+        borderRadius: 4,
+        borderRadiusApplication: "end",
+      },
+    },
+    dataLabels: { enabled: false },
+    stroke: { show: true, width: 2, colors: ["transparent"] },
+    legend: {
+      position: "top",
+      horizontalAlign: "left",
+      fontFamily: "Outfit",
+      labels: { colors: axisLabelColor },
+      markers: { size: 5, shape: "circle" },
+    },
+    xaxis: {
+      categories: months.map((item) => formatMonth(item.month)),
+      axisBorder: { show: false },
+      axisTicks: { show: false },
+      labels: { style: { colors: axisLabelColor } },
+    },
+    yaxis: {
+      labels: {
+        formatter: formatCompactAmount,
+        style: { colors: [axisLabelColor] },
+      },
+    },
+    grid: {
+      borderColor: isDark ? "#1d2939" : "#f2f4f7",
+      yaxis: { lines: { show: true } },
+    },
+    fill: { opacity: 1 },
+    states: { hover: { filter: { type: "darken" } } },
+    tooltip: {
+      shared: true,
+      intersect: false,
+      theme: isDark ? "dark" : "light",
+      y: { formatter: (value: number) => formatCurrency(value) },
+    },
+  };
+
+  const series = SERIES.map(({ key, name }) => ({
+    name,
+    data: months.map((item) => item[key]),
+  }));
+
+  const renderChart = () => {
+    if (error && !data) {
+      return <p className="text-error-500 text-sm">{error.message}</p>;
+    }
+    if (isLoading) {
+      return (
+        <div
+          className="animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800"
+          style={{ height: CHART_HEIGHT }}
+        />
+      );
+    }
+    return (
+      <div
+        className={`custom-scrollbar -ml-3 max-w-full overflow-x-auto transition-opacity ${
+          isFetching ? "opacity-60" : ""
+        }`}
+      >
+        <div className={range > 12 ? "min-w-[900px]" : "min-w-[560px]"}>
+          <ReactApexChart
+            key={theme}
+            options={options}
+            series={series}
+            type="bar"
+            height={CHART_HEIGHT}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <DashboardCard
+      title="Revenue"
+      subtitle={`Last ${range} months up to ${formatMonth(month)}`}
+      toolbar={
+        <div className="flex items-center gap-0.5 rounded-lg bg-gray-100 p-0.5 dark:bg-gray-900">
+          {REVENUE_RANGE_OPTIONS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={range === option}
+              onClick={() => setRange(option)}
+              className={`text-theme-sm rounded-md px-3 py-1.5 font-medium hover:text-gray-900 dark:hover:text-white ${
+                range === option
+                  ? "shadow-theme-xs bg-white text-gray-900 dark:bg-gray-800 dark:text-white"
+                  : "text-gray-500 dark:text-gray-400"
+              }`}
+            >
+              {option}M
+            </button>
+          ))}
+        </div>
+      }
+    >
+      {renderChart()}
+
+      <p className="text-theme-xs mt-3 text-gray-500 dark:text-gray-400">
+        Invoiced and outstanding follow each invoice&apos;s billing month;
+        collected follows the payment date, so a month can collect more than it
+        invoiced when older debts are paid.
+      </p>
+    </DashboardCard>
+  );
+};

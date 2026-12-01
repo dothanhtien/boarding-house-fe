@@ -1,12 +1,18 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { dashboardApi } from "./api";
-import type { GetDashboardSummaryParams } from "./types";
+import type {
+  GetDashboardRevenueParams,
+  GetDashboardSummaryParams,
+} from "./types";
 
 export const dashboardKeys = {
   all: ["dashboard"] as const,
   summaries: () => [...dashboardKeys.all, "summary"] as const,
   summary: (params: GetDashboardSummaryParams) =>
     [...dashboardKeys.summaries(), params] as const,
+  revenues: () => [...dashboardKeys.all, "revenue"] as const,
+  revenue: (params: GetDashboardRevenueParams) =>
+    [...dashboardKeys.revenues(), params] as const,
 };
 
 export function useDashboardSummary(
@@ -19,5 +25,14 @@ export function useDashboardSummary(
     placeholderData: keepPreviousData,
     staleTime: 0,
     enabled: options.enabled ?? true,
+  });
+}
+
+export function useDashboardRevenue(params: GetDashboardRevenueParams) {
+  return useQuery({
+    queryKey: dashboardKeys.revenue(params),
+    queryFn: ({ signal }) => dashboardApi.getRevenue(params, signal),
+    placeholderData: keepPreviousData,
+    staleTime: 0,
   });
 }

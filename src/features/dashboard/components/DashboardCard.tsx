@@ -8,6 +8,7 @@ interface DashboardCardProps {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   action?: { label: string; href: string };
+  toolbar?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }
@@ -16,13 +17,14 @@ export const DashboardCard: React.FC<DashboardCardProps> = ({
   title,
   subtitle,
   action,
+  toolbar,
   children,
   className = "",
 }) => (
   <section
     className={`rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3 ${className}`}
   >
-    <div className="mb-5 flex items-start justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
       <div>
         <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
           {title}
@@ -33,6 +35,7 @@ export const DashboardCard: React.FC<DashboardCardProps> = ({
           </p>
         )}
       </div>
+      {toolbar}
       {action && (
         <Link
           href={action.href}
@@ -98,7 +101,6 @@ export const DashboardMetric: React.FC<DashboardMetricProps> = ({
 };
 
 interface ProgressBarProps {
-  /** 0 to 1. */
   value: number;
   label: string;
   className?: string;

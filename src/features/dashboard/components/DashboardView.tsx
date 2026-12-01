@@ -18,6 +18,7 @@ import {
 import { ExpiringLeasesCard } from "./ExpiringLeasesCard";
 import { MonthFinanceCard } from "./MonthFinanceCard";
 import { ReceivablesCard } from "./ReceivablesCard";
+import { RevenueChartCard } from "./RevenueChartCard";
 import { RoomsCard } from "./RoomsCard";
 
 const Message: React.FC<{ children: React.ReactNode; tone?: "error" }> = ({
@@ -80,6 +81,8 @@ const OrganizationDashboard: React.FC = () => {
         {error && <p className="text-error-500 text-sm">{error.message}</p>}
 
         <DashboardStatTiles summary={summary} propertyId={selectedPropertyId} />
+
+        <RevenueChartCard month={month} propertyId={selectedPropertyId} />
 
         <div className="grid grid-cols-12 gap-4 md:gap-6">
           <div className="col-span-12 space-y-4 md:space-y-6 xl:col-span-7">

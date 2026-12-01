@@ -61,3 +61,16 @@ export type GetDashboardSummaryParams = {
   month?: string;
   expiringWithinDays?: number;
 };
+
+export type DashboardMonthlyRevenue = {
+  month: string;
+  invoicedAmount: number;
+  collectedAmount: number;
+  outstandingAmount: number;
+};
+
+export type GetDashboardRevenueParams = {
+  propertyId?: string;
+  from?: string;
+  to?: string;
+};

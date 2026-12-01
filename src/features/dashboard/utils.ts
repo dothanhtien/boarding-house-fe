@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
-import "@/utils/date";
+import { DateFormat } from "@/utils/date";
+import { toBillingMonth } from "@/utils/month";
 
 export function formatPercent(rate: number) {
   return new Intl.NumberFormat("en-US", {
@@ -21,3 +22,22 @@ export function formatDaysLeft(days: number) {
   if (days === 0) return "Ends today";
   return `${days} day${days === 1 ? "" : "s"} left`;
 }
+
+export function getRevenueRange(month: string, months: number) {
+  const to = toBillingMonth(month);
+  return {
+    from: dayjs
+      .utc(to)
+      .subtract(months - 1, "month")
+      .format(DateFormat.Date),
+    to,
+  };
+}
+
+const compactNumber = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+export const formatCompactAmount = (amount: number) =>
+  compactNumber.format(amount);
