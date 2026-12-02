@@ -229,12 +229,7 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
             <Button type="button" variant="outline" onClick={handleClose}>
               Cancel
             </Button>
-            <Button
-              disabled={
-                createUserMutation.isPending ||
-                (canAssignPlatformRole && (isLoadingRoles || hasRolesError))
-              }
-            >
+            <Button disabled={createUserMutation.isPending}>
               {createUserMutation.isPending ? "Creating..." : "Create user"}
             </Button>
           </div>
