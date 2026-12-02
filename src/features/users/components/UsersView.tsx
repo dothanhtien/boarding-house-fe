@@ -54,7 +54,7 @@ export function UsersView() {
         <div className="space-y-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <SearchInput
-              placeholder="Search by name or email"
+              placeholder="Search by name, email or phone"
               onSearchChange={setSearch}
             />
 
