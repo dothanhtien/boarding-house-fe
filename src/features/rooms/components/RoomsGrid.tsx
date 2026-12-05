@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Tooltip } from "@/components/ui/tooltip/Tooltip";
 import { ROOM_CATEGORY_IMAGES } from "@/features/rooms/constants";
-import { ROUTES } from "@/config/routeDefinition";
 import type { Room, RoomAmenity } from "@/features/rooms/types";
 import { AmenityIcon } from "./AmenityIcon";
 import { RoomStatusIndicator } from "./RoomStatusIndicator";
@@ -16,6 +15,8 @@ interface RoomsGridProps {
   isFetching?: boolean;
   hasError?: boolean;
   emptyMessage?: string;
+  propertyNames?: Record<string, string>;
+  getRoomHref: (room: Room) => string;
 }
 
 function SkeletonStat({ className = "" }: { className?: string }) {
@@ -139,6 +140,8 @@ export function RoomsGrid({
   isFetching = false,
   hasError = false,
   emptyMessage = "No rooms found.",
+  propertyNames,
+  getRoomHref,
 }: RoomsGridProps) {
   if (isLoading && rooms.length === 0) {
     return (
@@ -168,13 +171,18 @@ export function RoomsGrid({
         {rooms.map((room) => (
           <Link
             key={room.id}
-            href={ROUTES.roomDetail(room.propertyId, room.id)}
+            href={getRoomHref(room)}
             className="hover:border-brand-300 hover:shadow-theme-md focus-visible:ring-brand-500/20 dark:hover:border-brand-800 flex flex-col rounded-xl border border-gray-200 bg-white p-5 transition duration-200 focus-visible:ring-3 focus-visible:outline-hidden dark:border-white/[0.05] dark:bg-white/[0.03]"
           >
             <div>
               <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
                 {room.roomNumber}
               </h3>
+              {propertyNames?.[room.propertyId] && (
+                <p className="text-theme-xs mt-0.5 truncate text-gray-500 dark:text-gray-400">
+                  {propertyNames[room.propertyId]}
+                </p>
+              )}
               <div className="mt-2 flex items-center gap-2">
                 <RoomCategoryBadge category={room.roomCategory} />
                 {room.floorNumber != null && (

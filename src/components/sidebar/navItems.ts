@@ -3,6 +3,7 @@ import {
   BoltIcon,
   BuildingsIcon,
   DocsIcon,
+  DoorIcon,
   GridIcon,
   HomeIcon,
   ReceiptIcon,
@@ -41,6 +42,12 @@ export const propertiesNavItem: NavItem = {
   icon: HomeIcon,
   name: "Properties",
   path: ROUTES.properties,
+};
+
+export const roomsNavItem: NavItem = {
+  icon: DoorIcon,
+  name: "Rooms",
+  path: ROUTES.rooms(),
 };
 
 export const leasesNavItem: NavItem = {
@@ -87,6 +94,7 @@ export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
     dashboardNavItem,
     organizationsNavItem,
     propertiesNavItem,
+    roomsNavItem,
     leasesNavItem,
     utilityReadingsNavItem,
     invoicesNavItem,
@@ -96,6 +104,7 @@ export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
     dashboardNavItem,
     organizationsNavItem,
     propertiesNavItem,
+    roomsNavItem,
     leasesNavItem,
     utilityReadingsNavItem,
     invoicesNavItem,

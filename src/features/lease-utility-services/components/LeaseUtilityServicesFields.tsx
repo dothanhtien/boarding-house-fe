@@ -103,10 +103,10 @@ export const LeaseUtilityServicesFields: React.FC<
           This property has no active utility services. Set them up in the
           property&apos;s{" "}
           <Link
-            href={ROUTES.propertyUtilityServices(propertyId)}
+            href={ROUTES.propertyDetail(propertyId)}
             className="text-brand-500 hover:text-brand-600 hover:underline"
           >
-            Utility services tab
+            Utility services section
           </Link>
           .
         </p>
