@@ -24,7 +24,7 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
 }) => {
   const router = useRouter();
   const { page, search, setSearch, handlePageChange } = useListPageState();
-  const { data, isLoading, isFetching, error } = useRooms({
+  const { data, isLoading, isFetching, isPlaceholderData, error } = useRooms({
     propertyId,
     search: search || undefined,
     page,
@@ -98,9 +98,9 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
         <Pagination
           currentPage={data.page}
           totalPages={data.totalPages}
-          onPageChange={(nextPage) =>
-            handlePageChange(nextPage, data.totalPages)
-          }
+          onPageChange={(nextPage) => {
+            if (!isPlaceholderData) handlePageChange(nextPage, data.totalPages);
+          }}
         />
       )}
     </div>

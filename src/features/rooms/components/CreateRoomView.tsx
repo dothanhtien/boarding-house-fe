@@ -55,6 +55,8 @@ export function CreateRoomView({
   const {
     data: properties = [],
     isLoading: isLoadingProperties,
+    isSuccess: isPropertyLookupLoaded,
+    isFetching: isFetchingProperties,
     error: propertiesError,
   } = usePropertyLookup();
   const createRoomMutation = useCreateRoom();
@@ -66,7 +68,7 @@ export function CreateRoomView({
     mode: "all",
   });
 
-  const isPropertyListReady = !isLoadingProperties && !propertiesError;
+  const isPropertyListReady = isPropertyLookupLoaded && !isFetchingProperties;
   const isKnownProperty = (id: string) =>
     properties.some((property) => property.id === id);
   const isUnknownInitialProperty =
@@ -75,8 +77,13 @@ export function CreateRoomView({
     !isKnownProperty(initialPropertyId);
 
   useEffect(() => {
-    if (isUnknownInitialProperty) form.setValue("propertyId", "");
-  }, [isUnknownInitialProperty, form]);
+    if (
+      isUnknownInitialProperty &&
+      form.getValues("propertyId") === initialPropertyId
+    ) {
+      form.setValue("propertyId", "");
+    }
+  }, [isUnknownInitialProperty, initialPropertyId, form]);
 
   const backToProperty =
     origin === RoomOrigin.Property &&

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
@@ -57,7 +58,7 @@ export const RoomsView = () => {
   ) {
     setPropertyId("");
   }
-  const { data, isLoading, isFetching, error } = useRooms({
+  const { data, isLoading, isFetching, isPlaceholderData, error } = useRooms({
     page,
     pageSize: PAGE_SIZE,
     search: search || undefined,
@@ -100,6 +101,9 @@ export const RoomsView = () => {
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <Label htmlFor="propertyFilter" className="sr-only">
+                Property
+              </Label>
               <Select
                 id="propertyFilter"
                 className="sm:w-52"
@@ -114,6 +118,9 @@ export const RoomsView = () => {
                   resetPage();
                 }}
               />
+              <Label htmlFor="statusFilter" className="sr-only">
+                Status
+              </Label>
               <Select
                 id="statusFilter"
                 className="sm:w-40"
@@ -125,6 +132,9 @@ export const RoomsView = () => {
                   resetPage();
                 }}
               />
+              <Label htmlFor="categoryFilter" className="sr-only">
+                Category
+              </Label>
               <Select
                 id="categoryFilter"
                 className="sm:w-40"
@@ -156,9 +166,11 @@ export const RoomsView = () => {
             <Pagination
               currentPage={data.page}
               totalPages={data.totalPages}
-              onPageChange={(nextPage) =>
-                handlePageChange(nextPage, data.totalPages)
-              }
+              onPageChange={(nextPage) => {
+                if (!isPlaceholderData) {
+                  handlePageChange(nextPage, data.totalPages);
+                }
+              }}
             />
           )}
         </div>
