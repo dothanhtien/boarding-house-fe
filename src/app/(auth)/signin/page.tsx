@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Metadata } from "next";
 import SignInForm from "@/features/auth/components/SignInForm";
 
@@ -9,9 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function SignIn() {
-  return (
-    <Suspense>
-      <SignInForm />
-    </Suspense>
-  );
+  return <SignInForm />;
 }
