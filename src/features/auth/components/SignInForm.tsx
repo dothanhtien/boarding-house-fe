@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
@@ -20,8 +19,6 @@ export default function SignInForm() {
   const [loginData, setLoginData] = useState({ identifier: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const loginMutation = useLogin();
   const queryClient = useQueryClient();
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -62,13 +59,13 @@ export default function SignInForm() {
       {
         onSuccess: async (user) => {
           setLoginData({ identifier: "", password: "" });
-          const redirect = searchParams.get("redirect");
-          if (redirect) {
-            router.replace(getSafeRedirect(redirect));
-            return;
-          }
           setIsRedirecting(true);
-          router.replace(await resolveHomePath(user));
+          const redirect = new URLSearchParams(window.location.search).get(
+            "redirect",
+          );
+          window.location.replace(
+            redirect ? getSafeRedirect(redirect) : await resolveHomePath(user),
+          );
         },
         onError: (error: ApiError) => {
           setError(error.message ?? "An error occurred when signing in");
