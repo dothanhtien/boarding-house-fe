@@ -166,69 +166,67 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
     <div>
       <PageBreadcrumb pageTitle="Meter readings" />
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
-            <div>
-              <Label htmlFor="readingProperty">Property</Label>
-              <Select
-                id="readingProperty"
-                options={properties.map((property) => ({
-                  value: property.id,
-                  label: property.name,
-                }))}
-                placeholder="Select property"
-                value={propertyId}
-                onChange={(value) => {
-                  setSelectedPropertyId(value);
-                  resetPage();
-                }}
-              />
-            </div>
-            <div>
-              <Label htmlFor="readingMonth">Billing month</Label>
-              <ReadingMonthSelect
-                id="readingMonth"
-                value={month}
-                onChange={(value) => {
-                  setMonth(value);
-                  setReadOn("");
-                  resetPage();
-                }}
-              />
-            </div>
-          </div>
-
-          {propertyId && (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-              <SearchInput
-                placeholder="Search by room number"
-                onSearchChange={setSearch}
-              />
-              <Checkbox
-                id="onlyNotDone"
-                label="Only rooms not done yet"
-                checked={onlyNotDone}
-                onChange={(checked) => {
-                  setOnlyNotDone(checked);
-                  resetPage();
-                }}
-              />
-            </div>
-          )}
-
-          {renderContent()}
-
-          {data && data.totalPages > 1 && (
-            <Pagination
-              currentPage={data.page}
-              totalPages={data.totalPages}
-              onPageChange={(nextPage) =>
-                handlePageChange(nextPage, data.totalPages)
-              }
+      <div className="space-y-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
+          <div>
+            <Label htmlFor="readingProperty">Property</Label>
+            <Select
+              id="readingProperty"
+              options={properties.map((property) => ({
+                value: property.id,
+                label: property.name,
+              }))}
+              placeholder="Select property"
+              value={propertyId}
+              onChange={(value) => {
+                setSelectedPropertyId(value);
+                resetPage();
+              }}
             />
-          )}
+          </div>
+          <div>
+            <Label htmlFor="readingMonth">Billing month</Label>
+            <ReadingMonthSelect
+              id="readingMonth"
+              value={month}
+              onChange={(value) => {
+                setMonth(value);
+                setReadOn("");
+                resetPage();
+              }}
+            />
+          </div>
         </div>
+
+        {propertyId && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <SearchInput
+              placeholder="Search by room number"
+              onSearchChange={setSearch}
+            />
+            <Checkbox
+              id="onlyNotDone"
+              label="Only rooms not done yet"
+              checked={onlyNotDone}
+              onChange={(checked) => {
+                setOnlyNotDone(checked);
+                resetPage();
+              }}
+            />
+          </div>
+        )}
+
+        {renderContent()}
+
+        {data && data.totalPages > 1 && (
+          <Pagination
+            currentPage={data.page}
+            totalPages={data.totalPages}
+            onPageChange={(nextPage) =>
+              handlePageChange(nextPage, data.totalPages)
+            }
+          />
+        )}
       </div>
 
       {openRoomId && (

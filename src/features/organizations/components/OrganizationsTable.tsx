@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { SquarePen, Trash2 } from "lucide-react";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -7,7 +8,6 @@ import {
 import Badge from "@/components/ui/badge/Badge";
 import type { Organization } from "@/features/organizations/types";
 import { formatDate } from "@/utils/date";
-import { PencilIcon, TrashBinIcon } from "@/icons";
 
 interface OrganizationsTableProps {
   organizations: Organization[];
@@ -73,17 +73,17 @@ export function OrganizationsTable({
           <Link
             href={`/organizations/${org.id}`}
             aria-label="Edit organization"
-            className="hover:text-brand-500 dark:hover:text-brand-500 cursor-pointer text-gray-700 dark:text-gray-400"
+            className="text-brand-500 hover:text-brand-600 cursor-pointer"
           >
-            <PencilIcon className="h-5 w-5" />
+            <SquarePen className="h-5 w-5" aria-hidden />
           </Link>
           <button
             type="button"
             aria-label="Delete organization"
             onClick={() => onDelete(org)}
-            className="hover:text-error-500 dark:hover:text-error-500 cursor-pointer text-gray-700 dark:text-gray-400"
+            className="text-error-500 hover:text-error-600 cursor-pointer"
           >
-            <TrashBinIcon className="h-5 w-5" />
+            <Trash2 className="h-5 w-5" aria-hidden />
           </button>
         </div>
       ),

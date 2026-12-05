@@ -37,7 +37,7 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
   const leases = data?.items ?? [];
 
   return (
-    <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
       <div className="mb-5 flex items-center justify-between gap-3 lg:mb-6">
         <div className="flex items-center gap-3">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">

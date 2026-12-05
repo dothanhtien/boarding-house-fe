@@ -1,4 +1,5 @@
 import React from "react";
+import { SquarePen, Trash2 } from "lucide-react";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -6,7 +7,6 @@ import {
 import Badge from "@/components/ui/badge/Badge";
 import type { User } from "@/features/users/types";
 import { formatDate } from "@/utils/date";
-import { PencilIcon, TrashBinIcon } from "@/icons";
 
 interface UsersTableProps {
   users: User[];
@@ -134,7 +134,7 @@ export function UsersTable({
               onClick={() => onEdit(user)}
               className="text-brand-500 hover:text-brand-600 disabled:hover:text-brand-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <PencilIcon className="h-5 w-5" />
+              <SquarePen className="h-5 w-5" aria-hidden />
             </button>
             <button
               type="button"
@@ -150,7 +150,7 @@ export function UsersTable({
               onClick={() => onDelete(user)}
               className="text-error-500 hover:text-error-600 disabled:hover:text-error-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <TrashBinIcon className="h-5 w-5" />
+              <Trash2 className="h-5 w-5" aria-hidden />
             </button>
           </div>
         );

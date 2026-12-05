@@ -21,8 +21,7 @@ interface UtilityServicesTableProps {
   onDelete: (service: UtilityService) => void;
 }
 
-const actionClassName =
-  "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-700 transition dark:text-gray-400";
+const actionClassName = "cursor-pointer";
 
 const ActiveSwitch: React.FC<{ service: UtilityService }> = ({ service }) => {
   const updateMutation = useUpdateUtilityService();
@@ -90,22 +89,22 @@ export const UtilityServicesTable: React.FC<UtilityServicesTableProps> = ({
     {
       label: "Actions",
       render: (service) => (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             aria-label={`Edit ${service.name}`}
             onClick={() => onEdit(service)}
-            className={`${actionClassName} hover:text-brand-500 dark:hover:text-brand-500`}
+            className={`${actionClassName} text-brand-500 hover:text-brand-600`}
           >
-            <SquarePen className="h-4 w-4" aria-hidden />
+            <SquarePen className="h-5 w-5" aria-hidden />
           </button>
           <button
             type="button"
             aria-label={`Delete ${service.name}`}
             onClick={() => onDelete(service)}
-            className={`${actionClassName} hover:text-error-500 dark:hover:text-error-500`}
+            className={`${actionClassName} text-error-500 hover:text-error-600`}
           >
-            <Trash2 className="h-4 w-4" aria-hidden />
+            <Trash2 className="h-5 w-5" aria-hidden />
           </button>
         </div>
       ),

@@ -59,122 +59,120 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
         Back to invoices
       </Link>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        {isLoading && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-        )}
+      {isLoading && (
+        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+      )}
 
-        {error && !isLoading && (
-          <p className="text-error-500 text-sm">{error.message}</p>
-        )}
+      {error && !isLoading && (
+        <p className="text-error-500 text-sm">{error.message}</p>
+      )}
 
-        {invoice && (
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                      {invoice.invoiceNumber}
-                    </h4>
-                    <InvoiceStatusBadge status={invoice.status} />
-                  </div>
-                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                    {formatBillingMonth(invoice.billingMonth)} ·{" "}
-                    <Link
-                      href={ROUTES.roomDetail(invoice.roomId)}
-                      className="text-brand-500 hover:text-brand-600 hover:underline"
-                    >
-                      Room {invoice.roomNumber}
-                    </Link>{" "}
-                    · {invoice.propertyName} · Lease{" "}
-                    <Link
-                      href={ROUTES.leaseDetail(invoice.leaseId)}
-                      className="text-brand-500 hover:text-brand-600 hover:underline"
-                    >
-                      {invoice.leaseCode}
-                    </Link>
-                  </p>
-                  <p className="mt-1 text-xs text-gray-400">
-                    Created {formatDate(invoice.createdAt, DateFormat.DateTime)}
-                    {invoice.updatedAt &&
-                      ` · updated ${formatDate(invoice.updatedAt, DateFormat.DateTime)}`}
-                  </p>
+      {invoice && (
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+                    {invoice.invoiceNumber}
+                  </h4>
+                  <InvoiceStatusBadge status={invoice.status} />
                 </div>
-
-                {(canEdit || canCancel) && (
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    {canEdit && (
-                      <button
-                        type="button"
-                        onClick={() => setIsEditing(true)}
-                        className="shadow-theme-xs inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
-                      >
-                        <SquarePen className="h-4 w-4" aria-hidden />
-                        Edit
-                      </button>
-                    )}
-                    {canCancel && (
-                      <button
-                        type="button"
-                        onClick={() => setIsCancelling(true)}
-                        className="shadow-theme-xs bg-error-500 hover:bg-error-600 focus-visible:ring-error-500/20 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden sm:w-auto"
-                      >
-                        <CircleX className="h-4 w-4" aria-hidden />
-                        Cancel invoice
-                      </button>
-                    )}
-                  </div>
-                )}
+                <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                  {formatBillingMonth(invoice.billingMonth)} ·{" "}
+                  <Link
+                    href={ROUTES.roomDetail(invoice.roomId)}
+                    className="text-brand-500 hover:text-brand-600 hover:underline"
+                  >
+                    Room {invoice.roomNumber}
+                  </Link>{" "}
+                  · {invoice.propertyName} · Lease{" "}
+                  <Link
+                    href={ROUTES.leaseDetail(invoice.leaseId)}
+                    className="text-brand-500 hover:text-brand-600 hover:underline"
+                  >
+                    {invoice.leaseCode}
+                  </Link>
+                </p>
+                <p className="mt-1 text-xs text-gray-400">
+                  Created {formatDate(invoice.createdAt, DateFormat.DateTime)}
+                  {invoice.updatedAt &&
+                    ` · updated ${formatDate(invoice.updatedAt, DateFormat.DateTime)}`}
+                </p>
               </div>
 
-              <div className="mt-6 border-t border-gray-100 pt-5 dark:border-white/5">
-                <InvoiceAmountSummary invoice={invoice} />
-              </div>
+              {(canEdit || canCancel) && (
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditing(true)}
+                      className="shadow-theme-xs inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
+                    >
+                      <SquarePen className="h-4 w-4" aria-hidden />
+                      Edit
+                    </button>
+                  )}
+                  {canCancel && (
+                    <button
+                      type="button"
+                      onClick={() => setIsCancelling(true)}
+                      className="shadow-theme-xs bg-error-500 hover:bg-error-600 focus-visible:ring-error-500/20 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden sm:w-auto"
+                    >
+                      <CircleX className="h-4 w-4" aria-hidden />
+                      Cancel invoice
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
-            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
-              <div className="flex flex-col gap-6 xl:col-start-2 xl:row-start-1">
-                <InvoicePaymentQrCard invoice={invoice} />
+            <div className="mt-6 border-t border-gray-100 pt-5 dark:border-white/5">
+              <InvoiceAmountSummary invoice={invoice} />
+            </div>
+          </div>
 
-                <InvoicePaymentsCard invoice={invoice} />
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+            <div className="flex flex-col gap-6 xl:col-start-2 xl:row-start-1">
+              <InvoicePaymentQrCard invoice={invoice} />
+
+              <InvoicePaymentsCard invoice={invoice} />
+            </div>
+
+            <div className="flex flex-col gap-6 xl:col-start-1 xl:row-start-1">
+              <div
+                className={`rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3 ${isCancelled ? "opacity-70" : ""}`}
+              >
+                <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+                  Charges
+                </h4>
+                <InvoiceLinesTable lines={invoice.items} />
+                <div className="mt-5 border-t border-gray-100 pt-5 sm:ml-auto sm:max-w-sm dark:border-white/5">
+                  <InvoiceTotals {...invoice} />
+                </div>
               </div>
 
-              <div className="flex flex-col gap-6 xl:col-start-1 xl:row-start-1">
-                <div
-                  className={`rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800 ${isCancelled ? "opacity-70" : ""}`}
-                >
-                  <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
-                    Charges
+              {invoice.notes && (
+                <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+                  <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
+                    Notes
                   </h4>
-                  <InvoiceLinesTable lines={invoice.items} />
-                  <div className="mt-5 border-t border-gray-100 pt-5 sm:ml-auto sm:max-w-sm dark:border-white/5">
-                    <InvoiceTotals {...invoice} />
-                  </div>
+                  <p className="text-sm whitespace-pre-line text-gray-700 dark:text-gray-300">
+                    {invoice.notes}
+                  </p>
                 </div>
+              )}
 
-                {invoice.notes && (
-                  <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
-                    <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
-                      Notes
-                    </h4>
-                    <p className="text-sm whitespace-pre-line text-gray-700 dark:text-gray-300">
-                      {invoice.notes}
-                    </p>
-                  </div>
-                )}
-
-                <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
-                  <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
-                    Status history
-                  </h4>
-                  <InvoiceStatusTimeline invoiceId={invoice.id} />
-                </div>
+              <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+                <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+                  Status history
+                </h4>
+                <InvoiceStatusTimeline invoiceId={invoice.id} />
               </div>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {invoice && isEditing && (
         <EditInvoiceModal

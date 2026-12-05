@@ -26,8 +26,9 @@ interface LeasesTableProps {
   onDelete: (lease: Lease) => void;
 }
 
-const actionClassName =
-  "flex h-8 w-8 items-center justify-center rounded-lg text-gray-700 transition disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-400";
+const actionClassName = "disabled:cursor-not-allowed disabled:opacity-40";
+const editActionClassName = `${actionClassName} text-brand-500 hover:text-brand-600 disabled:hover:text-brand-500`;
+const deleteActionClassName = `${actionClassName} text-error-500 hover:text-error-600 disabled:hover:text-error-500`;
 
 export function LeasesTable({
   leases,
@@ -101,14 +102,14 @@ export function LeasesTable({
         const disabledTitle = "Only draft leases can be changed";
 
         return (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-3">
             {editable ? (
               <Link
                 href={ROUTES.editLease(lease.id)}
                 aria-label={`Edit lease ${lease.leaseCode}`}
-                className={`${actionClassName} hover:text-brand-500 dark:hover:text-brand-500`}
+                className={editActionClassName}
               >
-                <SquarePen className="h-4 w-4" aria-hidden />
+                <SquarePen className="h-5 w-5" aria-hidden />
               </Link>
             ) : (
               <button
@@ -116,9 +117,9 @@ export function LeasesTable({
                 disabled
                 aria-label={`Edit lease ${lease.leaseCode}`}
                 title={disabledTitle}
-                className={actionClassName}
+                className={editActionClassName}
               >
-                <SquarePen className="h-4 w-4" aria-hidden />
+                <SquarePen className="h-5 w-5" aria-hidden />
               </button>
             )}
             <button
@@ -127,9 +128,9 @@ export function LeasesTable({
               aria-label={`Delete lease ${lease.leaseCode}`}
               title={editable ? undefined : disabledTitle}
               onClick={() => onDelete(lease)}
-              className={`${actionClassName} hover:text-error-500 dark:hover:text-error-500 cursor-pointer disabled:hover:text-gray-700 dark:disabled:hover:text-gray-400`}
+              className={`${deleteActionClassName} cursor-pointer`}
             >
-              <Trash2 className="h-4 w-4" aria-hidden />
+              <Trash2 className="h-5 w-5" aria-hidden />
             </button>
           </div>
         );

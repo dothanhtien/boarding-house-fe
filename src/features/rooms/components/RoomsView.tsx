@@ -77,103 +77,101 @@ export const RoomsView = () => {
     <div>
       <PageBreadcrumb pageTitle="Rooms" />
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div className="space-y-5">
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <SearchInput
-                key={searchResetKey}
-                placeholder="Search by room number"
-                onSearchChange={setSearch}
-              />
+      <div className="space-y-5">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <SearchInput
+              key={searchResetKey}
+              placeholder="Search by room number"
+              onSearchChange={setSearch}
+            />
 
-              <Button
-                size="sm"
-                startIcon={<PlusIcon />}
-                onClick={() =>
-                  router.push(
-                    ROUTES.createRoom({ propertyId: propertyId || undefined }),
-                  )
-                }
-              >
-                Add room
-              </Button>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <Label htmlFor="propertyFilter" className="sr-only">
-                Property
-              </Label>
-              <Select
-                id="propertyFilter"
-                className="sm:w-52"
-                options={properties.map((property) => ({
-                  value: property.id,
-                  label: property.name,
-                }))}
-                placeholder="All properties"
-                value={propertyId}
-                onChange={(value) => {
-                  setPropertyId(value);
-                  resetPage();
-                }}
-              />
-              <Label htmlFor="statusFilter" className="sr-only">
-                Status
-              </Label>
-              <Select
-                id="statusFilter"
-                className="sm:w-40"
-                options={ROOM_STATUS_OPTIONS}
-                placeholder="All statuses"
-                value={status}
-                onChange={(value) => {
-                  setStatus(value as RoomStatus | "");
-                  resetPage();
-                }}
-              />
-              <Label htmlFor="categoryFilter" className="sr-only">
-                Category
-              </Label>
-              <Select
-                id="categoryFilter"
-                className="sm:w-40"
-                options={ROOM_CATEGORY_OPTIONS}
-                placeholder="All categories"
-                value={category}
-                onChange={(value) => {
-                  setCategory(value as RoomCategory | "");
-                  resetPage();
-                }}
-              />
-            </div>
+            <Button
+              size="sm"
+              startIcon={<PlusIcon />}
+              onClick={() =>
+                router.push(
+                  ROUTES.createRoom({ propertyId: propertyId || undefined }),
+                )
+              }
+            >
+              Add room
+            </Button>
           </div>
 
-          {error && <p className="text-error-500 text-sm">{error.message}</p>}
-
-          <RoomsGrid
-            rooms={data?.items ?? []}
-            propertyNames={propertyId ? undefined : propertyNames}
-            getRoomHref={(room) =>
-              ROUTES.roomDetail(room.id, { propertyId, status, category })
-            }
-            isLoading={isLoading}
-            isFetching={isFetching}
-            hasError={!!error}
-          />
-
-          {data && data.totalPages > 1 && (
-            <Pagination
-              currentPage={data.page}
-              totalPages={data.totalPages}
-              onPageChange={(nextPage) => {
-                if (!isPlaceholderData) {
-                  handlePageChange(nextPage, data.totalPages);
-                }
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <Label htmlFor="propertyFilter" className="sr-only">
+              Property
+            </Label>
+            <Select
+              id="propertyFilter"
+              className="sm:w-52"
+              options={properties.map((property) => ({
+                value: property.id,
+                label: property.name,
+              }))}
+              placeholder="All properties"
+              value={propertyId}
+              onChange={(value) => {
+                setPropertyId(value);
+                resetPage();
               }}
             />
-          )}
+            <Label htmlFor="statusFilter" className="sr-only">
+              Status
+            </Label>
+            <Select
+              id="statusFilter"
+              className="sm:w-40"
+              options={ROOM_STATUS_OPTIONS}
+              placeholder="All statuses"
+              value={status}
+              onChange={(value) => {
+                setStatus(value as RoomStatus | "");
+                resetPage();
+              }}
+            />
+            <Label htmlFor="categoryFilter" className="sr-only">
+              Category
+            </Label>
+            <Select
+              id="categoryFilter"
+              className="sm:w-40"
+              options={ROOM_CATEGORY_OPTIONS}
+              placeholder="All categories"
+              value={category}
+              onChange={(value) => {
+                setCategory(value as RoomCategory | "");
+                resetPage();
+              }}
+            />
+          </div>
         </div>
+
+        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+
+        <RoomsGrid
+          rooms={data?.items ?? []}
+          propertyNames={propertyId ? undefined : propertyNames}
+          getRoomHref={(room) =>
+            ROUTES.roomDetail(room.id, { propertyId, status, category })
+          }
+          isLoading={isLoading}
+          isFetching={isFetching}
+          hasError={!!error}
+        />
+
+        {data && data.totalPages > 1 && (
+          <Pagination
+            currentPage={data.page}
+            totalPages={data.totalPages}
+            onPageChange={(nextPage) => {
+              if (!isPlaceholderData) {
+                handlePageChange(nextPage, data.totalPages);
+              }
+            }}
+          />
+        )}
       </div>
     </div>
   );
