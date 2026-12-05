@@ -144,6 +144,9 @@ export const RoomsView = () => {
           <RoomsGrid
             rooms={data?.items ?? []}
             propertyNames={propertyId ? undefined : propertyNames}
+            getRoomHref={(room) =>
+              ROUTES.roomDetail(room.id, { propertyId, status, category })
+            }
             isLoading={isLoading}
             isFetching={isFetching}
             hasError={!!error}

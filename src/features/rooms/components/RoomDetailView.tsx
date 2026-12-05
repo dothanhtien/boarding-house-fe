@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { ROUTES } from "@/config/routeDefinition";
@@ -15,6 +15,7 @@ import {
   ROOM_CATEGORY_LABELS,
 } from "@/features/rooms/constants";
 import { useRoom } from "@/features/rooms/queries";
+import { parseRoomListQuery } from "@/features/rooms/utils";
 import { SquarePen, Trash2 } from "lucide-react";
 import { ChevronLeftIcon } from "@/icons";
 import { formatCurrency } from "@/utils/currency";
@@ -25,18 +26,34 @@ import { RoomStatusIndicator } from "./RoomStatusIndicator";
 import { RoomCategoryBadge } from "./RoomCategoryBadge";
 
 interface RoomDetailViewProps {
-  propertyId: string;
+  propertyId?: string;
   roomId: string;
 }
 
 export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
   const router = useRouter();
+  const listParams = parseRoomListQuery(useSearchParams());
   const [isDeleting, setIsDeleting] = useState(false);
-  const { data: property } = useProperty(propertyId);
   const { data: room, isLoading, error } = useRoom(roomId);
+  const roomPropertyId = propertyId ?? room?.propertyId ?? "";
+  const {
+    data: property,
+    isLoading: isPropertyLoading,
+    error: propertyError,
+  } = useProperty(roomPropertyId, {
+    enabled: !!roomPropertyId,
+  });
 
-  const backPath = ROUTES.propertyDetail(propertyId);
-  const isRoomInProperty = room?.propertyId === propertyId;
+  const backPath = propertyId
+    ? ROUTES.propertyDetail(propertyId)
+    : ROUTES.rooms(listParams);
+  const backLabel = propertyId
+    ? `Back to ${property ? property.name : "property"}`
+    : "Back to rooms";
+  const editPath = propertyId
+    ? ROUTES.editPropertyRoom(propertyId, roomId)
+    : ROUTES.editRoom(roomId, listParams);
+  const isRoomInProperty = !propertyId || room?.propertyId === propertyId;
 
   return (
     <div>
@@ -51,7 +68,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back to {property ? property.name : "property"}
+        {backLabel}
       </Link>
 
       <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
@@ -101,7 +118,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
 
                 <div className="relative z-10 flex flex-col gap-3 sm:flex-row">
                   <Link
-                    href={ROUTES.editRoom(propertyId, room.id)}
+                    href={editPath}
                     className="shadow-theme-xs inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
                   >
                     <SquarePen className="h-4 w-4" aria-hidden />
@@ -137,6 +154,27 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
                   </h4>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-3">
+                    <InfoItem
+                      label="Property"
+                      value={
+                        property ? (
+                          <Link
+                            href={ROUTES.propertyDetail(property.id)}
+                            className="text-brand-500 hover:text-brand-600 hover:underline"
+                          >
+                            {property.name}
+                          </Link>
+                        ) : isPropertyLoading ? (
+                          <span className="text-gray-400 dark:text-gray-500">
+                            Loading...
+                          </span>
+                        ) : propertyError ? (
+                          <span className="text-error-500">
+                            Couldn&apos;t load property
+                          </span>
+                        ) : null
+                      }
+                    />
                     <InfoItem label="Room number" value={room.roomNumber} />
                     <InfoItem
                       label="Category"

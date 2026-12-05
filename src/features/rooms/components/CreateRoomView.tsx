@@ -123,7 +123,11 @@ export function CreateRoomView({
       {
         onSuccess: (room) => {
           toast.success("Room created successfully");
-          router.push(ROUTES.roomDetail(values.propertyId, room.id));
+          router.push(
+            origin === RoomOrigin.Property
+              ? ROUTES.propertyRoomDetail(values.propertyId, room.id)
+              : ROUTES.roomDetail(room.id),
+          );
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(

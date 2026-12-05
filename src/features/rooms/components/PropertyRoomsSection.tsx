@@ -86,6 +86,7 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
         isLoading={isLoading}
         isFetching={isFetching}
         hasError={!!error}
+        getRoomHref={(room) => ROUTES.propertyRoomDetail(propertyId, room.id)}
         emptyMessage={
           search
             ? "No rooms match your search."

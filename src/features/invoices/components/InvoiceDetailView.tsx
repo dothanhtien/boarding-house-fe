@@ -82,10 +82,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
                   <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
                     {formatBillingMonth(invoice.billingMonth)} ·{" "}
                     <Link
-                      href={ROUTES.roomDetail(
-                        invoice.propertyId,
-                        invoice.roomId,
-                      )}
+                      href={ROUTES.roomDetail(invoice.roomId)}
                       className="text-brand-500 hover:text-brand-600 hover:underline"
                     >
                       Room {invoice.roomNumber}
