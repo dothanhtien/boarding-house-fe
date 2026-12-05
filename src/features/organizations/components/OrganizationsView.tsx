@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Pagination from "@/components/tables/Pagination";
 import { useOrganizations } from "@/features/organizations/queries";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
@@ -44,7 +44,7 @@ export function OrganizationsView() {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Organizations" />
+      <PageTitle title="Organizations" />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

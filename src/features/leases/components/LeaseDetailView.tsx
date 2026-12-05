@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, CircleX, SquarePen, Trash2 } from "lucide-react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Badge from "@/components/ui/badge/Badge";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { ROUTES } from "@/config/routeDefinition";
@@ -131,9 +131,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
 
   return (
     <div>
-      <PageBreadcrumb
-        pageTitle={lease ? `Lease ${lease.leaseCode}` : "Lease"}
-      />
+      <PageTitle title={lease ? `Lease ${lease.leaseCode}` : "Lease"} />
 
       <Link
         href={backPath}

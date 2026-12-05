@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { ROUTES } from "@/config/routeDefinition";
 import { useProperty } from "@/features/properties/queries";
@@ -57,10 +57,8 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
 
   return (
     <div>
-      <PageBreadcrumb
-        pageTitle={
-          room && isRoomInProperty ? `Room ${room.roomNumber}` : "Room"
-        }
+      <PageTitle
+        title={room && isRoomInProperty ? `Room ${room.roomNumber}` : "Room"}
       />
 
       <Link

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
@@ -228,7 +228,7 @@ export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Edit room" />
+      <PageTitle title="Edit room" />
 
       <Link
         href={roomPath}

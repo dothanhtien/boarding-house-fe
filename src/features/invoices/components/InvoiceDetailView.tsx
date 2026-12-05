@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { CircleX, SquarePen } from "lucide-react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatus } from "@/features/invoices/constants";
 import { useInvoice } from "@/features/invoices/queries";
@@ -47,8 +47,8 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
 
   return (
     <div>
-      <PageBreadcrumb
-        pageTitle={invoice ? `Invoice ${invoice.invoiceNumber}` : "Invoice"}
+      <PageTitle
+        title={invoice ? `Invoice ${invoice.invoiceNumber}` : "Invoice"}
       />
 
       <Link

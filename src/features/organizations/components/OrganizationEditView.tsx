@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import { ROUTES } from "@/config/routeDefinition";
 import { useOrganization } from "@/features/organizations/queries";
 import { OrganizationInfoCard } from "@/features/organizations/components/OrganizationInfoCard";
@@ -36,7 +36,7 @@ export const OrganizationEditView: React.FC<OrganizationEditViewProps> = ({
 
   return (
     <div>
-      <PageBreadcrumb pageTitle={organization?.name ?? "Organization"} />
+      <PageTitle title={organization?.name ?? "Organization"} />
 
       {canViewOrganizationList && (
         <Link

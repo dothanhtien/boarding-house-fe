@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SquarePen, Trash2 } from "lucide-react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
@@ -35,7 +35,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
 
   return (
     <div>
-      <PageBreadcrumb pageTitle={property ? property.name : "Property"} />
+      <PageTitle title={property ? property.name : "Property"} />
 
       <Link
         href={ROUTES.properties}

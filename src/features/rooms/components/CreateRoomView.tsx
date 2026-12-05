@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -150,7 +150,7 @@ export function CreateRoomView({
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Add room" />
+      <PageTitle title="Add room" />
 
       <Link
         href={backPath}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Checkbox from "@/components/form/input/Checkbox";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -164,7 +164,7 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Meter readings" />
+      <PageTitle title="Meter readings" />
 
       <div className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">

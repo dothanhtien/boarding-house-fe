@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Pagination from "@/components/tables/Pagination";
 import { useProperties } from "@/features/properties/queries";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
@@ -38,7 +38,7 @@ export function PropertiesView() {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Properties" />
+      <PageTitle title="Properties" />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

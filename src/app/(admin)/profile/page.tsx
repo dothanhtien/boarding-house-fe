@@ -1,6 +1,6 @@
 import React from "react";
 import { Metadata } from "next";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import { UserAddressCard } from "@/components/user-profile/UserAddressCard";
 import { UserInfoCard } from "@/components/user-profile/UserInfoCard";
 import UserMetaCard from "@/components/user-profile/UserMetaCard";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function Profile() {
   return (
     <div>
-      <PageBreadcrumb pageTitle="Profile" />
+      <PageTitle title="Profile" />
 
       <div className="space-y-6">
         <UserMetaCard />

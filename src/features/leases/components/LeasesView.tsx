@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
@@ -63,7 +63,7 @@ export const LeasesView = () => {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Leases" />
+      <PageTitle title="Leases" />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

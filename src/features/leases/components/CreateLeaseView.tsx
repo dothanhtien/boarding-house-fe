@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import { ROUTES } from "@/config/routeDefinition";
 import { useRoom } from "@/features/rooms/queries";
 import { ChevronLeftIcon } from "@/icons";
@@ -30,7 +30,7 @@ export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="New lease" />
+      <PageTitle title="New lease" />
 
       <Link
         href={backPath}

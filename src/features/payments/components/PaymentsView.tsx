@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import DatePicker from "@/components/form/DatePicker";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -87,7 +87,7 @@ export const PaymentsView: React.FC = () => {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Payments" />
+      <PageTitle title="Payments" />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start">

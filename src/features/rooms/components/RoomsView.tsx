@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
@@ -75,7 +75,7 @@ export const RoomsView = () => {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Rooms" />
+      <PageTitle title="Rooms" />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-4">

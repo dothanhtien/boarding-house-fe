@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import { ROUTES } from "@/config/routeDefinition";
 import type { LeaseOrigin } from "@/features/leases/constants";
 import { useLease } from "@/features/leases/queries";
@@ -27,7 +27,7 @@ export function EditLeaseView({ leaseId, origin }: EditLeaseViewProps) {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Edit lease" />
+      <PageTitle title="Edit lease" />
 
       <Link
         href={leasePath}
