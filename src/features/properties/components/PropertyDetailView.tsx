@@ -1,36 +1,37 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { SquarePen, Trash2 } from "lucide-react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import { Tabs } from "@/components/ui/tabs/Tabs";
+import Badge from "@/components/ui/badge/Badge";
+import Button from "@/components/ui/button/Button";
+import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { ROUTES } from "@/config/routeDefinition";
-import { PROPERTY_TABS, PropertyTab } from "@/features/properties/constants";
 import { useProperty } from "@/features/properties/queries";
-import { parsePropertyTab } from "@/features/properties/utils";
-import { RoomsPanel } from "@/features/rooms/components/RoomsPanel";
+import {
+  formatPropertyAddress,
+  formatPropertyLateFee,
+} from "@/features/properties/utils";
+import { PropertyRoomsSection } from "@/features/rooms/components/PropertyRoomsSection";
 import { UtilityServicesPanel } from "@/features/utility-services/components/UtilityServicesPanel";
 import { ChevronLeftIcon } from "@/icons";
+import { formatDate } from "@/utils/date";
+import { DeletePropertyDialog } from "./DeletePropertyDialog";
+import { EditPropertyModal } from "./EditPropertyModal";
 
 interface PropertyDetailViewProps {
   propertyId: string;
 }
 
-const TAB_ROUTES: Record<PropertyTab, (id: string) => string> = {
-  [PropertyTab.Rooms]: ROUTES.propertyRooms,
-  [PropertyTab.UtilityServices]: ROUTES.propertyUtilityServices,
-};
-
 export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
   propertyId,
 }) => {
-  const tab = parsePropertyTab(useSearchParams().get("tab"));
-  const { data: property, error: propertyError } = useProperty(propertyId);
-
-  const handleTabChange = (nextTab: PropertyTab) => {
-    window.history.replaceState(null, "", TAB_ROUTES[nextTab](propertyId));
-  };
+  const router = useRouter();
+  const [isEditing, setIsEditing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const { data: property, isLoading, error } = useProperty(propertyId);
 
   return (
     <div>
@@ -44,28 +45,114 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
         Back to properties
       </Link>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div className="space-y-5">
-          {propertyError && (
-            <p className="text-error-500 text-sm">{propertyError.message}</p>
+      <div className="space-y-6">
+        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+          {isLoading && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Loading...
+            </p>
           )}
 
-          <Tabs
-            tabs={PROPERTY_TABS}
-            value={tab}
-            onChange={handleTabChange}
-            ariaLabel="Property sections"
-          />
+          {error && !isLoading && (
+            <p className="text-error-500 text-sm">{error.message}</p>
+          )}
 
-          <div role="tabpanel">
-            {tab === PropertyTab.Rooms ? (
-              <RoomsPanel propertyId={propertyId} canAddRoom={!!property} />
-            ) : (
-              <UtilityServicesPanel propertyId={propertyId} />
-            )}
-          </div>
-        </div>
+          {property && (
+            <div className="space-y-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+                      {property.name}
+                    </h4>
+                    <Badge
+                      size="sm"
+                      color={property.isActive ? "success" : "error"}
+                    >
+                      {property.isActive ? "Active" : "Inactive"}
+                    </Badge>
+                  </div>
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    {formatPropertyAddress(property)}
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="w-full sm:w-auto"
+                    startIcon={<SquarePen className="h-4 w-4" aria-hidden />}
+                    onClick={() => setIsEditing(true)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="danger"
+                    className="w-full sm:w-auto"
+                    startIcon={<Trash2 className="h-4 w-4" aria-hidden />}
+                    onClick={() => setIsDeleting(true)}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-3">
+                <InfoItem
+                  label="Default billing day"
+                  value={property.defaultBillingDay}
+                />
+                <InfoItem
+                  label="Late fee"
+                  value={formatPropertyLateFee(property)}
+                />
+                <InfoItem
+                  label="Created"
+                  value={formatDate(property.createdAt)}
+                />
+              </div>
+
+              {property.description && (
+                <InfoItem label="Description" value={property.description} />
+              )}
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+          <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
+            Utility services
+          </h4>
+          <UtilityServicesPanel propertyId={propertyId} />
+        </section>
+
+        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+          <PropertyRoomsSection
+            propertyId={propertyId}
+            canAddRoom={!!property}
+          />
+        </section>
       </div>
+
+      {property && isEditing && (
+        <EditPropertyModal
+          property={property}
+          isOpen
+          onClose={() => setIsEditing(false)}
+        />
+      )}
+
+      {property && isDeleting && (
+        <DeletePropertyDialog
+          property={property}
+          onClose={() => setIsDeleting(false)}
+          onDeleted={() => router.push(ROUTES.properties)}
+        />
+      )}
     </div>
   );
 };

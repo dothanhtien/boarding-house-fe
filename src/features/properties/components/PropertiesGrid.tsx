@@ -4,6 +4,10 @@ import Link from "next/link";
 import Badge from "@/components/ui/badge/Badge";
 import { ROUTES } from "@/config/routeDefinition";
 import type { Property } from "@/features/properties/types";
+import {
+  formatPropertyAddress,
+  formatPropertyLateFee,
+} from "@/features/properties/utils";
 import { formatDate } from "@/utils/date";
 import { PencilIcon, TrashBinIcon } from "@/icons";
 
@@ -32,25 +36,6 @@ interface PropertiesGridProps {
   emptyMessage?: string;
   onEdit: (property: Property) => void;
   onDelete: (property: Property) => void;
-}
-
-function formatAddress(property: Property) {
-  return (
-    [property.address, property.ward, property.district, property.province]
-      .filter(Boolean)
-      .join(", ") || "—"
-  );
-}
-
-function formatLateFee(property: Property) {
-  if (!property.lateFeeType || property.lateFeeValue == null) return "—";
-  const value =
-    property.lateFeeType === "percent"
-      ? `${property.lateFeeValue}%`
-      : property.lateFeeValue.toLocaleString();
-  return property.lateFeeGraceDays != null
-    ? `${value} (${property.lateFeeGraceDays} grace days)`
-    : value;
 }
 
 function PropertyCardSkeleton() {
@@ -110,8 +95,8 @@ export function PropertiesGrid({
           >
             <div className="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-gray-800">
               <Link
-                href={ROUTES.propertyRooms(property.id)}
-                aria-label={`Manage rooms of ${property.name}`}
+                href={ROUTES.propertyDetail(property.id)}
+                aria-label={`View details of ${property.name}`}
                 className="absolute inset-0"
               >
                 <Image
@@ -147,7 +132,7 @@ export function PropertiesGrid({
               <div className="flex items-start justify-between gap-3">
                 <h3 className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
                   <Link
-                    href={ROUTES.propertyRooms(property.id)}
+                    href={ROUTES.propertyDetail(property.id)}
                     className="text-brand-500 hover:text-brand-600"
                   >
                     {property.name}
@@ -162,7 +147,7 @@ export function PropertiesGrid({
               </div>
 
               <p className="text-theme-xs mt-2 text-gray-500 dark:text-gray-400">
-                {formatAddress(property)}
+                {formatPropertyAddress(property)}
               </p>
 
               <div className="text-theme-xs mt-4 grid grid-cols-2 gap-3">
@@ -177,7 +162,7 @@ export function PropertiesGrid({
                 <div>
                   <p className="text-gray-400 dark:text-gray-500">Late fee</p>
                   <p className="text-gray-700 dark:text-gray-300">
-                    {formatLateFee(property)}
+                    {formatPropertyLateFee(property)}
                   </p>
                 </div>
               </div>

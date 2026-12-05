@@ -18,10 +18,14 @@ export const ROUTES = {
   organizations: "/organizations",
   organizationDetail: (id: string) => `/organizations/${id}`,
   properties: "/properties",
-  propertyRooms: (id: string) => `/properties/${id}`,
-  propertyUtilityServices: (id: string) =>
-    `/properties/${id}?tab=utility-services`,
-  createRoom: (propertyId: string) => `/properties/${propertyId}/rooms/new`,
+  propertyDetail: (id: string) => `/properties/${id}`,
+  rooms: (
+    params: { propertyId?: string; status?: string; category?: string } = {},
+  ) => `/rooms${toQueryString(params)}`,
+  createRoom: (params: { propertyId?: string } = {}) =>
+    `/rooms/new${toQueryString(params)}`,
+  createPropertyRoom: (propertyId: string) =>
+    `/properties/${propertyId}/rooms/new`,
   roomDetail: (propertyId: string, roomId: string) =>
     `/properties/${propertyId}/rooms/${roomId}`,
   editRoom: (propertyId: string, roomId: string) =>

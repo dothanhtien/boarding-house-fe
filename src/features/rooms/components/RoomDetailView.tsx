@@ -35,7 +35,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
   const { data: property } = useProperty(propertyId);
   const { data: room, isLoading, error } = useRoom(roomId);
 
-  const roomsPath = ROUTES.propertyRooms(propertyId);
+  const backPath = ROUTES.propertyDetail(propertyId);
   const isRoomInProperty = room?.propertyId === propertyId;
 
   return (
@@ -47,11 +47,11 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
       />
 
       <Link
-        href={roomsPath}
+        href={backPath}
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back to {property ? property.name : "rooms"}
+        Back to {property ? property.name : "property"}
       </Link>
 
       <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
@@ -234,7 +234,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
         <DeleteRoomDialog
           room={room}
           onClose={() => setIsDeleting(false)}
-          onDeleted={() => router.push(roomsPath)}
+          onDeleted={() => router.push(backPath)}
         />
       )}
     </div>

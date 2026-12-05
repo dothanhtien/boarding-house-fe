@@ -23,11 +23,7 @@ export const RoomsCard: React.FC<RoomsCardProps> = ({
   <DashboardCard
     title="Rooms & leases"
     subtitle={`${rooms.total} room${rooms.total === 1 ? "" : "s"}`}
-    action={
-      propertyId
-        ? { label: "View rooms", href: ROUTES.propertyRooms(propertyId) }
-        : undefined
-    }
+    action={{ label: "View rooms", href: ROUTES.rooms({ propertyId }) }}
   >
     {rooms.total === 0 ? (
       <p className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">

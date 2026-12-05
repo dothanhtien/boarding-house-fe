@@ -16,6 +16,7 @@ interface RoomsGridProps {
   isFetching?: boolean;
   hasError?: boolean;
   emptyMessage?: string;
+  propertyNames?: Record<string, string>;
 }
 
 function SkeletonStat({ className = "" }: { className?: string }) {
@@ -139,6 +140,7 @@ export function RoomsGrid({
   isFetching = false,
   hasError = false,
   emptyMessage = "No rooms found.",
+  propertyNames,
 }: RoomsGridProps) {
   if (isLoading && rooms.length === 0) {
     return (
@@ -175,6 +177,11 @@ export function RoomsGrid({
               <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
                 {room.roomNumber}
               </h3>
+              {propertyNames?.[room.propertyId] && (
+                <p className="text-theme-xs mt-0.5 truncate text-gray-500 dark:text-gray-400">
+                  {propertyNames[room.propertyId]}
+                </p>
+              )}
               <div className="mt-2 flex items-center gap-2">
                 <RoomCategoryBadge category={room.roomCategory} />
                 {room.floorNumber != null && (
