@@ -97,7 +97,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           error
             ? "border-red-500 dark:border-red-500"
             : "focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 border-gray-300 dark:border-gray-700"
-        } dark:bg-gray-900 ${
+        } bg-white dark:bg-gray-900 ${
           displayLabel
             ? "text-gray-800 dark:text-white/90"
             : "text-gray-400 dark:text-gray-400"
@@ -116,7 +116,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder={searchPlaceholder}
-              className="focus:border-brand-300 h-9 w-full rounded-md border border-gray-300 bg-transparent px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+              className="focus:border-brand-300 h-9 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
             />
           </div>
           <ul className="custom-scrollbar max-h-60 overflow-y-auto px-2 pb-2">
