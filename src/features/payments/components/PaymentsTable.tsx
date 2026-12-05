@@ -26,6 +26,60 @@ interface PaymentsTableProps {
   emptyMessage: string;
 }
 
+const PaymentAmount: React.FC<{ payment: Payment }> = ({ payment }) => (
+  <span
+    className={`tabular-nums ${
+      payment.status === PaymentStatus.Voided
+        ? "text-gray-400 line-through"
+        : "font-medium text-gray-800 dark:text-white/90"
+    }`}
+  >
+    {formatCurrency(payment.amount)}
+  </span>
+);
+
+const PaymentCard: React.FC<{ payment: Payment }> = ({ payment }) => (
+  <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <Link
+          href={ROUTES.invoiceDetail(payment.invoiceId)}
+          className="text-brand-500 hover:text-brand-600 font-medium"
+        >
+          {payment.invoiceNumber}
+        </Link>
+        <p className="text-theme-xs truncate">
+          Room {payment.roomNumber} · {payment.propertyName}
+        </p>
+      </div>
+      <PaymentStatusBadge status={payment.status} />
+    </div>
+
+    <div className="flex items-end justify-between gap-3">
+      <div className="min-w-0">
+        <p>
+          <PaymentAmount payment={payment} />
+        </p>
+        <p className="text-theme-xs inline-flex items-center gap-1.5">
+          <PaymentMethodIcon method={payment.method} size="sm" />
+          {PAYMENT_METHOD_LABELS[payment.method]}
+        </p>
+        {payment.transactionReference && (
+          <p className="text-theme-xs truncate">
+            Ref: {payment.transactionReference}
+          </p>
+        )}
+      </div>
+      <div className="shrink-0 text-right">
+        <p>{formatDate(payment.paymentDate, DateFormat.Date)}</p>
+        {payment.payerName && (
+          <p className="text-theme-xs">{payment.payerName}</p>
+        )}
+      </div>
+    </div>
+  </div>
+);
+
 export const PaymentsTable: React.FC<PaymentsTableProps> = ({
   payments,
   isLoading,
@@ -86,17 +140,7 @@ export const PaymentsTable: React.FC<PaymentsTableProps> = ({
     {
       label: "Amount",
       field: "amount",
-      render: (payment) => (
-        <span
-          className={`tabular-nums ${
-            payment.status === PaymentStatus.Voided
-              ? "text-gray-400 line-through"
-              : "font-medium text-gray-800 dark:text-white/90"
-          }`}
-        >
-          {formatCurrency(payment.amount)}
-        </span>
-      ),
+      render: (payment) => <PaymentAmount payment={payment} />,
     },
     {
       label: "Status",
@@ -117,6 +161,7 @@ export const PaymentsTable: React.FC<PaymentsTableProps> = ({
       onSortChange={onSortChange}
       emptyMessage={emptyMessage}
       minWidthClassName="min-w-[1100px]"
+      renderMobileCard={(payment) => <PaymentCard payment={payment} />}
     />
   );
 };

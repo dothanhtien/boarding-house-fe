@@ -6,6 +6,10 @@ import {
   type SortableColumn,
 } from "@/components/ui/table/SortableDataTable";
 import Badge from "@/components/ui/badge/Badge";
+import {
+  MobileCardActions,
+  mobileCardActionClassName,
+} from "@/components/ui/table/MobileCardActions";
 import type { Organization } from "@/features/organizations/types";
 import { formatDate } from "@/utils/date";
 
@@ -27,6 +31,62 @@ function formatAddress(org: Organization) {
       .join(", ") || "—"
   );
 }
+
+const StatusBadge: React.FC<{ org: Organization }> = ({ org }) => (
+  <Badge size="sm" color={org.isActive ? "success" : "error"}>
+    {org.isActive ? "Active" : "Inactive"}
+  </Badge>
+);
+
+interface OrganizationCardProps {
+  org: Organization;
+  onDelete: (organization: Organization) => void;
+}
+
+const OrganizationCard: React.FC<OrganizationCardProps> = ({
+  org,
+  onDelete,
+}) => {
+  const contacts = [org.phone, org.email].filter(Boolean);
+
+  return (
+    <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium text-gray-800 dark:text-white/90">
+            {org.name}
+          </p>
+          {contacts.length > 0 && (
+            <p className="text-theme-xs break-all">{contacts.join(" · ")}</p>
+          )}
+        </div>
+        <StatusBadge org={org} />
+      </div>
+
+      <p className="text-theme-xs">{formatAddress(org)}</p>
+
+      <MobileCardActions>
+        <Link
+          href={`/organizations/${org.id}`}
+          aria-label={`Edit organization ${org.name}`}
+          className={mobileCardActionClassName("primary")}
+        >
+          <SquarePen className="h-4 w-4" aria-hidden />
+          Edit
+        </Link>
+        <button
+          type="button"
+          aria-label={`Delete organization ${org.name}`}
+          onClick={() => onDelete(org)}
+          className={mobileCardActionClassName("danger")}
+        >
+          <Trash2 className="h-4 w-4" aria-hidden />
+          Delete
+        </button>
+      </MobileCardActions>
+    </div>
+  );
+};
 
 export function OrganizationsTable({
   organizations,
@@ -55,11 +115,7 @@ export function OrganizationsTable({
     { label: "Address", render: formatAddress },
     {
       label: "Status",
-      render: (org) => (
-        <Badge size="sm" color={org.isActive ? "success" : "error"}>
-          {org.isActive ? "Active" : "Inactive"}
-        </Badge>
-      ),
+      render: (org) => <StatusBadge org={org} />,
     },
     {
       label: "Created at",
@@ -103,6 +159,9 @@ export function OrganizationsTable({
       onSortChange={onSortChange}
       emptyMessage="No organizations found."
       minWidthClassName="min-w-[1000px]"
+      renderMobileCard={(org) => (
+        <OrganizationCard org={org} onDelete={onDelete} />
+      )}
     />
   );
 }
