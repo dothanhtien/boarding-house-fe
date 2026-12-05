@@ -1,5 +1,11 @@
 type QueryParams = Record<string, string | number | undefined>;
 
+type RoomListParams = {
+  propertyId?: string;
+  status?: string;
+  category?: string;
+};
+
 const toQueryString = (params: QueryParams) => {
   const search = new URLSearchParams(
     Object.entries(params)
@@ -18,13 +24,19 @@ export const ROUTES = {
   organizations: "/organizations",
   organizationDetail: (id: string) => `/organizations/${id}`,
   properties: "/properties",
-  propertyRooms: (id: string) => `/properties/${id}`,
-  propertyUtilityServices: (id: string) =>
-    `/properties/${id}?tab=utility-services`,
-  createRoom: (propertyId: string) => `/properties/${propertyId}/rooms/new`,
-  roomDetail: (propertyId: string, roomId: string) =>
+  propertyDetail: (id: string) => `/properties/${id}`,
+  rooms: (params: RoomListParams = {}) => `/rooms${toQueryString(params)}`,
+  createRoom: (params: { propertyId?: string } = {}) =>
+    `/rooms/new${toQueryString(params)}`,
+  createPropertyRoom: (propertyId: string) =>
+    `/properties/${propertyId}/rooms/new`,
+  roomDetail: (id: string, listParams: RoomListParams = {}) =>
+    `/rooms/${id}${toQueryString(listParams)}`,
+  editRoom: (id: string, listParams: RoomListParams = {}) =>
+    `/rooms/${id}/edit${toQueryString(listParams)}`,
+  propertyRoomDetail: (propertyId: string, roomId: string) =>
     `/properties/${propertyId}/rooms/${roomId}`,
-  editRoom: (propertyId: string, roomId: string) =>
+  editPropertyRoom: (propertyId: string, roomId: string) =>
     `/properties/${propertyId}/rooms/${roomId}/edit`,
   utilityReadings: (params: { propertyId?: string; month?: string } = {}) =>
     `/utility-readings${toQueryString(params)}`,

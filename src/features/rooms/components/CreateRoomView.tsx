@@ -1,18 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormProvider, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Form from "@/components/form/Form";
+import Label from "@/components/form/Label";
+import { Select } from "@/components/form/Select";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
-import { useProperty } from "@/features/properties/queries";
+import { usePropertyLookup } from "@/features/properties/queries";
+import { RoomOrigin } from "@/features/rooms/constants";
 import { useCreateRoom } from "@/features/rooms/mutations";
 import {
   createRoomSchema,
@@ -23,10 +26,12 @@ import { RoomFormFields } from "./RoomFormFields";
 import { RoomAmenitiesFields } from "./RoomAmenitiesFields";
 
 interface CreateRoomViewProps {
-  propertyId: string;
+  initialPropertyId: string;
+  origin?: RoomOrigin;
 }
 
 const DEFAULT_VALUES: CreateRoomFormValues = {
+  propertyId: "",
   roomNumber: "",
   roomCategory: "standard",
   floorNumber: "",
@@ -41,28 +46,73 @@ const DEFAULT_VALUES: CreateRoomFormValues = {
 const toNullableNumber = (value: string) =>
   value === "" ? null : Number(value);
 
-export function CreateRoomView({ propertyId }: CreateRoomViewProps) {
+export function CreateRoomView({
+  initialPropertyId,
+  origin,
+}: CreateRoomViewProps) {
   const router = useRouter();
   const [generalError, setGeneralError] = useState<string | null>(null);
-  const { data: property, error: propertyError } = useProperty(propertyId);
+  const {
+    data: properties = [],
+    isLoading: isLoadingProperties,
+    isSuccess: isPropertyLookupLoaded,
+    isFetching: isFetchingProperties,
+    error: propertiesError,
+  } = usePropertyLookup();
   const createRoomMutation = useCreateRoom();
   const isSubmitting =
     createRoomMutation.isPending || createRoomMutation.isSuccess;
   const form = useForm<CreateRoomFormValues>({
     resolver: zodResolver(createRoomSchema),
-    defaultValues: DEFAULT_VALUES,
+    defaultValues: { ...DEFAULT_VALUES, propertyId: initialPropertyId },
     mode: "all",
   });
 
-  const roomsPath = ROUTES.propertyRooms(propertyId);
+  const isPropertyListReady = isPropertyLookupLoaded && !isFetchingProperties;
+  const isKnownProperty = (id: string) =>
+    properties.some((property) => property.id === id);
+  const isUnknownInitialProperty =
+    isPropertyListReady &&
+    !!initialPropertyId &&
+    !isKnownProperty(initialPropertyId);
+
+  useEffect(() => {
+    if (
+      isUnknownInitialProperty &&
+      form.getValues("propertyId") === initialPropertyId
+    ) {
+      form.setValue("propertyId", "");
+    }
+  }, [isUnknownInitialProperty, initialPropertyId, form]);
+
+  const backToProperty =
+    origin === RoomOrigin.Property &&
+    !!initialPropertyId &&
+    !isUnknownInitialProperty;
+  const backPath = backToProperty
+    ? ROUTES.propertyDetail(initialPropertyId)
+    : ROUTES.rooms({
+        propertyId:
+          initialPropertyId && !isUnknownInitialProperty
+            ? initialPropertyId
+            : undefined,
+      });
+  const backPropertyName = backToProperty
+    ? properties.find((property) => property.id === initialPropertyId)?.name
+    : undefined;
 
   function onSubmit(values: CreateRoomFormValues) {
     if (isSubmitting) return;
     setGeneralError(null);
 
+    if (isPropertyListReady && !isKnownProperty(values.propertyId)) {
+      form.setError("propertyId", { message: "Select a valid property" });
+      return;
+    }
+
     createRoomMutation.mutate(
       {
-        propertyId,
+        propertyId: values.propertyId,
         roomNumber: values.roomNumber.trim(),
         roomCategory: values.roomCategory,
         floorNumber: toNullableNumber(values.floorNumber),
@@ -80,7 +130,11 @@ export function CreateRoomView({ propertyId }: CreateRoomViewProps) {
       {
         onSuccess: (room) => {
           toast.success("Room created successfully");
-          router.push(ROUTES.roomDetail(propertyId, room.id));
+          router.push(
+            origin === RoomOrigin.Property
+              ? ROUTES.propertyRoomDetail(values.propertyId, room.id)
+              : ROUTES.roomDetail(room.id),
+          );
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
@@ -99,16 +153,24 @@ export function CreateRoomView({ propertyId }: CreateRoomViewProps) {
       <PageBreadcrumb pageTitle="Add room" />
 
       <Link
-        href={roomsPath}
+        href={backPath}
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back to {property ? property.name : "rooms"}
+        Back to {backPropertyName ?? (backToProperty ? "property" : "rooms")}
       </Link>
 
       <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        {propertyError && (
-          <p className="text-error-500 mb-5 text-sm">{propertyError.message}</p>
+        {propertiesError && (
+          <p className="text-error-500 mb-5 text-sm">
+            {propertiesError.message}
+          </p>
+        )}
+        {isUnknownInitialProperty && (
+          <p className="text-error-500 mb-5 text-sm">
+            The property in the link doesn&apos;t exist or you don&apos;t have
+            access to it. Choose another property.
+          </p>
         )}
 
         <FormProvider {...form}>
@@ -119,14 +181,50 @@ export function CreateRoomView({ propertyId }: CreateRoomViewProps) {
                   Room information
                 </h5>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Fill in the room&apos;s information to add it to this
-                  property.
+                  Choose a property and fill in the room&apos;s information.
                 </p>
               </div>
 
               {generalError && (
                 <p className="text-error-500 text-sm">{generalError}</p>
               )}
+
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="propertyId">
+                    Property <span className="text-red-500">*</span>
+                  </Label>
+                  <Controller
+                    name="propertyId"
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                      <>
+                        <Select
+                          id="propertyId"
+                          options={properties.map((property) => ({
+                            value: property.id,
+                            label: property.name,
+                          }))}
+                          placeholder={
+                            isLoadingProperties
+                              ? "Loading properties..."
+                              : "Select a property"
+                          }
+                          value={field.value}
+                          error={!!fieldState.error}
+                          disabled={backToProperty}
+                          onChange={field.onChange}
+                        />
+                        {fieldState.error && (
+                          <p className="text-error-500 mt-1.5 text-sm">
+                            {fieldState.error.message}
+                          </p>
+                        )}
+                      </>
+                    )}
+                  />
+                </div>
+              </div>
 
               <RoomFormFields />
             </div>
@@ -140,11 +238,11 @@ export function CreateRoomView({ propertyId }: CreateRoomViewProps) {
                 type="button"
                 variant="outline"
                 disabled={isSubmitting}
-                onClick={() => router.push(roomsPath)}
+                onClick={() => router.push(backPath)}
               >
                 Cancel
               </Button>
-              <Button disabled={isSubmitting || !property}>
+              <Button disabled={isSubmitting || isLoadingProperties}>
                 {isSubmitting ? "Creating..." : "Create room"}
               </Button>
             </div>

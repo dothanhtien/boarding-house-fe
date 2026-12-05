@@ -20,7 +20,7 @@ export default function AuthLayout({
             <div className="relative z-1 flex items-center justify-center">
               <GridShape />
               <div className="flex max-w-xs flex-col items-center">
-                <Link href="/" className="mb-4 block">
+                <Link href="/" prefetch={false} className="mb-4 block">
                   <Image
                     width={300}
                     height={48}

@@ -35,14 +35,64 @@ export function UsersTable({
 }: UsersTableProps) {
   const columns: SortableColumn<User>[] = [
     {
-      label: "Name",
+      label: "User",
       field: "fullName",
-      cellClassName:
-        "text-theme-sm px-5 py-4 text-start font-medium text-gray-800 sm:px-6 dark:text-white/90",
-      render: (user) => user.fullName,
+      render: (user) => {
+        const contacts = [user.email, user.phone].filter(Boolean);
+
+        return (
+          <div>
+            <p className="font-medium text-gray-800 dark:text-white/90">
+              {user.fullName}
+            </p>
+            {contacts.length > 0 && (
+              <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+                {contacts.join(" · ")}
+              </p>
+            )}
+          </div>
+        );
+      },
     },
-    { label: "Email", field: "email", render: (user) => user.email },
-    { label: "Phone", render: (user) => (user.phone ? user.phone : "—") },
+    {
+      label: "Roles",
+      render: (user) =>
+        !user.platformRole && user.organizations.length === 0 ? (
+          "—"
+        ) : (
+          <ul className="flex flex-col items-start gap-1">
+            {user.platformRole && <li>{user.platformRole.name}</li>}
+            {user.organizations.map((membership) => (
+              <li key={membership.organizationId}>
+                {membership.organizationName} - {membership.roleName}
+              </li>
+            ))}
+          </ul>
+        ),
+    },
+    {
+      label: "Tenant of",
+      render: (user) =>
+        user.tenantOrganizations.length === 0 ? (
+          "—"
+        ) : (
+          <ul className="grid grid-cols-[auto_auto] items-center justify-start gap-x-3 gap-y-1">
+            {user.tenantOrganizations.map((tenancy) => (
+              <li key={tenancy.organizationId} className="contents">
+                <span>{tenancy.organizationName}</span>
+                <span>
+                  <Badge
+                    size="sm"
+                    color={tenancy.hasActiveLease ? "success" : "light"}
+                  >
+                    {tenancy.hasActiveLease ? "Renting" : "Not renting"}
+                  </Badge>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ),
+    },
     {
       label: "Status",
       render: (user) => (
@@ -82,7 +132,7 @@ export function UsersTable({
               }
               disabled={isDisabled}
               onClick={() => onEdit(user)}
-              className="hover:text-brand-500 dark:hover:text-brand-500 cursor-pointer text-gray-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-gray-700 dark:text-gray-400 dark:disabled:hover:text-gray-400"
+              className="text-brand-500 hover:text-brand-600 disabled:hover:text-brand-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
               <PencilIcon className="h-5 w-5" />
             </button>
@@ -98,7 +148,7 @@ export function UsersTable({
               }
               disabled={isDisabled}
               onClick={() => onDelete(user)}
-              className="hover:text-error-500 dark:hover:text-error-500 cursor-pointer text-gray-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-gray-700 dark:text-gray-400 dark:disabled:hover:text-gray-400"
+              className="text-error-500 hover:text-error-600 disabled:hover:text-error-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
               <TrashBinIcon className="h-5 w-5" />
             </button>
@@ -120,7 +170,7 @@ export function UsersTable({
       sortOrder={sortOrder}
       onSortChange={onSortChange}
       emptyMessage="No users found."
-      minWidthClassName="min-w-[900px]"
+      minWidthClassName="min-w-[1000px]"
     />
   );
 }

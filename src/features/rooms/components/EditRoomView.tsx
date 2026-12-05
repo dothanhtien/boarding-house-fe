@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import { applyApiFormErrors } from "@/utils/formErrors";
 import { useProperty } from "@/features/properties/queries";
 import { useUpdateRoom } from "@/features/rooms/mutations";
 import { useRoom } from "@/features/rooms/queries";
+import { parseRoomListQuery } from "@/features/rooms/utils";
 import {
   updateRoomSchema,
   type RoomAmenityFormValue,
@@ -31,7 +32,7 @@ import { RoomFormFields } from "./RoomFormFields";
 import { RoomAmenitiesFields } from "./RoomAmenitiesFields";
 
 interface EditRoomViewProps {
-  propertyId: string;
+  propertyId?: string;
   roomId: string;
 }
 
@@ -213,11 +214,17 @@ function EditRoomForm({ room, onDone }: EditRoomFormProps) {
 
 export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
   const router = useRouter();
-  const { data: property } = useProperty(propertyId);
+  const listParams = parseRoomListQuery(useSearchParams());
   const { data: room, isLoading, error } = useRoom(roomId);
+  const roomPropertyId = propertyId ?? room?.propertyId ?? "";
+  const { data: property } = useProperty(roomPropertyId, {
+    enabled: !!roomPropertyId,
+  });
 
-  const roomPath = ROUTES.roomDetail(propertyId, roomId);
-  const isRoomInProperty = room?.propertyId === propertyId;
+  const roomPath = propertyId
+    ? ROUTES.propertyRoomDetail(propertyId, roomId)
+    : ROUTES.roomDetail(roomId, listParams);
+  const isRoomInProperty = !propertyId || room?.propertyId === propertyId;
 
   return (
     <div>

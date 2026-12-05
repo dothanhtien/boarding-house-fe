@@ -27,7 +27,7 @@ export const OwnerSelectField = <TFieldValues extends FieldValues>({
   });
   const userOptions = (usersData?.items ?? []).map((user) => ({
     value: user.id,
-    label: `${user.fullName} (${user.email})`,
+    label: `${user.fullName} (${user.email ?? user.phone ?? "—"})`,
   }));
 
   return (
@@ -45,7 +45,7 @@ export const OwnerSelectField = <TFieldValues extends FieldValues>({
             placeholder={
               isLoadingUsers ? "Loading users..." : "Select an owner"
             }
-            searchPlaceholder="Search by name or email..."
+            searchPlaceholder="Search by name, email or phone..."
             emptyMessage="No users found."
             isLoading={isLoadingUsers}
             value={field.value as string}

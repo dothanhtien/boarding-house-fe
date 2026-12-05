@@ -16,9 +16,15 @@ export type UserOrganizationMembership = {
   roleName: string;
 };
 
+export type UserTenantOrganization = {
+  organizationId: string;
+  organizationName: string;
+  hasActiveLease: boolean;
+};
+
 export type User = {
   id: string;
-  email: string;
+  email: string | null;
   emailVerifiedAt: string | null;
   phone: string | null;
   fullName: string;
@@ -28,6 +34,7 @@ export type User = {
   updatedAt: string | null;
   platformRole: UserRole | null;
   organizations: UserOrganizationMembership[];
+  tenantOrganizations: UserTenantOrganization[];
 };
 
 export type GetUsersParams = ListQueryParams;
@@ -35,11 +42,12 @@ export type GetUsersParams = ListQueryParams;
 export type GetUsersResponse = PagedResult<User>;
 
 export type CreateUserPayload = {
-  email: string;
+  email?: string | null;
   fullName: string;
   phone?: string | null;
   password: string;
   passwordConfirmation: string;
+  platformRoleId?: string | null;
 };
 
 export type UpdateUserPayload = Partial<

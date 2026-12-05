@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/modal";
@@ -11,6 +11,10 @@ import { applyApiFormErrors } from "@/utils/formErrors";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import Button from "@/components/ui/button/Button";
+import { Select } from "@/components/form/Select";
+import { RoleSlugs } from "@/enums/roles";
+import { useUserRole } from "@/hooks/useUserRole";
+import { usePlatformRoles } from "@/features/roles/queries";
 
 interface CreateUserModalProps {
   isOpen: boolean;
@@ -23,13 +27,27 @@ const DEFAULT_VALUES: CreateUserFormValues = {
   phone: "",
   password: "",
   passwordConfirmation: "",
+  platformRoleId: "",
 };
 
 export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const createUserMutation = useCreateUser();
+  const { platformRoleSlug } = useUserRole();
+  const canAssignPlatformRole = platformRoleSlug === RoleSlugs.PlatformAdmin;
+  const {
+    data: platformRoles = [],
+    isLoading: isLoadingRoles,
+    isError: hasRolesError,
+    refetch: refetchRoles,
+  } = usePlatformRoles({ enabled: isOpen && canAssignPlatformRole });
+  const platformRoleOptions = platformRoles.map((role) => ({
+    value: role.id,
+    label: role.name,
+  }));
   const {
     register,
+    control,
     handleSubmit,
     setError,
     reset,
@@ -59,21 +77,22 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
 
     createUserMutation.mutate(
       {
-        email: values.email.trim(),
+        email: values.email.trim() || null,
         fullName: values.fullName.trim(),
         phone: values.phone.trim() || null,
         password: values.password,
         passwordConfirmation: values.passwordConfirmation,
+        platformRoleId: values.platformRoleId || null,
       },
       {
         onSuccess: handleCreateSuccess,
         onError: (error: ApiError) => {
-          applyApiFormErrors(
-            error,
-            Object.keys(DEFAULT_VALUES) as (keyof CreateUserFormValues)[],
-            setError,
-            setGeneralError,
+          const renderedFields = (
+            Object.keys(DEFAULT_VALUES) as (keyof CreateUserFormValues)[]
+          ).filter(
+            (field) => field !== "platformRoleId" || canAssignPlatformRole,
           );
+          applyApiFormErrors(error, renderedFields, setError, setGeneralError);
         },
       },
     );
@@ -91,7 +110,8 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
           Add user
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Fill in the user&apos;s information to add them to the system.
+          Fill in the user&apos;s information to add them to the system. An
+          email or a phone number is required.
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
@@ -113,15 +133,13 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
           </div>
 
           <div>
-            <Label htmlFor="email">
-              Email <span className="text-red-500">*</span>
-            </Label>
+            <Label htmlFor="email">Email</Label>
             <Input
               id="email"
               type="email"
               error={!!errors.email}
               hint={errors.email?.message}
-              {...register("email")}
+              {...register("email", { deps: "phone" })}
             />
           </div>
 
@@ -132,7 +150,7 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
               type="text"
               error={!!errors.phone}
               hint={errors.phone?.message}
-              {...register("phone")}
+              {...register("phone", { deps: "email" })}
             />
           </div>
 
@@ -161,6 +179,51 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
               {...register("passwordConfirmation")}
             />
           </div>
+
+          {canAssignPlatformRole && (
+            <div>
+              <Label htmlFor="platformRoleId">Platform role</Label>
+              <Controller
+                name="platformRoleId"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    id="platformRoleId"
+                    options={platformRoleOptions}
+                    placeholder={
+                      isLoadingRoles
+                        ? "Loading roles..."
+                        : hasRolesError
+                          ? "Couldn't load roles"
+                          : "No platform role"
+                    }
+                    value={field.value}
+                    onChange={field.onChange}
+                    error={!!errors.platformRoleId}
+                  />
+                )}
+              />
+              {hasRolesError && !errors.platformRoleId ? (
+                <p className="text-error-500 mt-1.5 text-xs">
+                  Couldn&apos;t load platform roles.{" "}
+                  <button
+                    type="button"
+                    onClick={() => refetchRoles()}
+                    className="cursor-pointer font-medium underline"
+                  >
+                    Try again
+                  </button>
+                </p>
+              ) : (
+                <p
+                  className={`mt-1.5 text-xs ${errors.platformRoleId ? "text-error-500" : "text-gray-500"}`}
+                >
+                  {errors.platformRoleId?.message ??
+                    "Leave empty for users who only work inside organizations or rent rooms."}
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="mt-2 flex items-center justify-end gap-3">
             <Button type="button" variant="outline" onClick={handleClose}>

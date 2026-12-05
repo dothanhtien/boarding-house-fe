@@ -33,7 +33,7 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
   } = useForm<UpdateUserFormValues>({
     resolver: zodResolver(updateUserSchema),
     defaultValues: {
-      email: user.email,
+      email: user.email ?? "",
       fullName: user.fullName,
       phone: user.phone ?? "",
       isActive: user.isActive,
@@ -58,12 +58,9 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
     setWarning(null);
 
     const payload: UpdateUserPayload = {};
-    if (dirtyFields.email) payload.email = values.email.trim();
+    if (dirtyFields.email) payload.email = values.email.trim() || null;
     if (dirtyFields.fullName) payload.fullName = values.fullName.trim();
-    if (dirtyFields.phone) {
-      const trimmedPhone = values.phone.trim();
-      payload.phone = trimmedPhone || (user.phone === null ? null : "");
-    }
+    if (dirtyFields.phone) payload.phone = values.phone.trim() || null;
     if (dirtyFields.isActive) payload.isActive = values.isActive;
 
     if (Object.keys(payload).length === 0) {
@@ -110,15 +107,13 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
           {warning && <p className="text-warning-500 text-sm">{warning}</p>}
 
           <div>
-            <Label htmlFor="email">
-              Email <span className="text-red-500">*</span>
-            </Label>
+            <Label htmlFor="email">Email</Label>
             <Input
               id="email"
               type="email"
               error={!!errors.email}
               hint={errors.email?.message}
-              {...register("email")}
+              {...register("email", { deps: "phone" })}
             />
           </div>
 
@@ -142,7 +137,7 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
               type="text"
               error={!!errors.phone}
               hint={errors.phone?.message}
-              {...register("phone")}
+              {...register("phone", { deps: "email" })}
             />
           </div>
 

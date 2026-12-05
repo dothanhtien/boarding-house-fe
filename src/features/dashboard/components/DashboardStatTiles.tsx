@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatus } from "@/features/invoices/constants";
+import { RoomStatus } from "@/features/rooms/constants";
 import { formatCurrency } from "@/utils/currency";
 import type { DashboardSummary } from "../types";
 import { formatPercent } from "../utils";
@@ -89,7 +90,7 @@ export const DashboardStatTiles: React.FC<DashboardStatTilesProps> = ({
         label="Vacant rooms"
         value={rooms.available}
         hint={`${rooms.reserved} reserved · ${rooms.maintenance} in maintenance`}
-        href={propertyId ? ROUTES.propertyRooms(propertyId) : undefined}
+        href={ROUTES.rooms({ propertyId, status: RoomStatus.Available })}
       />
       <StatTile
         label="Collected this month"

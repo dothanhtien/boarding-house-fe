@@ -16,6 +16,7 @@ export function DeleteUserDialog({
   onDeleted,
 }: DeleteUserDialogProps) {
   const deleteUserMutation = useDeleteUser();
+  const contact = user.email ?? user.phone;
 
   function handleClose() {
     deleteUserMutation.reset();
@@ -41,7 +42,7 @@ export function DeleteUserDialog({
           <span className="font-medium text-gray-800 dark:text-white/90">
             {user.fullName}
           </span>{" "}
-          ({user.email})? This action cannot be undone.
+          {contact && `(${contact})`}? This action cannot be undone.
         </>
       }
       isPending={deleteUserMutation.isPending}

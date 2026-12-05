@@ -1,9 +1,10 @@
 import type { RoomDetailsAsset } from "@/features/room-assets/types";
 import { ListQueryParams, PagedResult } from "@/types";
+import type { RoomStatus } from "./constants";
+
+export type { RoomStatus };
 
 export type RoomCategory = "standard" | "studio" | "duplex" | "apartment";
-
-export type RoomStatus = "available" | "reserved" | "occupied" | "maintenance";
 
 export type RoomAmenity = {
   id: string;

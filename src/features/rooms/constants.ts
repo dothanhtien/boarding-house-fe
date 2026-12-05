@@ -1,4 +1,13 @@
-import type { RoomCategory, RoomStatus } from "./types";
+import type { RoomCategory } from "./types";
+
+export const RoomStatus = {
+  Available: "available",
+  Reserved: "reserved",
+  Occupied: "occupied",
+  Maintenance: "maintenance",
+} as const;
+
+export type RoomStatus = (typeof RoomStatus)[keyof typeof RoomStatus];
 
 export const ROOM_CATEGORY_OPTIONS: { value: RoomCategory; label: string }[] = [
   { value: "standard", label: "Standard" },
@@ -8,10 +17,10 @@ export const ROOM_CATEGORY_OPTIONS: { value: RoomCategory; label: string }[] = [
 ];
 
 export const ROOM_STATUS_OPTIONS: { value: RoomStatus; label: string }[] = [
-  { value: "available", label: "Available" },
-  { value: "reserved", label: "Reserved" },
-  { value: "occupied", label: "Occupied" },
-  { value: "maintenance", label: "Maintenance" },
+  { value: RoomStatus.Available, label: "Available" },
+  { value: RoomStatus.Reserved, label: "Reserved" },
+  { value: RoomStatus.Occupied, label: "Occupied" },
+  { value: RoomStatus.Maintenance, label: "Maintenance" },
 ];
 
 export const ROOM_CATEGORY_LABELS = Object.fromEntries(
@@ -55,3 +64,9 @@ export const ROOM_STATUS_INDICATOR_CLASSES: Record<
     text: "text-error-500",
   },
 };
+
+export const RoomOrigin = {
+  Property: "property",
+} as const;
+
+export type RoomOrigin = (typeof RoomOrigin)[keyof typeof RoomOrigin];

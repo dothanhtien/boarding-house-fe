@@ -80,6 +80,7 @@ const roomAmenitiesSchema = z
 export type RoomAmenitiesFormValues = { amenities: RoomAmenityFormValue[] };
 
 export const createRoomSchema = roomBaseSchema.extend({
+  propertyId: z.string().min(1, "Property is required"),
   amenities: roomAmenitiesSchema,
 });
 
