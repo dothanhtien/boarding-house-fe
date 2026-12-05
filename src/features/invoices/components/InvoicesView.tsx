@@ -76,6 +76,7 @@ export const InvoicesView: React.FC = () => {
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <SearchInput
+              className="w-full lg:max-w-xs"
               placeholder="Search by invoice # or lease code"
               onSearchChange={setSearch}
             />
@@ -129,7 +130,7 @@ export const InvoicesView: React.FC = () => {
 
           <Button
             size="sm"
-            className="self-start xl:self-auto"
+            className="lg:self-start xl:self-auto"
             startIcon={<PlusIcon />}
             onClick={() => router.push(ROUTES.createInvoice)}
           >

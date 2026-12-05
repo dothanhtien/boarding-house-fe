@@ -92,6 +92,7 @@ export const PaymentsView: React.FC = () => {
       <div className="space-y-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start">
           <SearchInput
+            className="w-full lg:max-w-xs"
             placeholder="Search by invoice #, lease code or reference"
             onSearchChange={setSearch}
           />
