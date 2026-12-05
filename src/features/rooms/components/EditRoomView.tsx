@@ -7,6 +7,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { PageTitle } from "@/components/common/PageTitle";
+import { SkeletonForm } from "@/components/ui/skeleton";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
@@ -240,9 +241,7 @@ export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
       </Link>
 
       <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        {isLoading && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-        )}
+        {isLoading && <SkeletonForm fields={8} />}
 
         {error && !isLoading && (
           <p className="text-error-500 text-sm">{error.message}</p>

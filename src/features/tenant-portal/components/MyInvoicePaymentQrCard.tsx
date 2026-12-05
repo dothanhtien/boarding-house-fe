@@ -1,7 +1,10 @@
 "use client";
 
 import React from "react";
-import { PaymentQrPanel } from "@/features/vietqr/components/PaymentQrPanel";
+import {
+  PaymentQrPanel,
+  PaymentQrPanelSkeleton,
+} from "@/features/vietqr/components/PaymentQrPanel";
 import {
   isBankNotConfiguredError,
   isQrAvailable,
@@ -28,9 +31,7 @@ export const MyInvoicePaymentQrCard: React.FC<MyInvoicePaymentQrCardProps> = ({
 
   return (
     <PortalSection title="Pay by bank transfer">
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <PaymentQrPanelSkeleton />}
       {error &&
         (isBankNotConfiguredError(error) ? (
           <p className="text-sm text-gray-600 dark:text-gray-400">

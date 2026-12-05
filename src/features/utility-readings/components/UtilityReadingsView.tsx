@@ -8,6 +8,7 @@ import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
+import { SkeletonRegion } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useUtilityReadingRooms } from "@/features/utility-readings/queries";
@@ -40,11 +41,11 @@ const EmptyMessage: React.FC<{ children: React.ReactNode }> = ({
 );
 
 const RoomsSkeleton: React.FC = () => (
-  <div className={GRID_CLASSES}>
+  <SkeletonRegion className={GRID_CLASSES}>
     {Array.from({ length: 12 }).map((_, index) => (
       <RoomReadingTileSkeleton key={index} />
     ))}
-  </div>
+  </SkeletonRegion>
 );
 
 export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({

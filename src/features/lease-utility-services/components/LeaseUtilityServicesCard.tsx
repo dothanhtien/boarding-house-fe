@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Pause, Play, SquarePen, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import Badge from "@/components/ui/badge/Badge";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip/Tooltip";
 import {
   usePendingLeaseServiceIds,
@@ -103,7 +104,7 @@ export const LeaseUtilityServicesCard: React.FC<
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+        <SkeletonList rows={2} />
       ) : error ? (
         <p className="text-error-500 text-sm">{error.message}</p>
       ) : services.length === 0 ? (

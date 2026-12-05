@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PageTitle } from "@/components/common/PageTitle";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
+import { Skeleton, SkeletonDetailPage } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { useProperty } from "@/features/properties/queries";
 import { RoomLeasesSection } from "@/features/leases/components/RoomLeasesSection";
@@ -69,9 +70,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
         {backLabel}
       </Link>
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <SkeletonDetailPage infoCount={10} extraCards={2} />}
 
       {error && !isLoading && (
         <p className="text-error-500 text-sm">{error.message}</p>
@@ -162,9 +161,10 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
                           {property.name}
                         </Link>
                       ) : isPropertyLoading ? (
-                        <span className="text-gray-400 dark:text-gray-500">
-                          Loading...
-                        </span>
+                        <>
+                          <Skeleton inline className="h-4 w-28" />
+                          <span className="sr-only">Loading...</span>
+                        </>
                       ) : propertyError ? (
                         <span className="text-error-500">
                           Couldn&apos;t load property

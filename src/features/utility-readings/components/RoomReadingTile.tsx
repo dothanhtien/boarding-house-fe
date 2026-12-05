@@ -1,5 +1,6 @@
 import React from "react";
 import { CircleCheck } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { UtilityReadingRoomStatus } from "@/features/utility-readings/constants";
 import type { UtilityReadingRoomListItem } from "@/features/utility-readings/types";
 import { isRoomDone } from "@/features/utility-readings/utils";
@@ -17,11 +18,11 @@ const STATUS_LABELS: Record<UtilityReadingRoomStatus, string> = {
 };
 
 export const RoomReadingTileSkeleton: React.FC = () => (
-  <div className="animate-pulse rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
-    <div className="h-5 w-1/3 rounded bg-gray-200 dark:bg-gray-700" />
-    <div className="mt-2 h-3 w-1/2 rounded bg-gray-200 dark:bg-gray-700" />
-    <div className="mt-4 h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700" />
-    <div className="mt-2 h-3 w-2/3 rounded bg-gray-200 dark:bg-gray-700" />
+  <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
+    <Skeleton className="h-5 w-1/3" />
+    <Skeleton className="mt-2 h-3 w-1/2" />
+    <Skeleton className="mt-4 h-1.5 w-full" />
+    <Skeleton className="mt-2 h-3 w-2/3" />
   </div>
 );
 

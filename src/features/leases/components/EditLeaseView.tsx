@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageTitle } from "@/components/common/PageTitle";
+import { SkeletonForm } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import type { LeaseOrigin } from "@/features/leases/constants";
 import { useLease } from "@/features/leases/queries";
@@ -39,9 +40,7 @@ export function EditLeaseView({ leaseId, origin }: EditLeaseViewProps) {
       </Link>
 
       <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        {isLoading && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-        )}
+        {isLoading && <SkeletonForm fields={8} />}
 
         {error && !isLoading && (
           <p className="text-error-500 text-sm">{error.message}</p>

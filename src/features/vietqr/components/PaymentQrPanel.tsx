@@ -4,6 +4,7 @@ import React from "react";
 import { Copy, Download } from "lucide-react";
 import { toast } from "sonner";
 import Button from "@/components/ui/button/Button";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { downloadQrImage } from "@/features/vietqr/downloadQrImage";
 import type { InvoicePaymentQr } from "@/features/vietqr/types";
 import { QR_IMAGE_SIZE, useQrDataUrl } from "@/features/vietqr/useQrDataUrl";
@@ -51,6 +52,23 @@ const QrInfoRow: React.FC<QrInfoRowProps> = ({
   </div>
 );
 
+export const PaymentQrPanelSkeleton: React.FC = () => (
+  <SkeletonRegion className="flex flex-col gap-4">
+    <div className="flex justify-center">
+      <Skeleton className="aspect-square w-full max-w-[280px] rounded-lg" />
+    </div>
+    <div className="divide-y divide-gray-100 dark:divide-white/5">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div key={index} className="py-1.5">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="mt-1.5 h-4 w-36" />
+        </div>
+      ))}
+    </div>
+    <Skeleton className="h-9 w-full rounded-lg" />
+  </SkeletonRegion>
+);
+
 interface PaymentQrPanelProps {
   qr: InvoicePaymentQr;
   notice?: React.ReactNode;
@@ -76,13 +94,20 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
             height={QR_IMAGE_SIZE}
             className="h-auto w-full max-w-[280px] rounded-lg border border-gray-200 dark:border-gray-800"
           />
-        ) : (
+        ) : error ? (
           <div
             className="flex aspect-square w-full max-w-[280px] items-center justify-center rounded-lg border border-dashed border-gray-300 text-sm text-gray-500 dark:border-gray-700"
-            role={error ? "alert" : undefined}
+            role="alert"
           >
-            {error ? "Couldn't draw the QR code." : "Drawing QR code…"}
+            Couldn&apos;t draw the QR code.
           </div>
+        ) : (
+          <SkeletonRegion
+            label="Drawing QR code..."
+            className="w-full max-w-[280px]"
+          >
+            <Skeleton className="aspect-square w-full rounded-lg" />
+          </SkeletonRegion>
         )}
       </div>
 

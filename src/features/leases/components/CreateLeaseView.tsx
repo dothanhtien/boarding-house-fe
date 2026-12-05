@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageTitle } from "@/components/common/PageTitle";
+import { SkeletonForm } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { useRoom } from "@/features/rooms/queries";
 import { ChevronLeftIcon } from "@/icons";
@@ -43,9 +44,7 @@ export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
       </Link>
 
       <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        {initialRoomId && isLoading && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-        )}
+        {initialRoomId && isLoading && <SkeletonForm fields={8} />}
 
         {initialRoomId && error && !isLoading && (
           <p className="text-error-500 text-sm">{error.message}</p>

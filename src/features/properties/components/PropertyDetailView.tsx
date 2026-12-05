@@ -8,6 +8,11 @@ import { PageTitle } from "@/components/common/PageTitle";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
+import {
+  SkeletonInfoGrid,
+  SkeletonRegion,
+  SkeletonSummary,
+} from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { useProperty } from "@/features/properties/queries";
 import {
@@ -48,9 +53,10 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
       <div className="space-y-6">
         <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
           {isLoading && (
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Loading...
-            </p>
+            <SkeletonRegion className="space-y-6">
+              <SkeletonSummary showAmount={false} announce={false} />
+              <SkeletonInfoGrid count={3} announce={false} />
+            </SkeletonRegion>
           )}
 
           {error && !isLoading && (

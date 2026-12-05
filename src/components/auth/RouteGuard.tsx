@@ -7,6 +7,7 @@ import { useAllowedNavItems } from "@/hooks/useAllowedNavItems";
 import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath";
 import { Unauthorized } from "@/components/auth/Unauthorized";
 import { ROUTES } from "@/config/routeDefinition";
+import { PageSkeleton } from "@/layout/AppShellSkeleton";
 
 interface RouteGuardProps {
   children: React.ReactNode;
@@ -40,7 +41,7 @@ export const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
 
   const isAllowed = !isLoading && !!user && isPathAllowed;
 
-  if (isLoading || redirectHome) return null;
+  if (isLoading || redirectHome) return <PageSkeleton />;
   if (!isAllowed) return <Unauthorized />;
 
   return <>{children}</>;

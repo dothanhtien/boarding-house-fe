@@ -16,6 +16,7 @@ import {
   resolveWorkspaceAccess,
 } from "@/features/auth/workspace";
 import { useTenancy } from "@/features/tenant-portal/queries";
+import { AppShellSkeleton } from "@/layout/AppShellSkeleton";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 
 interface FullPageMessageProps {
@@ -110,12 +111,6 @@ interface WorkspaceGuardProps {
   children: React.ReactNode;
 }
 
-const FullPageLoading: React.FC = () => (
-  <div className="flex h-screen items-center justify-center">
-    <span className="text-gray-500 dark:text-gray-400">Loading...</span>
-  </div>
-);
-
 export const WorkspaceGuard: React.FC<WorkspaceGuardProps> = ({
   workspace,
   children,
@@ -163,6 +158,6 @@ export const WorkspaceGuard: React.FC<WorkspaceGuardProps> = ({
         />
       );
     default:
-      return <FullPageLoading />;
+      return <AppShellSkeleton />;
   }
 };

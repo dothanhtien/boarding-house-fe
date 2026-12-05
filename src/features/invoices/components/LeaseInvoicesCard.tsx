@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { PlusIcon } from "@/icons";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatus } from "@/features/invoices/constants";
@@ -59,9 +60,7 @@ export const LeaseInvoicesCard: React.FC<LeaseInvoicesCardProps> = ({
         )}
       </div>
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <SkeletonList rows={3} variant="divided" />}
       {error && <p className="text-error-500 text-sm">{error.message}</p>}
 
       {data && invoices.length === 0 && (

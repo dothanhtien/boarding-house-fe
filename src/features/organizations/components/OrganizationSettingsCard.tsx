@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Landmark, ReceiptText, SquarePen, TriangleAlert } from "lucide-react";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useModal } from "@/hooks/useModal";
 import { useOrganizationSettings } from "../queries";
 import { formatDate } from "@/utils/date";
@@ -48,6 +49,30 @@ const SettingsSection: React.FC<{
     </div>
     {children}
   </div>
+);
+
+const SettingsSkeleton: React.FC = () => (
+  <SkeletonRegion className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
+    {Array.from({ length: 2 }).map((_, sectionIndex) => (
+      <div
+        key={sectionIndex}
+        className="rounded-xl border border-gray-100 px-4 pt-4 pb-1 dark:border-gray-800"
+      >
+        <Skeleton className="mb-1 h-4 w-24" />
+        <div className="divide-y divide-gray-100 dark:divide-gray-800">
+          {Array.from({ length: 4 }).map((_, rowIndex) => (
+            <div
+              key={rowIndex}
+              className="flex items-center justify-between gap-4 py-3"
+            >
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </SkeletonRegion>
 );
 
 const formatLateFee = (settings: OrganizationSettings) => {
@@ -183,9 +208,7 @@ export const OrganizationSettingsCard: React.FC<
         )}
       </div>
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <SettingsSkeleton />}
 
       {error && !isLoading && (
         <p className="text-error-500 text-sm">{error.message}</p>

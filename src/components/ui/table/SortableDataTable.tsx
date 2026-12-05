@@ -1,6 +1,7 @@
 import React, { ReactNode, useId } from "react";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 import { Table, TableHeader, TableBody, TableRow, TableCell } from "./index";
 
 export interface SortableColumn<T> {
@@ -23,7 +24,10 @@ interface SortableDataTableProps<T> {
   emptyMessage: string;
   minWidthClassName?: string;
   renderMobileCard?: (row: T) => ReactNode;
+  skeletonRows?: number;
 }
+
+const SKELETON_BAR_WIDTHS = ["w-3/4", "w-1/2", "w-2/3", "w-1/3"];
 
 interface MobileSortBarProps {
   options: { value: string; label: string }[];
@@ -83,13 +87,14 @@ export function SortableDataTable<T>({
   emptyMessage,
   minWidthClassName = "min-w-[900px]",
   renderMobileCard,
+  skeletonRows = 5,
 }: SortableDataTableProps<T>) {
+  const showSkeleton = isLoading && rows.length === 0;
   const statusMessage =
-    isLoading && rows.length === 0
-      ? "Loading..."
-      : !isLoading && !hasError && rows.length === 0
-        ? emptyMessage
-        : null;
+    !isLoading && !hasError && rows.length === 0 ? emptyMessage : null;
+  const skeletonKeys = showSkeleton
+    ? Array.from({ length: skeletonRows }, (_, index) => index)
+    : [];
 
   const sortOptions = columns
     .filter((col) => col.field)
@@ -106,7 +111,12 @@ export function SortableDataTable<T>({
         />
       )}
 
-      <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <div
+        aria-busy={showSkeleton || undefined}
+        className="relative overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]"
+      >
+        {showSkeleton && <SkeletonStatus />}
+
         {isFetching && !isLoading && (
           <div className="pointer-events-none absolute inset-0 z-10 bg-white/40 dark:bg-gray-900/40" />
         )}
@@ -118,6 +128,18 @@ export function SortableDataTable<T>({
                 {statusMessage}
               </li>
             )}
+            {skeletonKeys.map((index) => (
+              <li key={index} aria-hidden="true" className="px-4 py-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="mt-2 h-3 w-2/3" />
+                  </div>
+                  <Skeleton className="h-5 w-16 rounded-full" />
+                </div>
+                <Skeleton className="mt-3 h-3 w-1/3" />
+              </li>
+            ))}
             {rows.map((row) => (
               <li key={rowKey(row)}>{renderMobileCard(row)}</li>
             ))}
@@ -167,6 +189,22 @@ export function SortableDataTable<T>({
                     </TableCell>
                   </TableRow>
                 )}
+
+                {skeletonKeys.map((rowIndex) => (
+                  <TableRow key={`skeleton-${rowIndex}`}>
+                    {columns.map((col, colIndex) => (
+                      <TableCell key={col.label} className="px-4 py-4">
+                        <Skeleton
+                          className={`h-4 ${
+                            SKELETON_BAR_WIDTHS[
+                              (rowIndex + colIndex) % SKELETON_BAR_WIDTHS.length
+                            ]
+                          }`}
+                        />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
 
                 {rows.map((row) => (
                   <TableRow key={rowKey(row)}>

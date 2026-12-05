@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Badge from "@/components/ui/badge/Badge";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import type { Property } from "@/features/properties/types";
 import {
@@ -40,14 +41,14 @@ interface PropertiesGridProps {
 
 function PropertyCardSkeleton() {
   return (
-    <div className="animate-pulse overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
-      <div className="aspect-video w-full bg-gray-200 dark:bg-gray-700" />
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <Skeleton className="aspect-video w-full rounded-none" />
       <div className="p-5">
-        <div className="h-4 w-2/3 rounded bg-gray-200 dark:bg-gray-700" />
-        <div className="mt-3 h-3 w-full rounded bg-gray-200 dark:bg-gray-700" />
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="mt-3 h-3 w-full" />
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <div className="h-3 w-full rounded bg-gray-200 dark:bg-gray-700" />
-          <div className="h-3 w-full rounded bg-gray-200 dark:bg-gray-700" />
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-full" />
         </div>
       </div>
     </div>
@@ -65,11 +66,11 @@ export function PropertiesGrid({
 }: PropertiesGridProps) {
   if (isLoading && properties.length === 0) {
     return (
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <SkeletonRegion className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, index) => (
           <PropertyCardSkeleton key={index} />
         ))}
-      </div>
+      </SkeletonRegion>
     );
   }
 

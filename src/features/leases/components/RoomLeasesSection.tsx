@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseOrigin } from "@/features/leases/constants";
 import { useLeases } from "@/features/leases/queries";
@@ -60,9 +61,7 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
         </Button>
       </div>
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <SkeletonList rows={2} />}
 
       {error && <p className="text-error-500 text-sm">{error.message}</p>}
 

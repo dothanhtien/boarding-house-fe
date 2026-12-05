@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Button from "@/components/ui/button/Button";
+import { SkeletonList } from "@/components/ui/skeleton";
 import type { Invoice } from "@/features/invoices/types";
 import { useInvoicePayments } from "@/features/payments/queries";
 import type { Payment } from "@/features/payments/types";
@@ -65,9 +66,7 @@ export const InvoicePaymentsCard: React.FC<InvoicePaymentsCardProps> = ({
         </p>
       )}
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <SkeletonList rows={2} variant="divided" />}
 
       {error && <p className="text-error-500 text-sm">{error.message}</p>}
 

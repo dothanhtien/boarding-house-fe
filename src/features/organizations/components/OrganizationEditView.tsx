@@ -3,6 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { PageTitle } from "@/components/common/PageTitle";
+import {
+  SkeletonCard,
+  SkeletonInfoGrid,
+  SkeletonList,
+  SkeletonSummary,
+} from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { useOrganization } from "@/features/organizations/queries";
 import { OrganizationInfoCard } from "@/features/organizations/components/OrganizationInfoCard";
@@ -48,20 +54,33 @@ export const OrganizationEditView: React.FC<OrganizationEditViewProps> = ({
         </Link>
       )}
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
-
       {error && !isLoading && (
         <p className="text-error-500 text-sm">{error.message}</p>
       )}
 
       <div className="space-y-6">
+        {isLoading && (
+          <SkeletonCard showTitle={false}>
+            <SkeletonSummary actions={1} showAmount={false} announce={false} />
+            <SkeletonInfoGrid
+              count={3}
+              className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
+              announce={false}
+            />
+          </SkeletonCard>
+        )}
+
         {organization && <OrganizationInfoCard organization={organization} />}
 
         <OrganizationSettingsCard organizationId={organizationId} />
 
         <OrganizationPaymentGatewaysCard organizationId={organizationId} />
+
+        {isLoading && (
+          <SkeletonCard announce={false}>
+            <SkeletonList rows={3} variant="divided" announce={false} />
+          </SkeletonCard>
+        )}
 
         {organization && (
           <OrganizationMembersCard organization={organization} />

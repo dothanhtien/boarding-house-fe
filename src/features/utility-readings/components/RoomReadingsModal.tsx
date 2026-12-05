@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import DatePicker from "@/components/form/DatePicker";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { HttpStatus } from "@/enums/httpStatus";
 import { useRecordRoomUtilityReadings } from "@/features/utility-readings/mutations";
 import { useUtilityReadingRoomMeters } from "@/features/utility-readings/queries";
@@ -85,9 +86,9 @@ const ReadingsBanner: React.FC<{ banner: Banner }> = ({ banner }) => (
 );
 
 const MeterCellSkeleton: React.FC = () => (
-  <div className="animate-pulse rounded-xl bg-gray-50 p-4 dark:bg-white/3">
-    <div className="h-4 w-1/4 rounded bg-gray-200 dark:bg-gray-700" />
-    <div className="mt-4 h-10 w-full rounded bg-gray-200 dark:bg-gray-700" />
+  <div className="rounded-xl bg-gray-50 p-4 dark:bg-white/3">
+    <Skeleton className="h-4 w-1/4" />
+    <Skeleton className="mt-4 h-10 w-full" />
   </div>
 );
 
@@ -238,9 +239,13 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
       return <p className="text-error-500 text-sm">{loadError.message}</p>;
     }
     if (isLoading || !room) {
-      return Array.from({ length: 2 }).map((_, index) => (
-        <MeterCellSkeleton key={index} />
-      ));
+      return (
+        <SkeletonRegion className="flex flex-col gap-4">
+          {Array.from({ length: 2 }).map((_, index) => (
+            <MeterCellSkeleton key={index} />
+          ))}
+        </SkeletonRegion>
+      );
     }
     if (cells.length === 0) {
       return (
@@ -279,7 +284,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
             {room ? (
               <RoomReadingsSummary room={room} />
             ) : (
-              <div className="h-6 w-1/3 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
+              <Skeleton className="h-6 w-1/3" />
             )}
             <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
               Invoice {invoice} · usage {usage}

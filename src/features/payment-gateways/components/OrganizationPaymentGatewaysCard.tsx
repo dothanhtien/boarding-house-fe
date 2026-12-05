@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Settings2, SquarePen } from "lucide-react";
 import Badge from "@/components/ui/badge/Badge";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { formatDate } from "@/utils/date";
 import {
   PAYMENT_GATEWAY_LABELS,
@@ -122,9 +123,7 @@ export const OrganizationPaymentGatewaysCard: React.FC<
       </div>
 
       {isLoading && (
-        <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-          Loading...
-        </p>
+        <SkeletonList rows={PAYMENT_GATEWAYS.length} variant="divided" />
       )}
 
       {error && !isLoading && (

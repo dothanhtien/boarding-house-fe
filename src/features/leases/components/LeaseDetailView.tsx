@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, CircleX, SquarePen, Trash2 } from "lucide-react";
 import { PageTitle } from "@/components/common/PageTitle";
+import { SkeletonDetailPage } from "@/components/ui/skeleton";
 import Badge from "@/components/ui/badge/Badge";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { ROUTES } from "@/config/routeDefinition";
@@ -144,7 +145,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
       </Link>
 
       {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+        <SkeletonDetailPage infoCount={12} actions={3} extraCards={3} />
       )}
 
       {error && !isLoading && (

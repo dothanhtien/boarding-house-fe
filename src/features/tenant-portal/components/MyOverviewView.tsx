@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatus } from "@/features/leases/constants";
 import { getUtcToday } from "@/utils/date";
@@ -51,7 +52,9 @@ export const MyOverviewView: React.FC = () => {
         </div>
       );
     }
-    if (leasesQuery.isLoading) return <PortalMessage>Loading...</PortalMessage>;
+    if (leasesQuery.isLoading) {
+      return <SkeletonList rows={1} variant="cards" />;
+    }
     if (leasesQuery.error) {
       return (
         <PortalMessage tone="error">{leasesQuery.error.message}</PortalMessage>
@@ -68,7 +71,7 @@ export const MyOverviewView: React.FC = () => {
 
   const renderInvoices = () => {
     if (invoicesQuery.isLoading) {
-      return <PortalMessage>Loading...</PortalMessage>;
+      return <SkeletonList rows={2} variant="cards" />;
     }
     if (invoicesQuery.error) {
       return (

@@ -3,6 +3,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMe } from "@/features/auth/queries";
 import { clearSessionMarker, setSessionMarker } from "@/utils/sessionMarker";
 import { ROUTES } from "@/config/routeDefinition";
+import { AppShellSkeleton } from "@/layout/AppShellSkeleton";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -33,13 +34,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     }
   }, [isPending, isError, user, router, pathname, searchParams]);
 
-  if (isPending || isError || !user) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <span className="text-gray-500 dark:text-gray-400">Loading...</span>
-      </div>
-    );
-  }
+  if (isPending || isError || !user) return <AppShellSkeleton />;
 
   return <>{children}</>;
 };

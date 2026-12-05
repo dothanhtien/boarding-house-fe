@@ -11,10 +11,8 @@ import { getUtcToday } from "@/utils/date";
 import { getCurrentUtcMonth, toBillingMonth } from "@/utils/month";
 import { DASHBOARD_MONTH_LOOKBACK } from "../constants";
 import { useDashboardSummary } from "../queries";
-import {
-  DashboardStatTiles,
-  DashboardStatTilesSkeleton,
-} from "./DashboardStatTiles";
+import { DashboardSkeleton } from "./DashboardSkeleton";
+import { DashboardStatTiles } from "./DashboardStatTiles";
 import { ExpiringLeasesCard } from "./ExpiringLeasesCard";
 import { MonthFinanceCard } from "./MonthFinanceCard";
 import { ReceivablesCard } from "./ReceivablesCard";
@@ -70,7 +68,7 @@ const OrganizationDashboard: React.FC = () => {
   const renderContent = () => {
     if (error && !summary)
       return <Message tone="error">{error.message}</Message>;
-    if (isLoading || !summary) return <DashboardStatTilesSkeleton />;
+    if (isLoading || !summary) return <DashboardSkeleton />;
 
     return (
       <div

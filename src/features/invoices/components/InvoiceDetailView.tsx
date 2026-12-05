@@ -4,6 +4,14 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { CircleX, SquarePen } from "lucide-react";
 import { PageTitle } from "@/components/common/PageTitle";
+import {
+  SKELETON_CARD_CLASS_NAME,
+  SkeletonCard,
+  SkeletonInfoGrid,
+  SkeletonList,
+  SkeletonRegion,
+  SkeletonSummary,
+} from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatus } from "@/features/invoices/constants";
 import { useInvoice } from "@/features/invoices/queries";
@@ -29,6 +37,37 @@ import { InvoiceStatusTimeline } from "./InvoiceStatusTimeline";
 interface InvoiceDetailViewProps {
   invoiceId: string;
 }
+
+const InvoiceDetailSkeleton: React.FC = () => (
+  <SkeletonRegion className="space-y-6">
+    <div className={SKELETON_CARD_CLASS_NAME}>
+      <SkeletonSummary showAmount={false} announce={false} />
+      <div className="mt-6 border-t border-gray-100 pt-5 dark:border-white/5">
+        <SkeletonInfoGrid
+          count={4}
+          className="grid grid-cols-2 gap-4 sm:grid-cols-4"
+          announce={false}
+        />
+      </div>
+    </div>
+
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+      <div className="flex flex-col gap-6 xl:col-start-2 xl:row-start-1">
+        <SkeletonCard announce={false}>
+          <SkeletonList rows={2} variant="divided" announce={false} />
+        </SkeletonCard>
+      </div>
+      <div className="flex flex-col gap-6 xl:col-start-1 xl:row-start-1">
+        <SkeletonCard announce={false}>
+          <SkeletonList rows={4} variant="divided" announce={false} />
+        </SkeletonCard>
+        <SkeletonCard announce={false}>
+          <SkeletonList rows={2} variant="divided" announce={false} />
+        </SkeletonCard>
+      </div>
+    </div>
+  </SkeletonRegion>
+);
 
 export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
   invoiceId,
@@ -59,9 +98,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
         Back to invoices
       </Link>
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <InvoiceDetailSkeleton />}
 
       {error && !isLoading && (
         <p className="text-error-500 text-sm">{error.message}</p>

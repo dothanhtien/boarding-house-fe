@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
+import { SkeletonList } from "@/components/ui/skeleton";
 import {
   PAYMENT_STATUS_OPTIONS,
   type PaymentStatus,
@@ -49,7 +50,7 @@ export const MyPaymentsView: React.FC = () => {
         }
       />
 
-      {isLoading && <PortalMessage>Loading...</PortalMessage>}
+      {isLoading && <SkeletonList rows={4} variant="cards" />}
       {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
       {data && payments.length === 0 && (
         <PortalMessage>
