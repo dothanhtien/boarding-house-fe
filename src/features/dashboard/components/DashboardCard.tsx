@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Card } from "@/components/ui/card";
 
 export const dashboardLinkClassName =
   "text-brand-500 hover:text-brand-600 text-sm font-medium hover:underline";
@@ -19,11 +20,9 @@ export const DashboardCard: React.FC<DashboardCardProps> = ({
   action,
   toolbar,
   children,
-  className = "",
+  className,
 }) => (
-  <section
-    className={`rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3 ${className}`}
-  >
+  <Card as="section" className={className}>
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
       <div>
         <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
@@ -46,7 +45,7 @@ export const DashboardCard: React.FC<DashboardCardProps> = ({
       )}
     </div>
     {children}
-  </section>
+  </Card>
 );
 
 interface DashboardMetricProps {

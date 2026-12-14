@@ -11,6 +11,7 @@ import { OrganizationSettingsEditModal } from "./OrganizationSettingsEditModal";
 import { useVietQrBanks } from "@/features/vietqr/queries";
 import { formatBankOption } from "@/features/vietqr/utils";
 import type { OrganizationSettings } from "../types";
+import { Card } from "@/components/ui/card";
 
 interface OrganizationSettingsCardProps {
   organizationId: string;
@@ -182,7 +183,7 @@ export const OrganizationSettingsCard: React.FC<
   const { isOpen, openModal, closeModal } = useModal();
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+    <Card as="section">
       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
@@ -229,6 +230,6 @@ export const OrganizationSettingsCard: React.FC<
           onClose={closeModal}
         />
       )}
-    </section>
+    </Card>
   );
 };

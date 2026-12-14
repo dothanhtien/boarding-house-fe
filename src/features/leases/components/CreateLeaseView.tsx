@@ -9,6 +9,7 @@ import { ROUTES } from "@/config/routeDefinition";
 import { useRoom } from "@/features/rooms/queries";
 import { ChevronLeftIcon } from "@/icons";
 import { CreateLeaseForm } from "./CreateLeaseForm";
+import { Card } from "@/components/ui/card";
 
 interface CreateLeaseViewProps {
   initialRoomId?: string;
@@ -43,7 +44,7 @@ export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
           : "Back to leases"}
       </Link>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+      <Card>
         {initialRoomId && isLoading && <SkeletonForm fields={8} />}
 
         {initialRoomId && error && !isLoading && (
@@ -56,7 +57,7 @@ export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
             onCancel={() => router.push(backPath)}
           />
         )}
-      </div>
+      </Card>
     </div>
   );
 };

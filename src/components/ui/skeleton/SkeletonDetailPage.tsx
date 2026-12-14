@@ -4,7 +4,8 @@ import { SkeletonCard } from "./SkeletonCard";
 import { SkeletonInfoGrid } from "./SkeletonInfoGrid";
 import { SkeletonList } from "./SkeletonList";
 import { SkeletonSummary } from "./SkeletonSummary";
-import { SKELETON_CARD_CLASS_NAME, range } from "./shared";
+import { Card } from "@/components/ui/card";
+import { range } from "./shared";
 
 interface SkeletonDetailPageProps {
   infoCount?: number;
@@ -18,9 +19,9 @@ export const SkeletonDetailPage: React.FC<SkeletonDetailPageProps> = ({
   extraCards = 1,
 }) => (
   <SkeletonRegion className="space-y-6">
-    <div className={SKELETON_CARD_CLASS_NAME}>
+    <Card>
       <SkeletonSummary actions={actions} announce={false} />
-    </div>
+    </Card>
     <SkeletonCard announce={false}>
       <SkeletonInfoGrid count={infoCount} announce={false} />
     </SkeletonCard>

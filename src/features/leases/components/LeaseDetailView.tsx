@@ -29,6 +29,7 @@ import { ActivateLeaseDialog } from "./ActivateLeaseDialog";
 import { DeleteLeaseDialog } from "./DeleteLeaseDialog";
 import { LeaseStatusBadge } from "./LeaseStatusBadge";
 import { TerminateLeaseModal } from "./TerminateLeaseModal";
+import { Card } from "@/components/ui/card";
 
 interface LeaseDetailViewProps {
   leaseId: string;
@@ -43,7 +44,7 @@ const formatBillingDay = (lease: Lease) =>
     : `Day ${Number(lease.startDate.slice(8, 10))} (start date)`;
 
 const LeaseTenantsCard: React.FC<{ lease: Lease }> = ({ lease }) => (
-  <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+  <Card>
     <div className="mb-5 flex items-center gap-3 lg:mb-6">
       <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
         Tenants
@@ -97,7 +98,7 @@ const LeaseTenantsCard: React.FC<{ lease: Lease }> = ({ lease }) => (
         ))}
       </ul>
     )}
-  </div>
+  </Card>
 );
 
 export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
@@ -154,7 +155,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
 
       {lease && roomPath && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+          <Card>
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="flex items-center gap-3">
@@ -248,9 +249,9 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
                 )}
               </div>
             )}
-          </div>
+          </Card>
 
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+          <Card>
             <h4 className="mb-5 text-lg font-semibold text-gray-800 lg:mb-6 dark:text-white/90">
               Lease details
             </h4>
@@ -322,7 +323,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
                 </>
               )}
             </div>
-          </div>
+          </Card>
 
           <LeaseTenantsCard lease={lease} />
 

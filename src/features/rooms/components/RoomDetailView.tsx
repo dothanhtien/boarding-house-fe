@@ -25,6 +25,7 @@ import { DeleteRoomDialog } from "./DeleteRoomDialog";
 import { AmenityIcon } from "./AmenityIcon";
 import { RoomStatusIndicator } from "./RoomStatusIndicator";
 import { RoomCategoryBadge } from "./RoomCategoryBadge";
+import { Card } from "@/components/ui/card";
 
 interface RoomDetailViewProps {
   propertyId?: string;
@@ -84,7 +85,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
 
       {room && isRoomInProperty && (
         <div className="space-y-6">
-          <div className="relative rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+          <Card className="relative">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
               <div className="relative z-10">
                 <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
@@ -140,9 +141,9 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
               priority
               className="pointer-events-none absolute -end-5 -bottom-2 hidden sm:block lg:-end-6 rtl:-scale-x-100"
             />
-          </div>
+          </Card>
 
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+          <Card>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0 flex-1">
                 <h4 className="mb-5 text-lg font-semibold text-gray-800 lg:mb-6 dark:text-white/90">
@@ -213,11 +214,11 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
                 </div>
               </div>
             </div>
-          </div>
+          </Card>
 
           <RoomLeasesSection roomId={room.id} />
 
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+          <Card>
             <div className="mb-5 flex items-center gap-3 lg:mb-6">
               <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
                 Amenities
@@ -256,7 +257,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
                 })}
               </ul>
             )}
-          </div>
+          </Card>
 
           <RoomAssetsSection roomId={room.id} assets={room.assets} />
         </div>

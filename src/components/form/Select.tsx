@@ -38,6 +38,29 @@ interface MenuPosition {
 const MENU_GAP = 8;
 const MENU_MAX_HEIGHT = 240;
 const VIEWPORT_PADDING = 8;
+const TYPEAHEAD_RESET_MS = 500;
+
+const normalizeForSearch = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLocaleLowerCase();
+
+export const findTypeaheadMatch = (
+  labels: string[],
+  query: string,
+  startIndex: number,
+): number => {
+  const needle = normalizeForSearch(query);
+  if (!needle) return -1;
+  for (let offset = 0; offset < labels.length; offset++) {
+    const index = (startIndex + offset) % labels.length;
+    if (normalizeForSearch(labels[index]).startsWith(needle)) return index;
+  }
+  return -1;
+};
 
 export const Select: React.FC<SelectProps> = ({
   id,
@@ -52,12 +75,17 @@ export const Select: React.FC<SelectProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [position, setPosition] = useState<MenuPosition | null>(null);
+  const [menuLabel, setMenuLabel] = useState<string>();
+  const typeaheadRef = useRef({ query: "", timer: 0 });
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
   const listboxId = useId();
 
   const items: Option[] = [{ value: "", label: placeholder }, ...options];
   const selectedOption = options.find((option) => option.value === value);
+
+  // Close the menu if the field gets disabled while it is open.
+  if (disabled && isOpen) setIsOpen(false);
 
   const updatePosition = useCallback(() => {
     const trigger = triggerRef.current;
@@ -85,11 +113,49 @@ export const Select: React.FC<SelectProps> = ({
     });
   }, []);
 
-  const open = () => {
+  const open = (initialIndex?: number) => {
     if (disabled) return;
     const selectedIndex = items.findIndex((item) => item.value === value);
-    setActiveIndex(selectedIndex === -1 ? 0 : selectedIndex);
+    setActiveIndex(initialIndex ?? (selectedIndex === -1 ? 0 : selectedIndex));
+    setMenuLabel(
+      triggerRef.current?.labels?.[0]?.textContent?.trim() || placeholder,
+    );
     setIsOpen(true);
+  };
+
+  const handleTypeahead = (event: React.KeyboardEvent): boolean => {
+    const { key, ctrlKey, metaKey, altKey } = event;
+    if (key.length !== 1 || ctrlKey || metaKey || altKey) return false;
+
+    const typeahead = typeaheadRef.current;
+    if (key === " " && !typeahead.query) return false;
+
+    window.clearTimeout(typeahead.timer);
+    typeahead.timer = window.setTimeout(() => {
+      typeahead.query = "";
+    }, TYPEAHEAD_RESET_MS);
+
+    const isRepeat = typeahead.query.length === 1 && typeahead.query === key;
+    typeahead.query = isRepeat ? key : typeahead.query + key;
+
+    const currentIndex = isOpen
+      ? activeIndex
+      : items.findIndex((item) => item.value === value);
+    const startIndex =
+      typeahead.query.length === 1
+        ? currentIndex + 1
+        : Math.max(currentIndex, 0);
+    const match = findTypeaheadMatch(
+      items.map((item) => item.label),
+      typeahead.query,
+      startIndex,
+    );
+
+    event.preventDefault();
+    if (match === -1) return true;
+    if (isOpen) setActiveIndex(match);
+    else open(match);
+    return true;
   };
 
   const close = (focusTrigger = true) => {
@@ -134,6 +200,11 @@ export const Select: React.FC<SelectProps> = ({
   }, [isOpen, updatePosition]);
 
   useEffect(() => {
+    const typeahead = typeaheadRef.current;
+    return () => window.clearTimeout(typeahead.timer);
+  }, []);
+
+  useEffect(() => {
     if (!isOpen || activeIndex < 0) return;
     const activeItem = menuRef.current?.children[activeIndex] as
       HTMLElement | undefined;
@@ -142,6 +213,7 @@ export const Select: React.FC<SelectProps> = ({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
+    if (handleTypeahead(event)) return;
 
     if (!isOpen) {
       if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
@@ -229,7 +301,7 @@ export const Select: React.FC<SelectProps> = ({
             ref={menuRef}
             id={listboxId}
             role="listbox"
-            aria-labelledby={id}
+            aria-label={menuLabel}
             style={{
               left: position.left,
               width: position.width,

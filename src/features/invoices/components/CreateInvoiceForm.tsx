@@ -38,6 +38,7 @@ import { CustomItemsFields } from "./CustomItemsFields";
 import { formatLeaseOption, InvoiceLeaseSelect } from "./InvoiceLeaseSelect";
 import { InvoiceMonthSelect } from "./InvoiceMonthSelect";
 import { InvoicePreviewPanel } from "./InvoicePreviewPanel";
+import { Card } from "@/components/ui/card";
 
 type SubmitProblem = { payloadKey: string } & (
   | { kind: "alreadyInvoiced"; existingInvoiceId: string | null }
@@ -179,7 +180,7 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
     <FormProvider {...form}>
       <Form onSubmit={handleSubmit(onSubmit)}>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">
-          <div className="flex flex-col gap-6 rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+          <Card className="flex flex-col gap-6">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
                 <Label htmlFor={leaseFieldId}>
@@ -275,7 +276,7 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
                 )}
               />
             </div>
-          </div>
+          </Card>
 
           <div
             className={`flex flex-col gap-4 lg:sticky lg:self-start ${stickyTopClassName}`}

@@ -2,39 +2,11 @@
 
 import React from "react";
 import {
-  SKELETON_CARD_CLASS_NAME,
   Skeleton,
+  SkeletonPageContent,
   SkeletonRegion,
 } from "@/components/ui/skeleton";
 import { useSidebar } from "@/context/SidebarContext";
-
-const PageContentBars: React.FC = () => (
-  <div>
-    <Skeleton className="mb-6 h-7 w-48" />
-    <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-      <Skeleton className="h-11 w-full rounded-lg sm:w-64" />
-      <Skeleton className="h-11 w-full rounded-lg sm:w-40" />
-    </div>
-    <div className="space-y-6">
-      {Array.from({ length: 2 }).map((_, cardIndex) => (
-        <div key={cardIndex} className={SKELETON_CARD_CLASS_NAME}>
-          <Skeleton className="mb-5 h-5 w-40" />
-          <div className="space-y-4">
-            {Array.from({ length: 3 }).map((_, rowIndex) => (
-              <Skeleton key={rowIndex} className="h-4 w-full" />
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
-export const PageSkeleton: React.FC = () => (
-  <SkeletonRegion>
-    <PageContentBars />
-  </SkeletonRegion>
-);
 
 export const AppShellSkeleton: React.FC = () => {
   const { isExpanded } = useSidebar();
@@ -76,7 +48,7 @@ export const AppShellSkeleton: React.FC = () => {
         </div>
 
         <div className="mx-auto w-full max-w-(--breakpoint-2xl) p-4 md:p-6">
-          <PageContentBars />
+          <SkeletonPageContent />
         </div>
       </div>
     </SkeletonRegion>

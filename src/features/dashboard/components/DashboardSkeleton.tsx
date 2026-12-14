@@ -1,21 +1,19 @@
 import React from "react";
+import { Card } from "@/components/ui/card";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { DashboardStatTilesSkeleton } from "./DashboardStatTiles";
 import { RevenueChartSkeleton } from "./RevenueChartCard";
 
-const cardClassName =
-  "rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3";
-
 const CardSkeleton: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
-  <div className={cardClassName}>
+  <Card>
     <div className="mb-5">
       <Skeleton className="h-5 w-36" />
       <Skeleton className="mt-2 h-3 w-48" />
     </div>
     {children}
-  </div>
+  </Card>
 );
 
 const MetricsSkeleton: React.FC<{ count: number }> = ({ count }) => (

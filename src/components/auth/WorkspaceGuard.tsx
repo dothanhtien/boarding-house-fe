@@ -16,7 +16,6 @@ import {
   resolveWorkspaceAccess,
 } from "@/features/auth/workspace";
 import { useTenancy } from "@/features/tenant-portal/queries";
-import { AppShellSkeleton } from "@/layout/AppShellSkeleton";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 
 interface FullPageMessageProps {
@@ -109,11 +108,13 @@ const WorkspaceLoadError: React.FC<WorkspaceLoadErrorProps> = ({
 interface WorkspaceGuardProps {
   workspace: Workspace;
   children: React.ReactNode;
+  fallback: React.ReactNode;
 }
 
 export const WorkspaceGuard: React.FC<WorkspaceGuardProps> = ({
   workspace,
   children,
+  fallback,
 }) => {
   const router = useRouter();
   const { data: user } = useMe();
@@ -158,6 +159,6 @@ export const WorkspaceGuard: React.FC<WorkspaceGuardProps> = ({
         />
       );
     default:
-      return <AppShellSkeleton />;
+      return <>{fallback}</>;
   }
 };

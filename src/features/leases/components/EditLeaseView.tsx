@@ -11,6 +11,7 @@ import { isLeaseEditable } from "@/features/leases/utils";
 import { useProperty } from "@/features/properties/queries";
 import { ChevronLeftIcon } from "@/icons";
 import { EditLeaseForm } from "./EditLeaseForm";
+import { Card } from "@/components/ui/card";
 
 interface EditLeaseViewProps {
   leaseId: string;
@@ -39,7 +40,7 @@ export function EditLeaseView({ leaseId, origin }: EditLeaseViewProps) {
         {property && ` · ${property.name}`}
       </Link>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+      <Card>
         {isLoading && <SkeletonForm fields={8} />}
 
         {error && !isLoading && (
@@ -58,7 +59,7 @@ export function EditLeaseView({ leaseId, origin }: EditLeaseViewProps) {
         {lease && isLeaseEditable(lease) && (
           <EditLeaseForm lease={lease} onDone={() => router.push(leasePath)} />
         )}
-      </div>
+      </Card>
     </div>
   );
 }

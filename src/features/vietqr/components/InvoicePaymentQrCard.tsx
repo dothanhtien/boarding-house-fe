@@ -24,6 +24,7 @@ import {
 import { useUserRole } from "@/hooks/useUserRole";
 import { formatCurrency } from "@/utils/currency";
 import { PaymentQrPanel, PaymentQrPanelSkeleton } from "./PaymentQrPanel";
+import { Card } from "@/components/ui/card";
 
 const OPEN_STORAGE_KEY = "invoice-payment-qr-open";
 
@@ -130,7 +131,7 @@ export const InvoicePaymentQrCard: React.FC<InvoicePaymentQrCardProps> = ({
   };
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+    <Card>
       <button
         type="button"
         onClick={toggle}
@@ -175,6 +176,6 @@ export const InvoicePaymentQrCard: React.FC<InvoicePaymentQrCardProps> = ({
           onClose={() => setRecordingAmount(null)}
         />
       )}
-    </div>
+    </Card>
   );
 };

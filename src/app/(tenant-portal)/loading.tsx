@@ -1,5 +1,5 @@
-import { PageSkeleton } from "@/layout/AppShellSkeleton";
+import { SkeletonPage } from "@/components/ui/skeleton";
 
 export default function Loading() {
-  return <PageSkeleton />;
+  return <SkeletonPage />;
 }

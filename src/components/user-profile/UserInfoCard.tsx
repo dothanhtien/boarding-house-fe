@@ -6,6 +6,7 @@ import Button from "../ui/button/Button";
 import Input from "../form/input/InputField";
 import Label from "../form/Label";
 import { InfoItem } from "../ui/info-item/InfoItem";
+import { Card } from "@/components/ui/card";
 
 export function UserInfoCard() {
   const { isOpen, openModal, closeModal } = useModal();
@@ -14,7 +15,7 @@ export function UserInfoCard() {
     closeModal();
   };
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+    <Card>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h4 className="text-lg font-semibold text-gray-800 lg:mb-6 dark:text-white/90">
@@ -145,6 +146,6 @@ export function UserInfoCard() {
           </form>
         </div>
       </Modal>
-    </div>
+    </Card>
   );
 }

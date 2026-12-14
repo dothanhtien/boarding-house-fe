@@ -4,5 +4,5 @@ export { SkeletonDetailPage } from "./SkeletonDetailPage";
 export { SkeletonForm } from "./SkeletonForm";
 export { SkeletonInfoGrid } from "./SkeletonInfoGrid";
 export { SkeletonList } from "./SkeletonList";
+export { SkeletonPage, SkeletonPageContent } from "./SkeletonPage";
 export { SkeletonSummary } from "./SkeletonSummary";
-export { SKELETON_CARD_CLASS_NAME } from "./shared";

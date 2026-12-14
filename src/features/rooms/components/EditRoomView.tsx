@@ -31,6 +31,7 @@ import type {
 import { ChevronLeftIcon } from "@/icons";
 import { RoomFormFields } from "./RoomFormFields";
 import { RoomAmenitiesFields } from "./RoomAmenitiesFields";
+import { Card } from "@/components/ui/card";
 
 interface EditRoomViewProps {
   propertyId?: string;
@@ -240,7 +241,7 @@ export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
         {property && ` · ${property.name}`}
       </Link>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+      <Card>
         {isLoading && <SkeletonForm fields={8} />}
 
         {error && !isLoading && (
@@ -256,7 +257,7 @@ export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
         {room && isRoomInProperty && (
           <EditRoomForm room={room} onDone={() => router.push(roomPath)} />
         )}
-      </div>
+      </Card>
     </div>
   );
 }

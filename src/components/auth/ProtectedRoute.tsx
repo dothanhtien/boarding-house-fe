@@ -3,13 +3,16 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMe } from "@/features/auth/queries";
 import { clearSessionMarker, setSessionMarker } from "@/utils/sessionMarker";
 import { ROUTES } from "@/config/routeDefinition";
-import { AppShellSkeleton } from "@/layout/AppShellSkeleton";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
+  fallback: React.ReactNode;
 }
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
+export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+  children,
+  fallback,
+}) => {
   const {
     data: user,
     isPending,
@@ -34,7 +37,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     }
   }, [isPending, isError, user, router, pathname, searchParams]);
 
-  if (isPending || isError || !user) return <AppShellSkeleton />;
+  if (isPending || isError || !user) return <>{fallback}</>;
 
   return <>{children}</>;
 };

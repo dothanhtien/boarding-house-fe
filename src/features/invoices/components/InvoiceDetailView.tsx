@@ -5,7 +5,6 @@ import Link from "next/link";
 import { CircleX, SquarePen } from "lucide-react";
 import { PageTitle } from "@/components/common/PageTitle";
 import {
-  SKELETON_CARD_CLASS_NAME,
   SkeletonCard,
   SkeletonInfoGrid,
   SkeletonList,
@@ -33,6 +32,7 @@ import { InvoiceLinesTable } from "./InvoiceLinesTable";
 import { InvoiceTotals } from "./InvoiceTotals";
 import { InvoiceStatusBadge } from "./InvoiceStatusBadge";
 import { InvoiceStatusTimeline } from "./InvoiceStatusTimeline";
+import { Card } from "@/components/ui/card";
 
 interface InvoiceDetailViewProps {
   invoiceId: string;
@@ -40,7 +40,7 @@ interface InvoiceDetailViewProps {
 
 const InvoiceDetailSkeleton: React.FC = () => (
   <SkeletonRegion className="space-y-6">
-    <div className={SKELETON_CARD_CLASS_NAME}>
+    <Card>
       <SkeletonSummary showAmount={false} announce={false} />
       <div className="mt-6 border-t border-gray-100 pt-5 dark:border-white/5">
         <SkeletonInfoGrid
@@ -49,7 +49,7 @@ const InvoiceDetailSkeleton: React.FC = () => (
           announce={false}
         />
       </div>
-    </div>
+    </Card>
 
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
       <div className="flex flex-col gap-6 xl:col-start-2 xl:row-start-1">
@@ -106,7 +106,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
 
       {invoice && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+          <Card>
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -167,7 +167,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
             <div className="mt-6 border-t border-gray-100 pt-5 dark:border-white/5">
               <InvoiceAmountSummary invoice={invoice} />
             </div>
-          </div>
+          </Card>
 
           <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
             <div className="flex flex-col gap-6 xl:col-start-2 xl:row-start-1">
@@ -177,9 +177,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
             </div>
 
             <div className="flex flex-col gap-6 xl:col-start-1 xl:row-start-1">
-              <div
-                className={`rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3 ${isCancelled ? "opacity-70" : ""}`}
-              >
+              <Card className={isCancelled ? "opacity-70" : undefined}>
                 <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
                   Charges
                 </h4>
@@ -187,25 +185,25 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
                 <div className="mt-5 border-t border-gray-100 pt-5 sm:ml-auto sm:max-w-sm dark:border-white/5">
                   <InvoiceTotals {...invoice} />
                 </div>
-              </div>
+              </Card>
 
               {invoice.notes && (
-                <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+                <Card>
                   <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
                     Notes
                   </h4>
                   <p className="text-sm whitespace-pre-line text-gray-700 dark:text-gray-300">
                     {invoice.notes}
                   </p>
-                </div>
+                </Card>
               )}
 
-              <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+              <Card>
                 <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
                   Status history
                 </h4>
                 <InvoiceStatusTimeline invoiceId={invoice.id} />
-              </div>
+              </Card>
             </div>
           </div>
         </div>

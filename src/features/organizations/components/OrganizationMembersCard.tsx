@@ -6,6 +6,7 @@ import {
 import Badge from "@/components/ui/badge/Badge";
 import type { Organization, OrganizationMember } from "../types";
 import { formatDate } from "@/utils/date";
+import { Card } from "@/components/ui/card";
 
 interface OrganizationMembersCardProps {
   organization: Organization;
@@ -57,7 +58,7 @@ export const OrganizationMembersCard: React.FC<
   ];
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+    <Card as="section">
       <div className="mb-5 flex items-center gap-2">
         <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Members
@@ -77,6 +78,6 @@ export const OrganizationMembersCard: React.FC<
         minWidthClassName="min-w-[700px]"
         renderMobileCard={(member) => <MemberCard member={member} />}
       />
-    </section>
+    </Card>
   );
 };

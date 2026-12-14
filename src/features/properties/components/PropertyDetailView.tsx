@@ -25,6 +25,7 @@ import { ChevronLeftIcon } from "@/icons";
 import { formatDate } from "@/utils/date";
 import { DeletePropertyDialog } from "./DeletePropertyDialog";
 import { EditPropertyModal } from "./EditPropertyModal";
+import { Card } from "@/components/ui/card";
 
 interface PropertyDetailViewProps {
   propertyId: string;
@@ -51,7 +52,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
       </Link>
 
       <div className="space-y-6">
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+        <Card as="section">
           {isLoading && (
             <SkeletonRegion className="space-y-6">
               <SkeletonSummary showAmount={false} announce={false} />
@@ -127,21 +128,21 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
               )}
             </div>
           )}
-        </section>
+        </Card>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+        <Card as="section">
           <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
             Utility services
           </h4>
           <UtilityServicesPanel propertyId={propertyId} />
-        </section>
+        </Card>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+        <Card as="section">
           <PropertyRoomsSection
             propertyId={propertyId}
             canAddRoom={!!property}
           />
-        </section>
+        </Card>
       </div>
 
       {property && isEditing && (
