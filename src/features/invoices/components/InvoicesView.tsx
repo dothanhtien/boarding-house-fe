@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
@@ -70,101 +70,100 @@ export const InvoicesView: React.FC = () => {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Invoices" />
+      <PageTitle title="Invoices" />
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div className="space-y-5">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <SearchInput
-                placeholder="Search by invoice # or lease code"
-                onSearchChange={setSearch}
-              />
-              <Label htmlFor="invoicePropertyFilter" className="sr-only">
-                Property
-              </Label>
-              <Select
-                id="invoicePropertyFilter"
-                className="lg:w-52"
-                options={properties.map((property) => ({
-                  value: property.id,
-                  label: property.name,
-                }))}
-                placeholder="All properties"
-                value={propertyId}
-                onChange={(value) => {
-                  setPropertyId(value);
-                  resetPage();
-                }}
-              />
-              <Label htmlFor="invoiceStatusFilter" className="sr-only">
-                Status
-              </Label>
-              <Select
-                id="invoiceStatusFilter"
-                className="lg:w-44"
-                options={INVOICE_STATUS_OPTIONS}
-                placeholder="All statuses"
-                value={status}
-                onChange={(value) => {
-                  setStatus(value as InvoiceStatus | "");
-                  resetPage();
-                }}
-              />
-              <Label htmlFor="invoiceMonthFilter" className="sr-only">
-                Billing month
-              </Label>
-              <InvoiceMonthSelect
-                id="invoiceMonthFilter"
-                className="lg:w-40"
-                placeholder="All months"
-                allowEmpty
-                lookback={INVOICE_FILTER_MONTH_LOOKBACK}
-                value={month}
-                onChange={(value) => {
-                  setMonth(value);
-                  resetPage();
-                }}
-              />
-            </div>
-
-            <Button
-              size="sm"
-              className="self-start xl:self-auto"
-              startIcon={<PlusIcon />}
-              onClick={() => router.push(ROUTES.createInvoice)}
-            >
-              New invoice
-            </Button>
+      <div className="space-y-5">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <SearchInput
+              className="w-full lg:max-w-xs"
+              placeholder="Search by invoice # or lease code"
+              onSearchChange={setSearch}
+            />
+            <Label htmlFor="invoicePropertyFilter" className="sr-only">
+              Property
+            </Label>
+            <Select
+              id="invoicePropertyFilter"
+              className="lg:w-52"
+              options={properties.map((property) => ({
+                value: property.id,
+                label: property.name,
+              }))}
+              placeholder="All properties"
+              value={propertyId}
+              onChange={(value) => {
+                setPropertyId(value);
+                resetPage();
+              }}
+            />
+            <Label htmlFor="invoiceStatusFilter" className="sr-only">
+              Status
+            </Label>
+            <Select
+              id="invoiceStatusFilter"
+              className="lg:w-44"
+              options={INVOICE_STATUS_OPTIONS}
+              placeholder="All statuses"
+              value={status}
+              onChange={(value) => {
+                setStatus(value as InvoiceStatus | "");
+                resetPage();
+              }}
+            />
+            <Label htmlFor="invoiceMonthFilter" className="sr-only">
+              Billing month
+            </Label>
+            <InvoiceMonthSelect
+              id="invoiceMonthFilter"
+              className="lg:w-40"
+              placeholder="All months"
+              allowEmpty
+              lookback={INVOICE_FILTER_MONTH_LOOKBACK}
+              value={month}
+              onChange={(value) => {
+                setMonth(value);
+                resetPage();
+              }}
+            />
           </div>
 
-          {error && <p className="text-error-500 text-sm">{error.message}</p>}
+          <Button
+            size="sm"
+            className="lg:self-start xl:self-auto"
+            startIcon={<PlusIcon />}
+            onClick={() => router.push(ROUTES.createInvoice)}
+          >
+            New invoice
+          </Button>
+        </div>
 
-          <InvoicesTable
-            invoices={data?.items ?? []}
-            isLoading={isLoading}
-            isFetching={isFetching}
-            hasError={!!error}
-            sortBy={sortBy}
-            sortOrder={sortOrder}
-            onSortChange={handleSortChange}
-            emptyMessage={
-              hasFilters
-                ? "No invoices match these filters."
-                : "No invoices yet. Create one from a lease."
+        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+
+        <InvoicesTable
+          invoices={data?.items ?? []}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          hasError={!!error}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSortChange={handleSortChange}
+          emptyMessage={
+            hasFilters
+              ? "No invoices match these filters."
+              : "No invoices yet. Create one from a lease."
+          }
+        />
+
+        {data && data.totalPages > 1 && (
+          <Pagination
+            currentPage={data.page}
+            totalPages={data.totalPages}
+            onPageChange={(nextPage) =>
+              handlePageChange(nextPage, data.totalPages)
             }
           />
-
-          {data && data.totalPages > 1 && (
-            <Pagination
-              currentPage={data.page}
-              totalPages={data.totalPages}
-              onPageChange={(nextPage) =>
-                handlePageChange(nextPage, data.totalPages)
-              }
-            />
-          )}
-        </div>
+        )}
       </div>
     </div>
   );

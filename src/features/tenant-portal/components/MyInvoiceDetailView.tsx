@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Button from "@/components/ui/button/Button";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatusBadge } from "@/features/invoices/components/InvoiceStatusBadge";
 import {
@@ -127,7 +128,7 @@ const PaymentsSection: React.FC<{ invoiceId: string }> = ({ invoiceId }) => {
 
   return (
     <PortalSection title="Payments">
-      {isLoading && <PortalMessage>Loading...</PortalMessage>}
+      {isLoading && <SkeletonList rows={2} variant="cards" />}
       {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
       {data && payments.length === 0 && (
         <PortalMessage>No payments for this invoice yet.</PortalMessage>

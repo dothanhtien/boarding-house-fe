@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Pagination from "@/components/tables/Pagination";
 import { useProperties } from "@/features/properties/queries";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
@@ -38,42 +38,40 @@ export function PropertiesView() {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Properties" />
+      <PageTitle title="Properties" />
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div className="space-y-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <SearchInput
-              placeholder="Search by name"
-              onSearchChange={setSearch}
-            />
-
-            <Button size="sm" startIcon={<PlusIcon />} onClick={openModal}>
-              Add property
-            </Button>
-          </div>
-
-          {error && <p className="text-error-500 text-sm">{error.message}</p>}
-
-          <PropertiesGrid
-            properties={data?.items ?? []}
-            isLoading={isLoading}
-            isFetching={isFetching}
-            hasError={!!error}
-            onEdit={setEditingProperty}
-            onDelete={setDeletingProperty}
+      <div className="space-y-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <SearchInput
+            placeholder="Search by name"
+            onSearchChange={setSearch}
           />
 
-          {data && data.totalPages > 1 && (
-            <Pagination
-              currentPage={data.page}
-              totalPages={data.totalPages}
-              onPageChange={(nextPage) =>
-                handlePageChange(nextPage, data.totalPages)
-              }
-            />
-          )}
+          <Button size="sm" startIcon={<PlusIcon />} onClick={openModal}>
+            Add property
+          </Button>
         </div>
+
+        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+
+        <PropertiesGrid
+          properties={data?.items ?? []}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          hasError={!!error}
+          onEdit={setEditingProperty}
+          onDelete={setDeletingProperty}
+        />
+
+        {data && data.totalPages > 1 && (
+          <Pagination
+            currentPage={data.page}
+            totalPages={data.totalPages}
+            onPageChange={(nextPage) =>
+              handlePageChange(nextPage, data.totalPages)
+            }
+          />
+        )}
       </div>
 
       <CreatePropertyModal isOpen={isOpen} onClose={closeModal} />

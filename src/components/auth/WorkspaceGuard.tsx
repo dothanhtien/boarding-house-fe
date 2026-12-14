@@ -108,17 +108,13 @@ const WorkspaceLoadError: React.FC<WorkspaceLoadErrorProps> = ({
 interface WorkspaceGuardProps {
   workspace: Workspace;
   children: React.ReactNode;
+  fallback: React.ReactNode;
 }
-
-const FullPageLoading: React.FC = () => (
-  <div className="flex h-screen items-center justify-center">
-    <span className="text-gray-500 dark:text-gray-400">Loading...</span>
-  </div>
-);
 
 export const WorkspaceGuard: React.FC<WorkspaceGuardProps> = ({
   workspace,
   children,
+  fallback,
 }) => {
   const router = useRouter();
   const { data: user } = useMe();
@@ -163,6 +159,6 @@ export const WorkspaceGuard: React.FC<WorkspaceGuardProps> = ({
         />
       );
     default:
-      return <FullPageLoading />;
+      return <>{fallback}</>;
   }
 };

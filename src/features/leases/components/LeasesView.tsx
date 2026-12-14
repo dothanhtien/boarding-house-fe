@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
@@ -63,76 +63,74 @@ export const LeasesView = () => {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Leases" />
+      <PageTitle title="Leases" />
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div className="space-y-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <SearchInput
-                placeholder="Search by lease code"
-                onSearchChange={setSearch}
-              />
-              <Select
-                id="propertyFilter"
-                className="sm:w-52"
-                options={properties.map((property) => ({
-                  value: property.id,
-                  label: property.name,
-                }))}
-                placeholder="All properties"
-                value={propertyId}
-                onChange={(value) => {
-                  setPropertyId(value);
-                  resetPage();
-                }}
-              />
-              <Select
-                id="statusFilter"
-                className="sm:w-40"
-                options={LEASE_STATUS_OPTIONS}
-                placeholder="All statuses"
-                value={status}
-                onChange={(value) => {
-                  setStatus(value as LeaseStatus | "");
-                  resetPage();
-                }}
-              />
-            </div>
-
-            <Button
-              size="sm"
-              startIcon={<PlusIcon />}
-              onClick={() => router.push(ROUTES.createLease())}
-            >
-              New lease
-            </Button>
+      <div className="space-y-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <SearchInput
+              placeholder="Search by lease code"
+              onSearchChange={setSearch}
+            />
+            <Select
+              id="propertyFilter"
+              className="sm:w-52"
+              options={properties.map((property) => ({
+                value: property.id,
+                label: property.name,
+              }))}
+              placeholder="All properties"
+              value={propertyId}
+              onChange={(value) => {
+                setPropertyId(value);
+                resetPage();
+              }}
+            />
+            <Select
+              id="statusFilter"
+              className="sm:w-40"
+              options={LEASE_STATUS_OPTIONS}
+              placeholder="All statuses"
+              value={status}
+              onChange={(value) => {
+                setStatus(value as LeaseStatus | "");
+                resetPage();
+              }}
+            />
           </div>
 
-          {error && <p className="text-error-500 text-sm">{error.message}</p>}
-
-          <LeasesTable
-            leases={data?.items ?? []}
-            properties={properties}
-            isLoading={isLoading}
-            isFetching={isFetching}
-            hasError={!!error}
-            sortBy={sortBy}
-            sortOrder={sortOrder}
-            onSortChange={handleSortChange}
-            onDelete={setDeletingLease}
-          />
-
-          {data && data.totalPages > 1 && (
-            <Pagination
-              currentPage={data.page}
-              totalPages={data.totalPages}
-              onPageChange={(nextPage) =>
-                handlePageChange(nextPage, data.totalPages)
-              }
-            />
-          )}
+          <Button
+            size="sm"
+            startIcon={<PlusIcon />}
+            onClick={() => router.push(ROUTES.createLease())}
+          >
+            New lease
+          </Button>
         </div>
+
+        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+
+        <LeasesTable
+          leases={data?.items ?? []}
+          properties={properties}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          hasError={!!error}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSortChange={handleSortChange}
+          onDelete={setDeletingLease}
+        />
+
+        {data && data.totalPages > 1 && (
+          <Pagination
+            currentPage={data.page}
+            totalPages={data.totalPages}
+            onPageChange={(nextPage) =>
+              handlePageChange(nextPage, data.totalPages)
+            }
+          />
+        )}
       </div>
 
       {deletingLease && (

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Button from "@/components/ui/button/Button";
+import { SkeletonInfoGrid } from "@/components/ui/skeleton";
 import {
   GENDER_LABELS,
   IDENTITY_TYPE_LABELS,
@@ -79,7 +80,14 @@ export const ProfilePersonalInfoSection: React.FC = () => {
   const { data: profile, isLoading, error } = useMyTenantProfile();
 
   const renderBody = () => {
-    if (isLoading) return <PortalMessage>Loading...</PortalMessage>;
+    if (isLoading) {
+      return (
+        <SkeletonInfoGrid
+          count={6}
+          className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-3"
+        />
+      );
+    }
     if (error)
       return <PortalMessage tone="error">{error.message}</PortalMessage>;
     if (!profile) {

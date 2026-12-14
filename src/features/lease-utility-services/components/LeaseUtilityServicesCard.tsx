@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Pause, Play, SquarePen, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import Badge from "@/components/ui/badge/Badge";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip/Tooltip";
 import {
   usePendingLeaseServiceIds,
@@ -28,6 +29,7 @@ import type { ApiError } from "@/lib/axios";
 import { AddLeaseServiceDropdown } from "./AddLeaseServiceDropdown";
 import { LeaseServicePriceModal } from "./LeaseServicePriceModal";
 import { RemoveLeaseServiceDialog } from "./RemoveLeaseServiceDialog";
+import { Card } from "@/components/ui/card";
 
 interface LeaseUtilityServicesCardProps {
   lease: Lease;
@@ -82,7 +84,7 @@ export const LeaseUtilityServicesCard: React.FC<
   };
 
   return (
-    <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+    <Card>
       <div className="mb-5 flex items-center justify-between gap-3 lg:mb-6">
         <div className="flex items-center gap-3">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
@@ -103,7 +105,7 @@ export const LeaseUtilityServicesCard: React.FC<
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+        <SkeletonList rows={2} />
       ) : error ? (
         <p className="text-error-500 text-sm">{error.message}</p>
       ) : services.length === 0 ? (
@@ -254,6 +256,6 @@ export const LeaseUtilityServicesCard: React.FC<
           onClose={closeDialog}
         />
       )}
-    </div>
+    </Card>
   );
 };

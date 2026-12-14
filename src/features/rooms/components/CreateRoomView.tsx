@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -24,6 +24,7 @@ import {
 import { ChevronLeftIcon } from "@/icons";
 import { RoomFormFields } from "./RoomFormFields";
 import { RoomAmenitiesFields } from "./RoomAmenitiesFields";
+import { Card } from "@/components/ui/card";
 
 interface CreateRoomViewProps {
   initialPropertyId: string;
@@ -150,7 +151,7 @@ export function CreateRoomView({
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Add room" />
+      <PageTitle title="Add room" />
 
       <Link
         href={backPath}
@@ -160,7 +161,7 @@ export function CreateRoomView({
         Back to {backPropertyName ?? (backToProperty ? "property" : "rooms")}
       </Link>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+      <Card>
         {propertiesError && (
           <p className="text-error-500 mb-5 text-sm">
             {propertiesError.message}
@@ -248,7 +249,7 @@ export function CreateRoomView({
             </div>
           </Form>
         </FormProvider>
-      </div>
+      </Card>
     </div>
   );
 }

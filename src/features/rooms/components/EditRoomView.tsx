@@ -6,7 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
+import { SkeletonForm } from "@/components/ui/skeleton";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
@@ -30,6 +31,7 @@ import type {
 import { ChevronLeftIcon } from "@/icons";
 import { RoomFormFields } from "./RoomFormFields";
 import { RoomAmenitiesFields } from "./RoomAmenitiesFields";
+import { Card } from "@/components/ui/card";
 
 interface EditRoomViewProps {
   propertyId?: string;
@@ -228,7 +230,7 @@ export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Edit room" />
+      <PageTitle title="Edit room" />
 
       <Link
         href={roomPath}
@@ -239,10 +241,8 @@ export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
         {property && ` · ${property.name}`}
       </Link>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        {isLoading && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-        )}
+      <Card>
+        {isLoading && <SkeletonForm fields={8} />}
 
         {error && !isLoading && (
           <p className="text-error-500 text-sm">{error.message}</p>
@@ -257,7 +257,7 @@ export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
         {room && isRoomInProperty && (
           <EditRoomForm room={room} onDone={() => router.push(roomPath)} />
         )}
-      </div>
+      </Card>
     </div>
   );
 }

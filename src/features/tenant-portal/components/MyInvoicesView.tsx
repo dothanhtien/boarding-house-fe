@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceMonthSelect } from "@/features/invoices/components/InvoiceMonthSelect";
 import {
@@ -86,7 +87,7 @@ export const MyInvoicesView: React.FC = () => {
         </p>
       )}
 
-      {isLoading && <PortalMessage>Loading...</PortalMessage>}
+      {isLoading && <SkeletonList rows={4} variant="cards" />}
       {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
       {data && invoices.length === 0 && (
         <PortalMessage>

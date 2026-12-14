@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
+import { SkeletonForm } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import type { LeaseOrigin } from "@/features/leases/constants";
 import { useLease } from "@/features/leases/queries";
@@ -10,6 +11,7 @@ import { isLeaseEditable } from "@/features/leases/utils";
 import { useProperty } from "@/features/properties/queries";
 import { ChevronLeftIcon } from "@/icons";
 import { EditLeaseForm } from "./EditLeaseForm";
+import { Card } from "@/components/ui/card";
 
 interface EditLeaseViewProps {
   leaseId: string;
@@ -27,7 +29,7 @@ export function EditLeaseView({ leaseId, origin }: EditLeaseViewProps) {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Edit lease" />
+      <PageTitle title="Edit lease" />
 
       <Link
         href={leasePath}
@@ -38,10 +40,8 @@ export function EditLeaseView({ leaseId, origin }: EditLeaseViewProps) {
         {property && ` · ${property.name}`}
       </Link>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        {isLoading && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-        )}
+      <Card>
+        {isLoading && <SkeletonForm fields={8} />}
 
         {error && !isLoading && (
           <p className="text-error-500 text-sm">{error.message}</p>
@@ -59,7 +59,7 @@ export function EditLeaseView({ leaseId, origin }: EditLeaseViewProps) {
         {lease && isLeaseEditable(lease) && (
           <EditLeaseForm lease={lease} onDone={() => router.push(leasePath)} />
         )}
-      </div>
+      </Card>
     </div>
   );
 }

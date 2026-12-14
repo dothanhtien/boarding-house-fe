@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Badge from "@/components/ui/badge/Badge";
 import Pagination from "@/components/tables/Pagination";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatusBadge } from "@/features/leases/components/LeaseStatusBadge";
 import {
@@ -164,7 +165,7 @@ const ReadingsSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
 
   return (
     <PortalSection title="Meter readings">
-      {isLoading && <PortalMessage>Loading...</PortalMessage>}
+      {isLoading && <SkeletonList rows={3} variant="divided" />}
       {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
       {data && readings.length === 0 && (
         <PortalMessage>No meter readings for your stay yet.</PortalMessage>
@@ -244,7 +245,7 @@ const InvoicesSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
         ) : undefined
       }
     >
-      {isLoading && <PortalMessage>Loading...</PortalMessage>}
+      {isLoading && <SkeletonList rows={2} variant="cards" />}
       {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
       {data && invoices.length === 0 && (
         <PortalMessage>No invoices for your stay yet.</PortalMessage>

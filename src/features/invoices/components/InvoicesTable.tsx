@@ -39,6 +39,55 @@ const Amount: React.FC<{ invoice: Invoice; value: number }> = ({
   );
 };
 
+const InvoiceCard: React.FC<{ invoice: Invoice }> = ({ invoice }) => (
+  <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <Link
+          href={ROUTES.invoiceDetail(invoice.id)}
+          className="text-brand-500 hover:text-brand-600 font-medium"
+        >
+          {invoice.invoiceNumber}
+        </Link>
+        <p className="text-theme-xs truncate">
+          Room {invoice.roomNumber} · {invoice.propertyName}
+        </p>
+      </div>
+      <InvoiceStatusBadge status={invoice.status} />
+    </div>
+
+    <div className="flex items-end justify-between gap-3">
+      <div>
+        <p className="text-theme-xs">Remaining</p>
+        <p className="font-medium text-gray-800 dark:text-white/90">
+          <Amount invoice={invoice} value={invoice.remainingAmount} />
+        </p>
+        <p className="text-theme-xs">
+          of <Amount invoice={invoice} value={invoice.totalAmount} />
+        </p>
+      </div>
+      <div className="text-right">
+        <p className="text-theme-xs">
+          {formatBillingMonth(invoice.billingMonth)}
+        </p>
+        <p
+          className={
+            isInvoiceOverdue(invoice) ? "text-error-500 font-medium" : ""
+          }
+        >
+          Due {formatDate(invoice.dueDate, DateFormat.Date)}
+        </p>
+        <Link
+          href={ROUTES.leaseDetail(invoice.leaseId)}
+          className="text-theme-xs text-brand-500 hover:text-brand-600"
+        >
+          {invoice.leaseCode}
+        </Link>
+      </div>
+    </div>
+  </div>
+);
+
 export function InvoicesTable({
   invoices,
   isLoading,
@@ -136,6 +185,7 @@ export function InvoicesTable({
       onSortChange={onSortChange}
       emptyMessage={emptyMessage}
       minWidthClassName="min-w-[1000px]"
+      renderMobileCard={(invoice) => <InvoiceCard invoice={invoice} />}
     />
   );
 }

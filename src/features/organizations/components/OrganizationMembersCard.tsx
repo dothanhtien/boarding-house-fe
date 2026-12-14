@@ -6,10 +6,35 @@ import {
 import Badge from "@/components/ui/badge/Badge";
 import type { Organization, OrganizationMember } from "../types";
 import { formatDate } from "@/utils/date";
+import { Card } from "@/components/ui/card";
 
 interface OrganizationMembersCardProps {
   organization: Organization;
 }
+
+const RoleBadge: React.FC<{ member: OrganizationMember }> = ({ member }) => (
+  <Badge
+    size="sm"
+    color={
+      member.roleName.toLowerCase().includes("admin") ? "warning" : "primary"
+    }
+  >
+    {member.roleName}
+  </Badge>
+);
+
+const MemberCard: React.FC<{ member: OrganizationMember }> = ({ member }) => (
+  <div className="text-theme-sm flex items-start justify-between gap-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+    <div className="min-w-0">
+      <p className="font-medium text-gray-800 dark:text-white/90">
+        {member.userFullName}
+      </p>
+      <p className="text-theme-xs break-all">{member.userEmail}</p>
+      <p className="text-theme-xs">Joined {formatDate(member.createdAt)}</p>
+    </div>
+    <RoleBadge member={member} />
+  </div>
+);
 
 export const OrganizationMembersCard: React.FC<
   OrganizationMembersCardProps
@@ -24,18 +49,7 @@ export const OrganizationMembersCard: React.FC<
     { label: "Email", render: (member) => member.userEmail },
     {
       label: "Role",
-      render: (member) => (
-        <Badge
-          size="sm"
-          color={
-            member.roleName.toLowerCase().includes("admin")
-              ? "warning"
-              : "primary"
-          }
-        >
-          {member.roleName}
-        </Badge>
-      ),
+      render: (member) => <RoleBadge member={member} />,
     },
     {
       label: "Joined at",
@@ -44,7 +58,7 @@ export const OrganizationMembersCard: React.FC<
   ];
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+    <Card as="section">
       <div className="mb-5 flex items-center gap-2">
         <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Members
@@ -62,7 +76,8 @@ export const OrganizationMembersCard: React.FC<
         onSortChange={() => {}}
         emptyMessage="No members found."
         minWidthClassName="min-w-[700px]"
+        renderMobileCard={(member) => <MemberCard member={member} />}
       />
-    </section>
+    </Card>
   );
 };

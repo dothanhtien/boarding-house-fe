@@ -4,7 +4,8 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, CircleX, SquarePen, Trash2 } from "lucide-react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
+import { SkeletonDetailPage } from "@/components/ui/skeleton";
 import Badge from "@/components/ui/badge/Badge";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { ROUTES } from "@/config/routeDefinition";
@@ -28,6 +29,7 @@ import { ActivateLeaseDialog } from "./ActivateLeaseDialog";
 import { DeleteLeaseDialog } from "./DeleteLeaseDialog";
 import { LeaseStatusBadge } from "./LeaseStatusBadge";
 import { TerminateLeaseModal } from "./TerminateLeaseModal";
+import { Card } from "@/components/ui/card";
 
 interface LeaseDetailViewProps {
   leaseId: string;
@@ -42,7 +44,7 @@ const formatBillingDay = (lease: Lease) =>
     : `Day ${Number(lease.startDate.slice(8, 10))} (start date)`;
 
 const LeaseTenantsCard: React.FC<{ lease: Lease }> = ({ lease }) => (
-  <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+  <Card>
     <div className="mb-5 flex items-center gap-3 lg:mb-6">
       <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
         Tenants
@@ -96,7 +98,7 @@ const LeaseTenantsCard: React.FC<{ lease: Lease }> = ({ lease }) => (
         ))}
       </ul>
     )}
-  </div>
+  </Card>
 );
 
 export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
@@ -131,9 +133,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
 
   return (
     <div>
-      <PageBreadcrumb
-        pageTitle={lease ? `Lease ${lease.leaseCode}` : "Lease"}
-      />
+      <PageTitle title={lease ? `Lease ${lease.leaseCode}` : "Lease"} />
 
       <Link
         href={backPath}
@@ -145,198 +145,193 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
           : "Back to leases"}
       </Link>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        {isLoading && (
-          <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-        )}
+      {isLoading && (
+        <SkeletonDetailPage infoCount={12} actions={3} extraCards={3} />
+      )}
 
-        {error && !isLoading && (
-          <p className="text-error-500 text-sm">{error.message}</p>
-        )}
+      {error && !isLoading && (
+        <p className="text-error-500 text-sm">{error.message}</p>
+      )}
 
-        {lease && roomPath && (
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                      {lease.leaseCode}
-                    </h4>
-                    <LeaseStatusBadge status={lease.status} />
-                  </div>
-                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                    <Link href={roomPath} className={linkClassName}>
-                      Room {lease.roomNumber}
-                    </Link>
-                    {property && ` · ${property.name}`}
-                    {" · "}
-                    {formatLeaseTerm(lease)}
-                  </p>
-
-                  <p className="mt-5 mb-1 text-3xl font-medium text-gray-800 dark:text-white/90">
-                    {formatCurrency(lease.monthlyRent)}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Monthly rent
-                  </p>
+      {lease && roomPath && (
+        <div className="space-y-6">
+          <Card>
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <div className="flex items-center gap-3">
+                  <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+                    {lease.leaseCode}
+                  </h4>
+                  <LeaseStatusBadge status={lease.status} />
                 </div>
+                <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                  <Link href={roomPath} className={linkClassName}>
+                    Room {lease.roomNumber}
+                  </Link>
+                  {property && ` · ${property.name}`}
+                  {" · "}
+                  {formatLeaseTerm(lease)}
+                </p>
 
-                {isLeaseEditable(lease) ? (
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <button
-                      type="button"
-                      onClick={() => setIsActivating(true)}
-                      disabled={!canActivate}
-                      className="shadow-theme-xs bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500/20 disabled:bg-brand-300 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden disabled:cursor-not-allowed sm:w-auto"
-                    >
-                      <CircleCheck className="h-4 w-4" aria-hidden />
-                      Activate
-                    </button>
-                    <Link
-                      href={ROUTES.editLease(lease.id, origin)}
-                      className="shadow-theme-xs inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
-                    >
-                      <SquarePen className="h-4 w-4" aria-hidden />
-                      Edit
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setIsDeleting(true)}
-                      className="shadow-theme-xs bg-error-500 hover:bg-error-600 focus-visible:ring-error-500/20 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden sm:w-auto"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden />
-                      Delete
-                    </button>
-                  </div>
-                ) : isLeaseTerminable(lease) ? (
-                  <div className="flex flex-col items-start gap-3 sm:items-end">
-                    <button
-                      type="button"
-                      onClick={() => setIsTerminating(true)}
-                      className="shadow-theme-xs bg-error-500 hover:bg-error-600 focus-visible:ring-error-500/20 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden sm:w-auto"
-                    >
-                      <CircleX className="h-4 w-4" aria-hidden />
-                      Terminate
-                    </button>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      Only draft leases can be edited or deleted.
-                    </p>
-                  </div>
-                ) : (
+                <p className="mt-5 mb-1 text-3xl font-medium text-gray-800 dark:text-white/90">
+                  {formatCurrency(lease.monthlyRent)}
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Monthly rent
+                </p>
+              </div>
+
+              {isLeaseEditable(lease) ? (
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => setIsActivating(true)}
+                    disabled={!canActivate}
+                    className="shadow-theme-xs bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500/20 disabled:bg-brand-300 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden disabled:cursor-not-allowed sm:w-auto"
+                  >
+                    <CircleCheck className="h-4 w-4" aria-hidden />
+                    Activate
+                  </button>
+                  <Link
+                    href={ROUTES.editLease(lease.id, origin)}
+                    className="shadow-theme-xs inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
+                  >
+                    <SquarePen className="h-4 w-4" aria-hidden />
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setIsDeleting(true)}
+                    className="shadow-theme-xs bg-error-500 hover:bg-error-600 focus-visible:ring-error-500/20 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden sm:w-auto"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden />
+                    Delete
+                  </button>
+                </div>
+              ) : isLeaseTerminable(lease) ? (
+                <div className="flex flex-col items-start gap-3 sm:items-end">
+                  <button
+                    type="button"
+                    onClick={() => setIsTerminating(true)}
+                    className="shadow-theme-xs bg-error-500 hover:bg-error-600 focus-visible:ring-error-500/20 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden sm:w-auto"
+                  >
+                    <CircleX className="h-4 w-4" aria-hidden />
+                    Terminate
+                  </button>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     Only draft leases can be edited or deleted.
                   </p>
-                )}
-              </div>
-
-              {activationBlockers.length > 0 && (
-                <div className="border-warning-500/30 bg-warning-50 dark:bg-warning-500/10 mt-6 rounded-lg border px-4 py-3">
-                  <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                    This lease can&apos;t be activated yet:
-                  </p>
-                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-600 dark:text-gray-400">
-                    {activationBlockers.map((blocker) => (
-                      <li key={blocker.message}>{blocker.message}</li>
-                    ))}
-                  </ul>
-                  {hasFormFixableBlocker && (
-                    <Link
-                      href={ROUTES.editLease(lease.id, origin)}
-                      className={`mt-2 inline-block text-sm ${linkClassName}`}
-                    >
-                      Edit lease
-                    </Link>
-                  )}
                 </div>
+              ) : (
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  Only draft leases can be edited or deleted.
+                </p>
               )}
             </div>
 
-            <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
-              <h4 className="mb-5 text-lg font-semibold text-gray-800 lg:mb-6 dark:text-white/90">
-                Lease details
-              </h4>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-3">
-                <InfoItem label="Lease code" value={lease.leaseCode} />
-                <InfoItem
-                  label="Room"
-                  value={
-                    <Link href={roomPath} className={linkClassName}>
-                      Room {lease.roomNumber}
-                    </Link>
-                  }
-                />
-                <InfoItem label="Property" value={property?.name} />
-                <InfoItem
-                  label="Start date"
-                  value={formatDate(lease.startDate, DateFormat.Date)}
-                />
-                <InfoItem
-                  label="End date"
-                  value={
-                    lease.endDate
-                      ? formatDate(lease.endDate, DateFormat.Date)
-                      : "Open-ended"
-                  }
-                />
-                <InfoItem label="Billing day" value={formatBillingDay(lease)} />
-                <InfoItem
-                  label="Monthly rent"
-                  value={formatCurrency(lease.monthlyRent)}
-                />
-                <InfoItem
-                  label="Deposit amount"
-                  value={formatCurrency(lease.depositAmount)}
-                />
-                <InfoItem
-                  label="Previous lease"
-                  value={
-                    lease.previousLeaseId && (
-                      <Link
-                        href={ROUTES.leaseDetail(lease.previousLeaseId, origin)}
-                        className={linkClassName}
-                      >
-                        View previous lease
-                      </Link>
-                    )
-                  }
-                />
-                <InfoItem
-                  label="Signed at"
-                  value={formatDate(lease.signedAt)}
-                />
-                <InfoItem
-                  label="Created at"
-                  value={formatDate(lease.createdAt)}
-                />
-                <InfoItem
-                  label="Updated at"
-                  value={formatDate(lease.updatedAt)}
-                />
-                {lease.status === LeaseStatus.Terminated && (
-                  <>
-                    <InfoItem
-                      label="Terminated at"
-                      value={formatDate(lease.terminatedAt)}
-                    />
-                    <InfoItem
-                      label="Termination reason"
-                      value={lease.terminationReason}
-                    />
-                  </>
+            {activationBlockers.length > 0 && (
+              <div className="border-warning-500/30 bg-warning-50 dark:bg-warning-500/10 mt-6 rounded-lg border px-4 py-3">
+                <p className="text-sm font-medium text-gray-800 dark:text-white/90">
+                  This lease can&apos;t be activated yet:
+                </p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-600 dark:text-gray-400">
+                  {activationBlockers.map((blocker) => (
+                    <li key={blocker.message}>{blocker.message}</li>
+                  ))}
+                </ul>
+                {hasFormFixableBlocker && (
+                  <Link
+                    href={ROUTES.editLease(lease.id, origin)}
+                    className={`mt-2 inline-block text-sm ${linkClassName}`}
+                  >
+                    Edit lease
+                  </Link>
                 )}
               </div>
+            )}
+          </Card>
+
+          <Card>
+            <h4 className="mb-5 text-lg font-semibold text-gray-800 lg:mb-6 dark:text-white/90">
+              Lease details
+            </h4>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-3">
+              <InfoItem label="Lease code" value={lease.leaseCode} />
+              <InfoItem
+                label="Room"
+                value={
+                  <Link href={roomPath} className={linkClassName}>
+                    Room {lease.roomNumber}
+                  </Link>
+                }
+              />
+              <InfoItem label="Property" value={property?.name} />
+              <InfoItem
+                label="Start date"
+                value={formatDate(lease.startDate, DateFormat.Date)}
+              />
+              <InfoItem
+                label="End date"
+                value={
+                  lease.endDate
+                    ? formatDate(lease.endDate, DateFormat.Date)
+                    : "Open-ended"
+                }
+              />
+              <InfoItem label="Billing day" value={formatBillingDay(lease)} />
+              <InfoItem
+                label="Monthly rent"
+                value={formatCurrency(lease.monthlyRent)}
+              />
+              <InfoItem
+                label="Deposit amount"
+                value={formatCurrency(lease.depositAmount)}
+              />
+              <InfoItem
+                label="Previous lease"
+                value={
+                  lease.previousLeaseId && (
+                    <Link
+                      href={ROUTES.leaseDetail(lease.previousLeaseId, origin)}
+                      className={linkClassName}
+                    >
+                      View previous lease
+                    </Link>
+                  )
+                }
+              />
+              <InfoItem label="Signed at" value={formatDate(lease.signedAt)} />
+              <InfoItem
+                label="Created at"
+                value={formatDate(lease.createdAt)}
+              />
+              <InfoItem
+                label="Updated at"
+                value={formatDate(lease.updatedAt)}
+              />
+              {lease.status === LeaseStatus.Terminated && (
+                <>
+                  <InfoItem
+                    label="Terminated at"
+                    value={formatDate(lease.terminatedAt)}
+                  />
+                  <InfoItem
+                    label="Termination reason"
+                    value={lease.terminationReason}
+                  />
+                </>
+              )}
             </div>
+          </Card>
 
-            <LeaseTenantsCard lease={lease} />
+          <LeaseTenantsCard lease={lease} />
 
-            <LeaseUtilityServicesCard lease={lease} />
+          <LeaseUtilityServicesCard lease={lease} />
 
-            <LeaseInvoicesCard lease={lease} />
-          </div>
-        )}
-      </div>
+          <LeaseInvoicesCard lease={lease} />
+        </div>
+      )}
 
       {lease && isActivating && (
         <ActivateLeaseDialog

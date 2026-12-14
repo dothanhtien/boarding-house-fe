@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ArrowRight } from "lucide-react";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useInvoiceStatusHistories } from "@/features/invoices/queries";
 import { useActorName } from "@/hooks/useActorName";
 import { DateFormat, formatDate } from "@/utils/date";
@@ -23,7 +24,20 @@ export const InvoiceStatusTimeline: React.FC<InvoiceStatusTimelineProps> = ({
 
   if (isLoading) {
     return (
-      <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+      <SkeletonRegion>
+        <ol className="relative ml-2 border-l border-gray-200 dark:border-gray-800">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <li key={index} className="relative mb-5 pl-5 last:mb-0">
+              <span className="absolute top-1.5 -left-[5px] h-2.5 w-2.5 rounded-full bg-gray-300 ring-4 ring-white dark:bg-gray-600 dark:ring-gray-900" />
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </div>
+              <Skeleton className="mt-2 h-3 w-40" />
+            </li>
+          ))}
+        </ol>
+      </SkeletonRegion>
     );
   }
 

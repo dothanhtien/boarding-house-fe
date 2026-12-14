@@ -6,6 +6,7 @@ import Button from "../ui/button/Button";
 import Input from "../form/input/InputField";
 import Label from "../form/Label";
 import Image from "next/image";
+import { Card } from "@/components/ui/card";
 
 export default function UserMetaCard() {
   const { isOpen, openModal, closeModal } = useModal();
@@ -15,7 +16,7 @@ export default function UserMetaCard() {
   };
   return (
     <>
-      <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+      <Card>
         <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex w-full flex-col items-center gap-6 xl:flex-row">
             <div className="h-20 w-20 overflow-hidden rounded-full border border-gray-200 dark:border-gray-800">
@@ -27,9 +28,9 @@ export default function UserMetaCard() {
               />
             </div>
             <div className="order-3 xl:order-2">
-              <h4 className="mb-2 text-center text-lg font-semibold text-gray-800 xl:text-left dark:text-white/90">
+              <h3 className="mb-2 text-center text-lg font-semibold text-gray-800 xl:text-left dark:text-white/90">
                 Tien Do Thanh
-              </h4>
+              </h3>
               <div className="flex flex-col items-center gap-1 text-center xl:flex-row xl:gap-3 xl:text-left">
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   Platform Admin
@@ -148,7 +149,7 @@ export default function UserMetaCard() {
             Edit
           </button>
         </div>
-      </div>
+      </Card>
       <Modal isOpen={isOpen} onClose={closeModal} className="m-4 max-w-[700px]">
         <div className="no-scrollbar relative w-full max-w-[700px] overflow-y-auto rounded-3xl bg-white p-4 lg:p-11 dark:bg-gray-900">
           <div className="px-2 pr-14">

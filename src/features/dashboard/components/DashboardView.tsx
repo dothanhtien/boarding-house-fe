@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import { InvoiceMonthSelect } from "@/features/invoices/components/InvoiceMonthSelect";
@@ -11,10 +11,8 @@ import { getUtcToday } from "@/utils/date";
 import { getCurrentUtcMonth, toBillingMonth } from "@/utils/month";
 import { DASHBOARD_MONTH_LOOKBACK } from "../constants";
 import { useDashboardSummary } from "../queries";
-import {
-  DashboardStatTiles,
-  DashboardStatTilesSkeleton,
-} from "./DashboardStatTiles";
+import { DashboardSkeleton } from "./DashboardSkeleton";
+import { DashboardStatTiles } from "./DashboardStatTiles";
 import { ExpiringLeasesCard } from "./ExpiringLeasesCard";
 import { MonthFinanceCard } from "./MonthFinanceCard";
 import { ReceivablesCard } from "./ReceivablesCard";
@@ -40,7 +38,7 @@ export const DashboardView: React.FC = () => {
   if (!selectedOrganizationId) {
     return (
       <div>
-        <PageBreadcrumb pageTitle="Dashboard" />
+        <PageTitle title="Dashboard" />
         <Message>
           Select an organization in the header to see its overview.
         </Message>
@@ -70,7 +68,7 @@ const OrganizationDashboard: React.FC = () => {
   const renderContent = () => {
     if (error && !summary)
       return <Message tone="error">{error.message}</Message>;
-    if (isLoading || !summary) return <DashboardStatTilesSkeleton />;
+    if (isLoading || !summary) return <DashboardSkeleton />;
 
     return (
       <div
@@ -116,7 +114,7 @@ const OrganizationDashboard: React.FC = () => {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Dashboard" />
+      <PageTitle title="Dashboard" />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center md:mb-6">
         <Label htmlFor="dashboardPropertyFilter" className="sr-only">

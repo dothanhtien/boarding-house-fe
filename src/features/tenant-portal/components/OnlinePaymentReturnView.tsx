@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Ban, CircleCheck, CircleX, Clock, LoaderCircle } from "lucide-react";
 import Button from "@/components/ui/button/Button";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import {
   PAYMENT_GATEWAY_LABELS,
@@ -70,6 +71,26 @@ const getStateContent = (
     description: `${gatewayLabel} hasn't confirmed the payment yet. The invoice will update on its own once it does, so there's no need to pay again.`,
   },
 });
+
+const PaymentResultSkeleton: React.FC = () => (
+  <PortalSection className="mx-auto max-w-lg">
+    <SkeletonRegion>
+      <div className="flex flex-col items-center py-4">
+        <Skeleton className="h-12 w-12 rounded-full" />
+        <Skeleton className="mt-4 h-5 w-48" />
+        <Skeleton className="mt-2 h-4 w-64 max-w-full" />
+      </div>
+      <div className="space-y-3 border-t border-gray-100 pt-4 dark:border-white/5">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div key={index} className="flex justify-between gap-4">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-4 w-28" />
+          </div>
+        ))}
+      </div>
+    </SkeletonRegion>
+  </PortalSection>
+);
 
 interface OnlinePaymentReturnViewProps {
   gateway: PaymentGateway;
@@ -217,6 +238,7 @@ export const OnlinePaymentReturnView: React.FC<
           isLoading={invoiceQuery.isLoading}
           error={invoiceQuery.error}
           notFoundMessage="This invoice doesn't exist or isn't yours."
+          loadingFallback={<PaymentResultSkeleton />}
         />
       )}
 

@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import { ROUTES } from "@/config/routeDefinition";
 import { ChevronLeftIcon } from "@/icons";
 import { CreateInvoiceForm } from "./CreateInvoiceForm";
@@ -14,7 +14,7 @@ export const CreateInvoiceView: React.FC = () => {
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="New invoice" />
+      <PageTitle title="New invoice" />
 
       <Link
         href={ROUTES.invoices()}

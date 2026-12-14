@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Settings2, SquarePen } from "lucide-react";
 import Badge from "@/components/ui/badge/Badge";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { formatDate } from "@/utils/date";
 import {
   PAYMENT_GATEWAY_LABELS,
@@ -13,6 +14,7 @@ import { useOrganizationPaymentGateways } from "../queries";
 import type { OrganizationPaymentGateway } from "../types";
 import { PaymentGatewayEditModal } from "./PaymentGatewayEditModal";
 import { PaymentGatewayLogo } from "./PaymentGatewayLogo";
+import { Card } from "@/components/ui/card";
 
 interface OrganizationPaymentGatewaysCardProps {
   organizationId: string;
@@ -110,7 +112,7 @@ export const OrganizationPaymentGatewaysCard: React.FC<
     accounts?.find((item) => item.gateway === gateway);
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+    <Card as="section">
       <div className="mb-1">
         <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Online payment gateways
@@ -122,9 +124,7 @@ export const OrganizationPaymentGatewaysCard: React.FC<
       </div>
 
       {isLoading && (
-        <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-          Loading...
-        </p>
+        <SkeletonList rows={PAYMENT_GATEWAYS.length} variant="divided" />
       )}
 
       {error && !isLoading && (
@@ -153,6 +153,6 @@ export const OrganizationPaymentGatewaysCard: React.FC<
           onClose={() => setEditingGateway(null)}
         />
       )}
-    </section>
+    </Card>
   );
 };

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import type { ApexOptions } from "apexcharts";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useTheme } from "@/context/ThemeContext";
 import { formatCurrency } from "@/utils/currency";
 import { formatMonth } from "@/utils/month";
@@ -11,11 +12,18 @@ import { useDashboardRevenue } from "../queries";
 import { formatCompactAmount, getRevenueRange } from "../utils";
 import { DashboardCard } from "./DashboardCard";
 
+const CHART_HEIGHT = 300;
+
+export const RevenueChartSkeleton: React.FC = () => (
+  <div style={{ height: CHART_HEIGHT }}>
+    <Skeleton className="h-full w-full rounded-xl" />
+  </div>
+);
+
 const ReactApexChart = dynamic(() => import("react-apexcharts"), {
   ssr: false,
+  loading: () => <RevenueChartSkeleton />,
 });
-
-const CHART_HEIGHT = 300;
 
 const SERIES = [
   { key: "invoicedAmount", name: "Invoiced", color: "#465fff" },
@@ -106,10 +114,9 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
     }
     if (isLoading) {
       return (
-        <div
-          className="animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800"
-          style={{ height: CHART_HEIGHT }}
-        />
+        <SkeletonRegion label="Loading chart...">
+          <RevenueChartSkeleton />
+        </SkeletonRegion>
       );
     }
     return (

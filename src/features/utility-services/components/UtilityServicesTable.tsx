@@ -3,6 +3,10 @@ import { SquarePen, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import Switch from "@/components/form/switch/Switch";
 import {
+  MobileCardActions,
+  mobileCardActionClassName,
+} from "@/components/ui/table/MobileCardActions";
+import {
   SortableDataTable,
   type SortableColumn,
 } from "@/components/ui/table/SortableDataTable";
@@ -21,8 +25,7 @@ interface UtilityServicesTableProps {
   onDelete: (service: UtilityService) => void;
 }
 
-const actionClassName =
-  "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-700 transition dark:text-gray-400";
+const actionClassName = "cursor-pointer";
 
 const ActiveSwitch: React.FC<{ service: UtilityService }> = ({ service }) => {
   const updateMutation = useUpdateUtilityService();
@@ -48,6 +51,66 @@ const ActiveSwitch: React.FC<{ service: UtilityService }> = ({ service }) => {
   );
 };
 
+const ServiceName: React.FC<{ service: UtilityService }> = ({ service }) => (
+  <div className="flex items-center gap-2.5">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+      <UtilityTypeIcon type={service.type} className="h-4 w-4" />
+    </span>
+    {service.name}
+  </div>
+);
+
+interface ServiceCardProps {
+  service: UtilityService;
+  onEdit: (service: UtilityService) => void;
+  onDelete: (service: UtilityService) => void;
+}
+
+const ServiceCard: React.FC<ServiceCardProps> = ({
+  service,
+  onEdit,
+  onDelete,
+}) => (
+  <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0 font-medium text-gray-800 dark:text-white/90">
+        <ServiceName service={service} />
+      </div>
+      <ActiveSwitch service={service} />
+    </div>
+
+    <div className="flex items-end justify-between gap-3">
+      <p className="text-theme-xs">
+        {UTILITY_BILLING_METHOD_LABELS[service.billingMethod]}
+      </p>
+      <p className="font-medium text-gray-800 dark:text-white/90">
+        {formatUnitPrice(service.defaultUnitPrice, service.unit)}
+      </p>
+    </div>
+
+    <MobileCardActions>
+      <button
+        type="button"
+        aria-label={`Edit ${service.name}`}
+        onClick={() => onEdit(service)}
+        className={mobileCardActionClassName("primary")}
+      >
+        <SquarePen className="h-4 w-4" aria-hidden />
+        Edit
+      </button>
+      <button
+        type="button"
+        aria-label={`Delete ${service.name}`}
+        onClick={() => onDelete(service)}
+        className={mobileCardActionClassName("danger")}
+      >
+        <Trash2 className="h-4 w-4" aria-hidden />
+        Delete
+      </button>
+    </MobileCardActions>
+  </div>
+);
+
 export const UtilityServicesTable: React.FC<UtilityServicesTableProps> = ({
   services,
   isLoading,
@@ -61,14 +124,7 @@ export const UtilityServicesTable: React.FC<UtilityServicesTableProps> = ({
       label: "Name",
       cellClassName:
         "text-theme-sm px-5 py-4 text-start font-medium text-gray-800 sm:px-6 dark:text-white/90",
-      render: (service) => (
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-            <UtilityTypeIcon type={service.type} className="h-4 w-4" />
-          </span>
-          {service.name}
-        </div>
-      ),
+      render: (service) => <ServiceName service={service} />,
     },
     {
       label: "Billing method",
@@ -90,22 +146,22 @@ export const UtilityServicesTable: React.FC<UtilityServicesTableProps> = ({
     {
       label: "Actions",
       render: (service) => (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             aria-label={`Edit ${service.name}`}
             onClick={() => onEdit(service)}
-            className={`${actionClassName} hover:text-brand-500 dark:hover:text-brand-500`}
+            className={`${actionClassName} text-brand-500 hover:text-brand-600`}
           >
-            <SquarePen className="h-4 w-4" aria-hidden />
+            <SquarePen className="h-5 w-5" aria-hidden />
           </button>
           <button
             type="button"
             aria-label={`Delete ${service.name}`}
             onClick={() => onDelete(service)}
-            className={`${actionClassName} hover:text-error-500 dark:hover:text-error-500`}
+            className={`${actionClassName} text-error-500 hover:text-error-600`}
           >
-            <Trash2 className="h-4 w-4" aria-hidden />
+            <Trash2 className="h-5 w-5" aria-hidden />
           </button>
         </div>
       ),
@@ -123,6 +179,9 @@ export const UtilityServicesTable: React.FC<UtilityServicesTableProps> = ({
       onSortChange={() => {}}
       emptyMessage="No utility services."
       minWidthClassName="min-w-[800px]"
+      renderMobileCard={(service) => (
+        <ServiceCard service={service} onEdit={onEdit} onDelete={onDelete} />
+      )}
     />
   );
 };

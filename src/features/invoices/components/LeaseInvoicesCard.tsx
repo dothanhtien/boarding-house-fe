@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { PlusIcon } from "@/icons";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatus } from "@/features/invoices/constants";
@@ -12,6 +13,7 @@ import type { Lease } from "@/features/leases/types";
 import { formatCurrency } from "@/utils/currency";
 import { CreateInvoiceModal } from "./CreateInvoiceModal";
 import { InvoiceStatusBadge } from "./InvoiceStatusBadge";
+import { Card } from "@/components/ui/card";
 
 const RECENT_INVOICES_LIMIT = 12;
 
@@ -35,7 +37,7 @@ export const LeaseInvoicesCard: React.FC<LeaseInvoicesCardProps> = ({
   const [isCreating, setIsCreating] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+    <Card>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 lg:mb-6">
         <div className="flex items-center gap-3">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
@@ -59,9 +61,7 @@ export const LeaseInvoicesCard: React.FC<LeaseInvoicesCardProps> = ({
         )}
       </div>
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <SkeletonList rows={3} variant="divided" />}
       {error && <p className="text-error-500 text-sm">{error.message}</p>}
 
       {data && invoices.length === 0 && (
@@ -131,6 +131,6 @@ export const LeaseInvoicesCard: React.FC<LeaseInvoicesCardProps> = ({
           onClose={() => setIsCreating(false)}
         />
       )}
-    </div>
+    </Card>
   );
 };

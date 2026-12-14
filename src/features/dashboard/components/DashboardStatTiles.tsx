@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatus } from "@/features/invoices/constants";
 import { RoomStatus } from "@/features/rooms/constants";
@@ -58,10 +59,10 @@ const StatTile: React.FC<StatTileProps> = ({
 export const DashboardStatTilesSkeleton: React.FC = () => (
   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
     {Array.from({ length: 4 }).map((_, index) => (
-      <div key={index} className={`${tileClassName} animate-pulse`}>
-        <div className="h-4 w-24 rounded bg-gray-200 dark:bg-gray-800" />
-        <div className="mt-3 h-7 w-32 rounded bg-gray-200 dark:bg-gray-800" />
-        <div className="mt-2 h-3 w-28 rounded bg-gray-100 dark:bg-gray-800/60" />
+      <div key={index} className={tileClassName}>
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="mt-3 h-7 w-32" />
+        <Skeleton className="mt-2 h-3 w-28" />
       </div>
     ))}
   </div>

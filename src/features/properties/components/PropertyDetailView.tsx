@@ -4,10 +4,15 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SquarePen, Trash2 } from "lucide-react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
+import {
+  SkeletonInfoGrid,
+  SkeletonRegion,
+  SkeletonSummary,
+} from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { useProperty } from "@/features/properties/queries";
 import {
@@ -20,6 +25,7 @@ import { ChevronLeftIcon } from "@/icons";
 import { formatDate } from "@/utils/date";
 import { DeletePropertyDialog } from "./DeletePropertyDialog";
 import { EditPropertyModal } from "./EditPropertyModal";
+import { Card } from "@/components/ui/card";
 
 interface PropertyDetailViewProps {
   propertyId: string;
@@ -35,7 +41,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
 
   return (
     <div>
-      <PageBreadcrumb pageTitle={property ? property.name : "Property"} />
+      <PageTitle title={property ? property.name : "Property"} />
 
       <Link
         href={ROUTES.properties}
@@ -46,11 +52,12 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
       </Link>
 
       <div className="space-y-6">
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+        <Card as="section">
           {isLoading && (
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Loading...
-            </p>
+            <SkeletonRegion className="space-y-6">
+              <SkeletonSummary showAmount={false} announce={false} />
+              <SkeletonInfoGrid count={3} announce={false} />
+            </SkeletonRegion>
           )}
 
           {error && !isLoading && (
@@ -121,21 +128,21 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
               )}
             </div>
           )}
-        </section>
+        </Card>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+        <Card as="section">
           <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
             Utility services
           </h4>
           <UtilityServicesPanel propertyId={propertyId} />
-        </section>
+        </Card>
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
+        <Card as="section">
           <PropertyRoomsSection
             propertyId={propertyId}
             canAddRoom={!!property}
           />
-        </section>
+        </Card>
       </div>
 
       {property && isEditing && (

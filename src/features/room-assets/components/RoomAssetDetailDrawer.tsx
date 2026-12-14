@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ClipboardPlus, SquarePen } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import { Drawer } from "@/components/ui/drawer/Drawer";
+import { SkeletonInfoGrid } from "@/components/ui/skeleton";
 import {
   ImageViewer,
   type ImageViewerItem,
@@ -118,9 +119,11 @@ export const RoomAssetDetailDrawer: React.FC<RoomAssetDetailDrawerProps> = ({
 
           <div className="border-t border-gray-200 pt-6 dark:border-gray-800">
             {isLoading && (
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Loading condition history...
-              </p>
+              <SkeletonInfoGrid
+                count={2}
+                className="grid grid-cols-2 gap-4"
+                label="Loading condition history..."
+              />
             )}
             {error && error.status !== HttpStatus.NotFound && (
               <p className="text-error-500 text-sm">{error.message}</p>

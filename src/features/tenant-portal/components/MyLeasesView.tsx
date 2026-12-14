@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { LeaseStatus } from "@/features/leases/constants";
 import { useMyLeases } from "../queries";
 import { MyLeaseCard } from "./MyLeaseCard";
@@ -52,7 +53,7 @@ export const MyLeasesView: React.FC = () => {
         }
       />
 
-      {isLoading && <PortalMessage>Loading...</PortalMessage>}
+      {isLoading && <SkeletonList rows={4} variant="cards" />}
       {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
       {data && leases.length === 0 && (
         <PortalMessage>

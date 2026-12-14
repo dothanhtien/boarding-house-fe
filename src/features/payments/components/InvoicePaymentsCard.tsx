@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Button from "@/components/ui/button/Button";
+import { SkeletonList } from "@/components/ui/skeleton";
 import type { Invoice } from "@/features/invoices/types";
 import { useInvoicePayments } from "@/features/payments/queries";
 import type { Payment } from "@/features/payments/types";
@@ -18,6 +19,7 @@ import { ConfirmPaymentDialog } from "./ConfirmPaymentDialog";
 import { PaymentRow } from "./PaymentRow";
 import { RecordPaymentModal } from "./RecordPaymentModal";
 import { VoidPaymentModal } from "./VoidPaymentModal";
+import { Card } from "@/components/ui/card";
 
 interface InvoicePaymentsCardProps {
   invoice: Invoice;
@@ -38,7 +40,7 @@ export const InvoicePaymentsCard: React.FC<InvoicePaymentsCardProps> = ({
   const pending = newestFirst.filter(canConfirmPayment);
 
   return (
-    <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+    <Card>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Payments
@@ -65,9 +67,7 @@ export const InvoicePaymentsCard: React.FC<InvoicePaymentsCardProps> = ({
         </p>
       )}
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <SkeletonList rows={2} variant="divided" />}
 
       {error && <p className="text-error-500 text-sm">{error.message}</p>}
 
@@ -109,6 +109,6 @@ export const InvoicePaymentsCard: React.FC<InvoicePaymentsCardProps> = ({
       {voiding && (
         <VoidPaymentModal payment={voiding} onClose={() => setVoiding(null)} />
       )}
-    </div>
+    </Card>
   );
 };

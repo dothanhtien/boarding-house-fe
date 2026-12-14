@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { PageTitle } from "@/components/common/PageTitle";
 import Checkbox from "@/components/form/input/Checkbox";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
+import { SkeletonRegion } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useUtilityReadingRooms } from "@/features/utility-readings/queries";
@@ -23,7 +24,8 @@ import { RoomReadingTile, RoomReadingTileSkeleton } from "./RoomReadingTile";
 
 const PAGE_SIZE = 40;
 
-const GRID_CLASSES = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4";
+const GRID_CLASSES =
+  "grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
 
 interface UtilityReadingsViewProps {
   initialPropertyId?: string;
@@ -39,11 +41,11 @@ const EmptyMessage: React.FC<{ children: React.ReactNode }> = ({
 );
 
 const RoomsSkeleton: React.FC = () => (
-  <div className={GRID_CLASSES}>
+  <SkeletonRegion className={GRID_CLASSES}>
     {Array.from({ length: 12 }).map((_, index) => (
       <RoomReadingTileSkeleton key={index} />
     ))}
-  </div>
+  </SkeletonRegion>
 );
 
 export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
@@ -164,71 +166,69 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Meter readings" />
+      <PageTitle title="Meter readings" />
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
-            <div>
-              <Label htmlFor="readingProperty">Property</Label>
-              <Select
-                id="readingProperty"
-                options={properties.map((property) => ({
-                  value: property.id,
-                  label: property.name,
-                }))}
-                placeholder="Select property"
-                value={propertyId}
-                onChange={(value) => {
-                  setSelectedPropertyId(value);
-                  resetPage();
-                }}
-              />
-            </div>
-            <div>
-              <Label htmlFor="readingMonth">Billing month</Label>
-              <ReadingMonthSelect
-                id="readingMonth"
-                value={month}
-                onChange={(value) => {
-                  setMonth(value);
-                  setReadOn("");
-                  resetPage();
-                }}
-              />
-            </div>
-          </div>
-
-          {propertyId && (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-              <SearchInput
-                placeholder="Search by room number"
-                onSearchChange={setSearch}
-              />
-              <Checkbox
-                id="onlyNotDone"
-                label="Only rooms not done yet"
-                checked={onlyNotDone}
-                onChange={(checked) => {
-                  setOnlyNotDone(checked);
-                  resetPage();
-                }}
-              />
-            </div>
-          )}
-
-          {renderContent()}
-
-          {data && data.totalPages > 1 && (
-            <Pagination
-              currentPage={data.page}
-              totalPages={data.totalPages}
-              onPageChange={(nextPage) =>
-                handlePageChange(nextPage, data.totalPages)
-              }
+      <div className="space-y-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
+          <div>
+            <Label htmlFor="readingProperty">Property</Label>
+            <Select
+              id="readingProperty"
+              options={properties.map((property) => ({
+                value: property.id,
+                label: property.name,
+              }))}
+              placeholder="Select property"
+              value={propertyId}
+              onChange={(value) => {
+                setSelectedPropertyId(value);
+                resetPage();
+              }}
             />
-          )}
+          </div>
+          <div>
+            <Label htmlFor="readingMonth">Billing month</Label>
+            <ReadingMonthSelect
+              id="readingMonth"
+              value={month}
+              onChange={(value) => {
+                setMonth(value);
+                setReadOn("");
+                resetPage();
+              }}
+            />
+          </div>
         </div>
+
+        {propertyId && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <SearchInput
+              placeholder="Search by room number"
+              onSearchChange={setSearch}
+            />
+            <Checkbox
+              id="onlyNotDone"
+              label="Only rooms not done yet"
+              checked={onlyNotDone}
+              onChange={(checked) => {
+                setOnlyNotDone(checked);
+                resetPage();
+              }}
+            />
+          </div>
+        )}
+
+        {renderContent()}
+
+        {data && data.totalPages > 1 && (
+          <Pagination
+            currentPage={data.page}
+            totalPages={data.totalPages}
+            onPageChange={(nextPage) =>
+              handlePageChange(nextPage, data.totalPages)
+            }
+          />
+        )}
       </div>
 
       {openRoomId && (

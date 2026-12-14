@@ -6,6 +6,7 @@ import { useFieldArray, useFormContext } from "react-hook-form";
 import Checkbox from "@/components/form/input/Checkbox";
 import Input from "@/components/form/input/InputField";
 import Badge from "@/components/ui/badge/Badge";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import type { LeaseUtilityServiceSelection } from "@/features/lease-utility-services/schemas";
 import { UtilityTypeIcon } from "@/features/utility-services/components/UtilityTypeIcon";
@@ -93,9 +94,7 @@ export const LeaseUtilityServicesFields: React.FC<
       {listError && <p className="text-error-500 mb-3 text-sm">{listError}</p>}
 
       {isLoading ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          Loading utility services...
-        </p>
+        <SkeletonList rows={2} label="Loading utility services..." />
       ) : error ? (
         <p className="text-error-500 text-sm">{error.message}</p>
       ) : services.length === 0 ? (

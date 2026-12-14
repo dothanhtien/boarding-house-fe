@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseOrigin } from "@/features/leases/constants";
 import { useLeases } from "@/features/leases/queries";
@@ -13,6 +14,7 @@ import { formatLeaseTerm } from "@/features/leases/utils";
 import { formatCurrency } from "@/utils/currency";
 import { LeaseStatusBadge } from "./LeaseStatusBadge";
 import { LeaseTenantsSummary } from "./LeaseTenantsSummary";
+import { Card } from "@/components/ui/card";
 
 const PAGE_SIZE = 10;
 
@@ -37,7 +39,7 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
   const leases = data?.items ?? [];
 
   return (
-    <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+    <Card>
       <div className="mb-5 flex items-center justify-between gap-3 lg:mb-6">
         <div className="flex items-center gap-3">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
@@ -60,9 +62,7 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
         </Button>
       </div>
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <SkeletonList rows={2} />}
 
       {error && <p className="text-error-500 text-sm">{error.message}</p>}
 
@@ -122,6 +122,6 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
           )}
         </div>
       )}
-    </div>
+    </Card>
   );
 };
