@@ -83,6 +83,7 @@ export const Select: React.FC<SelectProps> = ({
 
   const items: Option[] = [{ value: "", label: placeholder }, ...options];
   const selectedOption = options.find((option) => option.value === value);
+  const isMenuMounted = isOpen && position !== null;
 
   // Close the menu if the field gets disabled while it is open.
   if (disabled && isOpen) setIsOpen(false);
@@ -205,11 +206,11 @@ export const Select: React.FC<SelectProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!isOpen || activeIndex < 0) return;
+    if (!isMenuMounted || activeIndex < 0) return;
     const activeItem = menuRef.current?.children[activeIndex] as
       HTMLElement | undefined;
     activeItem?.scrollIntoView?.({ block: "nearest" });
-  }, [isOpen, activeIndex]);
+  }, [isMenuMounted, activeIndex]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
@@ -294,8 +295,7 @@ export const Select: React.FC<SelectProps> = ({
         />
       </button>
 
-      {isOpen &&
-        position &&
+      {isMenuMounted &&
         createPortal(
           <ul
             ref={menuRef}
