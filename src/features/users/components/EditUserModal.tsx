@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useUpdateUser } from "../mutations";
@@ -12,6 +12,7 @@ import Switch from "@/components/form/switch/Switch";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { ApiError } from "@/lib/axios";
+import { normalizeEmail } from "@/utils/email";
 import { applyApiFormErrors } from "@/utils/formErrors";
 
 interface EditUserModalProps {
@@ -40,6 +41,11 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
     },
     mode: "all",
   });
+
+  const emailValue = useWatch({ control, name: "email" });
+  const isChangingEmail =
+    emailValue.trim() !== "" &&
+    normalizeEmail(emailValue) !== normalizeEmail(user.email ?? "");
 
   function handleClose() {
     setGeneralError(null);
@@ -112,7 +118,12 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
               id="email"
               type="email"
               error={!!errors.email}
-              hint={errors.email?.message}
+              hint={
+                errors.email?.message ??
+                (isChangingEmail
+                  ? "We'll email a confirmation link to the new address."
+                  : undefined)
+              }
               {...register("email", { deps: "phone" })}
             />
           </div>

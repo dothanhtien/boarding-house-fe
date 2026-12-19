@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { money } from "./schemas";
+import { money, password } from "./schemas";
 
 const errorsOf = (schema: ReturnType<typeof money>, value: string) => {
   const result = schema.safeParse(value);
@@ -95,5 +95,39 @@ describe("money", () => {
         "Price must not be negative",
       );
     });
+  });
+});
+
+describe("password", () => {
+  const errorsOf = (value: string) => {
+    const result = password().safeParse(value);
+    return result.success ? [] : result.error.issues.map((i) => i.message);
+  };
+
+  it("rejects leading or trailing whitespace", () => {
+    for (const value of [
+      " secret123",
+      "secret123 ",
+      "\tsecret123",
+      "secret123\n",
+    ]) {
+      expect(errorsOf(value)).toEqual([
+        "Password can't start or end with a space",
+      ]);
+    }
+  });
+
+  it("allows spaces inside the password", () => {
+    expect(errorsOf("my secret pass")).toEqual([]);
+  });
+
+  it("checks length", () => {
+    expect(errorsOf("")).toContain("Password is required");
+    expect(errorsOf("short")).toEqual([
+      "Password must be at least 8 characters",
+    ]);
+    expect(errorsOf("a".repeat(73))).toEqual([
+      "Password exceeds 72 characters",
+    ]);
   });
 });

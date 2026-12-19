@@ -17,7 +17,18 @@ const toQueryString = (params: QueryParams) => {
 
 export const ROUTES = {
   signIn: "/signin",
+  signInWith: (params: { identifier?: string; verified?: boolean } = {}) =>
+    `/signin${toQueryString({
+      identifier: params.identifier,
+      verified: params.verified ? 1 : undefined,
+    })}`,
   signUp: "/signup",
+  checkEmail: (params: { email?: string; sent?: boolean } = {}) =>
+    `/check-email${toQueryString({
+      email: params.email,
+      sent: params.sent ? 1 : undefined,
+    })}`,
+  verifyEmail: "/verify-email",
   dashboard: "/",
   profile: "/profile",
   users: "/users",

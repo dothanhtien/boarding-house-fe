@@ -47,6 +47,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     },
     ref,
   ) => {
+    const hintId = id ? `${id}-hint` : undefined;
     let inputClasses = `h-11 w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 ${className}`;
 
     if (disabled) {
@@ -79,22 +80,26 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           autoComplete={autoComplete}
           aria-label={ariaLabel}
           aria-invalid={error || undefined}
+          aria-describedby={hint && hintId ? hintId : undefined}
           className={inputClasses}
         />
 
-        {hint && (
-          <p
-            className={`mt-1.5 text-xs ${
-              error
-                ? "text-error-500"
-                : success
-                  ? "text-success-500"
-                  : "text-gray-500"
-            }`}
-          >
-            {hint}
-          </p>
-        )}
+        <div aria-live="polite">
+          {hint && (
+            <p
+              id={hintId}
+              className={`mt-1.5 text-xs ${
+                error
+                  ? "text-error-500"
+                  : success
+                    ? "text-success-500"
+                    : "text-gray-500"
+              }`}
+            >
+              {hint}
+            </p>
+          )}
+        </div>
       </div>
     );
   },

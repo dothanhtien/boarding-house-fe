@@ -49,3 +49,13 @@ export const requiredChoice = <T extends z.ZodType<string>>(
   z
     .union([schema, z.literal("")])
     .refine((value) => value !== "", { message: `${label} is required` });
+
+export const password = () =>
+  z
+    .string()
+    .min(1, "Password is required")
+    .min(8, "Password must be at least 8 characters")
+    .max(72, "Password exceeds 72 characters")
+    .refine((value) => !/^\s|\s$/.test(value), {
+      message: "Password can't start or end with a space",
+    });

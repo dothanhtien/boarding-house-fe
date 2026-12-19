@@ -2,21 +2,39 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
+import { ROUTES } from "@/config/routeDefinition";
+import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { tenancyQueryOptions } from "@/features/tenant-portal/queries";
 import { EyeCloseIcon, EyeIcon } from "@/icons";
 import type { ApiError } from "@/lib/axios";
 import { useWorkspaceStore } from "@/store/workspaceStore";
+import { normalizeEmail } from "@/utils/email";
 import { getSafeRedirect } from "@/utils/redirect";
 import { useLogin } from "../mutations";
 import type { AuthUser } from "../types";
 import { getHomePath, needsTenancyForHome } from "../workspace";
 
-export default function SignInForm() {
-  const [loginData, setLoginData] = useState({ identifier: "", password: "" });
+interface SignInFormProps {
+  /** Prefills "Email or phone" (`?identifier=`). */
+  initialIdentifier?: string;
+  /** Arrived from a verified email link (`?verified=1`). */
+  justVerified?: boolean;
+}
+
+export default function SignInForm({
+  initialIdentifier = "",
+  justVerified = false,
+}: SignInFormProps) {
+  const router = useRouter();
+  const [loginData, setLoginData] = useState({
+    identifier: initialIdentifier,
+    password: "",
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loginMutation = useLogin();
@@ -42,7 +60,7 @@ export default function SignInForm() {
     setError(null);
 
     const identifier = loginData.identifier?.trim();
-    const password = loginData.password?.trim();
+    const password = loginData.password;
 
     if (!identifier) {
       setError("Email or phone is required");
@@ -68,6 +86,12 @@ export default function SignInForm() {
           );
         },
         onError: (error: ApiError) => {
+          if (error.errorCode === ApiErrorCode.EmailNotVerified) {
+            router.push(
+              ROUTES.checkEmail({ email: normalizeEmail(identifier) }),
+            );
+            return;
+          }
           setError(error.message ?? "An error occurred when signing in");
         },
       },
@@ -89,6 +113,11 @@ export default function SignInForm() {
           <div>
             <form onSubmit={handleSubmit}>
               <div className="space-y-6">
+                {justVerified && !error && (
+                  <p className="text-success-600 dark:text-success-500 text-sm">
+                    Your email is verified. Sign in to continue.
+                  </p>
+                )}
                 {error && <p className="text-error-500 text-sm">{error}</p>}
                 <div>
                   <Label>
@@ -98,6 +127,8 @@ export default function SignInForm() {
                   <Input
                     placeholder="Email or phone number"
                     type="text"
+                    autoComplete="username"
+                    defaultValue={initialIdentifier}
                     onChange={(e) =>
                       setLoginData((prev) => ({
                         ...prev,
@@ -153,7 +184,7 @@ export default function SignInForm() {
               <p className="text-center text-sm font-normal text-gray-700 sm:text-start dark:text-gray-400">
                 Don&apos;t have an account? {""}
                 <Link
-                  href="/signup"
+                  href={ROUTES.signUp}
                   className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
                 >
                   Sign Up

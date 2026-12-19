@@ -26,9 +26,16 @@ interface UsersTableProps {
 }
 
 const StatusBadge: React.FC<{ user: User }> = ({ user }) => (
-  <Badge size="sm" color={user.isActive ? "success" : "error"}>
-    {user.isActive ? "Active" : "Inactive"}
-  </Badge>
+  <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
+    <Badge size="sm" color={user.isActive ? "success" : "error"}>
+      {user.isActive ? "Active" : "Inactive"}
+    </Badge>
+    {user.awaitingEmailVerification && (
+      <Badge size="sm" color="warning">
+        Email not verified
+      </Badge>
+    )}
+  </span>
 );
 
 interface UserCardProps {

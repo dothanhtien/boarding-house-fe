@@ -26,6 +26,7 @@ export type User = {
   id: string;
   email: string | null;
   emailVerifiedAt: string | null;
+  awaitingEmailVerification: boolean;
   phone: string | null;
   fullName: string;
   lastLoginAt: string | null;

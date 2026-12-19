@@ -6,6 +6,8 @@ export type ApiError = {
   status: number | null;
   message: string;
   errors?: Record<string, string[]>;
+  errorCode?: string;
+  retryAfterSeconds?: number;
 };
 
 type ProblemDetails = {
@@ -13,6 +15,8 @@ type ProblemDetails = {
   detail?: string;
   message?: string;
   errors?: Record<string, string[]>;
+  errorCode?: string;
+  retryAfterSeconds?: number;
 };
 
 type ApiEnvelope<T> = {
@@ -124,6 +128,8 @@ api.interceptors.response.use(
           ? "Request timed out"
           : "Something went wrong, please try again"),
       errors: data?.errors,
+      errorCode: data?.errorCode,
+      retryAfterSeconds: data?.retryAfterSeconds,
     };
     return Promise.reject(apiError);
   },
