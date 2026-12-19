@@ -183,16 +183,15 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
                 </Badge>
               )}
             </div>
-            <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-              {[
-                result.maskedPhone,
-                result.maskedEmail &&
-                  (result.emailVerified
-                    ? result.maskedEmail
-                    : `${result.maskedEmail} (unconfirmed)`),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+            <p className="flex min-w-0 gap-1 text-xs text-gray-500 dark:text-gray-400">
+              <span className="truncate">
+                {[result.maskedPhone, result.maskedEmail]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+              {result.maskedEmail && !result.emailVerified && (
+                <span className="shrink-0">(unconfirmed)</span>
+              )}
             </p>
             {!result.isActive ? (
               <p className="text-error-500 mt-1 text-xs">
