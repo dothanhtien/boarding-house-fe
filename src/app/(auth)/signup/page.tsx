@@ -1,5 +1,5 @@
-import SignUpForm from "@/components/auth/SignUpForm";
 import { Metadata } from "next";
+import { SignUpForm } from "@/features/auth/components/SignUpForm";
 
 export const metadata: Metadata = {
   title: "Sign Up | Boarding House",

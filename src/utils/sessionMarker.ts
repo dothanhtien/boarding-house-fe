@@ -7,3 +7,10 @@ export function setSessionMarker() {
 export function clearSessionMarker() {
   document.cookie = `${MARKER_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
 }
+
+export function hasSessionMarker() {
+  if (typeof document === "undefined") return false;
+  return document.cookie
+    .split(";")
+    .some((cookie) => cookie.trim() === `${MARKER_COOKIE}=1`);
+}

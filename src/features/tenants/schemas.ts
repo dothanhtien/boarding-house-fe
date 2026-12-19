@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { password } from "@/utils/schemas";
 import { isValidEmail, normalizeEmail } from "@/utils/email";
 import { isValidPhone, normalizePhone } from "@/utils/phone";
 
@@ -23,11 +24,7 @@ export const createTenantSchema = z
       .refine((value) => value === "" || isValidEmail(normalizeEmail(value)), {
         message: "Email is invalid",
       }),
-    password: z
-      .string()
-      .min(1, "Password is required")
-      .min(8, "Password must be at least 8 characters")
-      .max(72, "Password exceeds 72 characters"),
+    password: password(),
     passwordConfirmation: z
       .string()
       .min(1, "Password confirmation is required"),

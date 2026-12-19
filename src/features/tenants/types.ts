@@ -7,6 +7,7 @@ export type TenantLookupResult = {
   fullName: string;
   maskedPhone: string | null;
   maskedEmail: string | null;
+  emailVerified: boolean;
   hasTenantProfile: boolean;
   isActive: boolean;
 };
@@ -36,6 +37,7 @@ export type Tenant = {
   fullName: string;
   phone: string | null;
   email: string | null;
+  emailVerified: boolean;
   isActive: boolean;
   createdAt: string;
   leases: TenantLease[];

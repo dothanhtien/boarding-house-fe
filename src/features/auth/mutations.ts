@@ -1,7 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authApi } from "./api";
 import { authKeys } from "./queries";
-import type { LoginPayload, LoginResponse } from "./types";
+import type {
+  AuthUser,
+  LoginPayload,
+  LoginResponse,
+  RegisterPayload,
+  ResendVerificationEmailPayload,
+  VerifyEmailPayload,
+} from "./types";
 import { tenantPortalKeys } from "@/features/tenant-portal/queries";
 import { tenantProfileKeys } from "@/features/tenant-profiles/queries";
 import { ROUTES } from "@/config/routeDefinition";
@@ -20,6 +27,27 @@ export function useLogin() {
       queryClient.setQueryData(authKeys.me(), data);
       setSessionMarker();
     },
+  });
+}
+
+export function useRegister() {
+  return useMutation<AuthUser, ApiError, RegisterPayload>({
+    mutationFn: (payload) => authApi.register(payload),
+  });
+}
+
+export function useVerifyEmail() {
+  const queryClient = useQueryClient();
+
+  return useMutation<void, ApiError, VerifyEmailPayload>({
+    mutationFn: (payload) => authApi.verifyEmail(payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.me() }),
+  });
+}
+
+export function useResendVerificationEmail() {
+  return useMutation<void, ApiError, ResendVerificationEmailPayload>({
+    mutationFn: (payload) => authApi.resendVerificationEmail(payload),
   });
 }
 

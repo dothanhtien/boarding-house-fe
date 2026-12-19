@@ -184,7 +184,13 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
               )}
             </div>
             <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-              {[result.maskedPhone, result.maskedEmail]
+              {[
+                result.maskedPhone,
+                result.maskedEmail &&
+                  (result.emailVerified
+                    ? result.maskedEmail
+                    : `${result.maskedEmail} (unconfirmed)`),
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             </p>

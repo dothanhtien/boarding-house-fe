@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { password } from "@/utils/schemas";
 
 const emailField = z
   .string()
@@ -44,11 +45,7 @@ export const createUserSchema = z
       .min(1, "Full name is required")
       .max(255, "Full name exceeds 255 characters"),
     phone: phoneField,
-    password: z
-      .string()
-      .min(1, "Password is required")
-      .min(8, "Password must be at least 8 characters")
-      .max(72, "Password exceeds 72 characters"),
+    password: password(),
     passwordConfirmation: z
       .string()
       .min(1, "Password confirmation is required"),
