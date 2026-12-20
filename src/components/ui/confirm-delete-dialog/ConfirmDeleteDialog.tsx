@@ -7,6 +7,8 @@ interface ConfirmDeleteDialogProps {
   description: ReactNode;
   isPending: boolean;
   errorMessage?: string;
+  confirmLabel?: string;
+  pendingLabel?: string;
   onClose: () => void;
   onConfirm: () => void;
 }
@@ -16,6 +18,8 @@ export const ConfirmDeleteDialog: React.FC<ConfirmDeleteDialogProps> = ({
   description,
   isPending,
   errorMessage,
+  confirmLabel = "Delete",
+  pendingLabel = "Deleting...",
   onClose,
   onConfirm,
 }) => {
@@ -59,7 +63,7 @@ export const ConfirmDeleteDialog: React.FC<ConfirmDeleteDialogProps> = ({
             disabled={isPending}
             onClick={onConfirm}
           >
-            {isPending ? "Deleting..." : "Delete"}
+            {isPending ? pendingLabel : confirmLabel}
           </Button>
         </div>
       </div>

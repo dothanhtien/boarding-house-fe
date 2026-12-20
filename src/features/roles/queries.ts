@@ -26,3 +26,23 @@ export function usePlatformRoles({ enabled = true } = {}) {
     enabled,
   });
 }
+
+export const ASSIGNABLE_ORGANIZATION_ROLE_SLUGS: string[] = [
+  RoleSlugs.OrganizationStaff,
+];
+
+const selectAssignableOrganizationRoles = (roles: Role[]) =>
+  roles.filter(
+    (role) =>
+      role.isActive && ASSIGNABLE_ORGANIZATION_ROLE_SLUGS.includes(role.slug),
+  );
+
+export function useAssignableOrganizationRoles({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: roleKeys.all,
+    queryFn: ({ signal }) => rolesApi.getRoles(signal),
+    select: selectAssignableOrganizationRoles,
+    staleTime: 5 * 60 * 1000,
+    enabled,
+  });
+}

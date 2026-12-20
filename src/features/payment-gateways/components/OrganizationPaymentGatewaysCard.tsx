@@ -18,6 +18,7 @@ import { Card } from "@/components/ui/card";
 
 interface OrganizationPaymentGatewaysCardProps {
   organizationId: string;
+  canEdit: boolean;
 }
 
 const GatewayStatusBadge: React.FC<{
@@ -44,7 +45,7 @@ const GatewayStatusBadge: React.FC<{
 const GatewayRow: React.FC<{
   gateway: PaymentGateway;
   account: OrganizationPaymentGateway | undefined;
-  onEdit: () => void;
+  onEdit?: () => void;
 }> = ({ gateway, account, onEdit }) => (
   <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
     <div className="flex min-w-0 items-start gap-3">
@@ -75,30 +76,34 @@ const GatewayRow: React.FC<{
           </p>
         ) : (
           <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-            Add the merchant account to let tenants pay invoices online.
+            {onEdit
+              ? "Add the merchant account to let tenants pay invoices online."
+              : "Not set up yet."}
           </p>
         )}
       </div>
     </div>
 
-    <button
-      type="button"
-      onClick={onEdit}
-      className="shadow-theme-xs inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
-    >
-      {account ? (
-        <SquarePen className="h-4 w-4" aria-hidden />
-      ) : (
-        <Settings2 className="h-4 w-4" aria-hidden />
-      )}
-      {account ? "Edit" : "Configure"}
-    </button>
+    {onEdit && (
+      <button
+        type="button"
+        onClick={onEdit}
+        className="shadow-theme-xs inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
+      >
+        {account ? (
+          <SquarePen className="h-4 w-4" aria-hidden />
+        ) : (
+          <Settings2 className="h-4 w-4" aria-hidden />
+        )}
+        {account ? "Edit" : "Configure"}
+      </button>
+    )}
   </li>
 );
 
 export const OrganizationPaymentGatewaysCard: React.FC<
   OrganizationPaymentGatewaysCardProps
-> = ({ organizationId }) => {
+> = ({ organizationId, canEdit }) => {
   const {
     data: accounts,
     isLoading,
@@ -138,13 +143,13 @@ export const OrganizationPaymentGatewaysCard: React.FC<
               key={gateway}
               gateway={gateway}
               account={findAccount(gateway)}
-              onEdit={() => setEditingGateway(gateway)}
+              onEdit={canEdit ? () => setEditingGateway(gateway) : undefined}
             />
           ))}
         </ul>
       )}
 
-      {editingGateway && (
+      {canEdit && editingGateway && (
         <PaymentGatewayEditModal
           organizationId={organizationId}
           gateway={editingGateway}

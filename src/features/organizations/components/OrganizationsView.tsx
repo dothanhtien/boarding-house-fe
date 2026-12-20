@@ -9,6 +9,8 @@ import { OrganizationsTable } from "@/features/organizations/components/Organiza
 import { CreateOrganizationModal } from "@/features/organizations/components/CreateOrganizationModal";
 import { DeleteOrganizationDialog } from "@/features/organizations/components/DeleteOrganizationDialog";
 import { useModal } from "@/hooks/useModal";
+import { useUserRole } from "@/hooks/useUserRole";
+import { canCreateOrDeleteOrganizations } from "@/features/organizations/utils";
 import { useListPageState } from "@/hooks/useListPageState";
 import Button from "@/components/ui/button/Button";
 import { PlusIcon } from "@/icons";
@@ -29,6 +31,8 @@ export function OrganizationsView() {
   } = useListPageState();
   const { isOpen, openModal, closeModal } = useModal();
   const [deletingOrg, setDeletingOrg] = useState<Organization | null>(null);
+  const { platformRoleSlug } = useUserRole();
+  const canManage = canCreateOrDeleteOrganizations(platformRoleSlug);
 
   const { data, isLoading, isFetching, error, refetch } = useOrganizations({
     page,
@@ -53,9 +57,11 @@ export function OrganizationsView() {
             onSearchChange={setSearch}
           />
 
-          <Button size="sm" startIcon={<PlusIcon />} onClick={openModal}>
-            Add organization
-          </Button>
+          {canManage && (
+            <Button size="sm" startIcon={<PlusIcon />} onClick={openModal}>
+              Add organization
+            </Button>
+          )}
         </div>
 
         {error && <p className="text-error-500 text-sm">{error.message}</p>}
@@ -68,7 +74,7 @@ export function OrganizationsView() {
           sortBy={sortBy}
           sortOrder={sortOrder}
           onSortChange={handleSortChange}
-          onDelete={setDeletingOrg}
+          onDelete={canManage ? setDeletingOrg : undefined}
         />
 
         {data && data.totalPages > 1 && (
@@ -82,7 +88,9 @@ export function OrganizationsView() {
         )}
       </div>
 
-      <CreateOrganizationModal isOpen={isOpen} onClose={closeModal} />
+      {canManage && (
+        <CreateOrganizationModal isOpen={isOpen} onClose={closeModal} />
+      )}
 
       {deletingOrg && (
         <DeleteOrganizationDialog

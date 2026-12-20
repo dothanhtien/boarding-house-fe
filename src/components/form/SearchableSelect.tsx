@@ -6,6 +6,8 @@ import { ChevronDownIcon } from "@/icons";
 interface Option {
   value: string;
   label: string;
+  disabled?: boolean;
+  hint?: string;
 }
 
 interface SearchableSelectProps {
@@ -131,14 +133,22 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                 <li key={option.value}>
                   <button
                     type="button"
+                    disabled={option.disabled}
                     onClick={() => handleSelect(option)}
-                    className={`w-full rounded-md px-2 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-white/5 ${
-                      option.value === value
-                        ? "bg-brand-50 text-brand-500 dark:bg-brand-500/10 dark:text-brand-400"
-                        : "text-gray-700 dark:text-gray-300"
+                    className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-left text-sm ${
+                      option.disabled
+                        ? "cursor-not-allowed text-gray-400 dark:text-gray-500"
+                        : option.value === value
+                          ? "bg-brand-50 text-brand-500 dark:bg-brand-500/10 dark:text-brand-400"
+                          : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
                     }`}
                   >
-                    {option.label}
+                    <span className="min-w-0 truncate">{option.label}</span>
+                    {option.hint && (
+                      <span className="shrink-0 text-xs text-gray-400 dark:text-gray-500">
+                        {option.hint}
+                      </span>
+                    )}
                   </button>
                 </li>
               ))

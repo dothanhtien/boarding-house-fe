@@ -3,7 +3,7 @@ import type { ListQueryParams, PagedResult } from "@/types";
 export type OrganizationMember = {
   id: string;
   userId: string;
-  userEmail: string;
+  userEmail: string | null;
   userFullName: string;
   roleId: string;
   roleSlug: string;
@@ -25,6 +25,26 @@ export type Organization = {
   createdAt: string;
   updatedAt: string | null;
   members: OrganizationMember[] | null;
+};
+
+export type AddOrganizationMemberPayload = {
+  userId: string;
+  roleId?: string;
+};
+
+export type LookupMemberCandidateParams = { phone: string } | { email: string };
+
+export type MemberCandidate = {
+  id: string;
+  fullName: string;
+  maskedPhone: string | null;
+  maskedEmail: string | null;
+  isActive: boolean;
+  isMember: boolean;
+};
+
+export type UpdateOrganizationMemberPayload = {
+  roleId: string;
 };
 
 export type GetOrganizationsParams = ListQueryParams;

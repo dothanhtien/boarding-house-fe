@@ -10,6 +10,8 @@ import { OrganizationInfoEditModal } from "./OrganizationInfoEditModal";
 
 interface OrganizationInfoCardProps {
   organization: Organization;
+  canEdit: boolean;
+  canSearchAllUsers: boolean;
 }
 
 const formatFullAddress = (organization: Organization) =>
@@ -59,6 +61,8 @@ const ContactItem: React.FC<ContactItemProps> = ({
 
 export const OrganizationInfoCard: React.FC<OrganizationInfoCardProps> = ({
   organization,
+  canEdit,
+  canSearchAllUsers,
 }) => {
   const { isOpen, openModal, closeModal } = useModal();
 
@@ -87,14 +91,16 @@ export const OrganizationInfoCard: React.FC<OrganizationInfoCardProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openModal}
-          className="shadow-theme-xs inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
-        >
-          <SquarePen className="h-4 w-4" aria-hidden />
-          Edit
-        </button>
+        {canEdit && (
+          <button
+            type="button"
+            onClick={openModal}
+            className="shadow-theme-xs inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
+          >
+            <SquarePen className="h-4 w-4" aria-hidden />
+            Edit
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-5 border-t border-gray-100 p-5 sm:grid-cols-2 lg:p-6 xl:grid-cols-[1fr_1fr_2fr] dark:border-gray-800">
@@ -119,11 +125,14 @@ export const OrganizationInfoCard: React.FC<OrganizationInfoCardProps> = ({
         </div>
       </div>
 
-      <OrganizationInfoEditModal
-        organization={organization}
-        isOpen={isOpen}
-        onClose={closeModal}
-      />
+      {canEdit && (
+        <OrganizationInfoEditModal
+          organization={organization}
+          searchAllUsers={canSearchAllUsers}
+          isOpen={isOpen}
+          onClose={closeModal}
+        />
+      )}
     </section>
   );
 };
