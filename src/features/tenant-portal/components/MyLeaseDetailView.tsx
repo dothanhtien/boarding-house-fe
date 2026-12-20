@@ -12,9 +12,9 @@ import {
   UTILITY_TYPE_ICONS,
   UtilityBillingMethod,
 } from "@/features/utility-services/constants";
+import { formatReadingPeriod } from "@/features/utility-readings/utils";
 import { formatCurrency } from "@/utils/currency";
 import { DateFormat, formatDate } from "@/utils/date";
-import { formatMonth } from "@/utils/month";
 import {
   useMyInvoices,
   useMyLease,
@@ -179,7 +179,7 @@ const ReadingsSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
             >
               <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  {reading.serviceName} · {formatMonth(reading.readingMonth)}
+                  {reading.serviceName} · {formatReadingPeriod(reading)}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   Read on {formatDate(reading.readOn, DateFormat.Date)}

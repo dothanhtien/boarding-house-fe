@@ -3,10 +3,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import DatePicker from "@/components/form/DatePicker";
+import Alert from "@/components/ui/alert/Alert";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
+import { ROUTES } from "@/config/routeDefinition";
 import { HttpStatus } from "@/enums/httpStatus";
+import { UtilityReadingType } from "@/features/utility-readings/constants";
 import { useRecordRoomUtilityReadings } from "@/features/utility-readings/mutations";
 import { useUtilityReadingRoomMeters } from "@/features/utility-readings/queries";
 import type { UtilityReading } from "@/features/utility-readings/types";
@@ -19,6 +22,7 @@ import {
   buildMeterCells,
   buildRoomItems,
   formatInvoiceMonth,
+  getLatestMoveReadOn,
   getReadOnRange,
   hasCellErrors,
   isInputState,
@@ -104,7 +108,10 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
     isLoading,
     error: loadError,
   } = useUtilityReadingRoomMeters(roomId, readingMonth);
-  const cells = useMemo(() => (room ? buildMeterCells(room) : []), [room]);
+  const cells = useMemo(
+    () => (room ? buildMeterCells(room, readingMonth) : []),
+    [room, readingMonth],
+  );
   const [banner, setBanner] = useState<Banner | null>(null);
   const [deleting, setDeleting] = useState<UtilityReading | null>(null);
   const {
@@ -123,8 +130,9 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
   const { items, cellKeys } = buildRoomItems(cells, drafts);
   const { invoice, usage } = formatInvoiceMonth(fromBillingMonth(readingMonth));
   const today = getUtcToday();
-  const readOnRange = getReadOnRange(readingMonth, today);
-  const readOnError = validateReadOn(readOn, readingMonth, today);
+  const latestReadOn = getLatestMoveReadOn(cells);
+  const readOnRange = getReadOnRange(readingMonth, today, latestReadOn);
+  const readOnError = validateReadOn(readOn, readingMonth, today, latestReadOn);
 
   useEffect(() => {
     if (!hasUnsavedDrafts) return;
@@ -184,6 +192,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
       {
         roomId,
         payload: {
+          type: UtilityReadingType.Periodic,
           readingMonth,
           ...(readOn && { readOn }),
           items,
@@ -310,6 +319,17 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
                 onChange={(_, dateStr) => handleReadOnChange(dateStr)}
               />
             </div>
+
+            {room?.pendingMoveOutLease && (
+              <Alert
+                variant="warning"
+                title="Move-out reading needed"
+                message={`Lease ${room.pendingMoveOutLease.leaseCode} has ended but its move-out reading was not recorded. Record it before this month's readings.`}
+                showLink
+                linkHref={ROUTES.leaseDetail(room.pendingMoveOutLease.leaseId)}
+                linkText={`Open lease ${room.pendingMoveOutLease.leaseCode}`}
+              />
+            )}
 
             {banner && <ReadingsBanner banner={banner} />}
 

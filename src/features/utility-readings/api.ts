@@ -21,12 +21,12 @@ export const utilityReadingsApi = {
 
   async getRoomMeters(
     roomId: string,
-    readingMonth: string,
+    readingMonth: string | undefined,
     signal?: AbortSignal,
   ): Promise<UtilityReadingRoomMeters> {
     const res = await api.get<UtilityReadingRoomMeters>(
       `/rooms/${roomId}/utility-readings/meters`,
-      { params: { readingMonth }, signal },
+      { params: readingMonth ? { readingMonth } : undefined, signal },
     );
     return res.data;
   },
