@@ -15,6 +15,7 @@ const STATUS_LABELS: Record<UtilityReadingRoomStatus, string> = {
   [UtilityReadingRoomStatus.Partial]: "Partly recorded",
   [UtilityReadingRoomStatus.Recorded]: "Recorded",
   [UtilityReadingRoomStatus.NoMeters]: "No meters",
+  [UtilityReadingRoomStatus.Blocked]: "Move-out needed",
 };
 
 export const RoomReadingTileSkeleton: React.FC = () => (
@@ -76,7 +77,9 @@ export const RoomReadingTile: React.FC<RoomReadingTileProps> = ({
           className={`text-theme-xs mt-1.5 ${
             isDone
               ? "text-success-600 dark:text-success-500 font-medium"
-              : "text-gray-500 dark:text-gray-400"
+              : room.status === UtilityReadingRoomStatus.Blocked
+                ? "text-warning-600 dark:text-warning-500 font-medium"
+                : "text-gray-500 dark:text-gray-400"
           }`}
         >
           {STATUS_LABELS[room.status]}

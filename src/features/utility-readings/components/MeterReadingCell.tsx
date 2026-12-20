@@ -1,7 +1,11 @@
 import React from "react";
 import { Trash2 } from "lucide-react";
 import Badge from "@/components/ui/badge/Badge";
-import { MeterCellState } from "@/features/utility-readings/constants";
+import {
+  MeterCellState,
+  UTILITY_READING_TYPE_LABELS,
+  UtilityReadingType,
+} from "@/features/utility-readings/constants";
 import {
   type CellDraft,
   type CellErrors,
@@ -13,6 +17,7 @@ import {
   parseMeterValue,
 } from "@/features/utility-readings/utils";
 import { fromBillingMonth } from "@/utils/month";
+import { DateFormat, formatDate } from "@/utils/date";
 import { formatCurrency } from "@/utils/currency";
 
 export interface MeterReadingCellProps {
@@ -25,12 +30,26 @@ export interface MeterReadingCellProps {
   onDelete: () => void;
 }
 
+const isLockedState = (state: MeterCellState) =>
+  state === MeterCellState.Superseded || state === MeterCellState.Blocked;
+
+function getLockedMessage({ meter, state }: MeterCell) {
+  if (state === MeterCellState.Blocked) {
+    return "The previous lease has ended without a move-out reading. Record it before this month's reading.";
+  }
+  const latest = meter.latest!;
+  if (latest.type === UtilityReadingType.Periodic && latest.readingMonth) {
+    return `A later month (${fromBillingMonth(latest.readingMonth)}) has already been recorded.`;
+  }
+  return `A ${UTILITY_READING_TYPE_LABELS[latest.type].toLowerCase()} reading on ${formatDate(latest.readOn, DateFormat.Date)} is later than this month.`;
+}
+
 const isValidNumber = (value: number | undefined): value is number =>
   value !== undefined && !Number.isNaN(value);
 
 function getUsage({ meter, state }: MeterCell, draft?: CellDraft) {
   if (state === MeterCellState.Recorded) return meter.reading!.consumption;
-  if (state === MeterCellState.Superseded || !draft) return null;
+  if (isLockedState(state) || !draft) return null;
 
   const current = parseMeterValue(draft.currentValue);
   const previous =
@@ -168,7 +187,7 @@ const RecordedActions: React.FC<{
 
 function getPreviousValue({ meter, state }: MeterCell) {
   if (state === MeterCellState.Recorded) return meter.reading!.previousValue;
-  if (state === MeterCellState.Superseded) return null;
+  if (isLockedState(state)) return null;
   return meter.latest?.currentValue ?? null;
 }
 
@@ -213,7 +232,7 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
           {formatMeterValue(meter.reading!.currentValue)}
         </span>
       </ValueBox>
-    ) : state === MeterCellState.Superseded ? (
+    ) : isLockedState(state) ? (
       <ValueBox>
         <span className="text-gray-500 dark:text-gray-400">
           {formatMeterValue(null)}
@@ -261,12 +280,16 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
             Locked
           </Badge>
         )}
+        {state === MeterCellState.Blocked && (
+          <Badge size="sm" color="warning">
+            Move-out reading needed
+          </Badge>
+        )}
       </div>
 
-      {state === MeterCellState.Superseded && (
+      {isLockedState(state) && (
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
-          A later month ({fromBillingMonth(meter.latest!.readingMonth)}) has
-          already been recorded.
+          {getLockedMessage(cell)}
         </p>
       )}
 

@@ -8,8 +8,13 @@ export const utilityReadingKeys = {
   roomList: (propertyId: string, params: GetUtilityReadingRoomsParams) =>
     [...utilityReadingKeys.roomLists(), propertyId, params] as const,
   roomMetersAll: () => [...utilityReadingKeys.all, "meters"] as const,
-  roomMeters: (roomId: string, readingMonth: string) =>
-    [...utilityReadingKeys.roomMetersAll(), roomId, readingMonth] as const,
+  roomMetersOfRoom: (roomId: string) =>
+    [...utilityReadingKeys.roomMetersAll(), roomId] as const,
+  roomMeters: (roomId: string, readingMonth?: string) =>
+    [
+      ...utilityReadingKeys.roomMetersOfRoom(roomId),
+      readingMonth ?? null,
+    ] as const,
 };
 
 export function useUtilityReadingRooms(
@@ -28,7 +33,7 @@ export function useUtilityReadingRooms(
 
 export function useUtilityReadingRoomMeters(
   roomId: string,
-  readingMonth: string,
+  readingMonth?: string,
 ) {
   return useQuery({
     queryKey: utilityReadingKeys.roomMeters(roomId, readingMonth),

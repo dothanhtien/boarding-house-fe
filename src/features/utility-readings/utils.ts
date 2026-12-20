@@ -1,7 +1,8 @@
 import dayjs from "dayjs";
-import { DateFormat } from "@/utils/date";
+import { DateFormat, formatDate } from "@/utils/date";
 import {
   MonthFormat,
+  formatMonth,
   getCurrentUtcMonth,
   getMonthOptions,
   toBillingMonth,
@@ -10,10 +11,13 @@ import {
   MeterCellState,
   READING_MONTH_DEFAULT_SWITCH_DAY,
   READING_MONTH_LOOKBACK,
+  UTILITY_READING_TYPE_LABELS,
   UtilityReadingRoomStatus,
+  UtilityReadingType,
 } from "./constants";
 import type {
   RecordUtilityReadingItem,
+  UtilityReading,
   UtilityReadingRoomListItem,
   UtilityReadingRoomMeter,
   UtilityReadingRoomMeters,
@@ -53,11 +57,19 @@ export function getReadingMonthOptions(today = utcNow()) {
 export const isSelectableReadingMonth = (month: string, today = utcNow()) =>
   getReadingMonthOptions(today).some((option) => option.value === month);
 
-export function getReadOnRange(readingMonth: string, today: string) {
+const lastDayOfMonth = (readingMonth: string) =>
+  dayjs(readingMonth).endOf("month").format(DateFormat.Date);
+
+export function getReadOnRange(
+  readingMonth: string,
+  today: string,
+  latestReadOn?: string,
+) {
   const month = dayjs(readingMonth);
-  const lastDay = month.endOf("month").format(DateFormat.Date);
+  const lastDay = lastDayOfMonth(readingMonth);
+  const monthStart = month.subtract(1, "month").format(DateFormat.Date);
   return {
-    min: month.subtract(1, "month").format(DateFormat.Date),
+    min: latestReadOn && latestReadOn > monthStart ? latestReadOn : monthStart,
     max: lastDay < today ? lastDay : today,
   };
 }
@@ -66,8 +78,9 @@ export function validateReadOn(
   readOn: string,
   readingMonth: string,
   today: string,
+  latestReadOn?: string,
 ): string | undefined {
-  const { min, max } = getReadOnRange(readingMonth, today);
+  const { min, max } = getReadOnRange(readingMonth, today, latestReadOn);
   const date = readOn || today;
   if (date >= min && date <= max) return undefined;
   return readOn
@@ -100,11 +113,14 @@ export function getMeterCellState(
   readingMonth: string,
 ): MeterCellState {
   if (meter.reading) return MeterCellState.Recorded;
-  if (!meter.latest) return MeterCellState.First;
-  if (meter.latest.readingMonth > readingMonth) {
-    return MeterCellState.Superseded;
-  }
-  return MeterCellState.Editable;
+  if (meter.pendingMoveOutLeaseId) return MeterCellState.Blocked;
+  const { latest } = meter;
+  if (!latest) return MeterCellState.First;
+  const isLater =
+    latest.type === UtilityReadingType.Periodic
+      ? !!latest.readingMonth && latest.readingMonth > readingMonth
+      : latest.readOn > lastDayOfMonth(readingMonth);
+  return isLater ? MeterCellState.Superseded : MeterCellState.Editable;
 }
 
 export const isInputState = (state: MeterCellState) =>
@@ -127,12 +143,40 @@ export type MeterCell = {
   state: MeterCellState;
 };
 
-export const buildMeterCells = (room: UtilityReadingRoomMeters): MeterCell[] =>
+export const buildMeterCells = (
+  room: UtilityReadingRoomMeters,
+  readingMonth: string,
+): MeterCell[] =>
   room.meters.map((meter) => ({
     key: cellKey(room.roomId, meter.serviceId),
     meter,
-    state: getMeterCellState(meter, room.readingMonth),
+    state: getMeterCellState(meter, readingMonth),
   }));
+
+export function getLatestMoveReadOn(cells: MeterCell[]): string | undefined {
+  let latestReadOn: string | undefined;
+  for (const { meter, state } of cells) {
+    const { latest } = meter;
+    if (
+      !isInputState(state) ||
+      !latest ||
+      latest.type === UtilityReadingType.Periodic
+    )
+      continue;
+    if (!latestReadOn || latest.readOn > latestReadOn)
+      latestReadOn = latest.readOn;
+  }
+  return latestReadOn;
+}
+
+export function formatReadingPeriod(
+  reading: Pick<UtilityReading, "type" | "readingMonth" | "readOn">,
+) {
+  if (reading.type === UtilityReadingType.Periodic && reading.readingMonth) {
+    return formatMonth(reading.readingMonth);
+  }
+  return `${UTILITY_READING_TYPE_LABELS[reading.type]} · ${formatDate(reading.readOn, DateFormat.Date)}`;
+}
 
 export const isRoomDone = (room: UtilityReadingRoomListItem) =>
   room.status === UtilityReadingRoomStatus.Recorded ||

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { HttpStatus } from "@/enums/httpStatus";
 import { ApiError } from "@/lib/axios";
 import { utilityReadingsApi } from "./api";
+import { UtilityReadingType } from "./constants";
 import { utilityReadingKeys } from "./queries";
 import {
   RecordRoomUtilityReadingsPayload,
@@ -19,6 +20,16 @@ export function useRecordRoomUtilityReadings() {
     mutationFn: ({ roomId, payload }) =>
       utilityReadingsApi.recordRoomReadings(roomId, payload),
     async onSuccess(data, { roomId, payload }) {
+      if (payload.type !== UtilityReadingType.Periodic) {
+        queryClient.invalidateQueries({
+          queryKey: utilityReadingKeys.roomMetersOfRoom(roomId),
+        });
+        queryClient.invalidateQueries({
+          queryKey: utilityReadingKeys.roomLists(),
+        });
+        return;
+      }
+
       const roomMetersKey = utilityReadingKeys.roomMeters(
         roomId,
         payload.readingMonth,
@@ -36,7 +47,10 @@ export function useRecordRoomUtilityReadings() {
     onError(error, { roomId, payload }) {
       if (error.status === HttpStatus.Conflict) {
         queryClient.invalidateQueries({
-          queryKey: utilityReadingKeys.roomMeters(roomId, payload.readingMonth),
+          queryKey:
+            payload.type === UtilityReadingType.Periodic
+              ? utilityReadingKeys.roomMeters(roomId, payload.readingMonth)
+              : utilityReadingKeys.roomMetersOfRoom(roomId),
         });
       }
     },
