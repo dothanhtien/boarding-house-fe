@@ -15,6 +15,7 @@ import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import { OwnerSelectField } from "@/features/organizations/components/OwnerSelectField";
+import { OwnerLookupField } from "./OwnerLookupField";
 import Switch from "@/components/form/switch/Switch";
 import Checkbox from "@/components/form/input/Checkbox";
 import Button from "@/components/ui/button/Button";
@@ -35,7 +36,9 @@ const getOwnerId = (organization: Organization): string => {
 
 const getOwnerLabel = (organization: Organization): string | undefined => {
   const owner = getOwner(organization);
-  return owner ? `${owner.userFullName} (${owner.userEmail})` : undefined;
+  return owner
+    ? `${owner.userFullName} (${owner.userEmail ?? "—"})`
+    : undefined;
 };
 
 const buildDefaultValues = (
@@ -58,13 +61,14 @@ const buildDefaultValues = (
 
 interface OrganizationInfoEditModalProps {
   organization: Organization;
+  searchAllUsers: boolean;
   isOpen: boolean;
   onClose: () => void;
 }
 
 export const OrganizationInfoEditModal: React.FC<
   OrganizationInfoEditModalProps
-> = ({ organization, isOpen, onClose }) => {
+> = ({ organization, searchAllUsers, isOpen, onClose }) => {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const updateOrganizationMutation = useUpdateOrganization();
@@ -210,12 +214,23 @@ export const OrganizationInfoEditModal: React.FC<
             </div>
 
             <div>
-              <OwnerSelectField
-                control={control}
-                name="ownerId"
-                error={errors.ownerId?.message}
-                valueLabel={getOwnerLabel(organization)}
-              />
+              {searchAllUsers ? (
+                <OwnerSelectField
+                  control={control}
+                  name="ownerId"
+                  error={errors.ownerId?.message}
+                  valueLabel={getOwnerLabel(organization)}
+                />
+              ) : (
+                <OwnerLookupField
+                  key={String(isOpen)}
+                  control={control}
+                  name="ownerId"
+                  organizationId={organization.id}
+                  currentOwner={getOwner(organization)}
+                  error={errors.ownerId?.message}
+                />
+              )}
               {isOwnerChanged && (
                 <div className="mt-3">
                   <Controller

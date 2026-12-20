@@ -1,10 +1,15 @@
 import { api } from "@/lib/axios";
 import {
+  AddOrganizationMemberPayload,
   CreateOrganizationPayload,
   GetOrganizationsParams,
+  LookupMemberCandidateParams,
+  MemberCandidate,
   GetOrganizationsResponse,
   Organization,
+  OrganizationMember,
   OrganizationSettings,
+  UpdateOrganizationMemberPayload,
   UpdateOrganizationPayload,
   UpdateOrganizationSettingsPayload,
 } from "./types";
@@ -70,5 +75,43 @@ export const organizationsApi = {
       payload,
     );
     return res.data;
+  },
+
+  async lookupMemberCandidate(
+    organizationId: string,
+    params: LookupMemberCandidateParams,
+  ): Promise<MemberCandidate> {
+    const res = await api.get<MemberCandidate>(
+      `/organizations/${organizationId}/members/lookup`,
+      { params },
+    );
+    return res.data;
+  },
+
+  async addMember(
+    organizationId: string,
+    payload: AddOrganizationMemberPayload,
+  ): Promise<OrganizationMember> {
+    const res = await api.post<OrganizationMember>(
+      `/organizations/${organizationId}/members`,
+      payload,
+    );
+    return res.data;
+  },
+
+  async updateMemberRole(
+    organizationId: string,
+    memberId: string,
+    payload: UpdateOrganizationMemberPayload,
+  ): Promise<OrganizationMember> {
+    const res = await api.put<OrganizationMember>(
+      `/organizations/${organizationId}/members/${memberId}`,
+      payload,
+    );
+    return res.data;
+  },
+
+  async removeMember(organizationId: string, memberId: string): Promise<void> {
+    await api.delete(`/organizations/${organizationId}/members/${memberId}`);
   },
 };

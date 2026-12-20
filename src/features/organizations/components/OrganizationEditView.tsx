@@ -17,6 +17,7 @@ import { OrganizationSettingsCard } from "@/features/organizations/components/Or
 import { OrganizationPaymentGatewaysCard } from "@/features/payment-gateways/components/OrganizationPaymentGatewaysCard";
 import { RoleSlugs } from "@/enums/roles";
 import { useUserRole } from "@/hooks/useUserRole";
+import { getOrganizationPermissions } from "@/features/organizations/utils";
 import { ChevronLeftIcon } from "@/icons";
 
 const PLATFORM_ROLE_SLUGS: string[] = [
@@ -36,7 +37,13 @@ export const OrganizationEditView: React.FC<OrganizationEditViewProps> = ({
     isLoading,
     error,
   } = useOrganization(organizationId);
-  const { platformRoleSlug } = useUserRole();
+  const { platformRoleSlug, organizations } = useUserRole();
+  const permissions = getOrganizationPermissions({
+    platformRoleSlug,
+    organizationRoleSlug:
+      organizations.find((o) => o.organizationId === organizationId)
+        ?.roleSlug ?? null,
+  });
   const canViewOrganizationList =
     platformRoleSlug && PLATFORM_ROLE_SLUGS.includes(platformRoleSlug);
 
@@ -70,11 +77,23 @@ export const OrganizationEditView: React.FC<OrganizationEditViewProps> = ({
           </SkeletonCard>
         )}
 
-        {organization && <OrganizationInfoCard organization={organization} />}
+        {organization && (
+          <OrganizationInfoCard
+            organization={organization}
+            canEdit={permissions.canEdit}
+            canSearchAllUsers={permissions.canSearchAllUsers}
+          />
+        )}
 
-        <OrganizationSettingsCard organizationId={organizationId} />
+        <OrganizationSettingsCard
+          organizationId={organizationId}
+          canEdit={permissions.canEditSettings}
+        />
 
-        <OrganizationPaymentGatewaysCard organizationId={organizationId} />
+        <OrganizationPaymentGatewaysCard
+          organizationId={organizationId}
+          canEdit={permissions.canEditSettings}
+        />
 
         {isLoading && (
           <SkeletonCard announce={false}>
@@ -83,7 +102,11 @@ export const OrganizationEditView: React.FC<OrganizationEditViewProps> = ({
         )}
 
         {organization && (
-          <OrganizationMembersCard organization={organization} />
+          <OrganizationMembersCard
+            organization={organization}
+            canManage={permissions.canManageMembers}
+            canSearchAllUsers={permissions.canSearchAllUsers}
+          />
         )}
       </div>
     </div>

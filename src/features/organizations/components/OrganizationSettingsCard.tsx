@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card";
 
 interface OrganizationSettingsCardProps {
   organizationId: string;
+  canEdit: boolean;
 }
 
 export const LATE_FEE_TYPE_OPTIONS: { value: string; label: string }[] = [
@@ -174,7 +175,7 @@ const PaymentAccountSection: React.FC<{ settings: OrganizationSettings }> = ({
 
 export const OrganizationSettingsCard: React.FC<
   OrganizationSettingsCardProps
-> = ({ organizationId }) => {
+> = ({ organizationId, canEdit }) => {
   const {
     data: settings,
     isLoading,
@@ -197,7 +198,7 @@ export const OrganizationSettingsCard: React.FC<
           )}
         </div>
 
-        {settings && (
+        {settings && canEdit && (
           <button
             type="button"
             onClick={openModal}
@@ -222,7 +223,7 @@ export const OrganizationSettingsCard: React.FC<
         </div>
       )}
 
-      {settings && (
+      {settings && canEdit && (
         <OrganizationSettingsEditModal
           organizationId={organizationId}
           settings={settings}

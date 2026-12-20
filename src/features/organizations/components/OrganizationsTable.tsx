@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { SquarePen, Trash2 } from "lucide-react";
+import { Eye, SquarePen, Trash2 } from "lucide-react";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -21,7 +21,7 @@ interface OrganizationsTableProps {
   sortBy?: string;
   sortOrder?: "asc" | "desc";
   onSortChange: (field: string) => void;
-  onDelete: (organization: Organization) => void;
+  onDelete?: (organization: Organization) => void;
 }
 
 function formatAddress(org: Organization) {
@@ -40,7 +40,7 @@ const StatusBadge: React.FC<{ org: Organization }> = ({ org }) => (
 
 interface OrganizationCardProps {
   org: Organization;
-  onDelete: (organization: Organization) => void;
+  onDelete?: (organization: Organization) => void;
 }
 
 const OrganizationCard: React.FC<OrganizationCardProps> = ({
@@ -68,21 +68,27 @@ const OrganizationCard: React.FC<OrganizationCardProps> = ({
       <MobileCardActions>
         <Link
           href={`/organizations/${org.id}`}
-          aria-label={`Edit organization ${org.name}`}
+          aria-label={`${onDelete ? "Edit" : "View"} organization ${org.name}`}
           className={mobileCardActionClassName("primary")}
         >
-          <SquarePen className="h-4 w-4" aria-hidden />
-          Edit
+          {onDelete ? (
+            <SquarePen className="h-4 w-4" aria-hidden />
+          ) : (
+            <Eye className="h-4 w-4" aria-hidden />
+          )}
+          {onDelete ? "Edit" : "View"}
         </Link>
-        <button
-          type="button"
-          aria-label={`Delete organization ${org.name}`}
-          onClick={() => onDelete(org)}
-          className={mobileCardActionClassName("danger")}
-        >
-          <Trash2 className="h-4 w-4" aria-hidden />
-          Delete
-        </button>
+        {onDelete && (
+          <button
+            type="button"
+            aria-label={`Delete organization ${org.name}`}
+            onClick={() => onDelete(org)}
+            className={mobileCardActionClassName("danger")}
+          >
+            <Trash2 className="h-4 w-4" aria-hidden />
+            Delete
+          </button>
+        )}
       </MobileCardActions>
     </div>
   );
@@ -128,19 +134,25 @@ export function OrganizationsTable({
         <div className="flex items-center gap-3">
           <Link
             href={`/organizations/${org.id}`}
-            aria-label="Edit organization"
+            aria-label={onDelete ? "Edit organization" : "View organization"}
             className="text-brand-500 hover:text-brand-600 cursor-pointer"
           >
-            <SquarePen className="h-5 w-5" aria-hidden />
+            {onDelete ? (
+              <SquarePen className="h-5 w-5" aria-hidden />
+            ) : (
+              <Eye className="h-5 w-5" aria-hidden />
+            )}
           </Link>
-          <button
-            type="button"
-            aria-label="Delete organization"
-            onClick={() => onDelete(org)}
-            className="text-error-500 hover:text-error-600 cursor-pointer"
-          >
-            <Trash2 className="h-5 w-5" aria-hidden />
-          </button>
+          {onDelete && (
+            <button
+              type="button"
+              aria-label="Delete organization"
+              onClick={() => onDelete(org)}
+              className="text-error-500 hover:text-error-600 cursor-pointer"
+            >
+              <Trash2 className="h-5 w-5" aria-hidden />
+            </button>
+          )}
         </div>
       ),
     },

@@ -106,3 +106,11 @@ export const organizationSettingsSchema = z
 export type OrganizationSettingsFormValues = z.infer<
   typeof organizationSettingsSchema
 >;
+
+export const addOrganizationMemberSchema = z.object({
+  userId: z.string().trim().min(1, "Choose a user to add"),
+});
+
+export type AddOrganizationMemberFormValues = z.infer<
+  typeof addOrganizationMemberSchema
+>;
