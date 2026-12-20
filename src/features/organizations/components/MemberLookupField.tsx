@@ -56,8 +56,10 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
   const [candidate, setCandidate] = useState<MemberCandidate | null>(null);
   const [notFoundQuery, setNotFoundQuery] = useState<string | null>(null);
   const lookupMutation = useLookupMemberCandidate();
+  const lookupIdRef = useRef(0);
 
   const resetResult = () => {
+    lookupIdRef.current += 1;
     setInputError(null);
     setCandidate(null);
     setNotFoundQuery(null);
@@ -88,6 +90,7 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
       return;
     }
 
+    const lookupId = lookupIdRef.current;
     lookupMutation.mutate(
       {
         organizationId,
@@ -95,10 +98,12 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
       },
       {
         onSuccess: (found) => {
+          if (lookupId !== lookupIdRef.current) return;
           setCandidate(found);
           if (!getProblem(found)) onChange(found.id);
         },
         onError: (lookupError) => {
+          if (lookupId !== lookupIdRef.current) return;
           if (lookupError.status === HttpStatus.NotFound)
             setNotFoundQuery(value);
         },
@@ -137,12 +142,19 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
             key={mode}
             ref={inputRef}
             id={id}
-            type={mode === "phone" ? "tel" : "email"}
+            type={mode === "phone" ? "tel" : "text"}
+            inputMode={mode === "phone" ? "tel" : "email"}
             placeholder={placeholders[mode]}
             error={!!inputError || error}
             hint={inputError ?? undefined}
             onChange={() => {
-              if (candidate || notFoundQuery || inputError) resetResult();
+              if (
+                candidate ||
+                notFoundQuery ||
+                inputError ||
+                lookupMutation.isPending
+              )
+                resetResult();
             }}
             onKeyDown={(event) => {
               if (event.key === "Enter") {

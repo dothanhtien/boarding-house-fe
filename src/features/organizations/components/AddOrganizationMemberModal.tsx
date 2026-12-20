@@ -83,9 +83,15 @@ export const AddOrganizationMemberModal: React.FC<
   const [pickerKey, setPickerKey] = useState(0);
   const addMemberMutation = useAddOrganizationMember();
 
-  const { data: assignableRoles, isLoading: isLoadingRoles } =
-    useAssignableOrganizationRoles({ enabled: isOpen && searchAllUsers });
+  const {
+    data: assignableRoles,
+    isLoading: isLoadingRoles,
+    error: rolesError,
+    refetch: refetchRoles,
+    isFetching: isFetchingRoles,
+  } = useAssignableOrganizationRoles({ enabled: isOpen && searchAllUsers });
   const staffRole = assignableRoles?.[0];
+  const isRoleMissing = searchAllUsers && !isLoadingRoles && !staffRole;
 
   const memberUserIds = new Set(
     (organization.members ?? []).map((member) => member.userId),
@@ -118,12 +124,7 @@ export const AddOrganizationMemberModal: React.FC<
   function onSubmit(values: AddOrganizationMemberFormValues) {
     setGeneralError(null);
 
-    if (searchAllUsers && !staffRole) {
-      setGeneralError(
-        "The organization staff role is not available. Please try again later.",
-      );
-      return;
-    }
+    if (searchAllUsers && !staffRole) return;
 
     addMemberMutation.mutate(
       {
@@ -159,9 +160,13 @@ export const AddOrganizationMemberModal: React.FC<
       onClose={handleClose}
       className="m-4 max-w-[520px]"
       closeOnBackdropClick={false}
+      labelledBy="addOrganizationMemberTitle"
     >
       <div className="relative w-full max-w-[520px] rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
-        <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
+        <h4
+          id="addOrganizationMemberTitle"
+          className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90"
+        >
           Add member
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
@@ -175,6 +180,26 @@ export const AddOrganizationMemberModal: React.FC<
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
           {generalError && (
             <p className="text-error-500 text-sm">{generalError}</p>
+          )}
+
+          {isRoleMissing && (
+            <div className="text-error-500 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <p>
+                {rolesError
+                  ? `Couldn't load the organization staff role: ${rolesError.message}`
+                  : "The organization staff role is not available, so members can't be added right now."}
+              </p>
+              {rolesError && (
+                <button
+                  type="button"
+                  disabled={isFetchingRoles}
+                  onClick={() => refetchRoles()}
+                  className="cursor-pointer font-medium underline disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isFetchingRoles ? "Retrying..." : "Retry"}
+                </button>
+              )}
+            </div>
           )}
 
           <div>

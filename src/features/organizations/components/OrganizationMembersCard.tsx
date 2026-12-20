@@ -85,6 +85,12 @@ export const OrganizationMembersCard: React.FC<
   const addModal = useModal();
   const [memberToRemove, setMemberToRemove] =
     useState<OrganizationMember | null>(null);
+  const removableMember =
+    canManage && memberToRemove
+      ? (organization.members ?? []).find(
+          (member) => member.id === memberToRemove.id && !isOwnerMember(member),
+        )
+      : undefined;
 
   const columns: SortableColumn<OrganizationMember>[] = [
     {
@@ -175,10 +181,10 @@ export const OrganizationMembersCard: React.FC<
         />
       )}
 
-      {memberToRemove && (
+      {removableMember && (
         <RemoveOrganizationMemberDialog
           organization={organization}
-          member={memberToRemove}
+          member={removableMember}
           onClose={() => setMemberToRemove(null)}
         />
       )}

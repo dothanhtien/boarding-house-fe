@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/axios";
+import { authKeys } from "@/features/auth/queries";
 import { organizationsApi } from "./api";
 import { organizationKeys } from "./queries";
 import {
@@ -37,9 +38,12 @@ export function useUpdateOrganization() {
   >({
     mutationFn: ({ id, payload }) =>
       organizationsApi.updateOrganization(id, payload),
-    onSuccess(data, { id }) {
+    onSuccess(data, { id, payload }) {
       queryClient.setQueryData(organizationKeys.detail(id), data);
       queryClient.invalidateQueries({ queryKey: organizationKeys.lists() });
+      if (payload.ownerId !== undefined) {
+        queryClient.invalidateQueries({ queryKey: authKeys.me() });
+      }
     },
   });
 }
