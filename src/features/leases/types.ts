@@ -7,6 +7,7 @@ export type LeaseTenant = {
   userId: string;
   fullName: string;
   phone: string | null;
+  email: string | null;
   isRepresentative: boolean;
   joinedDate: string | null;
   leftDate: string | null;

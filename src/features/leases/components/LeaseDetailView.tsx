@@ -63,7 +63,7 @@ const LeaseTenantsCard: React.FC<{ lease: Lease }> = ({ lease }) => (
         {lease.tenants.map((tenant) => (
           <li
             key={tenant.id}
-            className="grid grid-cols-2 items-center gap-4 rounded-lg border border-gray-200 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_160px_160px_160px] dark:border-gray-800"
+            className="grid grid-cols-2 items-center gap-4 rounded-lg border border-gray-200 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)_120px_120px] dark:border-gray-800"
           >
             <div className="col-span-2 min-w-0 sm:col-span-1">
               <div className="flex items-center gap-2">
@@ -78,6 +78,18 @@ const LeaseTenantsCard: React.FC<{ lease: Lease }> = ({ lease }) => (
               </div>
             </div>
             <InfoItem label="Phone" value={tenant.phone} />
+            <div className="min-w-0">
+              <InfoItem
+                label="Email"
+                value={
+                  tenant.email && (
+                    <span className="block truncate" title={tenant.email}>
+                      {tenant.email}
+                    </span>
+                  )
+                }
+              />
+            </div>
             <InfoItem
               label="Joined"
               value={

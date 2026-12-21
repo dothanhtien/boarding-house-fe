@@ -69,6 +69,7 @@ export const LeaseTenantsFields: React.FC<LeaseTenantsFieldsProps> = ({
             userId: tenant.userId,
             fullName: tenant.fullName,
             phone: tenant.phone ?? "",
+            email: tenant.email ?? "",
             isRepresentative: fields.length === 0,
             joinedDate: "",
           })
@@ -98,7 +99,8 @@ export const LeaseTenantsFields: React.FC<LeaseTenantsFieldsProps> = ({
                   {field.fullName}
                 </p>
                 <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-                  {field.phone || "No phone number"}
+                  {[field.phone, field.email].filter(Boolean).join(" · ") ||
+                    "No phone or email"}
                 </p>
               </div>
 

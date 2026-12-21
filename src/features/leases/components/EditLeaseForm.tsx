@@ -41,6 +41,7 @@ const buildDefaultValues = (lease: Lease): UpdateLeaseFormValues => ({
     userId: tenant.userId,
     fullName: tenant.fullName,
     phone: tenant.phone ?? "",
+    email: tenant.email ?? "",
     isRepresentative: tenant.isRepresentative,
     joinedDate: tenant.joinedDate ?? "",
   })),

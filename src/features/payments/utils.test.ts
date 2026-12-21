@@ -45,6 +45,7 @@ const tenant = (overrides: Partial<LeaseTenant> = {}): LeaseTenant => ({
   userId: "user-1",
   fullName: "An Nguyen",
   phone: null,
+  email: null,
   isRepresentative: false,
   joinedDate: null,
   leftDate: null,
