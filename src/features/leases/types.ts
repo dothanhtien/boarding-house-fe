@@ -69,6 +69,7 @@ export type UpdateLeaseTenantPayload = {
   userId?: string;
   isRepresentative?: boolean;
   joinedDate?: string | null;
+  leftDate?: string | null;
   isDeleted?: boolean;
 };
 

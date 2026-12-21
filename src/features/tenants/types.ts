@@ -15,7 +15,7 @@ export type TenantLookupResult = {
 export type CreateTenantPayload = {
   organizationId?: string;
   fullName: string;
-  phone: string;
+  phone: string | null;
   email?: string | null;
   password: string;
   passwordConfirmation: string;

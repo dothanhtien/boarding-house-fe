@@ -1,6 +1,6 @@
 import type { Room } from "@/features/rooms/types";
 import { DateFormat, formatDate, getUtcToday } from "@/utils/date";
-import { LeaseOrigin, LeaseStatus } from "./constants";
+import { LeaseOrigin, LeaseStatus, MAX_LEASE_TENANTS } from "./constants";
 import type { LeaseTenantFormValue } from "./schemas";
 import type { Lease, LeaseTenant, UpdateLeaseTenantPayload } from "./types";
 
@@ -133,4 +133,79 @@ export const parseLeaseListQuery = (query: URLSearchParams) => {
     propertyId: query.get("propertyId") ?? "",
     status: isLeaseStatus(status) ? status : "",
   } as const;
+};
+
+export const canManageLeaseTenants = (lease: Pick<Lease, "status">) =>
+  lease.status === LeaseStatus.Active;
+
+export const getCurrentTenants = (lease: Pick<Lease, "tenants">) =>
+  lease.tenants.filter((tenant) => tenant.leftDate === null);
+
+export const getMaxCurrentTenants = (capacity?: number | null) =>
+  Math.min(capacity ?? MAX_LEASE_TENANTS, MAX_LEASE_TENANTS);
+
+export const getMoveOutDateRange = (
+  lease: Pick<Lease, "startDate" | "endDate">,
+  tenant: Pick<LeaseTenant, "joinedDate">,
+  today: string = getUtcToday(),
+) => {
+  const latest = getLatestLeftDate(lease, today);
+  const endDate = lease.endDate?.slice(0, 10);
+  return {
+    min: tenant.joinedDate ?? lease.startDate.slice(0, 10),
+    max: endDate && endDate < latest ? endDate : latest,
+  };
+};
+
+export const validateMoveOutDate = (
+  leftDate: string,
+  range: { min: string; max: string },
+) => {
+  if (!leftDate) return "Move-out date is required";
+  if (leftDate < range.min || leftDate > range.max)
+    return range.min === range.max
+      ? `Move-out date must be ${range.min}`
+      : `Move-out date must be between ${range.min} and ${range.max}`;
+  return null;
+};
+
+export const validateJoinedDate = (
+  joinedDate: string,
+  lease: Pick<Lease, "startDate" | "endDate">,
+) => {
+  if (!joinedDate) return "Move-in date is required";
+  const startDate = lease.startDate.slice(0, 10);
+  const endDate = lease.endDate?.slice(0, 10);
+  if (joinedDate < startDate)
+    return `Move-in date must be on or after ${startDate}`;
+  if (endDate && joinedDate >= endDate)
+    return `Move-in date must be before ${endDate}`;
+  return null;
+};
+
+export const buildRepresentativeChanges = (
+  lease: Pick<Lease, "tenants">,
+  newRepresentativeId: string,
+): UpdateLeaseTenantPayload[] => [
+  ...lease.tenants
+    .filter(
+      (tenant) => tenant.isRepresentative && tenant.id !== newRepresentativeId,
+    )
+    .map((tenant) => ({ id: tenant.id, isRepresentative: false })),
+  { id: newRepresentativeId, isRepresentative: true },
+];
+
+export const buildMoveOutChanges = (
+  tenant: Pick<LeaseTenant, "id" | "isRepresentative">,
+  leftDate: string,
+  newRepresentativeId?: string,
+): UpdateLeaseTenantPayload[] => {
+  const moveOut: UpdateLeaseTenantPayload = { id: tenant.id, leftDate };
+  if (!tenant.isRepresentative) return [moveOut];
+  return [
+    { ...moveOut, isRepresentative: false },
+    ...(newRepresentativeId
+      ? [{ id: newRepresentativeId, isRepresentative: true }]
+      : []),
+  ];
 };

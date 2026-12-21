@@ -64,7 +64,7 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
     createTenantMutation.mutate(
       {
         fullName: values.fullName.trim(),
-        phone: normalizePhone(values.phone),
+        phone: values.phone.trim() ? normalizePhone(values.phone) : null,
         email: values.email.trim() ? normalizeEmail(values.email) : null,
         password: values.password,
         passwordConfirmation: values.passwordConfirmation,
@@ -98,9 +98,10 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
           New tenant
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Create an account for a tenant who isn&apos;t in the system yet. Share
-          the initial password with them so they can sign in with their phone
-          number.
+          Create an account for a tenant who isn&apos;t in the system yet. Enter
+          a phone, an email or both, and share the initial password with them.
+          An email has to be confirmed from the link we send before they can
+          sign in with it.
         </p>
 
         <Form
@@ -128,9 +129,7 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
           </div>
 
           <div>
-            <Label htmlFor="tenantPhone">
-              Phone <span className="text-red-500">*</span>
-            </Label>
+            <Label htmlFor="tenantPhone">Phone</Label>
             <Input
               id="tenantPhone"
               type="tel"
@@ -147,7 +146,7 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
               type="email"
               error={!!errors.email}
               hint={errors.email?.message}
-              {...register("email")}
+              {...register("email", { deps: "phone" })}
             />
           </div>
 
