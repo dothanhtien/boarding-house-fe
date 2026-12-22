@@ -16,6 +16,7 @@ export type SelectedTenant = {
   userId: string;
   fullName: string;
   phone: string | null;
+  email: string | null;
 };
 
 type LookupMode = "phone" | "email";
@@ -106,7 +107,7 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
   }
 
   const isAlreadyAdded = !!result && excludeUserIds.includes(result.id);
-  const canAdd = !!result && result.isActive && result.hasTenantProfile;
+  const canAdd = !!result && result.isActive;
   const lookupError =
     lookupMutation.error && lookupMutation.error.status !== HttpStatus.NotFound
       ? lookupMutation.error.message
@@ -182,6 +183,11 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
                   Inactive
                 </Badge>
               )}
+              {result.isActive && !result.hasTenantProfile && (
+                <Badge size="sm" color="warning">
+                  No tenant profile
+                </Badge>
+              )}
             </div>
             <p className="flex min-w-0 gap-1 text-xs text-gray-500 dark:text-gray-400">
               <span className="truncate">
@@ -193,17 +199,10 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
                 <span className="shrink-0">(unconfirmed)</span>
               )}
             </p>
-            {!result.isActive ? (
+            {!result.isActive && (
               <p className="text-error-500 mt-1 text-xs">
                 This account is locked and can&apos;t be added to a lease.
               </p>
-            ) : (
-              !result.hasTenantProfile && (
-                <p className="text-error-500 mt-1 text-xs">
-                  This account isn&apos;t a tenant and can&apos;t be added to a
-                  lease.
-                </p>
-              )
             )}
           </div>
           <Button
@@ -215,6 +214,7 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
                 userId: result.id,
                 fullName: result.fullName,
                 phone: result.maskedPhone,
+                email: result.maskedEmail,
               })
             }
           >
@@ -255,6 +255,7 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
               userId: tenant.id,
               fullName: tenant.fullName,
               phone: tenant.phone,
+              email: tenant.email,
             });
           }}
         />
