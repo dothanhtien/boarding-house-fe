@@ -25,7 +25,7 @@ interface LeaseTenantsCardProps {
   capacity?: number | null;
 }
 
-type OpenDialog = { type: "add" } | { type: "moveOut"; tenant: LeaseTenant };
+type OpenDialog = { type: "add" } | { type: "moveOut"; tenantId: string };
 
 const actionClassName =
   "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:text-gray-400 dark:hover:bg-white/5";
@@ -42,6 +42,12 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
   const canManage = canManageLeaseTenants(lease);
   const currentCount = getCurrentTenants(lease).length;
   const isFull = currentCount >= getMaxCurrentTenants(capacity);
+  const movingOutTenant =
+    dialog?.type === "moveOut"
+      ? lease.tenants.find(
+          (tenant) => tenant.id === dialog.tenantId && tenant.leftDate === null,
+        )
+      : undefined;
 
   const handleMakeRepresentative = (tenant: LeaseTenant) => {
     updateLeaseMutation.mutate(
@@ -189,7 +195,9 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
                           type="button"
                           aria-label={`Mark ${tenant.fullName} as moved out`}
                           disabled={isLastCurrent || isPending}
-                          onClick={() => setDialog({ type: "moveOut", tenant })}
+                          onClick={() =>
+                            setDialog({ type: "moveOut", tenantId: tenant.id })
+                          }
                           className={actionClassName}
                         >
                           <LogOut className="h-4 w-4" aria-hidden />
@@ -207,10 +215,10 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
       {dialog?.type === "add" && (
         <AddLeaseTenantModal lease={lease} onClose={closeDialog} />
       )}
-      {dialog?.type === "moveOut" && (
+      {movingOutTenant && (
         <MoveOutLeaseTenantModal
           lease={lease}
-          tenant={dialog.tenant}
+          tenant={movingOutTenant}
           onClose={closeDialog}
         />
       )}

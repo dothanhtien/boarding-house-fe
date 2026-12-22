@@ -33,9 +33,14 @@ export const MoveOutLeaseTenantModal: React.FC<
     (t) => t.id !== tenant.id,
   );
   const [leftDate, setLeftDate] = useState(range.max);
-  const [newRepresentativeId, setNewRepresentativeId] = useState(
+  const [selectedRepresentativeId, setNewRepresentativeId] = useState(
     remainingTenants.length === 1 ? remainingTenants[0].id : "",
   );
+  const newRepresentativeId = remainingTenants.some(
+    (t) => t.id === selectedRepresentativeId,
+  )
+    ? selectedRepresentativeId
+    : "";
   const [dateError, setDateError] = useState<string | null>(null);
   const [representativeError, setRepresentativeError] = useState<string | null>(
     null,
