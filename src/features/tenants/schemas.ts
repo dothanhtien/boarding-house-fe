@@ -13,8 +13,7 @@ export const createTenantSchema = z
     phone: z
       .string()
       .trim()
-      .min(1, "Phone is required")
-      .refine((value) => isValidPhone(normalizePhone(value)), {
+      .refine((value) => value === "" || isValidPhone(normalizePhone(value)), {
         message: "Phone must be a 10-digit number starting with 0 or +84",
       }),
     email: z
@@ -28,6 +27,10 @@ export const createTenantSchema = z
     passwordConfirmation: z
       .string()
       .min(1, "Password confirmation is required"),
+  })
+  .refine((data) => data.phone.trim() !== "" || data.email.trim() !== "", {
+    message: "Phone or email is required",
+    path: ["phone"],
   })
   .refine((data) => data.password === data.passwordConfirmation, {
     message: "Passwords do not match",

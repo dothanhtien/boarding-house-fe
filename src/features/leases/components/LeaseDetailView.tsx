@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { CircleCheck, CircleX, SquarePen, Trash2 } from "lucide-react";
 import { PageTitle } from "@/components/common/PageTitle";
 import { SkeletonDetailPage } from "@/components/ui/skeleton";
-import Badge from "@/components/ui/badge/Badge";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseInvoicesCard } from "@/features/invoices/components/LeaseInvoicesCard";
@@ -28,6 +27,7 @@ import { DateFormat, formatDate } from "@/utils/date";
 import { ActivateLeaseDialog } from "./ActivateLeaseDialog";
 import { DeleteLeaseDialog } from "./DeleteLeaseDialog";
 import { LeaseStatusBadge } from "./LeaseStatusBadge";
+import { LeaseTenantsCard } from "./LeaseTenantsCard";
 import { TerminateLeaseModal } from "./TerminateLeaseModal";
 import { Card } from "@/components/ui/card";
 
@@ -42,64 +42,6 @@ const formatBillingDay = (lease: Lease) =>
   lease.billingDay != null
     ? `Day ${lease.billingDay}`
     : `Day ${Number(lease.startDate.slice(8, 10))} (start date)`;
-
-const LeaseTenantsCard: React.FC<{ lease: Lease }> = ({ lease }) => (
-  <Card>
-    <div className="mb-5 flex items-center gap-3 lg:mb-6">
-      <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-        Tenants
-      </h4>
-      <span className="text-sm text-gray-500 dark:text-gray-400">
-        ({lease.tenants.length})
-      </span>
-    </div>
-
-    {lease.tenants.length === 0 ? (
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        No tenants yet.
-      </p>
-    ) : (
-      <ul className="flex flex-col gap-3">
-        {lease.tenants.map((tenant) => (
-          <li
-            key={tenant.id}
-            className="grid grid-cols-2 items-center gap-4 rounded-lg border border-gray-200 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_160px_160px_160px] dark:border-gray-800"
-          >
-            <div className="col-span-2 min-w-0 sm:col-span-1">
-              <div className="flex items-center gap-2">
-                <p className="truncate text-sm font-medium text-gray-800 dark:text-white/90">
-                  {tenant.fullName}
-                </p>
-                {tenant.isRepresentative && (
-                  <Badge size="sm" color="primary">
-                    Representative
-                  </Badge>
-                )}
-              </div>
-            </div>
-            <InfoItem label="Phone" value={tenant.phone} />
-            <InfoItem
-              label="Joined"
-              value={
-                tenant.joinedDate
-                  ? formatDate(tenant.joinedDate, DateFormat.Date)
-                  : "Start date"
-              }
-            />
-            <InfoItem
-              label="Left"
-              value={
-                tenant.leftDate
-                  ? formatDate(tenant.leftDate, DateFormat.Date)
-                  : null
-              }
-            />
-          </li>
-        ))}
-      </ul>
-    )}
-  </Card>
-);
 
 export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
   const router = useRouter();
@@ -219,7 +161,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
                     Terminate
                   </button>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Only draft leases can be edited or deleted.
+                    Terms are locked. Tenants can still be changed below.
                   </p>
                 </div>
               ) : (
@@ -325,7 +267,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
             </div>
           </Card>
 
-          <LeaseTenantsCard lease={lease} />
+          <LeaseTenantsCard lease={lease} capacity={room?.capacity} />
 
           <LeaseUtilityServicesCard lease={lease} />
 

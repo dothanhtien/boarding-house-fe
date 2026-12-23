@@ -17,10 +17,17 @@ const toQueryString = (params: QueryParams) => {
 
 export const ROUTES = {
   signIn: "/signin",
-  signInWith: (params: { identifier?: string; verified?: boolean } = {}) =>
+  signInWith: (
+    params: {
+      identifier?: string;
+      verified?: boolean;
+      passwordReset?: boolean;
+    } = {},
+  ) =>
     `/signin${toQueryString({
       identifier: params.identifier,
       verified: params.verified ? 1 : undefined,
+      reset: params.passwordReset ? 1 : undefined,
     })}`,
   signUp: "/signup",
   checkEmail: (params: { email?: string; sent?: boolean } = {}) =>
@@ -29,6 +36,9 @@ export const ROUTES = {
       sent: params.sent ? 1 : undefined,
     })}`,
   verifyEmail: "/verify-email",
+  forgotPassword: (params: { email?: string } = {}) =>
+    `/forgot-password${toQueryString({ email: params.email })}`,
+  resetPassword: "/reset-password",
   dashboard: "/",
   profile: "/profile",
   users: "/users",
