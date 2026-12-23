@@ -9,9 +9,9 @@ import { toast } from "sonner";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
+import { PasswordInput } from "@/components/form/input/PasswordInput";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
-import { EyeCloseIcon, EyeIcon } from "@/icons";
 import type { ApiError } from "@/lib/axios";
 import { normalizeEmail } from "@/utils/email";
 import { applyApiFormErrors } from "@/utils/formErrors";
@@ -22,7 +22,6 @@ import { AuthPanel } from "./AuthPanel";
 
 export const SignUpForm: React.FC = () => {
   const router = useRouter();
-  const [showPassword, setShowPassword] = useState(false);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const registerMutation = useRegister();
@@ -145,44 +144,28 @@ export const SignUpForm: React.FC = () => {
           <Label htmlFor="signUpPassword">
             Password <span className="text-error-500">*</span>
           </Label>
-          <div className="relative">
-            <Input
-              id="signUpPassword"
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              placeholder="At least 8 characters"
-              error={!!errors.password}
-              hint={errors.password?.message}
-              {...register("password", {
-                onChange: () => {
-                  if (getValues("passwordConfirmation")) {
-                    trigger("passwordConfirmation");
-                  }
-                },
-              })}
-            />
-            <button
-              type="button"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              onClick={() => setShowPassword((value) => !value)}
-              className="absolute top-[22px] right-4 z-30 -translate-y-1/2 cursor-pointer"
-            >
-              {showPassword ? (
-                <EyeIcon className="fill-gray-500 dark:fill-gray-400" />
-              ) : (
-                <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400" />
-              )}
-            </button>
-          </div>
+          <PasswordInput
+            id="signUpPassword"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            error={!!errors.password}
+            hint={errors.password?.message}
+            {...register("password", {
+              onChange: () => {
+                if (getValues("passwordConfirmation")) {
+                  trigger("passwordConfirmation");
+                }
+              },
+            })}
+          />
         </div>
 
         <div>
           <Label htmlFor="signUpPasswordConfirmation">
             Confirm password <span className="text-error-500">*</span>
           </Label>
-          <Input
+          <PasswordInput
             id="signUpPasswordConfirmation"
-            type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             error={!!errors.passwordConfirmation}
             hint={errors.passwordConfirmation?.message}

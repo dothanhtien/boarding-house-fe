@@ -3,10 +3,14 @@ import { authApi } from "./api";
 import { authKeys } from "./queries";
 import type {
   AuthUser,
+  ChangePasswordPayload,
+  ForgotPasswordPayload,
   LoginPayload,
   LoginResponse,
   RegisterPayload,
   ResendVerificationEmailPayload,
+  ResetPasswordPayload,
+  UpdateMePayload,
   VerifyEmailPayload,
 } from "./types";
 import { tenantPortalKeys } from "@/features/tenant-portal/queries";
@@ -77,5 +81,32 @@ export function useDeleteMyAvatar() {
   return useMutation<void, ApiError>({
     mutationFn: () => authApi.deleteMyAvatar(),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.me() }),
+  });
+}
+
+export function useForgotPassword() {
+  return useMutation<void, ApiError, ForgotPasswordPayload>({
+    mutationFn: (payload) => authApi.forgotPassword(payload),
+  });
+}
+
+export function useResetPassword() {
+  return useMutation<void, ApiError, ResetPasswordPayload>({
+    mutationFn: (payload) => authApi.resetPassword(payload),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation<void, ApiError, ChangePasswordPayload>({
+    mutationFn: (payload) => authApi.changePassword(payload),
+  });
+}
+
+export function useUpdateMe() {
+  const queryClient = useQueryClient();
+
+  return useMutation<AuthUser, ApiError, UpdateMePayload>({
+    mutationFn: (payload) => authApi.updateMe(payload),
+    onSuccess: (data) => queryClient.setQueryData(authKeys.me(), data),
   });
 }

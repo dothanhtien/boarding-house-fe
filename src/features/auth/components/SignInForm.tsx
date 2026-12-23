@@ -5,18 +5,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import Input from "@/components/form/input/InputField";
+import { PasswordInput } from "@/components/form/input/PasswordInput";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { tenancyQueryOptions } from "@/features/tenant-portal/queries";
-import { EyeCloseIcon, EyeIcon } from "@/icons";
 import type { ApiError } from "@/lib/axios";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { normalizeEmail } from "@/utils/email";
 import { getSafeRedirect } from "@/utils/redirect";
 import { useLogin } from "../mutations";
 import type { AuthUser } from "../types";
+import { formatRetryAfter } from "../utils";
 import { getHomePath, needsTenancyForHome } from "../workspace";
 
 interface SignInFormProps {
@@ -24,23 +25,34 @@ interface SignInFormProps {
   initialIdentifier?: string;
   /** Arrived from a verified email link (`?verified=1`). */
   justVerified?: boolean;
+  /** Arrived after resetting the password (`?reset=1`). */
+  justResetPassword?: boolean;
 }
+
+const linkClassName = "text-brand-500 hover:text-brand-600 dark:text-brand-400";
 
 export default function SignInForm({
   initialIdentifier = "",
   justVerified = false,
+  justResetPassword = false,
 }: SignInFormProps) {
   const router = useRouter();
   const [loginData, setLoginData] = useState({
     identifier: initialIdentifier,
     password: "",
   });
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [rateLimitedFor, setRateLimitedFor] = useState<number | null>(null);
   const loginMutation = useLogin();
   const queryClient = useQueryClient();
   const [isRedirecting, setIsRedirecting] = useState(false);
   const isSigningIn = loginMutation.isPending || isRedirecting;
+  const typedIdentifier = loginData.identifier.trim();
+  const forgotPasswordHref = ROUTES.forgotPassword({
+    email: typedIdentifier.includes("@")
+      ? normalizeEmail(typedIdentifier)
+      : undefined,
+  });
 
   async function resolveHomePath(user: AuthUser) {
     const { lastWorkspace } = useWorkspaceStore.getState();
@@ -58,6 +70,7 @@ export default function SignInForm({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setRateLimitedFor(null);
 
     const identifier = loginData.identifier?.trim();
     const password = loginData.password;
@@ -92,6 +105,13 @@ export default function SignInForm({
             );
             return;
           }
+          if (
+            error.errorCode === ApiErrorCode.RateLimited &&
+            error.retryAfterSeconds
+          ) {
+            setRateLimitedFor(error.retryAfterSeconds);
+            return;
+          }
           setError(error.message ?? "An error occurred when signing in");
         },
       },
@@ -113,12 +133,31 @@ export default function SignInForm({
           <div>
             <form onSubmit={handleSubmit}>
               <div className="space-y-6">
-                {justVerified && !error && (
+                {justVerified && !error && !rateLimitedFor && (
                   <p className="text-success-600 dark:text-success-500 text-sm">
                     Your email is verified. Sign in to continue.
                   </p>
                 )}
-                {error && <p className="text-error-500 text-sm">{error}</p>}
+                {justResetPassword && !error && !rateLimitedFor && (
+                  <p className="text-success-600 dark:text-success-500 text-sm">
+                    Your password has been reset. Sign in with your new
+                    password.
+                  </p>
+                )}
+                {error && (
+                  <p className="text-error-500 text-sm" role="alert">
+                    {error}
+                  </p>
+                )}
+                {rateLimitedFor && (
+                  <p className="text-error-500 text-sm" role="alert">
+                    Too many failed sign-in attempts. Try again in{" "}
+                    {formatRetryAfter(rateLimitedFor)}.{" "}
+                    <Link href={forgotPasswordHref} className={linkClassName}>
+                      Reset your password
+                    </Link>
+                  </p>
+                )}
                 <div>
                   <Label>
                     Email or phone{" "}
@@ -141,33 +180,21 @@ export default function SignInForm({
                   <Label>
                     Password <span className="text-error-500">*</span>{" "}
                   </Label>
-                  <div className="relative">
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
-                      onChange={(e) =>
-                        setLoginData((prev) => ({
-                          ...prev,
-                          password: e.target.value,
-                        }))
-                      }
-                    />
-                    <span
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute top-1/2 right-4 z-30 -translate-y-1/2 cursor-pointer"
-                    >
-                      {showPassword ? (
-                        <EyeIcon className="fill-gray-500 dark:fill-gray-400" />
-                      ) : (
-                        <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400" />
-                      )}
-                    </span>
-                  </div>
+                  <PasswordInput
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                    onChange={(e) =>
+                      setLoginData((prev) => ({
+                        ...prev,
+                        password: e.target.value,
+                      }))
+                    }
+                  />
                 </div>
                 <div className="flex items-center justify-end">
                   <Link
-                    href="/reset-password"
-                    className="text-brand-500 hover:text-brand-600 dark:text-brand-400 text-sm"
+                    href={forgotPasswordHref}
+                    className={`text-sm ${linkClassName}`}
                   >
                     Forgot password?
                   </Link>

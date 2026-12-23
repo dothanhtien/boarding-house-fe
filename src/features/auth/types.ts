@@ -38,3 +38,23 @@ export type VerifyEmailPayload = {
 export type ResendVerificationEmailPayload = {
   email: string;
 };
+
+export type ForgotPasswordPayload = {
+  email: string;
+};
+
+export type ResetPasswordPayload = {
+  token: string;
+  password: string;
+  passwordConfirmation: string;
+};
+
+export type ChangePasswordPayload = {
+  currentPassword: string;
+  newPassword: string;
+  newPasswordConfirmation: string;
+};
+
+export type UpdateMePayload = {
+  fullName: string;
+};
