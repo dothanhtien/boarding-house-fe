@@ -144,7 +144,8 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
           Wrong email?{" "}
           <button
             type="button"
-            className={`cursor-pointer ${linkClassName}`}
+            className={`cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${linkClassName}`}
+            disabled={forgotMutation.isPending}
             onClick={() => {
               setSentTo(null);
               setGeneralError(null);

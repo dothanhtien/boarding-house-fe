@@ -10,6 +10,7 @@ import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { ApiErrorCode } from "@/enums/apiErrorCode";
+import { useCountdown } from "@/hooks/useCountdown";
 import { tenancyQueryOptions } from "@/features/tenant-portal/queries";
 import type { ApiError } from "@/lib/axios";
 import { useWorkspaceStore } from "@/store/workspaceStore";
@@ -42,7 +43,7 @@ export default function SignInForm({
     password: "",
   });
   const [error, setError] = useState<string | null>(null);
-  const [rateLimitedFor, setRateLimitedFor] = useState<number | null>(null);
+  const { secondsLeft: rateLimitedFor, start: startRateLimit } = useCountdown();
   const loginMutation = useLogin();
   const queryClient = useQueryClient();
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -70,7 +71,6 @@ export default function SignInForm({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setRateLimitedFor(null);
 
     const identifier = loginData.identifier?.trim();
     const password = loginData.password;
@@ -109,7 +109,7 @@ export default function SignInForm({
             error.errorCode === ApiErrorCode.RateLimited &&
             error.retryAfterSeconds
           ) {
-            setRateLimitedFor(error.retryAfterSeconds);
+            startRateLimit(error.retryAfterSeconds);
             return;
           }
           setError(error.message ?? "An error occurred when signing in");
@@ -133,12 +133,12 @@ export default function SignInForm({
           <div>
             <form onSubmit={handleSubmit}>
               <div className="space-y-6">
-                {justVerified && !error && !rateLimitedFor && (
+                {justVerified && !error && rateLimitedFor === 0 && (
                   <p className="text-success-600 dark:text-success-500 text-sm">
                     Your email is verified. Sign in to continue.
                   </p>
                 )}
-                {justResetPassword && !error && !rateLimitedFor && (
+                {justResetPassword && !error && rateLimitedFor === 0 && (
                   <p className="text-success-600 dark:text-success-500 text-sm">
                     Your password has been reset. Sign in with your new
                     password.
@@ -149,7 +149,7 @@ export default function SignInForm({
                     {error}
                   </p>
                 )}
-                {rateLimitedFor && (
+                {rateLimitedFor > 0 && (
                   <p className="text-error-500 text-sm" role="alert">
                     Too many failed sign-in attempts. Try again in{" "}
                     {formatRetryAfter(rateLimitedFor)}.{" "}
