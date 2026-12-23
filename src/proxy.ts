@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { MARKER_COOKIE } from "@/utils/sessionMarker";
 
 const PUBLIC_ONLY_PATHS = ["/signin", "/signup"];
-const PUBLIC_PATHS = ["/check-email", "/verify-email"];
+const PUBLIC_PATHS = [
+  "/check-email",
+  "/verify-email",
+  "/forgot-password",
+  "/reset-password",
+];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

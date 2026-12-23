@@ -1,46 +1,40 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
+import { SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import AvatarText from "@/components/ui/avatar/AvatarText";
+import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
-import {
-  MEDIA_ALLOWED_IMAGE_MIME_TYPES,
-  MEDIA_MAX_FILE_NAME_LENGTH,
-  MEDIA_MAX_FILE_SIZE_BYTES,
-} from "@/config/media";
+import { MEDIA_ALLOWED_IMAGE_MIME_TYPES } from "@/config/media";
 import {
   useDeleteMyAvatar,
   useUpdateMyAvatar,
 } from "@/features/auth/mutations";
 import type { AuthUser } from "@/features/auth/types";
-import { InfoItem } from "./ui/InfoItem";
-import { PortalSection } from "./ui/PortalSection";
+import { InfoItem } from "@/features/tenant-portal/components/ui/InfoItem";
+import { DateFormat, formatDate } from "@/utils/date";
+import { AccountVariant } from "../constants";
+import { getAvatarFileError } from "../utils";
+import { AccountSection } from "./AccountSection";
+import { UpdateProfileModal } from "./UpdateProfileModal";
 
-const getAvatarFileError = (file: File): string | null => {
-  const allowedTypes: readonly string[] = MEDIA_ALLOWED_IMAGE_MIME_TYPES;
-  if (!allowedTypes.includes(file.type)) {
-    return "Choose a JPEG, PNG or WebP image";
-  }
-  if (file.size === 0) return "The image is empty";
-  if (file.size > MEDIA_MAX_FILE_SIZE_BYTES) {
-    return `The image exceeds ${MEDIA_MAX_FILE_SIZE_BYTES / 1024 / 1024} MB`;
-  }
-  if (file.name.length > MEDIA_MAX_FILE_NAME_LENGTH) {
-    return `The file name exceeds ${MEDIA_MAX_FILE_NAME_LENGTH} characters`;
-  }
-  return null;
+const CONTACT_NOTE: Record<AccountVariant, string> = {
+  [AccountVariant.Manage]:
+    "To change your email or phone, contact an administrator.",
+  [AccountVariant.Tenant]:
+    "To change your phone or email, contact your landlord.",
 };
 
-interface ProfileAccountSectionProps {
+interface AccountCardProps {
   user: AuthUser;
+  variant: AccountVariant;
 }
 
-export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
-  user,
-}) => {
+export const AccountCard: React.FC<AccountCardProps> = ({ user, variant }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isEditingName, setIsEditingName] = useState(false);
   const updateAvatar = useUpdateMyAvatar();
   const deleteAvatar = useDeleteMyAvatar();
   const isBusy = updateAvatar.isPending || deleteAvatar.isPending;
@@ -70,7 +64,7 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
   };
 
   return (
-    <PortalSection title="Account">
+    <AccountSection variant={variant} title="Account">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         {user.avatarUrl ? (
           <Image
@@ -123,14 +117,51 @@ export const ProfileAccountSection: React.FC<ProfileAccountSectionProps> = ({
         </div>
       </div>
 
-      <dl className="mt-5 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-3">
-        <InfoItem label="Full name">{user.fullName}</InfoItem>
+      <dl className="mt-5 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+        <InfoItem label="Full name">
+          <span className="inline-flex items-center gap-1">
+            {user.fullName}
+            <button
+              type="button"
+              aria-label="Edit name"
+              title="Edit name"
+              onClick={() => setIsEditingName(true)}
+              className="hover:text-brand-500 cursor-pointer rounded p-1 text-gray-500 transition dark:text-gray-400"
+            >
+              <SquarePen className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          </span>
+        </InfoItem>
+        <InfoItem label="Email">
+          {user.email ? (
+            <span className="inline-flex flex-wrap items-center gap-2">
+              {user.email}
+              <Badge
+                size="sm"
+                color={user.emailVerifiedAt ? "success" : "warning"}
+              >
+                {user.emailVerifiedAt ? "Verified" : "Not verified"}
+              </Badge>
+            </span>
+          ) : (
+            "—"
+          )}
+        </InfoItem>
         <InfoItem label="Phone">{user.phone ?? "—"}</InfoItem>
-        <InfoItem label="Email">{user.email ?? "—"}</InfoItem>
+        <InfoItem label="Last sign-in">
+          {formatDate(user.lastLoginAt, DateFormat.DateTime)}
+        </InfoItem>
       </dl>
       <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-        To change your name, phone or email, contact your landlord.
+        {CONTACT_NOTE[variant]}
       </p>
-    </PortalSection>
+
+      {isEditingName && (
+        <UpdateProfileModal
+          user={user}
+          onClose={() => setIsEditingName(false)}
+        />
+      )}
+    </AccountSection>
   );
 };
