@@ -110,3 +110,12 @@ export type RecordRoomUtilityReadingsPayload =
       type: typeof UtilityReadingType.MoveOut;
       leaseId: string;
     });
+
+export type GetLeaseUtilityReadingsParams = {
+  serviceId?: string;
+  invoiced?: boolean;
+  page?: number;
+  pageSize?: number;
+};
+
+export type GetLeaseUtilityReadingsResponse = PagedResult<UtilityReading>;

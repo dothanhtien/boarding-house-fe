@@ -25,9 +25,10 @@ export interface MeterReadingCellProps {
   draft?: CellDraft;
   errors?: CellErrors;
   disabled?: boolean;
+  showAmount?: boolean;
   onChange: (field: keyof CellDraft, value: string) => void;
   onBlur: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
 }
 
 const isLockedState = (state: MeterCellState) =>
@@ -142,36 +143,39 @@ const ValueBox: React.FC<{ children: React.ReactNode; end?: boolean }> = ({
   </div>
 );
 
-const UsageValue: React.FC<{ cell: MeterCell; usage: number | null }> = ({
-  cell: { meter },
-  usage,
-}) => (
+const UsageValue: React.FC<{
+  cell: MeterCell;
+  usage: number | null;
+  showAmount: boolean;
+}> = ({ cell: { meter }, usage, showAmount }) => (
   <div className="text-end">
     <ValueBox end>
       <span className="font-semibold text-gray-800 dark:text-white/90">
         {usage === null ? "—" : `${formatMeterValue(usage)} ${meter.unit}`}
       </span>
     </ValueBox>
-    <p className="text-xs text-gray-500 dark:text-gray-400">
-      {meter.effectiveUnitPrice === null
-        ? "Not billed"
-        : usage === null
-          ? ""
-          : `≈ ${formatCurrency(computeAmount(usage, meter.effectiveUnitPrice))} est.`}
-    </p>
+    {showAmount && (
+      <p className="text-xs text-gray-500 dark:text-gray-400">
+        {meter.effectiveUnitPrice === null
+          ? "Not billed"
+          : usage === null
+            ? ""
+            : `≈ ${formatCurrency(computeAmount(usage, meter.effectiveUnitPrice))} est.`}
+      </p>
+    )}
   </div>
 );
 
 const RecordedActions: React.FC<{
   cell: MeterCell;
   disabled: boolean;
-  onDelete: () => void;
+  onDelete?: () => void;
 }> = ({ cell, disabled, onDelete }) => (
   <div className="flex items-center gap-0.5">
     <Badge size="sm" color="success">
       Recorded
     </Badge>
-    {canDeleteReading(cell.meter) && (
+    {onDelete && canDeleteReading(cell.meter) && (
       <button
         type="button"
         aria-label={`Delete ${cell.meter.serviceName} reading`}
@@ -196,6 +200,7 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
   draft,
   errors,
   disabled = false,
+  showAmount = true,
   onChange,
   onBlur,
   onDelete,
@@ -301,7 +306,7 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
         <FieldLabel end>Usage</FieldLabel>
         <div>{previousValue}</div>
         <div>{currentValue}</div>
-        <UsageValue cell={cell} usage={usage} />
+        <UsageValue cell={cell} usage={usage} showAmount={showAmount} />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { HttpStatus } from "@/enums/httpStatus";
 import { ApiError } from "@/lib/axios";
+import { invoiceKeys } from "@/features/invoices/queries";
 import { utilityReadingsApi } from "./api";
 import { UtilityReadingType } from "./constants";
 import { utilityReadingKeys } from "./queries";
@@ -20,6 +21,9 @@ export function useRecordRoomUtilityReadings() {
     mutationFn: ({ roomId, payload }) =>
       utilityReadingsApi.recordRoomReadings(roomId, payload),
     async onSuccess(data, { roomId, payload }) {
+      queryClient.invalidateQueries({
+        queryKey: utilityReadingKeys.leaseReadingsAll(),
+      });
       if (payload.type !== UtilityReadingType.Periodic) {
         queryClient.invalidateQueries({
           queryKey: utilityReadingKeys.roomMetersOfRoom(roomId),
@@ -27,6 +31,7 @@ export function useRecordRoomUtilityReadings() {
         queryClient.invalidateQueries({
           queryKey: utilityReadingKeys.roomLists(),
         });
+        queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
         return;
       }
 
@@ -45,6 +50,18 @@ export function useRecordRoomUtilityReadings() {
       });
     },
     onError(error, { roomId, payload }) {
+      if (
+        error.status === null &&
+        payload.type !== UtilityReadingType.Periodic
+      ) {
+        queryClient.invalidateQueries({
+          queryKey: utilityReadingKeys.roomMetersOfRoom(roomId),
+        });
+        queryClient.invalidateQueries({
+          queryKey: utilityReadingKeys.leaseReadingsAll(),
+        });
+        return;
+      }
       if (error.status === HttpStatus.Conflict) {
         queryClient.invalidateQueries({
           queryKey:

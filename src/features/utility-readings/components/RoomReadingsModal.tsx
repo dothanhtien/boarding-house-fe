@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import DatePicker from "@/components/form/DatePicker";
-import Alert from "@/components/ui/alert/Alert";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
@@ -12,7 +12,10 @@ import { HttpStatus } from "@/enums/httpStatus";
 import { UtilityReadingType } from "@/features/utility-readings/constants";
 import { useRecordRoomUtilityReadings } from "@/features/utility-readings/mutations";
 import { useUtilityReadingRoomMeters } from "@/features/utility-readings/queries";
-import type { UtilityReading } from "@/features/utility-readings/types";
+import type {
+  UtilityReading,
+  UtilityReadingRoomLease,
+} from "@/features/utility-readings/types";
 import {
   isDraftFilled,
   useReadingDrafts,
@@ -34,6 +37,7 @@ import { fromBillingMonth } from "@/utils/month";
 import { getUtcToday } from "@/utils/date";
 import { DeleteUtilityReadingDialog } from "./DeleteUtilityReadingDialog";
 import { MeterReadingCell } from "./MeterReadingCell";
+import { MoveReadingsModal } from "./MoveReadingsModal";
 import { RoomReadingsSummary } from "./RoomReadingsSummary";
 
 interface RoomReadingsModalProps {
@@ -114,6 +118,8 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
   );
   const [banner, setBanner] = useState<Banner | null>(null);
   const [deleting, setDeleting] = useState<UtilityReading | null>(null);
+  const [moveOutLease, setMoveOutLease] =
+    useState<UtilityReadingRoomLease | null>(null);
   const {
     drafts,
     errors,
@@ -321,14 +327,33 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
             </div>
 
             {room?.pendingMoveOutLease && (
-              <Alert
-                variant="warning"
-                title="Move-out reading needed"
-                message={`Lease ${room.pendingMoveOutLease.leaseCode} has ended but its move-out reading was not recorded. Record it before this month's readings.`}
-                showLink
-                linkHref={ROUTES.leaseDetail(room.pendingMoveOutLease.leaseId)}
-                linkText={`Open lease ${room.pendingMoveOutLease.leaseCode}`}
-              />
+              <div
+                role="alert"
+                className={`rounded-xl border px-4 py-3 text-sm ${BANNER_CLASSES.warning}`}
+              >
+                <p className="font-semibold">Move-out reading needed</p>
+                <p className="mt-1">
+                  Lease {room.pendingMoveOutLease.leaseCode} has ended but its
+                  move-out reading was not recorded. Record it before this
+                  month&apos;s readings.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={isPending}
+                    onClick={() => setMoveOutLease(room.pendingMoveOutLease)}
+                  >
+                    Record move-out
+                  </Button>
+                  <Link
+                    href={ROUTES.leaseDetail(room.pendingMoveOutLease.leaseId)}
+                    className="font-medium underline"
+                  >
+                    Open lease {room.pendingMoveOutLease.leaseCode}
+                  </Link>
+                </div>
+              </div>
             )}
 
             {banner && <ReadingsBanner banner={banner} />}
@@ -351,6 +376,18 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
           </div>
         </div>
       </Modal>
+
+      {moveOutLease && (
+        <MoveReadingsModal
+          type={UtilityReadingType.MoveOut}
+          roomId={roomId}
+          lease={{
+            id: moveOutLease.leaseId,
+            leaseCode: moveOutLease.leaseCode,
+          }}
+          onClose={() => setMoveOutLease(null)}
+        />
+      )}
 
       {deleting && room && (
         <DeleteUtilityReadingDialog

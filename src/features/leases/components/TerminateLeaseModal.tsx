@@ -23,6 +23,7 @@ import { applyApiFormErrors } from "@/utils/formErrors";
 interface TerminateLeaseModalProps {
   lease: Lease;
   onClose: () => void;
+  onRecordReadings?: () => void;
 }
 
 const FORM_FIELDS: (keyof TerminateLeaseFormValues)[] = ["reason", "leftDate"];
@@ -30,8 +31,10 @@ const FORM_FIELDS: (keyof TerminateLeaseFormValues)[] = ["reason", "leftDate"];
 export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
   lease,
   onClose,
+  onRecordReadings,
 }) => {
   const [generalError, setGeneralError] = useState<string | null>(null);
+  const [isTerminated, setIsTerminated] = useState(false);
   const terminateLeaseMutation = useTerminateLease();
   const isPending = terminateLeaseMutation.isPending;
   const schema = useMemo(() => buildTerminateLeaseSchema(lease), [lease]);
@@ -59,7 +62,8 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       {
         onSuccess: () => {
           toast.success("Lease terminated");
-          onClose();
+          if (onRecordReadings) setIsTerminated(true);
+          else onClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
@@ -67,6 +71,39 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       },
     );
   };
+
+  if (isTerminated) {
+    return (
+      <Modal
+        isOpen
+        onClose={onClose}
+        className="m-4 max-w-[480px]"
+        labelledBy="recordMoveOutPromptTitle"
+      >
+        <div className="relative w-full rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
+          <h4
+            id="recordMoveOutPromptTitle"
+            className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90"
+          >
+            Lease terminated
+          </h4>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Record the move-out meter readings of room {lease.roomNumber} now?
+            They close the lease&apos;s utility usage so the final invoice is
+            right. You can also do it later from this page.
+          </p>
+          <div className="mt-6 flex items-center justify-end gap-3">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Later
+            </Button>
+            <Button type="button" onClick={onRecordReadings}>
+              Record readings
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    );
+  }
 
   return (
     <Modal

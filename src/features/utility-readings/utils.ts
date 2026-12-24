@@ -15,7 +15,11 @@ import {
   UtilityReadingRoomStatus,
   UtilityReadingType,
 } from "./constants";
+import { LeaseStatus } from "@/features/leases/constants";
+import type { Lease } from "@/features/leases/types";
 import type {
+  GetLeaseUtilityReadingsResponse,
+  RecordRoomUtilityReadingsPayload,
   RecordUtilityReadingItem,
   UtilityReading,
   UtilityReadingRoomListItem,
@@ -316,3 +320,98 @@ export function mapItemErrors(
 
   return { cellErrors, generalErrors };
 }
+
+export type MoveReadingType =
+  typeof UtilityReadingType.MoveIn | typeof UtilityReadingType.MoveOut;
+
+export const buildMoveMeterCells = (
+  room: UtilityReadingRoomMeters,
+): MeterCell[] =>
+  room.meters.map((meter) => ({
+    key: cellKey(room.roomId, meter.serviceId),
+    meter,
+    state: meter.latest ? MeterCellState.Editable : MeterCellState.First,
+  }));
+
+export function getMoveReadOnMin(
+  meters: Pick<UtilityReadingRoomMeter, "latest">[],
+): string | undefined {
+  let min: string | undefined;
+  for (const { latest } of meters) {
+    if (latest && (!min || latest.readOn > min)) min = latest.readOn;
+  }
+  return min;
+}
+
+export function validateMoveReadOn(
+  readOn: string,
+  min: string | undefined,
+  today: string,
+): string | undefined {
+  const date = readOn || today;
+  if (date > today) return "The date can't be in the future";
+  if (min && date < min)
+    return `A later reading (${min}) already exists, pick ${min} or later`;
+  return undefined;
+}
+
+export function toMoveReadingsPayload(
+  type: MoveReadingType,
+  {
+    leaseId,
+    readOn,
+    items,
+  }: { leaseId: string; readOn: string; items: RecordUtilityReadingItem[] },
+): RecordRoomUtilityReadingsPayload {
+  const base = { ...(readOn && { readOn }), items };
+  return type === UtilityReadingType.MoveOut
+    ? { ...base, type, leaseId }
+    : { ...base, type };
+}
+
+export function getLeaseMoveOutDate(
+  lease: Pick<Lease, "status" | "endDate" | "terminatedAt" | "tenants">,
+): string | undefined {
+  let latest: string | undefined;
+  for (const { leftDate } of lease.tenants) {
+    const date = leftDate?.slice(0, 10);
+    if (date && (!latest || date > latest)) latest = date;
+  }
+  if (latest) return latest;
+  if (lease.status === LeaseStatus.Expired) return lease.endDate?.slice(0, 10);
+  if (lease.status === LeaseStatus.Terminated)
+    return lease.terminatedAt?.slice(0, 10);
+  return undefined;
+}
+
+export const needsMoveOut = (
+  lease: Pick<Lease, "status">,
+  readings: GetLeaseUtilityReadingsResponse,
+  renewed: boolean,
+  meteredServiceIds: string[],
+) => {
+  if (
+    (lease.status !== LeaseStatus.Terminated &&
+      lease.status !== LeaseStatus.Expired) ||
+    renewed ||
+    meteredServiceIds.length === 0
+  )
+    return false;
+  const movedOut = new Set(
+    readings.items
+      .filter((reading) => reading.type === UtilityReadingType.MoveOut)
+      .map((reading) => reading.serviceId),
+  );
+  if (movedOut.size === 0) return true;
+  return meteredServiceIds.some((serviceId) => !movedOut.has(serviceId));
+};
+
+export const canRecordMoveIn = (
+  lease: Pick<Lease, "status" | "previousLeaseId">,
+  readings: GetLeaseUtilityReadingsResponse,
+  room: Pick<UtilityReadingRoomMeters, "meters">,
+) =>
+  lease.status === LeaseStatus.Active &&
+  !lease.previousLeaseId &&
+  readings.totalItems === 0 &&
+  room.meters.some((meter) => meter.latest?.type !== UtilityReadingType.MoveIn);
