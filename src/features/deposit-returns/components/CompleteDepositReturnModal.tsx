@@ -1,0 +1,294 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import dayjs from "dayjs";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import DatePicker from "@/components/form/DatePicker";
+import Form from "@/components/form/Form";
+import Input from "@/components/form/input/InputField";
+import Radio from "@/components/form/input/Radio";
+import Label from "@/components/form/Label";
+import Button from "@/components/ui/button/Button";
+import { Modal } from "@/components/ui/modal";
+import { HttpStatus } from "@/enums/httpStatus";
+import { useCompleteDepositReturn } from "@/features/deposit-returns/mutations";
+import {
+  buildCompleteDepositReturnSchema,
+  type CompleteDepositReturnFormValues,
+} from "@/features/deposit-returns/schemas";
+import type { DepositReturnDetail } from "@/features/deposit-returns/types";
+import {
+  getAmountToReturn,
+  toCompleteDepositReturnPayload,
+} from "@/features/deposit-returns/utils";
+import {
+  PAYMENT_METHOD_LABELS,
+  PaymentMethod,
+  RECORDABLE_PAYMENT_METHODS,
+} from "@/features/payments/constants";
+import type { ApiError } from "@/lib/axios";
+import { formatCurrency } from "@/utils/currency";
+import { DateFormat } from "@/utils/date";
+import { applyApiFormErrors } from "@/utils/formErrors";
+import { DepositReturnWarnings } from "./DepositReturnWarnings";
+
+interface CompleteDepositReturnModalProps {
+  depositReturn: DepositReturnDetail;
+  onClose: () => void;
+}
+
+const FORM_FIELDS: (keyof CompleteDepositReturnFormValues)[] = [
+  "method",
+  "transactionReference",
+];
+
+export const CompleteDepositReturnModal: React.FC<
+  CompleteDepositReturnModalProps
+> = ({ depositReturn, onClose }) => {
+  const [generalError, setGeneralError] = useState<string | null>(null);
+  const [pendingValues, setPendingValues] =
+    useState<CompleteDepositReturnFormValues | null>(null);
+  const completeMutation = useCompleteDepositReturn();
+  const isPending = completeMutation.isPending;
+
+  const amountToReturn = getAmountToReturn(depositReturn);
+  const isPaidOut = amountToReturn > 0;
+  const today = dayjs().format(DateFormat.Date);
+  const schema = useMemo(
+    () => buildCompleteDepositReturnSchema(amountToReturn, today),
+    [amountToReturn, today],
+  );
+  const {
+    control,
+    register,
+    handleSubmit,
+    setValue,
+    setError,
+    formState: { errors },
+  } = useForm<CompleteDepositReturnFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      method: isPaidOut ? PaymentMethod.Cash : "",
+      returnedOn: today,
+      transactionReference: "",
+    },
+    mode: "all",
+  });
+  const method = useWatch({ control, name: "method" });
+
+  const handleClose = () => {
+    if (isPending) return;
+    onClose();
+  };
+
+  const handleMethodChange = (next: string) => {
+    setValue("method", next as CompleteDepositReturnFormValues["method"], {
+      shouldValidate: true,
+    });
+    if (next !== PaymentMethod.BankTransfer)
+      setValue("transactionReference", "", { shouldValidate: true });
+  };
+
+  const handleConfirm = () => {
+    if (!pendingValues) return;
+    setGeneralError(null);
+
+    completeMutation.mutate(
+      {
+        depositReturn,
+        payload: toCompleteDepositReturnPayload(depositReturn, pendingValues),
+      },
+      {
+        onSuccess: () => {
+          toast.success(
+            isPaidOut
+              ? `Deposit return of ${formatCurrency(amountToReturn)} completed`
+              : "Deposit return completed",
+          );
+          onClose();
+        },
+        onError: (error: ApiError) => {
+          if (error.status === HttpStatus.Conflict) {
+            toast.error(error.message);
+            onClose();
+            return;
+          }
+          setPendingValues(null);
+          if (error.status === HttpStatus.Forbidden) {
+            setGeneralError(
+              "You don't have permission to complete deposit returns.",
+            );
+            return;
+          }
+          applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+        },
+      },
+    );
+  };
+
+  return (
+    <Modal
+      isOpen
+      labelledBy="completeDepositReturnTitle"
+      onClose={handleClose}
+      className="m-4 max-w-[560px]"
+      closeOnBackdropClick={false}
+    >
+      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
+        <h4
+          id="completeDepositReturnTitle"
+          className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90"
+        >
+          Complete deposit return
+        </h4>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          Lease{" "}
+          <span className="font-medium text-gray-800 dark:text-white/90">
+            {depositReturn.leaseCode}
+          </span>{" "}
+          · Room {depositReturn.roomNumber}
+        </p>
+
+        <div className="mt-5 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Amount to return
+          </p>
+          <p className="mt-1 text-2xl font-medium text-gray-800 tabular-nums dark:text-white/90">
+            {formatCurrency(amountToReturn)}
+          </p>
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            {formatCurrency(depositReturn.depositOriginal)} collected −{" "}
+            {formatCurrency(depositReturn.deductionAmount)} deducted. Edit the
+            deduction to change it.
+          </p>
+        </div>
+
+        <div className="mt-5">
+          <DepositReturnWarnings detail={depositReturn} />
+        </div>
+
+        {pendingValues ? (
+          <div className="mt-6">
+            {generalError && (
+              <p role="alert" className="text-error-500 mb-3 text-sm">
+                {generalError}
+              </p>
+            )}
+            <p className="text-sm text-gray-800 dark:text-white/90">
+              {isPaidOut
+                ? `This records ${formatCurrency(amountToReturn)} paid out to the tenant (${PAYMENT_METHOD_LABELS[pendingValues.method || PaymentMethod.Cash]}) and cannot be undone.`
+                : "This closes the deposit return with nothing paid out and cannot be undone."}
+            </p>
+            <div className="mt-6 flex items-center justify-end gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isPending}
+                onClick={() => setPendingValues(null)}
+              >
+                Back
+              </Button>
+              <Button
+                type="button"
+                disabled={isPending}
+                onClick={handleConfirm}
+              >
+                {isPending ? "Completing..." : "Confirm"}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Form
+            onSubmit={handleSubmit((values) => {
+              setGeneralError(null);
+              setPendingValues(values);
+            })}
+            className="mt-6"
+          >
+            <div className="flex flex-col gap-5">
+              {generalError && (
+                <p role="alert" className="text-error-500 text-sm">
+                  {generalError}
+                </p>
+              )}
+
+              {isPaidOut ? (
+                <div>
+                  <Label>Method</Label>
+                  <div className="flex flex-wrap gap-6">
+                    {RECORDABLE_PAYMENT_METHODS.map((value) => (
+                      <Radio
+                        key={value}
+                        id={`depositReturnMethod-${value}`}
+                        name="depositReturnMethod"
+                        value={value}
+                        label={PAYMENT_METHOD_LABELS[value]}
+                        checked={method === value}
+                        onChange={handleMethodChange}
+                      />
+                    ))}
+                  </div>
+                  {errors.method && (
+                    <p className="text-error-500 mt-1.5 text-xs">
+                      {errors.method.message}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  The whole deposit is deducted. Nothing is paid out.
+                </p>
+              )}
+
+              {method === PaymentMethod.BankTransfer && (
+                <div>
+                  <Label htmlFor="depositReturnReference">
+                    Transaction reference
+                  </Label>
+                  <Input
+                    id="depositReturnReference"
+                    placeholder="Bank transaction ID"
+                    error={!!errors.transactionReference}
+                    hint={errors.transactionReference?.message}
+                    {...register("transactionReference")}
+                  />
+                </div>
+              )}
+
+              <div>
+                <Label htmlFor="returnedOn">
+                  Returned on <span className="text-red-500">*</span>
+                </Label>
+                <Controller
+                  name="returnedOn"
+                  control={control}
+                  render={({ field }) => (
+                    <DatePicker
+                      id="returnedOn"
+                      placeholder="Select a date"
+                      value={field.value}
+                      maxDate={today}
+                      onChange={(_, dateStr) => field.onChange(dateStr)}
+                      onBlur={field.onBlur}
+                      error={!!errors.returnedOn}
+                      hint={errors.returnedOn?.message}
+                    />
+                  )}
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-3">
+              <Button type="button" variant="outline" onClick={handleClose}>
+                Cancel
+              </Button>
+              <Button>Complete</Button>
+            </div>
+          </Form>
+        )}
+      </div>
+    </Modal>
+  );
+};

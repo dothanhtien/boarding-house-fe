@@ -5,6 +5,7 @@ import {
   DocsIcon,
   DoorIcon,
   GridIcon,
+  HandCoinsIcon,
   HomeIcon,
   ReceiptIcon,
   UserIcon,
@@ -74,6 +75,12 @@ export const paymentsNavItem: NavItem = {
   path: ROUTES.payments(),
 };
 
+export const depositReturnsNavItem: NavItem = {
+  icon: HandCoinsIcon,
+  name: "Deposit returns",
+  path: ROUTES.depositReturns(),
+};
+
 export const organizationDetailNavItem = (organizationId: string): NavItem => {
   return {
     icon: BuildingsIcon,
@@ -99,6 +106,7 @@ export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
     utilityReadingsNavItem,
     invoicesNavItem,
     paymentsNavItem,
+    depositReturnsNavItem,
   ],
   [RoleSlugs.OrganizationStaff]: [
     dashboardNavItem,
@@ -109,6 +117,7 @@ export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
     utilityReadingsNavItem,
     invoicesNavItem,
     paymentsNavItem,
+    depositReturnsNavItem,
   ],
 };
 

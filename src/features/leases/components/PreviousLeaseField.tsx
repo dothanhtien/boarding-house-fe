@@ -5,7 +5,11 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import { LEASE_STATUS_LABELS } from "@/features/leases/constants";
-import { useLease, useLeases } from "@/features/leases/queries";
+import {
+  roomLeasesParams,
+  useLease,
+  useLeases,
+} from "@/features/leases/queries";
 import type { LeaseTermsFormValues } from "@/features/leases/schemas";
 import { formatLeaseTerm } from "@/features/leases/utils";
 
@@ -23,10 +27,9 @@ export const PreviousLeaseField: React.FC<PreviousLeaseFieldProps> = ({
     formState: { errors },
   } = useFormContext<LeaseTermsFormValues>();
   const previousLeaseId = useWatch({ control, name: "previousLeaseId" });
-  const { data, isLoading } = useLeases(
-    { roomId, pageSize: 100, sortBy: "startDate", sortOrder: "desc" },
-    { enabled: !!roomId },
-  );
+  const { data, isLoading } = useLeases(roomLeasesParams(roomId), {
+    enabled: !!roomId,
+  });
   const leases = (data?.items ?? []).filter(
     (lease) => lease.id !== excludeLeaseId,
   );

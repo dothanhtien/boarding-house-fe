@@ -1,0 +1,376 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { Ban, CircleCheck, SquarePen } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { InfoItem } from "@/components/ui/info-item/InfoItem";
+import { SkeletonList } from "@/components/ui/skeleton";
+import { ROUTES } from "@/config/routeDefinition";
+import { DepositReturnStatus } from "@/features/deposit-returns/constants";
+import {
+  useDepositReturn,
+  useDepositReturns,
+} from "@/features/deposit-returns/queries";
+import type {
+  DepositReturn,
+  DepositReturnDetail,
+} from "@/features/deposit-returns/types";
+import {
+  buildSuggestedDeduction,
+  canCompleteDepositReturn,
+  canManageDepositReturn,
+  getAmountToReturn,
+  isDepositReturnOpen,
+} from "@/features/deposit-returns/utils";
+import { LeaseStatus } from "@/features/leases/constants";
+import { useLeaseRenewal } from "@/features/leases/queries";
+import type { Lease } from "@/features/leases/types";
+import { PAYMENT_METHOD_LABELS } from "@/features/payments/constants";
+import { useActorName } from "@/hooks/useActorName";
+import { useUserRole } from "@/hooks/useUserRole";
+import { PlusIcon } from "@/icons";
+import { formatCurrency } from "@/utils/currency";
+import { DateFormat, formatDate } from "@/utils/date";
+import { CancelDepositReturnDialog } from "./CancelDepositReturnDialog";
+import { CompleteDepositReturnModal } from "./CompleteDepositReturnModal";
+import { DepositReturnFormModal } from "./DepositReturnFormModal";
+import { DepositReturnStatusBadge } from "./DepositReturnStatusBadge";
+import { DepositReturnWarnings } from "./DepositReturnWarnings";
+
+const DEPOSIT_RETURNS_LIMIT = 20;
+
+const linkClassName = "text-brand-500 hover:text-brand-600 hover:underline";
+const primaryButtonClassName =
+  "shadow-theme-xs bg-brand-500 hover:bg-brand-600 inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition";
+const outlineButtonClassName =
+  "shadow-theme-xs inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200";
+
+type ModalState =
+  | { kind: "create" }
+  | {
+      kind: "edit";
+      defaults?: { deductionAmount: string; deductionReason: string };
+    }
+  | { kind: "cancel" }
+  | { kind: "complete" }
+  | null;
+
+const isLeaseEnded = (lease: Pick<Lease, "status">) =>
+  lease.status === LeaseStatus.Terminated ||
+  lease.status === LeaseStatus.Expired;
+
+const AmountRow: React.FC<{
+  label: string;
+  amount: string;
+  note?: string | null;
+  emphasis?: boolean;
+}> = ({ label, amount, note, emphasis = false }) => (
+  <div
+    className={`flex flex-wrap items-baseline gap-x-4 py-2 text-sm ${
+      emphasis
+        ? "border-t border-gray-100 font-medium text-gray-800 dark:border-white/5 dark:text-white/90"
+        : "text-gray-600 dark:text-gray-400"
+    }`}
+  >
+    <span className="w-40 shrink-0">{label}</span>
+    <span className="w-36 text-right tabular-nums">{amount}</span>
+    {note && <span className="text-gray-500 dark:text-gray-400">{note}</span>}
+  </div>
+);
+
+const DepositReturnSummary: React.FC<{ depositReturn: DepositReturn }> = ({
+  depositReturn,
+}) => (
+  <div className="max-w-2xl">
+    <AmountRow
+      label="Deposit collected"
+      amount={formatCurrency(depositReturn.depositOriginal)}
+    />
+    <AmountRow
+      label="Deduction"
+      amount={
+        depositReturn.deductionAmount > 0
+          ? `-${formatCurrency(depositReturn.deductionAmount)}`
+          : formatCurrency(0)
+      }
+      note={depositReturn.deductionReason}
+    />
+    <AmountRow
+      label={
+        depositReturn.status === DepositReturnStatus.Completed
+          ? "Returned"
+          : "To return"
+      }
+      amount={formatCurrency(getAmountToReturn(depositReturn))}
+      emphasis
+    />
+  </div>
+);
+
+const CompletedDetails: React.FC<{ depositReturn: DepositReturn }> = ({
+  depositReturn,
+}) => {
+  const actorName = useActorName();
+  return (
+    <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-4">
+      <InfoItem
+        label="Returned on"
+        value={formatDate(depositReturn.returnedAt, DateFormat.Date)}
+      />
+      <InfoItem
+        label="Method"
+        value={
+          depositReturn.paymentMethod
+            ? PAYMENT_METHOD_LABELS[depositReturn.paymentMethod]
+            : "Nothing paid out"
+        }
+      />
+      <InfoItem
+        label="Transaction reference"
+        value={depositReturn.transactionReference}
+      />
+      <InfoItem
+        label="Processed by"
+        value={actorName(depositReturn.processedBy)}
+      />
+    </div>
+  );
+};
+
+const CancelledReturns: React.FC<{ depositReturns: DepositReturn[] }> = ({
+  depositReturns,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  if (depositReturns.length === 0) return null;
+
+  return (
+    <div className="mt-5 text-sm">
+      <button
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-expanded={isOpen}
+        className="text-gray-500 hover:text-gray-700 hover:underline dark:text-gray-400 dark:hover:text-gray-300"
+      >
+        {depositReturns.length === 1
+          ? "1 cancelled return"
+          : `${depositReturns.length} cancelled returns`}
+      </button>
+      {isOpen && (
+        <ul className="mt-2 space-y-1 text-gray-500 dark:text-gray-400">
+          {depositReturns.map((item) => (
+            <li key={item.id}>
+              {formatDate(item.createdAt, DateFormat.Date)} · deduction{" "}
+              {formatCurrency(item.deductionAmount)}
+              {item.deductionReason && ` (${item.deductionReason})`}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+interface LeaseDepositReturnCardProps {
+  lease: Lease;
+}
+
+export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
+  lease,
+}) => {
+  const isEnded = isLeaseEnded(lease);
+  const { currentOrgRoleSlug } = useUserRole();
+  const [modal, setModal] = useState<ModalState>(null);
+
+  const renewalQuery = useLeaseRenewal(lease, { enabled: isEnded });
+  const listQuery = useDepositReturns(
+    {
+      leaseId: lease.id,
+      sortBy: "createdAt",
+      sortOrder: "desc",
+      pageSize: DEPOSIT_RETURNS_LIMIT,
+    },
+    { enabled: isEnded },
+  );
+  const depositReturns = listQuery.data?.items ?? [];
+  const openReturn = depositReturns.find(isDepositReturnOpen);
+  const cancelledReturns = depositReturns.filter(
+    (item) => !isDepositReturnOpen(item),
+  );
+  const detailQuery = useDepositReturn(openReturn?.id ?? "", {
+    enabled: isEnded && !!openReturn,
+  });
+
+  if (!isEnded) return null;
+
+  const canManage = canManageDepositReturn(currentOrgRoleSlug);
+  const canComplete = canCompleteDepositReturn(currentOrgRoleSlug);
+  const detail: DepositReturnDetail | undefined =
+    detailQuery.data?.id === openReturn?.id ? detailQuery.data : undefined;
+  const current: DepositReturn | undefined = detail ?? openReturn;
+  const renewal = renewalQuery.renewal;
+  const isLoading =
+    listQuery.isLoading || renewalQuery.isLoading || detailQuery.isLoading;
+  const error = listQuery.error ?? renewalQuery.error ?? detailQuery.error;
+  const isPending = current?.status === DepositReturnStatus.Pending;
+
+  const renderBody = () => {
+    if (isLoading) return <SkeletonList rows={3} variant="divided" />;
+    if (error) return <p className="text-error-500 text-sm">{error.message}</p>;
+
+    if (!current) {
+      if (renewal)
+        return (
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            The deposit moved to renewal{" "}
+            <Link
+              href={ROUTES.leaseDetail(renewal.id)}
+              className={linkClassName}
+            >
+              {renewal.leaseCode}
+            </Link>
+            . It is returned when the last lease of the chain ends.
+          </p>
+        );
+      return (
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <InfoItem
+            label="Agreed deposit"
+            value={formatCurrency(lease.depositAmount)}
+          />
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => setModal({ kind: "create" })}
+              className={primaryButtonClassName}
+            >
+              <PlusIcon />
+              Start deposit return
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-5">
+        <DepositReturnSummary depositReturn={current} />
+
+        {current.note && (
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Note: {current.note}
+          </p>
+        )}
+
+        {isPending && detail && (
+          <DepositReturnWarnings
+            detail={detail}
+            action={
+              canManage &&
+              detail.suggestedDeduction > 0 &&
+              detail.suggestedDeduction !== detail.deductionAmount && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const suggestion = buildSuggestedDeduction(detail);
+                    setModal({
+                      kind: "edit",
+                      defaults: {
+                        deductionAmount: String(suggestion.amount),
+                        deductionReason: suggestion.reason,
+                      },
+                    });
+                  }}
+                  className={`font-medium ${linkClassName}`}
+                >
+                  Use suggested deduction
+                </button>
+              )
+            }
+          />
+        )}
+
+        {current.status === DepositReturnStatus.Completed && (
+          <CompletedDetails depositReturn={current} />
+        )}
+
+        {isPending && canManage && (
+          <div className="flex flex-wrap items-center gap-3">
+            {canComplete ? (
+              <button
+                type="button"
+                onClick={() => setModal({ kind: "complete" })}
+                disabled={!detail}
+                className={`${primaryButtonClassName} disabled:bg-brand-300 disabled:cursor-not-allowed`}
+              >
+                <CircleCheck className="h-4 w-4" aria-hidden />
+                Complete
+              </button>
+            ) : (
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Waiting for an admin to complete.
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => setModal({ kind: "edit" })}
+              className={outlineButtonClassName}
+            >
+              <SquarePen className="h-4 w-4" aria-hidden />
+              Edit
+            </button>
+            <button
+              type="button"
+              onClick={() => setModal({ kind: "cancel" })}
+              className={outlineButtonClassName}
+            >
+              <Ban className="h-4 w-4" aria-hidden />
+              Cancel
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <Card>
+      <div className="mb-5 flex flex-wrap items-center gap-3 lg:mb-6">
+        <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+          Deposit return
+        </h4>
+        {current && <DepositReturnStatusBadge status={current.status} />}
+      </div>
+
+      {renderBody()}
+
+      {!isLoading && !error && (
+        <CancelledReturns depositReturns={cancelledReturns} />
+      )}
+
+      {modal?.kind === "create" && (
+        <DepositReturnFormModal lease={lease} onClose={() => setModal(null)} />
+      )}
+      {modal?.kind === "edit" && current && (
+        <DepositReturnFormModal
+          lease={lease}
+          depositReturn={current}
+          defaultValues={modal.defaults}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.kind === "cancel" && current && (
+        <CancelDepositReturnDialog
+          depositReturn={current}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.kind === "complete" && detail && (
+        <CompleteDepositReturnModal
+          depositReturn={detail}
+          onClose={() => setModal(null)}
+        />
+      )}
+    </Card>
+  );
+};

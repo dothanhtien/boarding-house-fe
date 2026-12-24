@@ -41,6 +41,7 @@ export type GetLeasesParams = Omit<ListQueryParams, "isActive"> & {
   roomId?: string;
   status?: LeaseStatus;
   tenantUserId?: string;
+  awaitingDepositReturn?: boolean;
 };
 
 export type GetLeasesResponse = PagedResult<Lease>;
