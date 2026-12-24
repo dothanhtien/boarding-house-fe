@@ -21,15 +21,15 @@ export function useRecordRoomUtilityReadings() {
     mutationFn: ({ roomId, payload }) =>
       utilityReadingsApi.recordRoomReadings(roomId, payload),
     async onSuccess(data, { roomId, payload }) {
+      queryClient.invalidateQueries({
+        queryKey: utilityReadingKeys.leaseReadingsAll(),
+      });
       if (payload.type !== UtilityReadingType.Periodic) {
         queryClient.invalidateQueries({
           queryKey: utilityReadingKeys.roomMetersOfRoom(roomId),
         });
         queryClient.invalidateQueries({
           queryKey: utilityReadingKeys.roomLists(),
-        });
-        queryClient.invalidateQueries({
-          queryKey: utilityReadingKeys.leaseReadingsAll(),
         });
         queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
         return;
@@ -50,6 +50,18 @@ export function useRecordRoomUtilityReadings() {
       });
     },
     onError(error, { roomId, payload }) {
+      if (
+        error.status === null &&
+        payload.type !== UtilityReadingType.Periodic
+      ) {
+        queryClient.invalidateQueries({
+          queryKey: utilityReadingKeys.roomMetersOfRoom(roomId),
+        });
+        queryClient.invalidateQueries({
+          queryKey: utilityReadingKeys.leaseReadingsAll(),
+        });
+        return;
+      }
       if (error.status === HttpStatus.Conflict) {
         queryClient.invalidateQueries({
           queryKey:

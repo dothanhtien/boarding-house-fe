@@ -142,9 +142,11 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
           }
           setSaveError({
             title:
-              error.status === HttpStatus.Conflict
-                ? "The meters changed while you were typing. They were reloaded"
-                : "Nothing was saved",
+              error.status === null
+                ? "Couldn't confirm the save. The meters were reloaded: check the latest readings before saving again"
+                : error.status === HttpStatus.Conflict
+                  ? "The meters changed while you were typing. They were reloaded"
+                  : "Nothing was saved",
             messages: [error.message],
           });
         },
@@ -214,7 +216,10 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
           </p>
         </div>
 
-        <div className="custom-scrollbar -mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
+        <div
+          data-readings-form
+          className="custom-scrollbar -mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1"
+        >
           <div className="sm:max-w-60">
             <DatePicker
               id="moveReadOn"

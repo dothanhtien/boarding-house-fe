@@ -393,7 +393,8 @@ export const needsMoveOut = (
   if (
     (lease.status !== LeaseStatus.Terminated &&
       lease.status !== LeaseStatus.Expired) ||
-    renewed
+    renewed ||
+    meteredServiceIds.length === 0
   )
     return false;
   const movedOut = new Set(

@@ -39,11 +39,13 @@ export function useIsLeaseRenewed(
     { roomId: lease?.roomId, pageSize: ROOM_LEASES_PAGE_SIZE },
     { enabled: (options.enabled ?? true) && !!lease },
   );
-  const isKnown = !!data && !isPlaceholderData;
+  const isLoaded = !!data && !isPlaceholderData;
+  const isRenewed =
+    isLoaded && data.items.some((item) => item.previousLeaseId === lease?.id);
+  const isKnown = isLoaded && (isRenewed || data.totalPages <= 1);
 
   return {
-    isRenewed:
-      isKnown && data.items.some((item) => item.previousLeaseId === lease?.id),
+    isRenewed,
     isLoading: isLoading || isPlaceholderData,
     isKnown,
   };
