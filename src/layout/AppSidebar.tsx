@@ -12,6 +12,8 @@ import {
   WORKSPACE_HOME_PATHS,
 } from "@/components/sidebar/navItems";
 import { SidebarNavItem } from "@/components/sidebar/SidebarNavItem";
+import { ROUTES } from "@/config/routeDefinition";
+import { useTaskSummary } from "@/features/tasks/queries";
 import { HorizontaLDots } from "../icons";
 
 const othersItems: NavItem[] = [];
@@ -23,6 +25,14 @@ const AppSidebar: React.FC = () => {
 
   const visibleNavItems = useAllowedNavItems();
   const homePath = useWorkspaceHomePath();
+
+  const showsTasks = visibleNavItems.some((item) => item.path === ROUTES.tasks);
+  const { data: taskSummary } = useTaskSummary({}, { enabled: showsTasks });
+  const navBadges: Record<string, number> = {
+    [ROUTES.tasks]: taskSummary
+      ? taskSummary.overdue + taskSummary.dueToday
+      : 0,
+  };
 
   const renderMenuItems = (
     navItems: NavItem[],
@@ -44,6 +54,7 @@ const AppSidebar: React.FC = () => {
           subMenuHeight={subMenuHeight[`${menuType}-${index}`] || 0}
           isActive={isActive}
           onSubmenuToggle={handleSubmenuToggle}
+          badge={nav.path ? navBadges[nav.path] : undefined}
           setSubMenuRef={(el) => {
             subMenuRefs.current[`${menuType}-${index}`] = el;
           }}

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { HttpStatus } from "@/enums/httpStatus";
 import { ApiError } from "@/lib/axios";
 import { invoiceKeys } from "@/features/invoices/queries";
+import { invalidateSystemTasks } from "@/features/tasks/queries";
 import { utilityReadingsApi } from "./api";
 import { UtilityReadingType } from "./constants";
 import { utilityReadingKeys } from "./queries";
@@ -21,6 +22,7 @@ export function useRecordRoomUtilityReadings() {
     mutationFn: ({ roomId, payload }) =>
       utilityReadingsApi.recordRoomReadings(roomId, payload),
     async onSuccess(data, { roomId, payload }) {
+      invalidateSystemTasks(queryClient);
       queryClient.invalidateQueries({
         queryKey: utilityReadingKeys.leaseReadingsAll(),
       });
@@ -82,6 +84,7 @@ export function useDeleteUtilityReading() {
       utilityReadingsApi.deleteReading(roomId, readingId),
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: utilityReadingKeys.all });
+      invalidateSystemTasks(queryClient);
     },
     onError(error) {
       if (error.status === HttpStatus.Conflict) {

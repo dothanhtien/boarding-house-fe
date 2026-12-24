@@ -2,6 +2,7 @@ import type { ComponentType, SVGProps } from "react";
 import {
   BoltIcon,
   BuildingsIcon,
+  ClipboardCheckIcon,
   DocsIcon,
   DoorIcon,
   GridIcon,
@@ -69,6 +70,12 @@ export const invoicesNavItem: NavItem = {
   path: ROUTES.invoices(),
 };
 
+export const tasksNavItem: NavItem = {
+  icon: ClipboardCheckIcon,
+  name: "Tasks",
+  path: ROUTES.tasks,
+};
+
 export const paymentsNavItem: NavItem = {
   icon: WalletIcon,
   name: "Payments",
@@ -99,6 +106,7 @@ export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
   [RoleSlugs.PlatformStaff]: [organizationsNavItem, usersNavItem],
   [RoleSlugs.OrganizationAdmin]: [
     dashboardNavItem,
+    tasksNavItem,
     organizationsNavItem,
     propertiesNavItem,
     roomsNavItem,
@@ -110,6 +118,7 @@ export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
   ],
   [RoleSlugs.OrganizationStaff]: [
     dashboardNavItem,
+    tasksNavItem,
     organizationsNavItem,
     propertiesNavItem,
     roomsNavItem,

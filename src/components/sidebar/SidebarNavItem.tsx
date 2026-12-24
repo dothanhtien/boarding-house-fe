@@ -14,6 +14,8 @@ interface SidebarNavItemProps {
   isActive: (path: string) => boolean;
   onSubmenuToggle: (index: number, menuType: "main" | "others") => void;
   setSubMenuRef: (el: HTMLDivElement | null) => void;
+  // Count shown next to the item (e.g. tasks needing attention); hidden when 0
+  badge?: number;
 }
 
 export const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
@@ -28,8 +30,10 @@ export const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
   isActive,
   onSubmenuToggle,
   setSubMenuRef,
+  badge = 0,
 }) => {
   const showText = isExpanded || isHovered || isMobileOpen;
+  const badgeLabel = badge > 99 ? "99+" : String(badge);
 
   return (
     <li>
@@ -69,15 +73,26 @@ export const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
             }`}
           >
             <span
-              className={`${
+              className={`relative ${
                 isActive(nav.path)
                   ? "menu-item-icon-active"
                   : "menu-item-icon-inactive"
               }`}
             >
               <nav.icon />
+              {badge > 0 && !showText && (
+                <span className="bg-error-500 absolute -top-1 -right-1 h-2 w-2 rounded-full ring-2 ring-white dark:ring-gray-900" />
+              )}
             </span>
             {showText && <span className={`menu-item-text`}>{nav.name}</span>}
+            {badge > 0 && showText && (
+              <span
+                className="bg-error-500 ml-auto rounded-full px-2 py-0.5 text-xs font-medium text-white"
+                aria-label={`${badge} need attention`}
+              >
+                {badgeLabel}
+              </span>
+            )}
           </Link>
         )
       )}

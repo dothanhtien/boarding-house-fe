@@ -16,6 +16,7 @@ import { organizationKeys } from "@/features/organizations/queries";
 import { paymentKeys } from "@/features/payments/queries";
 import { propertyKeys } from "@/features/properties/queries";
 import { roomKeys } from "@/features/rooms/queries";
+import { taskKeys } from "@/features/tasks/queries";
 import { userKeys } from "@/features/users/queries";
 import { utilityReadingKeys } from "@/features/utility-readings/queries";
 import { utilityServiceKeys } from "@/features/utility-services/queries";
@@ -40,6 +41,7 @@ const ORGANIZATION_SCOPED_KEYS = [
   paymentKeys.all,
   depositReturnKeys.all,
   dashboardKeys.all,
+  taskKeys.all,
 ];
 
 type Option =

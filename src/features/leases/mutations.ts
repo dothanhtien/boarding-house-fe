@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { HttpStatus } from "@/enums/httpStatus";
 import { roomKeys } from "@/features/rooms/queries";
+import { invalidateSystemTasks } from "@/features/tasks/queries";
 import { ApiError } from "@/lib/axios";
 import { leasesApi } from "./api";
 import { leaseKeys } from "./queries";
@@ -35,6 +36,7 @@ export function useUpdateLease() {
     onSuccess(data, { id }) {
       queryClient.setQueryData(leaseKeys.detail(id), data);
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
+      invalidateSystemTasks(queryClient);
     },
     onError(error, { id }) {
       if (
@@ -58,6 +60,7 @@ export function useDeleteLease() {
         refetchType: "none",
       });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
+      invalidateSystemTasks(queryClient);
     },
     onError(error, id) {
       if (error.status === HttpStatus.Conflict) {
@@ -78,6 +81,7 @@ function useLeaseStatusChangeCache() {
         queryKey: roomKeys.detail(lease.roomId),
       });
       queryClient.invalidateQueries({ queryKey: roomKeys.lists() });
+      invalidateSystemTasks(queryClient);
     },
     onFailed(error: ApiError, lease: Lease) {
       if (
