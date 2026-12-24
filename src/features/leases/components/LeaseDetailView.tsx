@@ -8,6 +8,7 @@ import { PageTitle } from "@/components/common/PageTitle";
 import { SkeletonDetailPage } from "@/components/ui/skeleton";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { ROUTES } from "@/config/routeDefinition";
+import { LeaseDepositReturnCard } from "@/features/deposit-returns/components/LeaseDepositReturnCard";
 import { LeaseInvoicesCard } from "@/features/invoices/components/LeaseInvoicesCard";
 import { LeaseUtilityServicesCard } from "@/features/lease-utility-services/components/LeaseUtilityServicesCard";
 import { LeaseOrigin, LeaseStatus } from "@/features/leases/constants";
@@ -289,6 +290,8 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
           )}
 
           <LeaseInvoicesCard lease={lease} />
+
+          <LeaseDepositReturnCard lease={lease} />
         </div>
       )}
 

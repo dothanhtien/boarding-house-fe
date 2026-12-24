@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { leasesApi } from "./api";
-import { GetLeasesParams } from "./types";
+import type { GetLeasesParams, Lease } from "./types";
 
 export const leaseKeys = {
   all: ["leases"] as const,
@@ -29,15 +29,35 @@ export function useLease(id: string, options: { enabled?: boolean } = {}) {
   });
 }
 
-const ROOM_LEASES_PAGE_SIZE = 50;
+export const roomLeasesParams = (roomId: string): GetLeasesParams => ({
+  roomId,
+  pageSize: 100,
+  sortBy: "startDate",
+  sortOrder: "desc",
+});
+
+export function useLeaseRenewal(
+  lease: Pick<Lease, "id" | "roomId">,
+  options: { enabled?: boolean } = {},
+) {
+  const query = useLeases(roomLeasesParams(lease.roomId), {
+    enabled: (options.enabled ?? true) && !!lease.roomId,
+  });
+  return {
+    ...query,
+    renewal: query.data?.items.find(
+      (item) => item.previousLeaseId === lease.id,
+    ),
+  };
+}
 
 export function useIsLeaseRenewed(
-  lease: { id: string; roomId: string } | undefined,
+  lease: Pick<Lease, "id" | "roomId"> | undefined,
   options: { enabled?: boolean } = {},
 ) {
   const { data, isLoading, isPlaceholderData } = useLeases(
-    { roomId: lease?.roomId, pageSize: ROOM_LEASES_PAGE_SIZE },
-    { enabled: (options.enabled ?? true) && !!lease },
+    roomLeasesParams(lease?.roomId ?? ""),
+    { enabled: (options.enabled ?? true) && !!lease?.roomId },
   );
   const isLoaded = !!data && !isPlaceholderData;
   const isRenewed =
