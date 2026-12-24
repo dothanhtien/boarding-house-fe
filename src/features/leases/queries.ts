@@ -28,3 +28,23 @@ export function useLease(id: string, options: { enabled?: boolean } = {}) {
     enabled: options.enabled ?? true,
   });
 }
+
+const ROOM_LEASES_PAGE_SIZE = 50;
+
+export function useIsLeaseRenewed(
+  lease: { id: string; roomId: string } | undefined,
+  options: { enabled?: boolean } = {},
+) {
+  const { data, isLoading, isPlaceholderData } = useLeases(
+    { roomId: lease?.roomId, pageSize: ROOM_LEASES_PAGE_SIZE },
+    { enabled: (options.enabled ?? true) && !!lease },
+  );
+  const isKnown = !!data && !isPlaceholderData;
+
+  return {
+    isRenewed:
+      isKnown && data.items.some((item) => item.previousLeaseId === lease?.id),
+    isLoading: isLoading || isPlaceholderData,
+    isKnown,
+  };
+}

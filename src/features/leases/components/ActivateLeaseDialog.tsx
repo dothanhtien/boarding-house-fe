@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import dayjs from "dayjs";
 import { toast } from "sonner";
 import Button from "@/components/ui/button/Button";
@@ -13,12 +13,15 @@ import { DateFormat, formatDate } from "@/utils/date";
 interface ActivateLeaseDialogProps {
   lease: Lease;
   onClose: () => void;
+  onRecordReadings?: () => void;
 }
 
 export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
   lease,
   onClose,
+  onRecordReadings,
 }) => {
+  const [isActivated, setIsActivated] = useState(false);
   const activateLeaseMutation = useActivateLease();
   const isPending = activateLeaseMutation.isPending;
 
@@ -41,11 +44,45 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
     activateLeaseMutation.mutate(lease, {
       onSuccess: () => {
         activateLeaseMutation.reset();
-        onClose();
         toast.success("Lease activated");
+        if (onRecordReadings) setIsActivated(true);
+        else onClose();
       },
     });
   };
+
+  if (isActivated) {
+    return (
+      <Modal
+        isOpen
+        onClose={onClose}
+        className="m-4 max-w-[480px]"
+        labelledBy="recordMoveInPromptTitle"
+      >
+        <div className="relative w-full max-w-[480px] rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
+          <h4
+            id="recordMoveInPromptTitle"
+            className="mb-3 text-xl font-semibold text-gray-800 dark:text-white/90"
+          >
+            Lease activated
+          </h4>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Record the move-in meter readings of room {lease.roomNumber} now?
+            Usage before them isn&apos;t billed to this lease. You can also do
+            it later from this page.
+          </p>
+          <div className="mt-6 flex items-center justify-end gap-3">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Later
+            </Button>
+            <Button type="button" onClick={onRecordReadings}>
+              Record readings
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    );
+  }
 
   return (
     <Modal

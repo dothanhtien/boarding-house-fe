@@ -11,7 +11,7 @@ import { ROUTES } from "@/config/routeDefinition";
 import { LeaseInvoicesCard } from "@/features/invoices/components/LeaseInvoicesCard";
 import { LeaseUtilityServicesCard } from "@/features/lease-utility-services/components/LeaseUtilityServicesCard";
 import { LeaseOrigin, LeaseStatus } from "@/features/leases/constants";
-import { useLease } from "@/features/leases/queries";
+import { useIsLeaseRenewed, useLease } from "@/features/leases/queries";
 import type { Lease } from "@/features/leases/types";
 import {
   formatLeaseTerm,
@@ -21,6 +21,13 @@ import {
 } from "@/features/leases/utils";
 import { useProperty } from "@/features/properties/queries";
 import { useRoom } from "@/features/rooms/queries";
+import { UtilityReadingType } from "@/features/utility-readings/constants";
+import { LeaseReadingsCard } from "@/features/utility-readings/components/LeaseReadingsCard";
+import { MoveReadingsModal } from "@/features/utility-readings/components/MoveReadingsModal";
+import {
+  type MoveReadingType,
+  getLeaseMoveOutDate,
+} from "@/features/utility-readings/utils";
 import { ChevronLeftIcon } from "@/icons";
 import { formatCurrency } from "@/utils/currency";
 import { DateFormat, formatDate } from "@/utils/date";
@@ -48,7 +55,13 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
   const [isTerminating, setIsTerminating] = useState(false);
+  const [recordingType, setRecordingType] = useState<MoveReadingType | null>(
+    null,
+  );
   const { data: lease, isLoading, error } = useLease(leaseId);
+  const { isRenewed, isKnown: isRenewalKnown } = useIsLeaseRenewed(lease, {
+    enabled: !!lease && lease.status !== LeaseStatus.Draft,
+  });
   const { data: property } = useProperty(lease?.propertyId ?? "", {
     enabled: !!lease,
   });
@@ -271,6 +284,10 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
 
           <LeaseUtilityServicesCard lease={lease} />
 
+          {lease.status !== LeaseStatus.Draft && (
+            <LeaseReadingsCard lease={lease} onRecord={setRecordingType} />
+          )}
+
           <LeaseInvoicesCard lease={lease} />
         </div>
       )}
@@ -279,6 +296,14 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
         <ActivateLeaseDialog
           lease={lease}
           onClose={() => setIsActivating(false)}
+          onRecordReadings={
+            lease.previousLeaseId
+              ? undefined
+              : () => {
+                  setIsActivating(false);
+                  setRecordingType(UtilityReadingType.MoveIn);
+                }
+          }
         />
       )}
 
@@ -286,6 +311,28 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
         <TerminateLeaseModal
           lease={lease}
           onClose={() => setIsTerminating(false)}
+          onRecordReadings={
+            isRenewalKnown && !isRenewed
+              ? () => {
+                  setIsTerminating(false);
+                  setRecordingType(UtilityReadingType.MoveOut);
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {lease && recordingType && (
+        <MoveReadingsModal
+          type={recordingType}
+          roomId={lease.roomId}
+          lease={{ id: lease.id, leaseCode: lease.leaseCode }}
+          defaultReadOn={
+            recordingType === UtilityReadingType.MoveOut
+              ? getLeaseMoveOutDate(lease)
+              : undefined
+          }
+          onClose={() => setRecordingType(null)}
         />
       )}
 

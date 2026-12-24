@@ -1,5 +1,7 @@
 import { api } from "@/lib/axios";
 import {
+  GetLeaseUtilityReadingsParams,
+  GetLeaseUtilityReadingsResponse,
   GetUtilityReadingRoomsParams,
   GetUtilityReadingRoomsResponse,
   RecordRoomUtilityReadingsPayload,
@@ -38,6 +40,18 @@ export const utilityReadingsApi = {
     const res = await api.post<UtilityReadingRoomMeters>(
       `/rooms/${roomId}/utility-readings`,
       payload,
+    );
+    return res.data;
+  },
+
+  async getLeaseReadings(
+    leaseId: string,
+    params: GetLeaseUtilityReadingsParams,
+    signal?: AbortSignal,
+  ): Promise<GetLeaseUtilityReadingsResponse> {
+    const res = await api.get<GetLeaseUtilityReadingsResponse>(
+      `/leases/${leaseId}/utility-readings`,
+      { params, signal },
     );
     return res.data;
   },

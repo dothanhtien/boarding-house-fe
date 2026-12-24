@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { HttpStatus } from "@/enums/httpStatus";
 import { ApiError } from "@/lib/axios";
+import { invoiceKeys } from "@/features/invoices/queries";
 import { utilityReadingsApi } from "./api";
 import { UtilityReadingType } from "./constants";
 import { utilityReadingKeys } from "./queries";
@@ -27,6 +28,10 @@ export function useRecordRoomUtilityReadings() {
         queryClient.invalidateQueries({
           queryKey: utilityReadingKeys.roomLists(),
         });
+        queryClient.invalidateQueries({
+          queryKey: utilityReadingKeys.leaseReadingsAll(),
+        });
+        queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
         return;
       }
 
