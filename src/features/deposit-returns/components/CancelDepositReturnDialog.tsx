@@ -36,12 +36,16 @@ export const CancelDepositReturnDialog: React.FC<
   return (
     <Modal
       isOpen
+      labelledBy="cancelDepositReturnTitle"
       onClose={handleClose}
       closeOnBackdropClick={!isPending}
       className="m-4 max-w-[440px]"
     >
       <div className="relative w-full rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
-        <h4 className="mb-3 text-xl font-semibold text-gray-800 dark:text-white/90">
+        <h4
+          id="cancelDepositReturnTitle"
+          className="mb-3 text-xl font-semibold text-gray-800 dark:text-white/90"
+        >
           Cancel deposit return
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">

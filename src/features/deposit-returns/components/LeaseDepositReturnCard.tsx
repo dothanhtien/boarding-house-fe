@@ -50,10 +50,11 @@ type ModalState =
   | { kind: "create" }
   | {
       kind: "edit";
+      depositReturn: DepositReturn;
       defaults?: { deductionAmount: string; deductionReason: string };
     }
-  | { kind: "cancel" }
-  | { kind: "complete" }
+  | { kind: "cancel"; depositReturn: DepositReturn }
+  | { kind: "complete"; depositReturn: DepositReturnDetail }
   | null;
 
 const isLeaseEnded = (lease: Pick<Lease, "status">) =>
@@ -275,6 +276,7 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
                     const suggestion = buildSuggestedDeduction(detail);
                     setModal({
                       kind: "edit",
+                      depositReturn: detail,
                       defaults: {
                         deductionAmount: String(suggestion.amount),
                         deductionReason: suggestion.reason,
@@ -299,7 +301,10 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
             {canComplete ? (
               <button
                 type="button"
-                onClick={() => setModal({ kind: "complete" })}
+                onClick={() =>
+                  detail &&
+                  setModal({ kind: "complete", depositReturn: detail })
+                }
                 disabled={!detail}
                 className={`${primaryButtonClassName} disabled:bg-brand-300 disabled:cursor-not-allowed`}
               >
@@ -313,7 +318,7 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
             )}
             <button
               type="button"
-              onClick={() => setModal({ kind: "edit" })}
+              onClick={() => setModal({ kind: "edit", depositReturn: current })}
               className={outlineButtonClassName}
             >
               <SquarePen className="h-4 w-4" aria-hidden />
@@ -321,7 +326,9 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setModal({ kind: "cancel" })}
+              onClick={() =>
+                setModal({ kind: "cancel", depositReturn: current })
+              }
               className={outlineButtonClassName}
             >
               <Ban className="h-4 w-4" aria-hidden />
@@ -351,23 +358,23 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
       {modal?.kind === "create" && (
         <DepositReturnFormModal lease={lease} onClose={() => setModal(null)} />
       )}
-      {modal?.kind === "edit" && current && (
+      {modal?.kind === "edit" && (
         <DepositReturnFormModal
           lease={lease}
-          depositReturn={current}
+          depositReturn={modal.depositReturn}
           defaultValues={modal.defaults}
           onClose={() => setModal(null)}
         />
       )}
-      {modal?.kind === "cancel" && current && (
+      {modal?.kind === "cancel" && (
         <CancelDepositReturnDialog
-          depositReturn={current}
+          depositReturn={modal.depositReturn}
           onClose={() => setModal(null)}
         />
       )}
-      {modal?.kind === "complete" && detail && (
+      {modal?.kind === "complete" && (
         <CompleteDepositReturnModal
-          depositReturn={detail}
+          depositReturn={modal.depositReturn}
           onClose={() => setModal(null)}
         />
       )}

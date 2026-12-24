@@ -20,7 +20,8 @@ export const DepositReturnsView: React.FC = () => {
   const searchParams = useSearchParams();
   const { view, propertyId } = parseDepositReturnListQuery(searchParams);
 
-  const handleTabChange = (next: DepositReturnsTab) =>
+  const handleTabChange = (next: DepositReturnsTab) => {
+    if (next === view) return;
     router.replace(
       ROUTES.depositReturns({
         view: next === DepositReturnsTab.Awaiting ? next : undefined,
@@ -28,6 +29,7 @@ export const DepositReturnsView: React.FC = () => {
       }),
       { scroll: false },
     );
+  };
 
   return (
     <div>
