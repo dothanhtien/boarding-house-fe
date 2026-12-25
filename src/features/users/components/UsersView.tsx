@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Pagination from "@/components/tables/Pagination";
 import { useUsers } from "@/features/users/queries";
@@ -19,6 +21,8 @@ import { User } from "../types";
 const PAGE_SIZE = 20;
 
 export function UsersView() {
+  const t = useTranslations("users");
+  const localizeApiError = useLocalizeApiError();
   const {
     page,
     search,
@@ -48,21 +52,25 @@ export function UsersView() {
 
   return (
     <div>
-      <PageTitle title="Users" />
+      <PageTitle title={t("title")} />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <SearchInput
-            placeholder="Search by name, email or phone"
+            placeholder={t("searchPlaceholder")}
             onSearchChange={setSearch}
           />
 
           <Button size="sm" startIcon={<PlusIcon />} onClick={openModal}>
-            Add user
+            {t("add")}
           </Button>
         </div>
 
-        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
 
         <UsersTable
           users={data?.items ?? []}

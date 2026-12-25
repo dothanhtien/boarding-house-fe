@@ -20,6 +20,7 @@ import tenantPortal from "./tenantPortal.json";
 import tenantProfiles from "./tenantProfiles.json";
 import tenants from "./tenants.json";
 import ui from "./ui.json";
+import users from "./users.json";
 import utilityReadings from "./utilityReadings.json";
 import utilityServices from "./utilityServices.json";
 import validation from "./validation.json";
@@ -48,6 +49,7 @@ const messages = {
   tenantProfiles,
   tenants,
   ui,
+  users,
   utilityReadings,
   utilityServices,
   validation,
