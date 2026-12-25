@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import { SkeletonForm } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
@@ -18,6 +20,8 @@ interface CreateLeaseViewProps {
 export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
   initialRoomId,
 }) => {
+  const t = useTranslations("leases");
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const {
     data: initialRoom,
@@ -32,7 +36,7 @@ export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
 
   return (
     <div>
-      <PageTitle title="New lease" />
+      <PageTitle title={t("newLease")} />
 
       <Link
         href={backPath}
@@ -40,15 +44,17 @@ export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
       >
         <ChevronLeftIcon className="h-5 w-5" />
         {initialRoom
-          ? `Back to room ${initialRoom.roomNumber}`
-          : "Back to leases"}
+          ? t("backToRoom", { number: initialRoom.roomNumber })
+          : t("backToLeases")}
       </Link>
 
       <Card>
         {initialRoomId && isLoading && <SkeletonForm fields={8} />}
 
         {initialRoomId && error && !isLoading && (
-          <p className="text-error-500 text-sm">{error.message}</p>
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
         )}
 
         {(!initialRoomId || initialRoom) && (

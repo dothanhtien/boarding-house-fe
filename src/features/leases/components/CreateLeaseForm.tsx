@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import type { AppTranslator } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { useLocalizedSchema } from "@/i18n/translator";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
@@ -56,17 +59,24 @@ const NESTED_FORM_FIELDS = [
   "utilityServices.*.quantity",
 ];
 
-const priceHint = (label: string, room?: Room, amount?: number | null) => {
-  if (!room) return `Leave blank to use the room's listed ${label}.`;
+const priceHint = (
+  t: AppTranslator,
+  field: "monthlyRent" | "depositAmount",
+  room?: Room,
+) => {
+  if (!room) return t(`leases.priceHint.${field}.noRoom`);
+  const amount = room[field];
   return amount != null
-    ? `Leave blank to use the room's ${label} (${formatCurrency(amount)}).`
-    : `Required: the room has no listed ${label}.`;
+    ? t(`leases.priceHint.${field}.listed`, { amount: formatCurrency(amount) })
+    : t(`leases.priceHint.${field}.required`);
 };
 
 export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
   initialRoom,
   onCancel,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const schema = useLocalizedSchema(buildCreateLeaseSchema);
   const router = useRouter();
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -95,7 +105,7 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
       selectedRoom.monthlyRent == null
     ) {
       form.setError("monthlyRent", {
-        message: "Monthly rent is required because the room has no listed rent",
+        message: t("leases.form.rentMissing"),
       });
       hasError = true;
     }
@@ -105,15 +115,14 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
       selectedRoom.depositAmount == null
     ) {
       form.setError("depositAmount", {
-        message:
-          "Deposit amount is required because the room has no listed deposit",
+        message: t("leases.form.depositMissing"),
       });
       hasError = true;
     }
     const capacity = selectedRoom?.capacity;
     if (capacity != null && values.tenants.length > capacity) {
       form.setError("tenants", {
-        message: `The room allows at most ${capacity} tenants`,
+        message: t("leases.errors.roomCapacity", { capacity }),
       });
       hasError = true;
     }
@@ -143,7 +152,7 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
       },
       {
         onSuccess: (lease) => {
-          toast.success("Lease created successfully");
+          toast.success(t("leases.created"));
           router.replace(
             ROUTES.leaseDetail(
               lease.id,
@@ -153,7 +162,7 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(
               buildDefaultValues(),
             ) as (keyof CreateLeaseFormValues)[],
@@ -172,11 +181,10 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
         <div className="flex flex-col gap-5">
           <div>
             <h5 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-              Lease information
+              {t("leases.form.information")}
             </h5>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              The lease is created as a draft and can be edited until it is
-              activated.
+              {t("leases.form.createHint")}
             </p>
           </div>
 
@@ -187,14 +195,19 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
           {initialRoom ? (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <InfoItem
-                label="Property"
+                label={t("common.fields.property")}
                 value={
                   properties.find(
                     (property) => property.id === initialRoom.propertyId,
                   )?.name ?? "—"
                 }
               />
-              <InfoItem label="Room" value={`Room ${initialRoom.roomNumber}`} />
+              <InfoItem
+                label={t("common.fields.room")}
+                value={t("common.roomNumber", {
+                  number: initialRoom.roomNumber,
+                })}
+              />
             </div>
           ) : (
             <LeaseRoomFields />
@@ -202,16 +215,8 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
 
           <LeaseTermsFields
             isLeaseCodeOptional
-            monthlyRentHint={priceHint(
-              "rent",
-              selectedRoom,
-              selectedRoom?.monthlyRent,
-            )}
-            depositAmountHint={priceHint(
-              "deposit",
-              selectedRoom,
-              selectedRoom?.depositAmount,
-            )}
+            monthlyRentHint={priceHint(t, "monthlyRent", selectedRoom)}
+            depositAmountHint={priceHint(t, "depositAmount", selectedRoom)}
           />
 
           <PreviousLeaseField roomId={roomId} />
@@ -234,10 +239,10 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
             disabled={isSubmitting}
             onClick={onCancel}
           >
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button disabled={isSubmitting}>
-            {isSubmitting ? "Creating..." : "Create lease"}
+            {isSubmitting ? t("common.actions.creating") : t("leases.create")}
           </Button>
         </div>
       </Form>

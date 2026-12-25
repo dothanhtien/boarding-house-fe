@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 import { Trash2 } from "lucide-react";
 import DatePicker from "@/components/form/DatePicker";
@@ -16,6 +17,7 @@ interface LeaseTenantsFieldsProps {
 export const LeaseTenantsFields: React.FC<LeaseTenantsFieldsProps> = ({
   capacity,
 }) => {
+  const t = useTranslations();
   const {
     control,
     watch,
@@ -48,7 +50,7 @@ export const LeaseTenantsFields: React.FC<LeaseTenantsFieldsProps> = ({
       <div>
         <div className="flex items-center gap-3">
           <h5 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Tenants
+            {t("leases.tenants")}
           </h5>
           <span className="text-sm text-gray-500 dark:text-gray-400">
             ({fields.length}
@@ -56,8 +58,7 @@ export const LeaseTenantsFields: React.FC<LeaseTenantsFieldsProps> = ({
           </span>
         </div>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          People living in the room under this lease. A draft lease can be saved
-          without tenants; mark one as the representative who signs the lease.
+          {t("leases.form.tenantsHint")}
         </p>
       </div>
 
@@ -85,7 +86,7 @@ export const LeaseTenantsFields: React.FC<LeaseTenantsFieldsProps> = ({
 
       {fields.length === 0 ? (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          No tenants yet.
+          {t("leases.noTenantsYet")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -100,7 +101,7 @@ export const LeaseTenantsFields: React.FC<LeaseTenantsFieldsProps> = ({
                 </p>
                 <p className="truncate text-xs text-gray-500 dark:text-gray-400">
                   {[field.phone, field.email].filter(Boolean).join(" · ") ||
-                    "No phone or email"}
+                    t("leases.form.noContact")}
                 </p>
               </div>
 
@@ -110,7 +111,7 @@ export const LeaseTenantsFields: React.FC<LeaseTenantsFieldsProps> = ({
                 render={({ field: { value } }) => (
                   <Checkbox
                     id={`tenants.${index}.isRepresentative`}
-                    label="Representative"
+                    label={t("leases.representative")}
                     checked={value}
                     onChange={(checked) => setRepresentative(index, checked)}
                   />
@@ -123,7 +124,7 @@ export const LeaseTenantsFields: React.FC<LeaseTenantsFieldsProps> = ({
                 render={({ field: { value, onChange, onBlur } }) => (
                   <DatePicker
                     id={`tenants.${index}.joinedDate`}
-                    placeholder="Joined on start date"
+                    placeholder={t("leases.form.joinedOnStart")}
                     clearable
                     value={value}
                     onChange={(_, dateStr) => onChange(dateStr)}
@@ -137,7 +138,9 @@ export const LeaseTenantsFields: React.FC<LeaseTenantsFieldsProps> = ({
               <button
                 type="button"
                 onClick={() => remove(index)}
-                aria-label={`Remove ${field.fullName}`}
+                aria-label={t("common.actions.removeItem", {
+                  name: field.fullName,
+                })}
                 className="hover:text-error-500 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
               >
                 <Trash2 className="h-4 w-4" aria-hidden />

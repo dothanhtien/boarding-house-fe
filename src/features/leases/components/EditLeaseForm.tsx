@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
@@ -11,7 +14,7 @@ import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { useUpdateLease } from "@/features/leases/mutations";
 import {
-  updateLeaseSchema,
+  buildUpdateLeaseSchema,
   type UpdateLeaseFormValues,
 } from "@/features/leases/schemas";
 import type { Lease, UpdateLeasePayload } from "@/features/leases/types";
@@ -51,6 +54,9 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
   lease,
   onDone,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildUpdateLeaseSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [initialTenants] = useState(lease.tenants);
@@ -60,7 +66,7 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
   const isSubmitting =
     updateLeaseMutation.isPending || updateLeaseMutation.isSuccess;
   const form = useForm<UpdateLeaseFormValues>({
-    resolver: zodResolver(updateLeaseSchema),
+    resolver: zodResolver(schema),
     defaultValues: buildDefaultValues(lease),
     mode: "all",
   });
@@ -76,7 +82,7 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
     const capacity = room?.capacity;
     if (capacity != null && values.tenants.length > capacity) {
       form.setError("tenants", {
-        message: `The room allows at most ${capacity} tenants`,
+        message: t("leases.errors.roomCapacity", { capacity }),
       });
       return;
     }
@@ -99,7 +105,7 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
     if (tenantChanges.length > 0) payload.tenants = tenantChanges;
 
     if (Object.keys(payload).length === 0) {
-      setWarning("You haven't changed anything yet.");
+      setWarning(t("common.nothingChanged"));
       return;
     }
 
@@ -107,12 +113,12 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
       { id: lease.id, payload },
       {
         onSuccess: () => {
-          toast.success("Lease updated successfully");
+          toast.success(t("leases.updated"));
           onDone();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(
               buildDefaultValues(lease),
             ) as (keyof UpdateLeaseFormValues)[],
@@ -130,11 +136,10 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
         <div className="flex flex-col gap-5">
           <div>
             <h5 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-              Lease information
+              {t("leases.form.information")}
             </h5>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Update the draft lease&apos;s terms and tenants. The room
-              can&apos;t be changed after the lease is created.
+              {t("leases.form.editHint")}
             </p>
           </div>
 
@@ -146,15 +151,18 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <InfoItem
-              label="Property"
+              label={t("common.fields.property")}
               value={
                 properties.find((property) => property.id === lease.propertyId)
                   ?.name ?? "—"
               }
             />
-            <InfoItem label="Room" value={`Room ${lease.roomNumber}`} />
             <InfoItem
-              label="Status"
+              label={t("common.fields.room")}
+              value={t("common.roomNumber", { number: lease.roomNumber })}
+            />
+            <InfoItem
+              label={t("common.fields.status")}
               value={<LeaseStatusBadge status={lease.status} />}
             />
           </div>
@@ -175,10 +183,12 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
             disabled={isSubmitting}
             onClick={onDone}
           >
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save changes"}
+            {isSubmitting
+              ? t("common.actions.saving")
+              : t("common.actions.saveChanges")}
           </Button>
         </div>
       </Form>
