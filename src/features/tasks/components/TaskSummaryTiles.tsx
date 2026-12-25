@@ -6,6 +6,7 @@ interface TaskSummaryTilesProps {
   summary: TaskSummary | undefined;
   isLoading: boolean;
   assignedToMe: boolean;
+  isOpenStatusFilter: boolean;
   onAssignedToMeChange: (value: boolean) => void;
 }
 
@@ -16,6 +17,7 @@ export const TaskSummaryTiles: React.FC<TaskSummaryTilesProps> = ({
   summary,
   isLoading,
   assignedToMe,
+  isOpenStatusFilter,
   onAssignedToMeChange,
 }) => {
   const tiles: {
@@ -56,6 +58,7 @@ export const TaskSummaryTiles: React.FC<TaskSummaryTilesProps> = ({
       {tiles.map((tile) => {
         const isActive =
           tile.filter !== undefined &&
+          isOpenStatusFilter &&
           (tile.filter === "mine") === assignedToMe;
         const hasValue = !!tile.value;
         const className = `${tileClassName} ${

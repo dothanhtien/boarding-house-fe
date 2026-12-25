@@ -97,7 +97,11 @@ export const TasksView: React.FC = () => {
           summary={summary}
           isLoading={isSummaryLoading}
           assignedToMe={assignedToMe}
-          onAssignedToMeChange={changeFilter(setAssignedToMe)}
+          isOpenStatusFilter={!status}
+          onAssignedToMeChange={changeFilter((value: boolean) => {
+            setAssignedToMe(value);
+            setStatus("");
+          })}
         />
 
         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">

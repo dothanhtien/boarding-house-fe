@@ -50,11 +50,30 @@ const FORM_FIELDS: (keyof TaskFormValues)[] = [
   "assigneeId",
 ];
 
+const LookupError: React.FC<{
+  message: string;
+  isRetrying: boolean;
+  onRetry: () => void;
+}> = ({ message, isRetrying, onRetry }) => (
+  <p className="text-error-500 mt-1.5 text-xs">
+    {message}{" "}
+    <button
+      type="button"
+      disabled={isRetrying}
+      onClick={onRetry}
+      className="cursor-pointer font-medium underline disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {isRetrying ? "Retrying..." : "Retry"}
+    </button>
+  </p>
+);
+
 export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   task,
   onClose,
   onCreated,
 }) => {
+  const [initialTask] = useState(task);
   const isEdit = !!task;
   const isSystem = !!task && isSystemTask(task);
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -77,10 +96,11 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   });
 
   const propertyId = useWatch({ control, name: "propertyId" });
-  const { data: properties = [] } = usePropertyLookup();
-  const { data: rooms = [] } = useAllRoomsOfProperty(propertyId, {
-    enabled: !isEdit,
-  });
+  const propertiesQuery = usePropertyLookup({ enabled: !isEdit });
+  const roomsQuery = useAllRoomsOfProperty(propertyId, { enabled: !isEdit });
+  const properties = propertiesQuery.data ?? [];
+  const rooms = roomsQuery.data ?? [];
+  const hasNoRooms = !!propertyId && roomsQuery.isSuccess && rooms.length === 0;
   const { options: assigneeOptions, isError: isAssigneesError } =
     useAssigneeOptions(task?.assignee ?? null);
 
@@ -95,7 +115,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   const onSubmit = (values: TaskFormValues) => {
     setGeneralError(null);
 
-    if (!task) {
+    if (!task || !initialTask) {
       createTaskMutation.mutate(toCreateTaskPayload(values), {
         onSuccess: (created) => {
           toast.success("Task created");
@@ -107,7 +127,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
       return;
     }
 
-    const payload = toUpdateTaskPayload(task, values);
+    const payload = toUpdateTaskPayload(initialTask, values);
     if (Object.keys(payload).length === 0) {
       onClose();
       return;
@@ -211,7 +231,11 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                           value: property.id,
                           label: property.name,
                         }))}
-                        placeholder="No property"
+                        placeholder={
+                          propertiesQuery.isLoading
+                            ? "Loading properties..."
+                            : "No property"
+                        }
                         value={field.value}
                         disabled={isPending}
                         error={!!errors.propertyId}
@@ -222,10 +246,18 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                       />
                     )}
                   />
-                  {errors.propertyId && (
+                  {errors.propertyId ? (
                     <p className="text-error-500 mt-1.5 text-xs">
                       {errors.propertyId.message}
                     </p>
+                  ) : (
+                    propertiesQuery.isError && (
+                      <LookupError
+                        message="Couldn't load properties."
+                        isRetrying={propertiesQuery.isFetching}
+                        onRetry={() => propertiesQuery.refetch()}
+                      />
+                    )
                   )}
                 </div>
                 <div>
@@ -241,9 +273,11 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                           label: `Room ${room.roomNumber}`,
                         }))}
                         placeholder={
-                          propertyId
-                            ? "Whole property"
-                            : "Pick a property first"
+                          !propertyId
+                            ? "Pick a property first"
+                            : roomsQuery.isLoading
+                              ? "Loading rooms..."
+                              : "Whole property"
                         }
                         value={field.value}
                         disabled={isPending || !propertyId}
@@ -252,10 +286,22 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                       />
                     )}
                   />
-                  {errors.roomId && (
+                  {errors.roomId ? (
                     <p className="text-error-500 mt-1.5 text-xs">
                       {errors.roomId.message}
                     </p>
+                  ) : roomsQuery.isError ? (
+                    <LookupError
+                      message="Couldn't load the rooms of this property."
+                      isRetrying={roomsQuery.isFetching}
+                      onRetry={() => roomsQuery.refetch()}
+                    />
+                  ) : (
+                    hasNoRooms && (
+                      <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                        This property has no rooms yet.
+                      </p>
+                    )
                   )}
                 </div>
               </div>

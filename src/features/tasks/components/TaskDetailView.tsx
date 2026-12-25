@@ -174,6 +174,11 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
   const sourceLink = task ? getTaskSourceLink(task) : null;
   const isOpen = !!task && isTaskOpen(task);
 
+  if (task && !isOpen && (isEditing || isCancelling)) {
+    setIsEditing(false);
+    setIsCancelling(false);
+  }
+
   return (
     <div>
       <PageTitle title="Task" />
@@ -375,10 +380,10 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
         </div>
       )}
 
-      {task && isEditing && (
+      {task && isOpen && isEditing && (
         <TaskFormModal task={task} onClose={() => setIsEditing(false)} />
       )}
-      {task && isCancelling && (
+      {task && isOpen && isCancelling && (
         <CancelTaskModal task={task} onClose={() => setIsCancelling(false)} />
       )}
     </div>

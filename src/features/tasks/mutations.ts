@@ -13,8 +13,10 @@ import type {
   UpdateTaskPayload,
 } from "./types";
 
-function onTaskChanged(queryClient: QueryClient, task: TaskDetail) {
-  queryClient.setQueryData(taskKeys.detail(task.id), task);
+async function onTaskChanged(queryClient: QueryClient, task: TaskDetail) {
+  const detailKey = taskKeys.detail(task.id);
+  await queryClient.cancelQueries({ queryKey: detailKey, exact: true });
+  queryClient.setQueryData(detailKey, task);
   queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
   queryClient.invalidateQueries({ queryKey: taskKeys.summaries() });
 }
