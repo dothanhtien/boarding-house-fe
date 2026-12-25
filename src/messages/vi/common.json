@@ -29,7 +29,8 @@
     "confirm": "Xác nhận",
     "cancelling": "Đang huỷ...",
     "find": "Tìm",
-    "finding": "Đang tìm..."
+    "finding": "Đang tìm...",
+    "deleteItem": "Xoá {name}"
   },
   "fields": {
     "email": "Email",

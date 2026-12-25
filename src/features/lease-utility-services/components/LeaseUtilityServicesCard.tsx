@@ -23,7 +23,6 @@ import {
 import { LeaseStatus } from "@/features/leases/constants";
 import type { Lease } from "@/features/leases/types";
 import { UtilityTypeIcon } from "@/features/utility-services/components/UtilityTypeIcon";
-import { UTILITY_BILLING_METHOD_LABELS } from "@/features/utility-services/constants";
 import { useUtilityServices } from "@/features/utility-services/queries";
 import type { UtilityService } from "@/features/utility-services/types";
 import { formatUnitPrice } from "@/features/utility-services/utils";
@@ -152,7 +151,9 @@ export const LeaseUtilityServicesCard: React.FC<
                         {service.name}
                       </p>
                       <Badge size="sm" color="light">
-                        {UTILITY_BILLING_METHOD_LABELS[service.billingMethod]}
+                        {t(
+                          `utilityServices.billingMethod.${service.billingMethod}`,
+                        )}
                       </Badge>
                       {hasCustomPrice && (
                         <Badge size="sm" color="primary">

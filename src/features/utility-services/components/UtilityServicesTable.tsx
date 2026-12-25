@@ -1,6 +1,8 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { SquarePen, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Switch from "@/components/form/switch/Switch";
 import {
   MobileCardActions,
@@ -10,7 +12,6 @@ import {
   SortableDataTable,
   type SortableColumn,
 } from "@/components/ui/table/SortableDataTable";
-import { UTILITY_BILLING_METHOD_LABELS } from "@/features/utility-services/constants";
 import { useUpdateUtilityService } from "@/features/utility-services/mutations";
 import type { UtilityService } from "@/features/utility-services/types";
 import { formatUnitPrice } from "@/features/utility-services/utils";
@@ -28,11 +29,13 @@ interface UtilityServicesTableProps {
 const actionClassName = "cursor-pointer";
 
 const ActiveSwitch: React.FC<{ service: UtilityService }> = ({ service }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const updateMutation = useUpdateUtilityService();
 
   return (
     <Switch
-      label={service.isActive ? "On" : "Off"}
+      label={service.isActive ? t("common.on") : t("common.off")}
       checked={service.isActive}
       disabled={updateMutation.isPending}
       onChange={(isActive) =>
@@ -41,9 +44,11 @@ const ActiveSwitch: React.FC<{ service: UtilityService }> = ({ service }) => {
           {
             onSuccess: () =>
               toast.success(
-                `${service.name} service ${isActive ? "enabled" : "disabled"} successfully`,
+                isActive
+                  ? t("utilityServices.enabled", { name: service.name })
+                  : t("utilityServices.disabled", { name: service.name }),
               ),
-            onError: (error) => toast.error(error.message),
+            onError: (error) => toast.error(localizeApiError(error).message),
           },
         )
       }
@@ -70,46 +75,50 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
   service,
   onEdit,
   onDelete,
-}) => (
-  <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
-    <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0 font-medium text-gray-800 dark:text-white/90">
-        <ServiceName service={service} />
+}) => {
+  const t = useTranslations();
+
+  return (
+    <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0 font-medium text-gray-800 dark:text-white/90">
+          <ServiceName service={service} />
+        </div>
+        <ActiveSwitch service={service} />
       </div>
-      <ActiveSwitch service={service} />
-    </div>
 
-    <div className="flex items-end justify-between gap-3">
-      <p className="text-theme-xs">
-        {UTILITY_BILLING_METHOD_LABELS[service.billingMethod]}
-      </p>
-      <p className="font-medium text-gray-800 dark:text-white/90">
-        {formatUnitPrice(service.defaultUnitPrice, service.unit)}
-      </p>
-    </div>
+      <div className="flex items-end justify-between gap-3">
+        <p className="text-theme-xs">
+          {t(`utilityServices.billingMethod.${service.billingMethod}`)}
+        </p>
+        <p className="font-medium text-gray-800 dark:text-white/90">
+          {formatUnitPrice(service.defaultUnitPrice, service.unit)}
+        </p>
+      </div>
 
-    <MobileCardActions>
-      <button
-        type="button"
-        aria-label={`Edit ${service.name}`}
-        onClick={() => onEdit(service)}
-        className={mobileCardActionClassName("primary")}
-      >
-        <SquarePen className="h-4 w-4" aria-hidden />
-        Edit
-      </button>
-      <button
-        type="button"
-        aria-label={`Delete ${service.name}`}
-        onClick={() => onDelete(service)}
-        className={mobileCardActionClassName("danger")}
-      >
-        <Trash2 className="h-4 w-4" aria-hidden />
-        Delete
-      </button>
-    </MobileCardActions>
-  </div>
-);
+      <MobileCardActions>
+        <button
+          type="button"
+          aria-label={t("common.actions.editItem", { name: service.name })}
+          onClick={() => onEdit(service)}
+          className={mobileCardActionClassName("primary")}
+        >
+          <SquarePen className="h-4 w-4" aria-hidden />
+          {t("common.actions.edit")}
+        </button>
+        <button
+          type="button"
+          aria-label={t("common.actions.deleteItem", { name: service.name })}
+          onClick={() => onDelete(service)}
+          className={mobileCardActionClassName("danger")}
+        >
+          <Trash2 className="h-4 w-4" aria-hidden />
+          {t("common.actions.delete")}
+        </button>
+      </MobileCardActions>
+    </div>
+  );
+};
 
 export const UtilityServicesTable: React.FC<UtilityServicesTableProps> = ({
   services,
@@ -119,37 +128,40 @@ export const UtilityServicesTable: React.FC<UtilityServicesTableProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const t = useTranslations();
+
   const columns: SortableColumn<UtilityService>[] = [
     {
-      label: "Name",
+      label: t("common.fields.name"),
       cellClassName:
         "text-theme-sm px-5 py-4 text-start font-medium text-gray-800 sm:px-6 dark:text-white/90",
       render: (service) => <ServiceName service={service} />,
     },
     {
-      label: "Billing method",
-      render: (service) => UTILITY_BILLING_METHOD_LABELS[service.billingMethod],
+      label: t("utilityServices.billingMethodLabel"),
+      render: (service) =>
+        t(`utilityServices.billingMethod.${service.billingMethod}`),
     },
     {
-      label: "Unit",
+      label: t("utilityServices.unit"),
       render: (service) => service.unit,
     },
     {
-      label: "Default price",
+      label: t("utilityServices.defaultPrice"),
       render: (service) =>
         formatUnitPrice(service.defaultUnitPrice, service.unit),
     },
     {
-      label: "Active",
+      label: t("common.active"),
       render: (service) => <ActiveSwitch service={service} />,
     },
     {
-      label: "Actions",
+      label: t("common.fields.actions"),
       render: (service) => (
         <div className="flex items-center gap-3">
           <button
             type="button"
-            aria-label={`Edit ${service.name}`}
+            aria-label={t("common.actions.editItem", { name: service.name })}
             onClick={() => onEdit(service)}
             className={`${actionClassName} text-brand-500 hover:text-brand-600`}
           >
@@ -157,7 +169,7 @@ export const UtilityServicesTable: React.FC<UtilityServicesTableProps> = ({
           </button>
           <button
             type="button"
-            aria-label={`Delete ${service.name}`}
+            aria-label={t("common.actions.deleteItem", { name: service.name })}
             onClick={() => onDelete(service)}
             className={`${actionClassName} text-error-500 hover:text-error-600`}
           >
@@ -177,7 +189,7 @@ export const UtilityServicesTable: React.FC<UtilityServicesTableProps> = ({
       isFetching={isFetching}
       hasError={hasError}
       onSortChange={() => {}}
-      emptyMessage="No utility services."
+      emptyMessage={t("utilityServices.none")}
       minWidthClassName="min-w-[800px]"
       renderMobileCard={(service) => (
         <ServiceCard service={service} onEdit={onEdit} onDelete={onDelete} />
