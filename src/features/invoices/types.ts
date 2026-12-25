@@ -128,3 +128,42 @@ export type UpdateInvoicePayload = Partial<{
 export type CancelInvoicePayload = {
   reason: string;
 };
+
+export type InvoiceGenerationSkipReason = {
+  code: string;
+  message: string;
+};
+
+export type InvoiceGenerationSkip = {
+  leaseId: string;
+  leaseCode: string;
+  roomNumber: string;
+  reasons: InvoiceGenerationSkipReason[];
+};
+
+export type InvoiceGenerationRun = {
+  id: string;
+  organizationId: string;
+  propertyId: string | null;
+  billingMonth: string;
+  triggeredBy: string | null;
+  startedAt: string;
+  finishedAt: string;
+  createdCount: number;
+  skippedCount: number;
+  skipped: InvoiceGenerationSkip[];
+};
+
+export type GenerateInvoicesPayload = {
+  billingMonth: string;
+};
+
+export type GetInvoiceGenerationRunsParams = {
+  propertyId?: string;
+  billingMonth?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export type GetInvoiceGenerationRunsResponse =
+  PagedResult<InvoiceGenerationRun>;

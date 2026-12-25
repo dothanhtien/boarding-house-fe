@@ -9,7 +9,10 @@ import { ROUTES } from "@/config/routeDefinition";
 import { Workspace } from "@/features/auth/workspace";
 import { dashboardKeys } from "@/features/dashboard/queries";
 import { depositReturnKeys } from "@/features/deposit-returns/queries";
-import { invoiceKeys } from "@/features/invoices/queries";
+import {
+  invoiceGenerationRunKeys,
+  invoiceKeys,
+} from "@/features/invoices/queries";
 import { leaseUtilityServiceKeys } from "@/features/lease-utility-services/queries";
 import { leaseKeys } from "@/features/leases/queries";
 import { organizationKeys } from "@/features/organizations/queries";
@@ -38,6 +41,7 @@ const ORGANIZATION_SCOPED_KEYS = [
   leaseUtilityServiceKeys.all,
   utilityReadingKeys.all,
   invoiceKeys.all,
+  invoiceGenerationRunKeys.all,
   paymentKeys.all,
   depositReturnKeys.all,
   dashboardKeys.all,

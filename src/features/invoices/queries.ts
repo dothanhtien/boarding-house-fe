@@ -3,6 +3,7 @@ import type { ApiError } from "@/lib/axios";
 import { invoicesApi } from "./api";
 import type {
   CreateInvoicePayload,
+  GetInvoiceGenerationRunsParams,
   GetInvoicesParams,
   InvoicePreview,
 } from "./types";
@@ -19,6 +20,13 @@ export const invoiceKeys = {
   previews: () => [...invoiceKeys.all, "preview"] as const,
   preview: (payload: CreateInvoicePayload | null) =>
     [...invoiceKeys.previews(), payload] as const,
+};
+
+export const invoiceGenerationRunKeys = {
+  all: ["invoice-generation-runs"] as const,
+  lists: () => [...invoiceGenerationRunKeys.all, "list"] as const,
+  list: (params: GetInvoiceGenerationRunsParams) =>
+    [...invoiceGenerationRunKeys.lists(), params] as const,
 };
 
 export function useInvoices(
@@ -56,5 +64,16 @@ export function useInvoiceStatusHistories(id: string) {
   return useQuery({
     queryKey: invoiceKeys.statusHistories(id),
     queryFn: ({ signal }) => invoicesApi.getStatusHistories(id, signal),
+  });
+}
+
+export function useInvoiceGenerationRuns(
+  params: GetInvoiceGenerationRunsParams,
+) {
+  return useQuery({
+    queryKey: invoiceGenerationRunKeys.list(params),
+    queryFn: ({ signal }) =>
+      invoicesApi.getInvoiceGenerationRuns(params, signal),
+    placeholderData: keepPreviousData,
   });
 }

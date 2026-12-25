@@ -17,6 +17,7 @@ import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
+import Switch from "@/components/form/switch/Switch";
 import { Select } from "@/components/form/Select";
 import Button from "@/components/ui/button/Button";
 import { ApiError } from "@/lib/axios";
@@ -37,6 +38,7 @@ const buildDefaultValues = (
     bankName: settings.bankName ?? "",
     bankAccountName: settings.bankAccountName ?? "",
     bankBin: settings.bankBin ?? "",
+    autoGenerateInvoices: settings.autoGenerateInvoices,
   };
 };
 
@@ -128,6 +130,10 @@ export const OrganizationSettingsEditModal: React.FC<
       payload.bankAccountName = values.bankAccountName.trim() || null;
     }
 
+    if (dirtyFields.autoGenerateInvoices) {
+      payload.autoGenerateInvoices = values.autoGenerateInvoices;
+    }
+
     if (Object.keys(payload).length === 0) {
       setWarning("You haven't changed anything yet.");
       return;
@@ -153,6 +159,7 @@ export const OrganizationSettingsEditModal: React.FC<
               "bankName",
               "bankAccountName",
               "bankBin",
+              "autoGenerateInvoices",
             ],
             setError,
             setGeneralError,
@@ -268,6 +275,31 @@ export const OrganizationSettingsEditModal: React.FC<
                   {...register("lateFeeGraceDays")}
                 />
               </div>
+            </div>
+
+            <div>
+              <Controller
+                name="autoGenerateInvoices"
+                control={control}
+                render={({ field }) => (
+                  <Switch
+                    label="Auto-generate invoices"
+                    checked={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                Every day at 07:30, create this month&apos;s invoice for each
+                lease that has reached its billing day. Leases with missing
+                meter readings are skipped and retried daily until the month
+                ends; after that, generate them from the Invoices page.
+              </p>
+              {errors.autoGenerateInvoices && (
+                <p className="text-error-500 mt-1.5 text-sm">
+                  {errors.autoGenerateInvoices.message}
+                </p>
+              )}
             </div>
 
             <div>

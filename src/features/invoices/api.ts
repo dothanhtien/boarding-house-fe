@@ -1,10 +1,15 @@
 import { api } from "@/lib/axios";
+import { INVOICE_GENERATION_TIMEOUT_MS } from "./constants";
 import {
   CancelInvoicePayload,
   CreateInvoicePayload,
+  GenerateInvoicesPayload,
+  GetInvoiceGenerationRunsParams,
+  GetInvoiceGenerationRunsResponse,
   GetInvoicesParams,
   GetInvoicesResponse,
   InvoiceDetail,
+  InvoiceGenerationRun,
   InvoicePreview,
   InvoiceStatusHistory,
   UpdateInvoicePayload,
@@ -68,6 +73,29 @@ export const invoicesApi = {
     const res = await api.get<InvoiceStatusHistory[]>(
       `/invoices/${id}/status-histories`,
       { signal },
+    );
+    return res.data;
+  },
+
+  async generateInvoices(
+    propertyId: string,
+    payload: GenerateInvoicesPayload,
+  ): Promise<InvoiceGenerationRun> {
+    const res = await api.post<InvoiceGenerationRun>(
+      `/properties/${propertyId}/invoices/generate`,
+      payload,
+      { timeout: INVOICE_GENERATION_TIMEOUT_MS },
+    );
+    return res.data;
+  },
+
+  async getInvoiceGenerationRuns(
+    params: GetInvoiceGenerationRunsParams,
+    signal?: AbortSignal,
+  ): Promise<GetInvoiceGenerationRunsResponse> {
+    const res = await api.get<GetInvoiceGenerationRunsResponse>(
+      "/invoice-generation-runs",
+      { params, signal },
     );
     return res.data;
   },

@@ -1,4 +1,4 @@
-import React, { ReactNode, useId } from "react";
+import React, { Fragment, ReactNode, useId } from "react";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
@@ -20,10 +20,11 @@ interface SortableDataTableProps<T> {
   hasError?: boolean;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
-  onSortChange: (field: string) => void;
+  onSortChange?: (field: string) => void;
   emptyMessage: string;
   minWidthClassName?: string;
   renderMobileCard?: (row: T) => ReactNode;
+  renderExpandedRow?: (row: T) => ReactNode;
   skeletonRows?: number;
 }
 
@@ -87,6 +88,7 @@ export function SortableDataTable<T>({
   emptyMessage,
   minWidthClassName = "min-w-[900px]",
   renderMobileCard,
+  renderExpandedRow,
   skeletonRows = 5,
 }: SortableDataTableProps<T>) {
   const showSkeleton = isLoading && rows.length === 0;
@@ -102,7 +104,7 @@ export function SortableDataTable<T>({
 
   return (
     <div className="space-y-3">
-      {renderMobileCard && sortOptions.length > 0 && (
+      {renderMobileCard && onSortChange && sortOptions.length > 0 && (
         <MobileSortBar
           options={sortOptions}
           sortBy={sortBy}
@@ -159,7 +161,7 @@ export function SortableDataTable<T>({
                       isHeader
                       className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
                     >
-                      {col.field ? (
+                      {col.field && onSortChange ? (
                         <button
                           type="button"
                           onClick={() => onSortChange(col.field!)}
@@ -206,21 +208,36 @@ export function SortableDataTable<T>({
                   </TableRow>
                 ))}
 
-                {rows.map((row) => (
-                  <TableRow key={rowKey(row)}>
-                    {columns.map((col) => (
-                      <TableCell
-                        key={col.label}
-                        className={
-                          col.cellClassName ??
-                          "text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400"
-                        }
-                      >
-                        {col.render(row)}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
+                {rows.map((row) => {
+                  const expanded = renderExpandedRow?.(row);
+                  return (
+                    <Fragment key={rowKey(row)}>
+                      <TableRow>
+                        {columns.map((col) => (
+                          <TableCell
+                            key={col.label}
+                            className={
+                              col.cellClassName ??
+                              "text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400"
+                            }
+                          >
+                            {col.render(row)}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                      {expanded && (
+                        <TableRow>
+                          <TableCell
+                            colSpan={columns.length}
+                            className="bg-gray-50 px-5 py-4 dark:bg-white/[0.02]"
+                          >
+                            {expanded}
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </Fragment>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>
