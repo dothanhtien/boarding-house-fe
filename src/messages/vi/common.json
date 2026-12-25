@@ -2,6 +2,8 @@
   "language": "Ngôn ngữ",
   "logoAlt": "Logo",
   "actions": {
+    "retry": "Thử lại",
+    "retrying": "Đang thử lại...",
     "signOut": "Đăng xuất",
     "signingOut": "Đang đăng xuất..."
   }
