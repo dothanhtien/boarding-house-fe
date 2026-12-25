@@ -1,4 +1,5 @@
 import type { LeaseStatus } from "@/features/leases/constants";
+import type { TenantProfile } from "@/features/tenant-profiles/types";
 
 export type LookupTenantParams = { phone: string } | { email: string };
 
@@ -40,5 +41,6 @@ export type Tenant = {
   emailVerified: boolean;
   isActive: boolean;
   createdAt: string;
+  profile: TenantProfile | null;
   leases: TenantLease[];
 };

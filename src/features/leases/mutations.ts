@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { HttpStatus } from "@/enums/httpStatus";
 import { roomKeys } from "@/features/rooms/queries";
 import { invalidateSystemTasks } from "@/features/tasks/queries";
+import { tenantKeys } from "@/features/tenants/queries";
 import { ApiError } from "@/lib/axios";
 import { leasesApi } from "./api";
 import { leaseKeys } from "./queries";
@@ -20,6 +21,7 @@ export function useCreateLease() {
     onSuccess(data) {
       queryClient.setQueryData(leaseKeys.detail(data.id), data);
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.details() });
     },
   });
 }
@@ -39,6 +41,7 @@ export function useUpdateLease() {
         queryKey: leaseKeys.statusHistories(id),
       });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.details() });
       invalidateSystemTasks(queryClient);
     },
     onError(error, { id }) {
@@ -63,6 +66,7 @@ export function useDeleteLease() {
         refetchType: "none",
       });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.details() });
       invalidateSystemTasks(queryClient);
     },
     onError(error, id) {
@@ -83,6 +87,7 @@ function useLeaseStatusChangeCache() {
         queryKey: leaseKeys.statusHistories(lease.id),
       });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.details() });
       queryClient.invalidateQueries({
         queryKey: roomKeys.detail(lease.roomId),
       });

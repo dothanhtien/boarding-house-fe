@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { tenantKeys } from "@/features/tenants/queries";
 import type { ApiError } from "@/lib/axios";
 import { tenantProfilesApi } from "./api";
 import { tenantProfileKeys } from "./queries";
@@ -11,6 +12,7 @@ export function useUpdateMyTenantProfile() {
     mutationFn: (payload) => tenantProfilesApi.updateMine(payload),
     onSuccess: (profile) => {
       queryClient.setQueryData(tenantProfileKeys.mine(), profile);
+      queryClient.invalidateQueries({ queryKey: tenantKeys.details() });
     },
   });
 }
