@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ import Button from "@/components/ui/button/Button";
 import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import type { ApiError } from "@/lib/axios";
 import { normalizeEmail } from "@/utils/email";
 import { RESEND_COOLDOWN_SECONDS } from "../constants";
@@ -31,9 +33,12 @@ interface ResendVerificationFormProps {
 export const ResendVerificationForm: React.FC<ResendVerificationFormProps> = ({
   email,
   initialCooldownSeconds = 0,
-  submitLabel = "Resend link",
+  submitLabel: submitLabelProp,
   onSent,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const submitLabel = submitLabelProp ?? t("auth.resendLink");
   const [generalError, setGeneralError] = useState<string | null>(null);
   const { secondsLeft, start } = useCountdown(initialCooldownSeconds);
   const resendMutation = useResendVerificationEmail();
@@ -58,7 +63,7 @@ export const ResendVerificationForm: React.FC<ResendVerificationFormProps> = ({
       { email: normalized },
       {
         onSuccess: () => {
-          toast.success("We've sent a new verification link");
+          toast.success(t("auth.checkEmail.linkSent"));
           start(RESEND_COOLDOWN_SECONDS);
           onSent?.(normalized);
         },
@@ -70,14 +75,14 @@ export const ResendVerificationForm: React.FC<ResendVerificationFormProps> = ({
             start(error.retryAfterSeconds);
             return;
           }
-          setGeneralError(error.message);
+          setGeneralError(localizeApiError(error).message);
         },
       },
     );
   };
 
   const buttonLabel = resendMutation.isPending
-    ? "Sending..."
+    ? t("auth.sending")
     : isCoolingDown && !isLongWait
       ? `${submitLabel} (${secondsLeft}s)`
       : submitLabel;
@@ -87,7 +92,7 @@ export const ResendVerificationForm: React.FC<ResendVerificationFormProps> = ({
       {!email && (
         <div>
           <Label htmlFor="resendEmail">
-            Email <span className="text-error-500">*</span>
+            {t("common.fields.email")} <span className="text-error-500">*</span>
           </Label>
           <Input
             id="resendEmail"
@@ -109,8 +114,9 @@ export const ResendVerificationForm: React.FC<ResendVerificationFormProps> = ({
 
       {isLongWait && (
         <p className="text-warning-600 dark:text-warning-500 text-sm">
-          You&apos;ve requested too many links. Try again in{" "}
-          {formatRetryAfter(secondsLeft)}.
+          {t("auth.tooManyLinks", {
+            duration: formatRetryAfter(secondsLeft, t),
+          })}
         </p>
       )}
 

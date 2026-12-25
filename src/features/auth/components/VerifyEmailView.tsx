@@ -3,10 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { CircleCheck, CircleX, MailCheck } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { HttpStatus } from "@/enums/httpStatus";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import type { ApiError } from "@/lib/axios";
 import { hasSessionMarker } from "@/utils/sessionMarker";
 import { useVerifyEmail } from "../mutations";
@@ -16,47 +18,47 @@ import { ResendVerificationForm } from "./ResendVerificationForm";
 const linkClassName = "text-brand-500 hover:text-brand-600 dark:text-brand-400";
 
 const InvalidLink: React.FC = () => {
+  const t = useTranslations("auth");
   const router = useRouter();
 
   return (
     <AuthPanel
-      title="This link is invalid or has expired"
-      description={
-        <p>
-          Verification links expire after 24 hours and work only once. Enter
-          your email to get a new one.
-        </p>
-      }
+      title={t("invalidLinkTitle")}
+      description={<p>{t("verifyEmail.invalidLink")}</p>}
       icon={<CircleX className="text-error-500 h-10 w-10" aria-hidden />}
     >
       <ResendVerificationForm
-        submitLabel="Send new link"
+        submitLabel={t("verifyEmail.sendNewLink")}
         onSent={(email) =>
           router.push(ROUTES.checkEmail({ email, sent: true }))
         }
       />
       <p className="mt-6 text-sm text-gray-700 dark:text-gray-400">
-        Already verified?{" "}
-        <Link href={ROUTES.signIn} className={linkClassName}>
-          Sign in
-        </Link>
+        {t.rich("alreadyVerified", {
+          link: (chunks) => (
+            <Link href={ROUTES.signIn} className={linkClassName}>
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
     </AuthPanel>
   );
 };
 
 const Verified: React.FC = () => {
+  const t = useTranslations("auth");
   const router = useRouter();
   const [isSignedIn] = useState(hasSessionMarker);
 
   return (
     <AuthPanel
-      title="Email verified"
+      title={t("verifyEmail.verifiedTitle")}
       description={
         <p>
           {isSignedIn
-            ? "Thanks! Your email address is confirmed."
-            : "Your email address is confirmed. You can now sign in with it."}
+            ? t("verifyEmail.verifiedSignedIn")
+            : t("verifyEmail.verifiedSignedOut")}
         </p>
       }
       icon={<CircleCheck className="text-success-500 h-10 w-10" aria-hidden />}
@@ -72,7 +74,7 @@ const Verified: React.FC = () => {
           )
         }
       >
-        {isSignedIn ? "Go to home" : "Sign in"}
+        {isSignedIn ? t("verifyEmail.goHome") : t("signIn.submit")}
       </Button>
     </AuthPanel>
   );
@@ -86,6 +88,8 @@ interface VerifyEmailViewProps {
 export const VerifyEmailView: React.FC<VerifyEmailViewProps> = ({
   token: rawToken,
 }) => {
+  const t = useTranslations("auth.verifyEmail");
+  const localizeApiError = useLocalizeApiError();
   const token = rawToken?.trim() ?? "";
   const verifyMutation = useVerifyEmail();
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +108,7 @@ export const VerifyEmailView: React.FC<VerifyEmailViewProps> = ({
             setIsInvalid(true);
             return;
           }
-          setError(apiError.message);
+          setError(localizeApiError(apiError).message);
         },
       },
     );
@@ -112,8 +116,8 @@ export const VerifyEmailView: React.FC<VerifyEmailViewProps> = ({
 
   return (
     <AuthPanel
-      title="Verify your email"
-      description={<p>Confirm this is your email address.</p>}
+      title={t("title")}
+      description={<p>{t("description")}</p>}
       icon={<MailCheck className="text-brand-500 h-10 w-10" aria-hidden />}
     >
       {error && (
@@ -127,7 +131,7 @@ export const VerifyEmailView: React.FC<VerifyEmailViewProps> = ({
         disabled={verifyMutation.isPending}
         onClick={handleVerify}
       >
-        {verifyMutation.isPending ? "Verifying..." : "Verify email"}
+        {verifyMutation.isPending ? t("submitting") : t("submit")}
       </Button>
     </AuthPanel>
   );
