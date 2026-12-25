@@ -6,5 +6,11 @@
     "retrying": "Đang thử lại...",
     "signOut": "Đăng xuất",
     "signingOut": "Đang đăng xuất..."
+  },
+  "fields": {
+    "email": "Email",
+    "phone": "Số điện thoại",
+    "password": "Mật khẩu",
+    "fullName": "Họ tên"
   }
 }

@@ -6,5 +6,11 @@
     "retrying": "Retrying...",
     "signOut": "Sign out",
     "signingOut": "Signing out..."
+  },
+  "fields": {
+    "email": "Email",
+    "phone": "Phone",
+    "password": "Password",
+    "fullName": "Full name"
   }
 }

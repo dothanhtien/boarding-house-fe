@@ -1,0 +1,19 @@
+{
+  "required": "{label} không được để trống",
+  "tooLong": "{label} dài quá {max} ký tự",
+  "emailInvalid": "Email không hợp lệ",
+  "phoneInvalid": "Số điện thoại phải có 10 chữ số, bắt đầu bằng 0 hoặc +84",
+  "emailOrPhoneRequired": "Nhập email hoặc số điện thoại",
+  "money": {
+    "notZero": "{label} phải khác 0",
+    "notNegative": "{label} không được là số âm",
+    "positive": "{label} phải lớn hơn 0",
+    "decimals": "{label} chỉ được có tối đa 2 chữ số thập phân"
+  },
+  "password": {
+    "tooShort": "Mật khẩu phải có ít nhất {min} ký tự",
+    "edgeSpace": "Mật khẩu không được bắt đầu hoặc kết thúc bằng dấu cách",
+    "notMatching": "Mật khẩu nhập lại không khớp",
+    "sameAsCurrent": "Mật khẩu mới phải khác mật khẩu hiện tại"
+  }
+}

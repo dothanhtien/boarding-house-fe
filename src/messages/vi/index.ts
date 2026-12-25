@@ -1,7 +1,8 @@
 import common from "./common.json";
 import errorPages from "./errorPages.json";
 import navigation from "./navigation.json";
+import validation from "./validation.json";
 
-const messages = { common, errorPages, navigation };
+const messages = { common, errorPages, navigation, validation };
 
 export default messages;
