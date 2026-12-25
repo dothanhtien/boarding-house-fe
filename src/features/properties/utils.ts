@@ -1,3 +1,4 @@
+import type { AppTranslator } from "@/i18n/translator";
 import type { Property } from "./types";
 
 export function formatPropertyAddress(
@@ -12,6 +13,7 @@ export function formatPropertyAddress(
 
 export function formatPropertyLateFee(
   property: Pick<Property, "lateFeeType" | "lateFeeValue" | "lateFeeGraceDays">,
+  t: AppTranslator,
 ) {
   if (!property.lateFeeType || property.lateFeeValue == null) return "—";
   const value =
@@ -19,6 +21,9 @@ export function formatPropertyLateFee(
       ? `${property.lateFeeValue}%`
       : property.lateFeeValue.toLocaleString();
   return property.lateFeeGraceDays != null
-    ? `${value} (${property.lateFeeGraceDays} grace days)`
+    ? t("billingSettings.lateFeeWithGrace", {
+        fee: value,
+        days: property.lateFeeGraceDays,
+      })
     : value;
 }

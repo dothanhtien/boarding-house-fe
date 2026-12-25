@@ -1,0 +1,21 @@
+{
+  "created": "Đã tạo khu trọ",
+  "add": "Thêm khu trọ",
+  "createHint": "Nhập thông tin khu trọ để thêm vào hệ thống.",
+  "create": "Tạo khu trọ",
+  "deleteDialog": {
+    "deleted": "Đã xoá khu trọ",
+    "title": "Xoá khu trọ",
+    "confirm": "Bạn có chắc muốn xoá <b>{name}</b>? Không thể hoàn tác thao tác này."
+  },
+  "updated": "Đã cập nhật khu trọ",
+  "edit": "Sửa khu trọ",
+  "editHint": "Cập nhật thông tin khu trọ.",
+  "notFound": "Không tìm thấy khu trọ nào.",
+  "viewDetails": "Xem chi tiết {name}",
+  "createdOn": "Ngày tạo",
+  "title": "Khu trọ",
+  "searchPlaceholder": "Tìm theo tên",
+  "backToProperties": "Về danh sách khu trọ",
+  "utilityServices": "Dịch vụ"
+}
