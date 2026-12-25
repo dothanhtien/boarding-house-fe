@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Tabs, type TabItem } from "@/components/ui/tabs/Tabs";
@@ -10,15 +11,16 @@ import { parseDepositReturnListQuery } from "@/features/deposit-returns/utils";
 import { AwaitingDepositReturnsList } from "./AwaitingDepositReturnsList";
 import { DepositReturnsList } from "./DepositReturnsList";
 
-const TABS: TabItem<DepositReturnsTab>[] = [
-  { value: DepositReturnsTab.Returns, label: "Deposit returns" },
-  { value: DepositReturnsTab.Awaiting, label: "Awaiting return" },
-];
-
 export const DepositReturnsView: React.FC = () => {
+  const t = useTranslations("depositReturns");
   const router = useRouter();
   const searchParams = useSearchParams();
   const { view, propertyId } = parseDepositReturnListQuery(searchParams);
+
+  const tabs: TabItem<DepositReturnsTab>[] = [
+    { value: DepositReturnsTab.Returns, label: t("title") },
+    { value: DepositReturnsTab.Awaiting, label: t("awaiting.tab") },
+  ];
 
   const handleTabChange = (next: DepositReturnsTab) => {
     if (next === view) return;
@@ -33,13 +35,13 @@ export const DepositReturnsView: React.FC = () => {
 
   return (
     <div>
-      <PageTitle title="Deposit returns" />
+      <PageTitle title={t("title")} />
 
       <Tabs
-        tabs={TABS}
+        tabs={tabs}
         value={view}
         onChange={handleTabChange}
-        ariaLabel="Deposit returns"
+        ariaLabel={t("title")}
         className="mb-5"
       />
 

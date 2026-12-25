@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   SortableDataTable,
@@ -38,39 +39,47 @@ interface AwaitingLeaseCardProps {
 const AwaitingLeaseCard: React.FC<AwaitingLeaseCardProps> = ({
   lease,
   propertyName,
-}) => (
-  <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <Link href={ROUTES.leaseDetail(lease.id)} className={linkClassName}>
-          {lease.leaseCode}
-        </Link>
-        <p className="text-theme-xs truncate">
-          Room {lease.roomNumber}
-          {propertyName && ` · ${propertyName}`}
-        </p>
-      </div>
-      <LeaseStatusBadge status={lease.status} />
-    </div>
+}) => {
+  const t = useTranslations();
 
-    <div className="text-gray-800 dark:text-white/90">
-      <LeaseTenantsSummary tenants={lease.tenants} />
-    </div>
+  return (
+    <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Link href={ROUTES.leaseDetail(lease.id)} className={linkClassName}>
+            {lease.leaseCode}
+          </Link>
+          <p className="text-theme-xs truncate">
+            {propertyName
+              ? t("depositReturns.roomAtProperty", {
+                  room: lease.roomNumber,
+                  property: propertyName,
+                })
+              : t("common.roomNumber", { number: lease.roomNumber })}
+          </p>
+        </div>
+        <LeaseStatusBadge status={lease.status} />
+      </div>
 
-    <div className="flex items-end justify-between gap-3">
-      <div>
-        <p className="font-medium text-gray-800 tabular-nums dark:text-white/90">
-          {formatCurrency(lease.depositAmount)}
-        </p>
-        <p className="text-theme-xs">Agreed deposit</p>
+      <div className="text-gray-800 dark:text-white/90">
+        <LeaseTenantsSummary tenants={lease.tenants} />
       </div>
-      <div className="text-right">
-        <p>{formatEndedOn(lease)}</p>
-        <p className="text-theme-xs">Ended</p>
+
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="font-medium text-gray-800 tabular-nums dark:text-white/90">
+            {formatCurrency(lease.depositAmount)}
+          </p>
+          <p className="text-theme-xs">{t("depositReturns.agreedDeposit")}</p>
+        </div>
+        <div className="text-right">
+          <p>{formatEndedOn(lease)}</p>
+          <p className="text-theme-xs">{t("depositReturns.awaiting.ended")}</p>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const AwaitingDepositReturnsTable: React.FC<
   AwaitingDepositReturnsTableProps
@@ -85,12 +94,14 @@ export const AwaitingDepositReturnsTable: React.FC<
   onSortChange,
   emptyMessage,
 }) => {
+  const t = useTranslations();
+
   const getPropertyName = (lease: Lease) =>
     properties.find((property) => property.id === lease.propertyId)?.name;
 
   const columns: SortableColumn<Lease>[] = [
     {
-      label: "Lease",
+      label: t("common.fields.lease"),
       field: "leaseCode",
       cellClassName:
         "text-theme-sm px-5 py-4 text-start font-medium text-gray-800 sm:px-6 dark:text-white/90",
@@ -101,14 +112,14 @@ export const AwaitingDepositReturnsTable: React.FC<
       ),
     },
     {
-      label: "Room",
+      label: t("common.fields.room"),
       render: (lease) => {
         const propertyName = getPropertyName(lease);
 
         return (
           <div>
             <p className="text-gray-800 dark:text-white/90">
-              Room {lease.roomNumber}
+              {t("common.roomNumber", { number: lease.roomNumber })}
             </p>
             {propertyName && <p className="text-theme-xs">{propertyName}</p>}
           </div>
@@ -116,19 +127,19 @@ export const AwaitingDepositReturnsTable: React.FC<
       },
     },
     {
-      label: "Tenants",
+      label: t("depositReturns.awaiting.tenants"),
       render: (lease) => <LeaseTenantsSummary tenants={lease.tenants} />,
     },
     {
-      label: "Status",
+      label: t("common.fields.status"),
       render: (lease) => <LeaseStatusBadge status={lease.status} />,
     },
     {
-      label: "Ended on",
+      label: t("depositReturns.awaiting.endedOn"),
       render: formatEndedOn,
     },
     {
-      label: "Agreed deposit",
+      label: t("depositReturns.agreedDeposit"),
       render: (lease) => (
         <span className="tabular-nums">
           {formatCurrency(lease.depositAmount)}

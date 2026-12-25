@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Ban, CircleCheck, SquarePen } from "lucide-react";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Card } from "@/components/ui/card";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { SkeletonList } from "@/components/ui/skeleton";
@@ -82,58 +83,62 @@ const AmountRow: React.FC<{
 
 const DepositReturnSummary: React.FC<{ depositReturn: DepositReturn }> = ({
   depositReturn,
-}) => (
-  <div className="max-w-2xl">
-    <AmountRow
-      label="Deposit collected"
-      amount={formatCurrency(depositReturn.depositOriginal)}
-    />
-    <AmountRow
-      label="Deduction"
-      amount={
-        depositReturn.deductionAmount > 0
-          ? `-${formatCurrency(depositReturn.deductionAmount)}`
-          : formatCurrency(0)
-      }
-      note={depositReturn.deductionReason}
-    />
-    <AmountRow
-      label={
-        depositReturn.status === DepositReturnStatus.Completed
-          ? "Returned"
-          : "To return"
-      }
-      amount={formatCurrency(getAmountToReturn(depositReturn))}
-      emphasis
-    />
-  </div>
-);
+}) => {
+  const t = useTranslations("depositReturns");
+
+  return (
+    <div className="max-w-2xl">
+      <AmountRow
+        label={t("collected")}
+        amount={formatCurrency(depositReturn.depositOriginal)}
+      />
+      <AmountRow
+        label={t("deduction")}
+        amount={
+          depositReturn.deductionAmount > 0
+            ? `-${formatCurrency(depositReturn.deductionAmount)}`
+            : formatCurrency(0)
+        }
+        note={depositReturn.deductionReason}
+      />
+      <AmountRow
+        label={
+          depositReturn.status === DepositReturnStatus.Completed
+            ? t("returned")
+            : t("toReturn")
+        }
+        amount={formatCurrency(getAmountToReturn(depositReturn))}
+        emphasis
+      />
+    </div>
+  );
+};
 
 const CompletedDetails: React.FC<{ depositReturn: DepositReturn }> = ({
   depositReturn,
 }) => {
-  const t = useTranslations("payments");
+  const t = useTranslations();
   const actorName = useActorName();
   return (
     <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-4">
       <InfoItem
-        label="Returned on"
+        label={t("depositReturns.returnedOn")}
         value={formatDate(depositReturn.returnedAt, DateFormat.Date)}
       />
       <InfoItem
-        label="Method"
+        label={t("payments.methodLabel")}
         value={
           depositReturn.paymentMethod
-            ? t(`method.${depositReturn.paymentMethod}`)
-            : "Nothing paid out"
+            ? t(`payments.method.${depositReturn.paymentMethod}`)
+            : t("depositReturns.nothingPaidOut")
         }
       />
       <InfoItem
-        label="Transaction reference"
+        label={t("payments.form.transactionReference")}
         value={depositReturn.transactionReference}
       />
       <InfoItem
-        label="Processed by"
+        label={t("depositReturns.processedBy")}
         value={actorName(depositReturn.processedBy)}
       />
     </div>
@@ -143,6 +148,7 @@ const CompletedDetails: React.FC<{ depositReturn: DepositReturn }> = ({
 const CancelledReturns: React.FC<{ depositReturns: DepositReturn[] }> = ({
   depositReturns,
 }) => {
+  const t = useTranslations("depositReturns");
   const [isOpen, setIsOpen] = useState(false);
   if (depositReturns.length === 0) return null;
 
@@ -154,17 +160,22 @@ const CancelledReturns: React.FC<{ depositReturns: DepositReturn[] }> = ({
         aria-expanded={isOpen}
         className="text-gray-500 hover:text-gray-700 hover:underline dark:text-gray-400 dark:hover:text-gray-300"
       >
-        {depositReturns.length === 1
-          ? "1 cancelled return"
-          : `${depositReturns.length} cancelled returns`}
+        {t("cancelledReturns", { count: depositReturns.length })}
       </button>
       {isOpen && (
         <ul className="mt-2 space-y-1 text-gray-500 dark:text-gray-400">
           {depositReturns.map((item) => (
             <li key={item.id}>
-              {formatDate(item.createdAt, DateFormat.Date)} · deduction{" "}
-              {formatCurrency(item.deductionAmount)}
-              {item.deductionReason && ` (${item.deductionReason})`}
+              {item.deductionReason
+                ? t("cancelledItemReason", {
+                    date: formatDate(item.createdAt, DateFormat.Date),
+                    amount: formatCurrency(item.deductionAmount),
+                    reason: item.deductionReason,
+                  })
+                : t("cancelledItem", {
+                    date: formatDate(item.createdAt, DateFormat.Date),
+                    amount: formatCurrency(item.deductionAmount),
+                  })}
             </li>
           ))}
         </ul>
@@ -180,6 +191,9 @@ interface LeaseDepositReturnCardProps {
 export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
   lease,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+
   const isEnded = isLeaseEnded(lease);
   const { currentOrgRoleSlug } = useUserRole();
   const [modal, setModal] = useState<ModalState>(null);
@@ -218,26 +232,34 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
 
   const renderBody = () => {
     if (isLoading) return <SkeletonList rows={3} variant="divided" />;
-    if (error) return <p className="text-error-500 text-sm">{error.message}</p>;
+    if (error)
+      return (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      );
 
     if (!current) {
       if (renewal)
         return (
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            The deposit moved to renewal{" "}
-            <Link
-              href={ROUTES.leaseDetail(renewal.id)}
-              className={linkClassName}
-            >
-              {renewal.leaseCode}
-            </Link>
-            . It is returned when the last lease of the chain ends.
+            {t.rich("depositReturns.movedToRenewal", {
+              code: renewal.leaseCode,
+              link: (chunks) => (
+                <Link
+                  href={ROUTES.leaseDetail(renewal.id)}
+                  className={linkClassName}
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         );
       return (
         <div className="flex flex-wrap items-end justify-between gap-4">
           <InfoItem
-            label="Agreed deposit"
+            label={t("depositReturns.agreedDeposit")}
             value={formatCurrency(lease.depositAmount)}
           />
           {canManage && (
@@ -247,7 +269,7 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
               className={primaryButtonClassName}
             >
               <PlusIcon />
-              Start deposit return
+              {t("depositReturns.start")}
             </button>
           )}
         </div>
@@ -260,7 +282,7 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
 
         {current.note && (
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Note: {current.note}
+            {t("depositReturns.noteValue", { note: current.note })}
           </p>
         )}
 
@@ -274,7 +296,7 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const suggestion = buildSuggestedDeduction(detail);
+                    const suggestion = buildSuggestedDeduction(detail, t);
                     setModal({
                       kind: "edit",
                       depositReturn: detail,
@@ -286,7 +308,7 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
                   }}
                   className={`font-medium ${linkClassName}`}
                 >
-                  Use suggested deduction
+                  {t("depositReturns.useSuggested")}
                 </button>
               )
             }
@@ -310,11 +332,11 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
                 className={`${primaryButtonClassName} disabled:bg-brand-300 disabled:cursor-not-allowed`}
               >
                 <CircleCheck className="h-4 w-4" aria-hidden />
-                Complete
+                {t("depositReturns.complete.submit")}
               </button>
             ) : (
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Waiting for an admin to complete.
+                {t("depositReturns.waitingForAdmin")}
               </p>
             )}
             <button
@@ -323,7 +345,7 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
               className={outlineButtonClassName}
             >
               <SquarePen className="h-4 w-4" aria-hidden />
-              Edit
+              {t("common.actions.edit")}
             </button>
             <button
               type="button"
@@ -333,7 +355,7 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
               className={outlineButtonClassName}
             >
               <Ban className="h-4 w-4" aria-hidden />
-              Cancel
+              {t("depositReturns.cancel")}
             </button>
           </div>
         )}
@@ -345,7 +367,7 @@ export const LeaseDepositReturnCard: React.FC<LeaseDepositReturnCardProps> = ({
     <Card>
       <div className="mb-5 flex flex-wrap items-center gap-3 lg:mb-6">
         <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-          Deposit return
+          {t("depositReturns.single")}
         </h4>
         {current && <DepositReturnStatusBadge status={current.status} />}
       </div>

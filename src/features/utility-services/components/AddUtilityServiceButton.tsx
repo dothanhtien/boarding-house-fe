@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDown, Plus } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import { Dropdown } from "@/components/ui/dropdown/Dropdown";
@@ -19,6 +20,7 @@ const itemClassName =
 export const AddUtilityServiceButton: React.FC<
   AddUtilityServiceButtonProps
 > = ({ presets, onAdd }) => {
+  const t = useTranslations("utilityServices");
   const [isOpen, setIsOpen] = useState(false);
 
   if (presets.length === 0) {
@@ -28,7 +30,7 @@ export const AddUtilityServiceButton: React.FC<
         startIcon={<Plus className="h-4 w-4" aria-hidden />}
         onClick={() => onAdd()}
       >
-        Add service
+        {t("add")}
       </Button>
     );
   }
@@ -43,7 +45,7 @@ export const AddUtilityServiceButton: React.FC<
         endIcon={<ChevronDown className="h-4 w-4" aria-hidden />}
         onClick={() => setIsOpen((open) => !open)}
       >
-        Add service
+        {t("add")}
       </Button>
 
       <Dropdown
@@ -60,7 +62,7 @@ export const AddUtilityServiceButton: React.FC<
                 baseClassName={itemClassName}
               >
                 <UtilityTypeIcon type={preset.type} className="h-4 w-4" />
-                {preset.name}
+                {t(`type.${preset.type}`)}
               </DropdownItem>
             </li>
           ))}
@@ -74,7 +76,7 @@ export const AddUtilityServiceButton: React.FC<
               baseClassName={itemClassName}
             >
               <Plus className="h-4 w-4" aria-hidden />
-              Custom service
+              {t("custom")}
             </DropdownItem>
           </li>
         </ul>

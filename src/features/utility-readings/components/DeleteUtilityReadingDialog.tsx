@@ -1,5 +1,7 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog/ConfirmDeleteDialog";
 import { useDeleteUtilityReading } from "@/features/utility-readings/mutations";
 import type { UtilityReading } from "@/features/utility-readings/types";
@@ -14,6 +16,8 @@ interface DeleteUtilityReadingDialogProps {
 export const DeleteUtilityReadingDialog: React.FC<
   DeleteUtilityReadingDialogProps
 > = ({ roomNumber, reading, onClose }) => {
+  const t = useTranslations("utilityReadings");
+  const localizeApiError = useLocalizeApiError();
   const deleteMutation = useDeleteUtilityReading();
 
   const handleConfirm = () => {
@@ -22,7 +26,7 @@ export const DeleteUtilityReadingDialog: React.FC<
       {
         onSuccess: () => {
           onClose();
-          toast.success("Reading deleted");
+          toast.success(t("deleted"));
         },
       },
     );
@@ -30,23 +34,33 @@ export const DeleteUtilityReadingDialog: React.FC<
 
   return (
     <ConfirmDeleteDialog
-      title="Delete reading"
+      title={t("deleteTitle")}
       description={
         <>
-          Delete the{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {reading.serviceName}
-          </span>{" "}
-          reading of room{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {roomNumber}
-          </span>{" "}
-          ({formatMeterValue(reading.currentValue)} {reading.unit})? You can
-          enter it again afterwards.
+          {t.rich("deleteConfirm", {
+            service: reading.serviceName,
+            number: roomNumber,
+            value: formatMeterValue(reading.currentValue),
+            unit: reading.unit,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+            room: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </>
       }
       isPending={deleteMutation.isPending}
-      errorMessage={deleteMutation.error?.message}
+      errorMessage={
+        deleteMutation.error
+          ? localizeApiError(deleteMutation.error).message
+          : undefined
+      }
       onClose={onClose}
       onConfirm={handleConfirm}
     />

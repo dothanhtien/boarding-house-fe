@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
@@ -18,6 +20,8 @@ import { AwaitingDepositReturnsTable } from "./AwaitingDepositReturnsTable";
 const PAGE_SIZE = 20;
 
 export const AwaitingDepositReturnsList: React.FC = () => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const {
     page,
@@ -57,21 +61,20 @@ export const AwaitingDepositReturnsList: React.FC = () => {
   return (
     <div className="space-y-5">
       <p className="text-theme-sm text-gray-500 dark:text-gray-400">
-        Ended leases with no deposit return yet. Open a lease to start its
-        return.
+        {t("depositReturns.awaiting.hint")}
       </p>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start">
         <SearchInput
           className="w-full lg:max-w-xs"
-          placeholder="Search by lease code"
+          placeholder={t("depositReturns.awaiting.searchPlaceholder")}
           onSearchChange={setSearch}
         />
         <Label
           htmlFor="awaitingDepositReturnPropertyFilter"
           className="sr-only"
         >
-          Property
+          {t("common.fields.property")}
         </Label>
         <Select
           id="awaitingDepositReturnPropertyFilter"
@@ -80,13 +83,17 @@ export const AwaitingDepositReturnsList: React.FC = () => {
             value: property.id,
             label: property.name,
           }))}
-          placeholder="All properties"
+          placeholder={t("common.allProperties")}
           value={propertyId}
           onChange={handlePropertyChange}
         />
       </div>
 
-      {error && <p className="text-error-500 text-sm">{error.message}</p>}
+      {error && (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      )}
 
       <AwaitingDepositReturnsTable
         leases={leases}
@@ -99,8 +106,8 @@ export const AwaitingDepositReturnsList: React.FC = () => {
         onSortChange={handleSortChange}
         emptyMessage={
           hasFilters
-            ? "No leases match these filters."
-            : "No leases are waiting for a deposit return."
+            ? t("depositReturns.awaiting.noMatch")
+            : t("depositReturns.awaiting.none")
         }
       />
 

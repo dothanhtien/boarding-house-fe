@@ -1,15 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { useUpdateUtilityService } from "@/features/utility-services/mutations";
 import {
-  updateUtilityServiceSchema,
+  buildUpdateUtilityServiceSchema,
   type CreateUtilityServiceFormValues,
   type UpdateUtilityServiceFormValues,
 } from "@/features/utility-services/schemas";
@@ -47,6 +50,9 @@ const FORM_FIELDS: (keyof UpdateUtilityServiceFormValues)[] = [
 export const EditUtilityServiceModal: React.FC<
   EditUtilityServiceModalProps
 > = ({ service, onClose }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildUpdateUtilityServiceSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const updateMutation = useUpdateUtilityService();
@@ -56,7 +62,7 @@ export const EditUtilityServiceModal: React.FC<
     unknown,
     UpdateUtilityServiceFormValues
   >({
-    resolver: zodResolver(updateUtilityServiceSchema),
+    resolver: zodResolver(schema),
     defaultValues: buildDefaultValues(service),
     mode: "all",
   });
@@ -73,7 +79,7 @@ export const EditUtilityServiceModal: React.FC<
 
     const payload = buildUpdateUtilityServicePayload(values, dirtyFields);
     if (Object.keys(payload).length === 0) {
-      setWarning("You haven't changed anything yet.");
+      setWarning(t("common.nothingChanged"));
       return;
     }
 
@@ -81,16 +87,18 @@ export const EditUtilityServiceModal: React.FC<
       { id: service.id, payload },
       {
         onSuccess: () => {
-          toast.success("Service updated successfully");
+          toast.success(t("utilityServices.updated"));
           onClose();
         },
         onError: (error: ApiError) => {
           if (payload.name !== undefined && isDuplicateNameError(error)) {
-            form.setError("name", { message: error.message });
+            form.setError("name", {
+              message: t("utilityServices.duplicateName"),
+            });
             return;
           }
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             FORM_FIELDS,
             form.setError,
             setGeneralError,
@@ -109,11 +117,10 @@ export const EditUtilityServiceModal: React.FC<
     >
       <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[640px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Edit utility service
+          {t("utilityServices.editTitle")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Changes to the default price apply to every lease that doesn&apos;t
-          have its own price.
+          {t("utilityServices.editHint")}
         </p>
 
         <FormProvider {...form}>
@@ -138,10 +145,12 @@ export const EditUtilityServiceModal: React.FC<
                 disabled={isPending}
                 onClick={handleClose}
               >
-                Cancel
+                {t("common.actions.cancel")}
               </Button>
               <Button disabled={isPending}>
-                {isPending ? "Saving..." : "Save changes"}
+                {isPending
+                  ? t("common.actions.saving")
+                  : t("common.actions.saveChanges")}
               </Button>
             </div>
           </Form>

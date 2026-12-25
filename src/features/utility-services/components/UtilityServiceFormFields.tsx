@@ -1,15 +1,14 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import { Select } from "@/components/form/Select";
 import {
-  UTILITY_TYPE_LABELS,
-  UTILITY_TYPE_OPTIONS,
   UtilityBillingMethod,
-  type UtilityType,
+  UtilityType,
 } from "@/features/utility-services/constants";
 import type { CreateUtilityServiceFormValues } from "@/features/utility-services/schemas";
 import {
@@ -26,6 +25,7 @@ interface UtilityServiceFormFieldsProps {
 export const UtilityServiceFormFields: React.FC<
   UtilityServiceFormFieldsProps
 > = ({ isEditing = false }) => {
+  const t = useTranslations();
   const {
     register,
     control,
@@ -40,7 +40,7 @@ export const UtilityServiceFormFields: React.FC<
     billingMethod: UtilityBillingMethod,
   ) => {
     if (dirtyFields.unit) return;
-    setValue("unit", getDefaultUnit(type, billingMethod), {
+    setValue("unit", getDefaultUnit(type, billingMethod, t), {
       shouldValidate: !!errors.unit,
     });
   };
@@ -68,7 +68,7 @@ export const UtilityServiceFormFields: React.FC<
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="name">
-            Name <span className="text-red-500">*</span>
+            {t("common.fields.name")} <span className="text-red-500">*</span>
           </Label>
           <Input
             id="name"
@@ -80,12 +80,13 @@ export const UtilityServiceFormFields: React.FC<
         </div>
         <div>
           <Label htmlFor="type">
-            Type {!isEditing && <span className="text-red-500">*</span>}
+            {t("common.fields.type")}{" "}
+            {!isEditing && <span className="text-red-500">*</span>}
           </Label>
           {isEditing && type !== "" ? (
             <div className="shadow-theme-xs flex h-11 items-center gap-2 rounded-lg border border-gray-300 px-4 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
               <UtilityTypeIcon type={type} className="h-4 w-4" />
-              {UTILITY_TYPE_LABELS[type]}
+              {t(`utilityServices.type.${type}`)}
             </div>
           ) : (
             <Controller
@@ -94,8 +95,11 @@ export const UtilityServiceFormFields: React.FC<
               render={({ field }) => (
                 <Select
                   id="type"
-                  options={UTILITY_TYPE_OPTIONS}
-                  placeholder="Select a type"
+                  options={Object.values(UtilityType).map((value) => ({
+                    value,
+                    label: t(`utilityServices.type.${value}`),
+                  }))}
+                  placeholder={t("utilityServices.selectType")}
                   value={field.value}
                   error={!!errors.type}
                   onChange={(value) => {
@@ -116,7 +120,8 @@ export const UtilityServiceFormFields: React.FC<
 
       <div>
         <Label>
-          Billing method <span className="text-red-500">*</span>
+          {t("utilityServices.billingMethodLabel")}{" "}
+          <span className="text-red-500">*</span>
         </Label>
         <Controller
           name="billingMethod"
@@ -141,7 +146,7 @@ export const UtilityServiceFormFields: React.FC<
         ) : (
           isEditing && (
             <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
-              Can&apos;t be changed once a lease uses this service.
+              {t("utilityServices.billingMethodLocked")}
             </p>
           )
         )}
@@ -150,12 +155,12 @@ export const UtilityServiceFormFields: React.FC<
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="unit">
-            Unit <span className="text-red-500">*</span>
+            {t("utilityServices.unit")} <span className="text-red-500">*</span>
           </Label>
           <Input
             id="unit"
             type="text"
-            placeholder="kWh, m³, month…"
+            placeholder={t("utilityServices.unitPlaceholder")}
             error={!!errors.unit}
             hint={errors.unit?.message}
             {...register("unit")}
@@ -163,7 +168,8 @@ export const UtilityServiceFormFields: React.FC<
         </div>
         <div>
           <Label htmlFor="defaultUnitPrice">
-            Default price <span className="text-red-500">*</span>
+            {t("utilityServices.defaultPrice")}{" "}
+            <span className="text-red-500">*</span>
           </Label>
           <Input
             id="defaultUnitPrice"
@@ -174,8 +180,8 @@ export const UtilityServiceFormFields: React.FC<
             hint={
               errors.defaultUnitPrice?.message ??
               (billingMethod === UtilityBillingMethod.Fixed
-                ? "Price for one unit, e.g. 50.000 VND per parking slot. A lease with 2 slots pays 100.000 VND."
-                : "Leases use this price unless they set their own.")
+                ? t("utilityServices.fixedPriceHint")
+                : t("utilityServices.defaultPriceHint"))
             }
             {...register("defaultUnitPrice")}
           />

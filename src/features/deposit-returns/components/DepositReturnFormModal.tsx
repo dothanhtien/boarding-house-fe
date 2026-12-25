@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import Input from "@/components/form/input/InputField";
 import TextArea from "@/components/form/input/TextArea";
@@ -48,6 +50,9 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
   defaultValues,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+
   const isEditing = !!depositReturn;
   const [generalError, setGeneralError] = useState<string | null>(null);
   const createMutation = useCreateDepositReturn();
@@ -55,8 +60,8 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   const schema = useMemo(
-    () => buildDepositReturnFormSchema(depositReturn?.depositOriginal),
-    [depositReturn?.depositOriginal],
+    () => buildDepositReturnFormSchema(t, depositReturn?.depositOriginal),
+    [depositReturn?.depositOriginal, t],
   );
   const {
     control,
@@ -79,7 +84,12 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
   };
 
   const handleError = (error: ApiError) =>
-    applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+    applyApiFormErrors(
+      localizeApiError(error),
+      FORM_FIELDS,
+      setError,
+      setGeneralError,
+    );
 
   const onSubmit = (values: DepositReturnFormValues) => {
     setGeneralError(null);
@@ -89,7 +99,7 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
         { leaseId: lease.id, payload: toCreateDepositReturnPayload(values) },
         {
           onSuccess: () => {
-            toast.success("Deposit return started");
+            toast.success(t("depositReturns.form.started"));
             onClose();
           },
           onError: handleError,
@@ -107,7 +117,7 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
       { depositReturn, payload },
       {
         onSuccess: () => {
-          toast.success("Deposit return updated");
+          toast.success(t("depositReturns.form.updated"));
           onClose();
         },
         onError: handleError,
@@ -128,26 +138,35 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
           id="depositReturnFormTitle"
           className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90"
         >
-          {isEditing ? "Edit deposit return" : "Start deposit return"}
+          {isEditing
+            ? t("depositReturns.form.editTitle")
+            : t("depositReturns.start")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Lease{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {lease.leaseCode}
-          </span>{" "}
-          · Room {lease.roomNumber}
+          {t.rich("depositReturns.leaseAndRoom", {
+            code: lease.leaseCode,
+            room: lease.roomNumber,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         <div className="mt-5 rounded-lg border border-gray-200 p-4 text-sm dark:border-gray-800">
-          <p className="text-gray-500 dark:text-gray-400">Deposit collected</p>
+          <p className="text-gray-500 dark:text-gray-400">
+            {t("depositReturns.collected")}
+          </p>
           {depositReturn ? (
             <p className="mt-1 text-lg font-medium text-gray-800 tabular-nums dark:text-white/90">
               {formatCurrency(depositReturn.depositOriginal)}
             </p>
           ) : (
             <p className="mt-1 text-gray-800 dark:text-white/90">
-              Calculated from paid deposit invoices when you save. Agreed
-              deposit: {formatCurrency(lease.depositAmount)}.
+              {t("depositReturns.form.calculatedHint", {
+                amount: formatCurrency(lease.depositAmount),
+              })}
             </p>
           )}
         </div>
@@ -162,7 +181,8 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
 
             <div>
               <Label htmlFor="deductionAmount">
-                Deduction <span className="text-red-500">*</span>
+                {t("depositReturns.deduction")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="deductionAmount"
@@ -171,14 +191,16 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
                 error={!!errors.deductionAmount}
                 hint={
                   errors.deductionAmount?.message ??
-                  "Damage, unpaid bills… Use 0 to return the whole deposit."
+                  t("depositReturns.form.deductionHint")
                 }
                 {...register("deductionAmount")}
               />
             </div>
 
             <div>
-              <Label htmlFor="deductionReason">Deduction reason</Label>
+              <Label htmlFor="deductionReason">
+                {t("depositReturns.form.deductionReason")}
+              </Label>
               <Controller
                 name="deductionReason"
                 control={control}
@@ -192,7 +214,7 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
                     error={!!errors.deductionReason}
                     hint={
                       errors.deductionReason?.message ??
-                      "Required when something is deducted."
+                      t("depositReturns.form.reasonHint")
                     }
                   />
                 )}
@@ -200,7 +222,9 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
             </div>
 
             <div>
-              <Label htmlFor="depositReturnNote">Note</Label>
+              <Label htmlFor="depositReturnNote">
+                {t("common.fields.note")}
+              </Label>
               <Controller
                 name="note"
                 control={control}
@@ -226,14 +250,14 @@ export const DepositReturnFormModal: React.FC<DepositReturnFormModalProps> = ({
               disabled={isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={isPending}>
               {isPending
-                ? "Saving..."
+                ? t("common.actions.saving")
                 : isEditing
-                  ? "Save changes"
-                  : "Start deposit return"}
+                  ? t("common.actions.saveChanges")
+                  : t("depositReturns.start")}
             </Button>
           </div>
         </Form>

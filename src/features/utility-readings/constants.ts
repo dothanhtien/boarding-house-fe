@@ -7,12 +7,6 @@ export const UtilityReadingType = {
 export type UtilityReadingType =
   (typeof UtilityReadingType)[keyof typeof UtilityReadingType];
 
-export const UTILITY_READING_TYPE_LABELS: Record<UtilityReadingType, string> = {
-  [UtilityReadingType.Periodic]: "Monthly",
-  [UtilityReadingType.MoveIn]: "Move-in",
-  [UtilityReadingType.MoveOut]: "Move-out",
-};
-
 export const UtilityReadingRoomStatus = {
   Pending: "pending",
   Partial: "partial",

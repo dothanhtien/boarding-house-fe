@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import type { DepositReturnDetail } from "@/features/deposit-returns/types";
 import { formatUnpaidInvoices } from "@/features/deposit-returns/utils";
 import { formatCurrency } from "@/utils/currency";
@@ -19,6 +20,8 @@ export const DepositReturnWarnings: React.FC<DepositReturnWarningsProps> = ({
   detail,
   action,
 }) => {
+  const t = useTranslations("depositReturns");
+
   if (!hasDepositReturnWarnings(detail)) return null;
 
   return (
@@ -29,21 +32,23 @@ export const DepositReturnWarnings: React.FC<DepositReturnWarningsProps> = ({
       {detail.unpaidInvoices.length > 0 && (
         <div>
           <p className="font-medium text-gray-800 dark:text-white/90">
-            Unpaid invoices: {formatUnpaidInvoices(detail, formatCurrency)}.
+            {t("warnings.unpaidInvoices", {
+              invoices: formatUnpaidInvoices(detail, formatCurrency),
+            })}
           </p>
           <p className="mt-1">
-            Suggested deduction: {formatCurrency(detail.suggestedDeduction)}.
-            Deducting does not mark these invoices as paid.
+            {t("warnings.suggestedDeduction", {
+              amount: formatCurrency(detail.suggestedDeduction),
+            })}
           </p>
           {action && <div className="mt-2">{action}</div>}
         </div>
       )}
       {detail.uninvoicedReadingCount > 0 && (
         <p>
-          {detail.uninvoicedReadingCount === 1
-            ? "1 meter reading of this lease is not invoiced yet."
-            : `${detail.uninvoicedReadingCount} meter readings of this lease are not invoiced yet.`}{" "}
-          Create the final invoice before completing the return.
+          {t("warnings.uninvoicedReadings", {
+            count: detail.uninvoicedReadingCount,
+          })}
         </p>
       )}
     </div>

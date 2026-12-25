@@ -1,4 +1,5 @@
 import dayjs, { type Dayjs } from "dayjs";
+import type { AppTranslator } from "@/i18n/translator";
 import { RoleSlugs } from "@/enums/roles";
 import { formatBillingMonth } from "@/features/invoices/utils";
 import { LeaseStatus } from "@/features/leases/constants";
@@ -97,12 +98,13 @@ export function toUpdateDepositReturnPayload(
 
 export function buildSuggestedDeduction(
   detail: Pick<DepositReturnDetail, "suggestedDeduction" | "unpaidInvoices">,
+  t: AppTranslator,
 ) {
   const invoices = detail.unpaidInvoices.map(
     (invoice) => invoice.invoiceNumber,
   );
   const reason = invoices.length
-    ? `Unpaid invoices: ${invoices.join(", ")}`
+    ? t("depositReturns.suggestedReason", { invoices: invoices.join(", ") })
     : "";
   return {
     amount: detail.suggestedDeduction,

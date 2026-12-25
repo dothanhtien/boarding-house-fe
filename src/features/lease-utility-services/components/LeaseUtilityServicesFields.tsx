@@ -12,7 +12,6 @@ import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import type { LeaseUtilityServiceSelection } from "@/features/lease-utility-services/schemas";
 import { UtilityTypeIcon } from "@/features/utility-services/components/UtilityTypeIcon";
-import { UTILITY_BILLING_METHOD_LABELS } from "@/features/utility-services/constants";
 import { useUtilityServices } from "@/features/utility-services/queries";
 import type { UtilityService } from "@/features/utility-services/types";
 import {
@@ -37,7 +36,7 @@ const toSelection = (
 export const LeaseUtilityServicesFields: React.FC<
   LeaseUtilityServicesFieldsProps
 > = ({ propertyId }) => {
-  const t = useTranslations("leaseUtilityServices");
+  const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
   const {
     register,
@@ -77,10 +76,10 @@ export const LeaseUtilityServicesFields: React.FC<
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <h5 className="text-sm font-medium text-gray-800 dark:text-white/90">
-            {t("title")}
+            {t("leaseUtilityServices.title")}
           </h5>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            {t("chooseHint")}
+            {t("leaseUtilityServices.chooseHint")}
           </p>
         </div>
         {services.length > 0 && (
@@ -89,7 +88,9 @@ export const LeaseUtilityServicesFields: React.FC<
             onClick={toggleAll}
             className="text-brand-500 hover:text-brand-600 shrink-0 cursor-pointer text-sm font-medium"
           >
-            {allSelected ? t("clearAll") : t("selectAll")}
+            {allSelected
+              ? t("leaseUtilityServices.clearAll")
+              : t("leaseUtilityServices.selectAll")}
           </button>
         )}
       </div>
@@ -97,14 +98,14 @@ export const LeaseUtilityServicesFields: React.FC<
       {listError && <p className="text-error-500 mb-3 text-sm">{listError}</p>}
 
       {isLoading ? (
-        <SkeletonList rows={2} label={t("loading")} />
+        <SkeletonList rows={2} label={t("leaseUtilityServices.loading")} />
       ) : error ? (
         <p className="text-error-500 text-sm">
           {localizeApiError(error).message}
         </p>
       ) : services.length === 0 ? (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          {t.rich("noneOnProperty", {
+          {t.rich("leaseUtilityServices.noneOnProperty", {
             link: (chunks) => (
               <Link
                 href={ROUTES.propertyDetail(propertyId)}
@@ -156,7 +157,9 @@ export const LeaseUtilityServicesFields: React.FC<
                       {service.name}
                     </span>
                     <Badge size="sm" color="light">
-                      {UTILITY_BILLING_METHOD_LABELS[service.billingMethod]}
+                      {t(
+                        `utilityServices.billingMethod.${service.billingMethod}`,
+                      )}
                     </Badge>
                   </label>
                   <span className="shrink-0 text-sm text-gray-500 dark:text-gray-400">
@@ -174,7 +177,7 @@ export const LeaseUtilityServicesFields: React.FC<
                       type="number"
                       min={0}
                       step={0.01}
-                      placeholder={t("defaultPrice", {
+                      placeholder={t("leaseUtilityServices.defaultPrice", {
                         price: formatUnitPrice(
                           service.defaultUnitPrice,
                           service.unit,
@@ -183,7 +186,7 @@ export const LeaseUtilityServicesFields: React.FC<
                       error={!!rowErrors?.unitPriceOverride}
                       hint={
                         rowErrors?.unitPriceOverride?.message ??
-                        t("customPriceHint")
+                        t("leaseUtilityServices.customPriceHint")
                       }
                       {...register(
                         `utilityServices.${index}.unitPriceOverride`,
@@ -197,7 +200,7 @@ export const LeaseUtilityServicesFields: React.FC<
                         error={!!rowErrors?.quantity}
                         hint={
                           rowErrors?.quantity?.message ??
-                          t("quantityExample", {
+                          t("leaseUtilityServices.quantityExample", {
                             service: service.name.toLowerCase(),
                           })
                         }

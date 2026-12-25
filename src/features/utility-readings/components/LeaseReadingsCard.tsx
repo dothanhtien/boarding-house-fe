@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Gauge, Image as ImageIcon } from "lucide-react";
+import type { AppTranslator } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Checkbox from "@/components/form/input/Checkbox";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
@@ -17,10 +20,7 @@ import { useIsLeaseRenewed } from "@/features/leases/queries";
 import type { Lease } from "@/features/leases/types";
 import { useLeaseUtilityServices } from "@/features/lease-utility-services/queries";
 import { UtilityBillingMethod } from "@/features/utility-services/constants";
-import {
-  UTILITY_READING_TYPE_LABELS,
-  UtilityReadingType,
-} from "@/features/utility-readings/constants";
+import { UtilityReadingType } from "@/features/utility-readings/constants";
 import {
   useLeaseUtilityReadings,
   useUtilityReadingRoomMeters,
@@ -46,15 +46,17 @@ interface LeaseReadingsCardProps {
   onRecord: (type: MoveReadingType) => void;
 }
 
-const formatReadingType = (reading: UtilityReading) =>
+const formatReadingType = (reading: UtilityReading, t: AppTranslator) =>
   reading.type === UtilityReadingType.Periodic && reading.readingMonth
-    ? `Month ${formatMonth(reading.readingMonth)}`
-    : UTILITY_READING_TYPE_LABELS[reading.type];
+    ? t("utilityReadings.month", { month: formatMonth(reading.readingMonth) })
+    : t(`utilityReadings.type.${reading.type}`);
 
 export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
   lease,
   onRecord,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [serviceId, setServiceId] = useState(ALL_SERVICES);
   const [notInvoicedOnly, setNotInvoicedOnly] = useState(false);
   const [page, setPage] = useState(1);
@@ -88,7 +90,7 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
     (service) => service.billingMethod === UtilityBillingMethod.Metered,
   );
   const serviceOptions = [
-    { value: ALL_SERVICES, label: "All services" },
+    { value: ALL_SERVICES, label: t("utilityReadings.allServices") },
     ...meteredServices.map((service) => ({
       value: service.serviceId,
       label: service.name,
@@ -123,7 +125,7 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 lg:mb-6">
         <div className="flex items-center gap-3">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Meter readings
+            {t("utilityReadings.title")}
           </h4>
           {data && (
             <span className="text-sm text-gray-500 dark:text-gray-400">
@@ -143,8 +145,7 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
             startIcon={<Gauge className="h-4 w-4" aria-hidden />}
             onClick={() => onRecord(recordAction)}
           >
-            Record {UTILITY_READING_TYPE_LABELS[recordAction].toLowerCase()}{" "}
-            readings
+            {t(`utilityReadings.record.${recordAction}`)}
           </Button>
         )}
       </div>
@@ -163,7 +164,7 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
         </div>
         <Checkbox
           id="leaseReadingsNotInvoiced"
-          label="Not invoiced only"
+          label={t("utilityReadings.notInvoicedOnly")}
           checked={notInvoicedOnly}
           onChange={(checked) => {
             setNotInvoicedOnly(checked);
@@ -173,13 +174,17 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
       </div>
 
       {isLoading && <SkeletonList rows={3} variant="divided" />}
-      {error && <p className="text-error-500 text-sm">{error.message}</p>}
+      {error && (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      )}
 
       {data && readings.length === 0 && (
         <p className="text-sm text-gray-500 dark:text-gray-400">
           {isFiltered
-            ? "No readings match these filters."
-            : "No meter readings billed to this lease yet."}
+            ? t("utilityReadings.noMatch")
+            : t("utilityReadings.noneOnLease")}
         </p>
       )}
 
@@ -188,14 +193,24 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="text-theme-xs border-b border-gray-100 text-left text-gray-500 dark:border-white/5 dark:text-gray-400">
-                <th className="py-2 pr-3 font-medium">Date</th>
-                <th className="px-3 py-2 font-medium">Type</th>
-                <th className="px-3 py-2 font-medium">Service</th>
-                <th className="px-3 py-2 text-right font-medium">
-                  Previous → Current
+                <th className="py-2 pr-3 font-medium">
+                  {t("utilityReadings.date")}
                 </th>
-                <th className="px-3 py-2 text-right font-medium">Usage</th>
-                <th className="py-2 pl-3 font-medium">Invoice</th>
+                <th className="px-3 py-2 font-medium">
+                  {t("common.fields.type")}
+                </th>
+                <th className="px-3 py-2 font-medium">
+                  {t("utilityReadings.service")}
+                </th>
+                <th className="px-3 py-2 text-right font-medium">
+                  {t("utilityReadings.previousToCurrent")}
+                </th>
+                <th className="px-3 py-2 text-right font-medium">
+                  {t("utilityReadings.usage")}
+                </th>
+                <th className="py-2 pl-3 font-medium">
+                  {t("utilityReadings.invoice")}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -210,7 +225,9 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
                       {reading.imageUrl && (
                         <button
                           type="button"
-                          aria-label={`View ${reading.serviceName} meter photo`}
+                          aria-label={t("utilityReadings.viewPhoto", {
+                            service: reading.serviceName,
+                          })}
                           onClick={() => setPhoto(reading)}
                           className="hover:text-brand-500 cursor-pointer text-gray-400"
                         >
@@ -220,7 +237,7 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
                     </span>
                   </td>
                   <td className="px-3 py-2.5 text-gray-800 dark:text-white/90">
-                    {formatReadingType(reading)}
+                    {formatReadingType(reading, t)}
                   </td>
                   <td className="px-3 py-2.5 text-gray-800 dark:text-white/90">
                     {reading.serviceName}
@@ -246,7 +263,7 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
                       </Link>
                     ) : (
                       <Badge size="sm" color="light">
-                        Not invoiced
+                        {t("utilityReadings.notInvoiced")}
                       </Badge>
                     )}
                   </td>
@@ -272,7 +289,10 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
           images={[
             {
               url: photo.imageUrl,
-              alt: `${photo.serviceName} meter on ${photo.readOn}`,
+              alt: t("utilityReadings.photoAlt", {
+                service: photo.serviceName,
+                date: photo.readOn,
+              }),
             },
           ]}
           title={`${photo.serviceName} · ${formatDate(photo.readOn, DateFormat.Date)}`}

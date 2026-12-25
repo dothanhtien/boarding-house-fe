@@ -29,7 +29,8 @@
     "confirm": "Confirm",
     "cancelling": "Cancelling...",
     "find": "Find",
-    "finding": "Finding..."
+    "finding": "Finding...",
+    "deleteItem": "Delete {name}"
   },
   "fields": {
     "email": "Email",

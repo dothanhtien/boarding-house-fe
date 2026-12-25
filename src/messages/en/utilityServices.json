@@ -3,5 +3,50 @@
     "metered": "Metered",
     "fixed": "Fixed",
     "perTenant": "Per tenant"
-  }
+  },
+  "type": {
+    "electricity": "Electricity",
+    "water": "Water",
+    "internet": "Internet",
+    "parking": "Parking",
+    "garbage": "Garbage",
+    "other": "Other"
+  },
+  "billingMethodHint": {
+    "metered": "Record meter readings every month",
+    "fixed": "Same amount every month, custom quantity per lease",
+    "perTenant": "Amount × number of tenants"
+  },
+  "duplicateName": "A utility service with this name already exists in the property",
+  "units": {
+    "person": "person",
+    "month": "month"
+  },
+  "add": "Add service",
+  "custom": "Custom service",
+  "added": "Service added successfully",
+  "addedHint": "Existing leases don't include it automatically — add it from the lease page.",
+  "addTitle": "Add utility service",
+  "addHint": "Set up a service and how it is charged for this property.",
+  "deleted": "Service deleted successfully",
+  "deleteTitle": "Delete utility service",
+  "deleteConfirm": "Delete <b>{name}</b>? Deleted services can't be added to leases again. Leases that already use it keep it. To stop offering it, turn it off instead.",
+  "updated": "Service updated successfully",
+  "editTitle": "Edit utility service",
+  "editHint": "Changes to the default price apply to every lease that doesn't have its own price.",
+  "selectType": "Select a type",
+  "billingMethodLabel": "Billing method",
+  "billingMethodLocked": "Can't be changed once a lease uses this service.",
+  "unit": "Unit",
+  "unitPlaceholder": "kWh, m³, month…",
+  "defaultPrice": "Default price",
+  "fixedPriceHint": "Price for one unit, e.g. 50.000 VND per parking slot. A lease with 2 slots pays 100.000 VND.",
+  "defaultPriceHint": "Leases use this price unless they set their own.",
+  "emptyTitle": "No utility services yet",
+  "emptyHint": "Set up the services this property charges for, like electricity and water. Start from a common one or add your own.",
+  "panelHint": "Services and default prices charged to tenants of this property.",
+  "leaseHint": "Pick which services a lease uses when creating it or from the lease page.",
+  "enabled": "{name} service enabled successfully",
+  "disabled": "{name} service disabled successfully",
+  "none": "No utility services."
 }

@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
@@ -54,12 +56,6 @@ type Banner = {
   messages: string[];
 };
 
-const DISCARD_CONFIRM_MESSAGE =
-  "You have unsaved readings. Discard them and continue?";
-
-const readingsLabel = (count: number) =>
-  `${count} reading${count === 1 ? "" : "s"}`;
-
 function scrollToFirstError() {
   requestAnimationFrame(() => {
     const input = document.querySelector<HTMLInputElement>(
@@ -107,6 +103,8 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
   onReadOnChange,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const {
     data: room,
     isLoading,
@@ -138,7 +136,13 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
   const today = getUtcToday();
   const latestReadOn = getLatestMoveReadOn(cells);
   const readOnRange = getReadOnRange(readingMonth, today, latestReadOn);
-  const readOnError = validateReadOn(readOn, readingMonth, today, latestReadOn);
+  const readOnError = validateReadOn(
+    readOn,
+    readingMonth,
+    today,
+    t,
+    latestReadOn,
+  );
 
   useEffect(() => {
     if (!hasUnsavedDrafts) return;
@@ -152,14 +156,18 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
 
   const leave = (navigate: () => void) => {
     if (isPending) return;
-    if (hasUnsavedDrafts && !window.confirm(DISCARD_CONFIRM_MESSAGE)) return;
+    if (
+      hasUnsavedDrafts &&
+      !window.confirm(t("utilityReadings.discardContinue"))
+    )
+      return;
     navigate();
   };
 
   const handleBlur = (key: string) => {
     const cell = cells.find((c) => c.key === key);
     if (!cell || !isInputState(cell.state)) return;
-    setCellErrors(key, validateCell(cell.meter, drafts[key], readOn));
+    setCellErrors(key, validateCell(cell.meter, drafts[key], readOn, t));
   };
 
   const handleReadOnChange = (nextReadOn: string) => {
@@ -172,6 +180,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
         cell.meter,
         drafts[cell.key],
         nextReadOn,
+        t,
       );
     }
     mergeErrors(revalidated);
@@ -184,7 +193,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
     const clientErrors: Record<string, CellErrors> = {};
     for (const cell of cells) {
       if (!isInputState(cell.state)) continue;
-      const cellErrors = validateCell(cell.meter, drafts[cell.key], readOn);
+      const cellErrors = validateCell(cell.meter, drafts[cell.key], readOn, t);
       if (hasCellErrors(cellErrors)) clientErrors[cell.key] = cellErrors;
     }
     replaceErrors(clientErrors);
@@ -207,7 +216,10 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
       {
         onSuccess: () => {
           toast.success(
-            `Room ${room.roomNumber}: saved ${readingsLabel(items.length)}`,
+            t("utilityReadings.saved", {
+              number: room.roomNumber,
+              count: items.length,
+            }),
           );
           onClose();
         },
@@ -215,9 +227,8 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
           if (saveError.status === HttpStatus.Conflict) {
             setBanner({
               variant: "warning",
-              title:
-                "Someone else just recorded readings for this room. It was reloaded",
-              messages: ["Your entries are kept. Check them and save again."],
+              title: t("utilityReadings.recordedByOther"),
+              messages: [t("utilityReadings.entriesKept")],
             });
             return;
           }
@@ -230,7 +241,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
             mergeErrors(cellErrors);
             setBanner({
               variant: "error",
-              title: "Nothing was saved",
+              title: t("utilityReadings.nothingSaved"),
               messages: generalErrors,
             });
             scrollToFirstError();
@@ -239,8 +250,8 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
 
           setBanner({
             variant: "error",
-            title: "Nothing was saved",
-            messages: [saveError.message],
+            title: t("utilityReadings.nothingSaved"),
+            messages: [localizeApiError(saveError).message],
           });
         },
       },
@@ -251,7 +262,11 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
 
   const renderMeters = () => {
     if (loadError) {
-      return <p className="text-error-500 text-sm">{loadError.message}</p>;
+      return (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(loadError).message}
+        </p>
+      );
     }
     if (isLoading || !room) {
       return (
@@ -265,7 +280,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
     if (cells.length === 0) {
       return (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          This room has no meters to record.
+          {t("utilityReadings.noMetersInRoom")}
         </p>
       );
     }
@@ -294,7 +309,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
         <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[720px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
           <div className="mb-5 pr-12">
             <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-              Meter readings
+              {t("utilityReadings.title")}
             </h4>
             {room ? (
               <RoomReadingsSummary room={room} />
@@ -302,7 +317,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
               <Skeleton className="h-6 w-1/3" />
             )}
             <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
-              Invoice {invoice} · usage {usage}
+              {t("utilityReadings.invoiceUsage", { invoice, usage })}
             </p>
           </div>
 
@@ -313,8 +328,8 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
             <div className="sm:max-w-60">
               <DatePicker
                 id="readingReadOn"
-                label="Read on"
-                placeholder="Today"
+                label={t("utilityReadings.readOn")}
+                placeholder={t("utilityReadings.today")}
                 clearable
                 disabled={isPending}
                 value={readOn}
@@ -331,11 +346,13 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
                 role="alert"
                 className={`rounded-xl border px-4 py-3 text-sm ${BANNER_CLASSES.warning}`}
               >
-                <p className="font-semibold">Move-out reading needed</p>
+                <p className="font-semibold">
+                  {t("utilityReadings.moveOutNeeded")}
+                </p>
                 <p className="mt-1">
-                  Lease {room.pendingMoveOutLease.leaseCode} has ended but its
-                  move-out reading was not recorded. Record it before this
-                  month&apos;s readings.
+                  {t("utilityReadings.moveOutMissing", {
+                    code: room.pendingMoveOutLease.leaseCode,
+                  })}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
                   <Button
@@ -344,13 +361,15 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
                     disabled={isPending}
                     onClick={() => setMoveOutLease(room.pendingMoveOutLease)}
                   >
-                    Record move-out
+                    {t("utilityReadings.recordMoveOut")}
                   </Button>
                   <Link
                     href={ROUTES.leaseDetail(room.pendingMoveOutLease.leaseId)}
                     className="font-medium underline"
                   >
-                    Open lease {room.pendingMoveOutLease.leaseCode}
+                    {t("utilityReadings.openLease", {
+                      code: room.pendingMoveOutLease.leaseCode,
+                    })}
                   </Link>
                 </div>
               </div>
@@ -368,10 +387,12 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
               disabled={isPending}
               onClick={() => leave(onClose)}
             >
-              Close
+              {t("common.actions.close")}
             </Button>
             <Button type="button" disabled={!canSave} onClick={handleSave}>
-              {isPending ? "Saving..." : "Save"}
+              {isPending
+                ? t("common.actions.saving")
+                : t("common.actions.save")}
             </Button>
           </div>
         </div>
