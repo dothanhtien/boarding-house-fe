@@ -94,7 +94,7 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
         ? [{ kind: "platform", key: "platform", label: t("platform") }]
         : [];
   const portalOption: Option | null = isTenant
-    ? { kind: "portal", key: "portal", label: t("myRentals") }
+    ? { kind: "portal", key: "portal", label: t("tenantPortal") }
     : null;
 
   if (manageOptions.length + (portalOption ? 1 : 0) <= 1) return null;
@@ -107,7 +107,7 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
   };
 
   const buttonLabel = isInPortal
-    ? t("myRentals")
+    ? t("tenantPortal")
     : (manageOptions.find(isActive)?.label ?? t("selectOrganization"));
 
   const closeDropdown = () => setIsOpen(false);

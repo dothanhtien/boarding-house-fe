@@ -1,0 +1,43 @@
+{
+  "room": "Room {room}",
+  "roomAt": "Room {room} · {property}",
+  "viewAll": "View all",
+  "status": "Status",
+  "allStatuses": "All statuses",
+  "overview": {
+    "title": "Overview",
+    "invoicesToPay": "Invoices to pay",
+    "whereYouLive": "Where you live",
+    "noActiveRental": "You have no active rental.",
+    "pastLeases": "See your past leases",
+    "noRecentUnpaid": "No unpaid invoices among your recent ones.",
+    "allPaid": "You're all paid up."
+  },
+  "leases": {
+    "title": "Leases",
+    "empty": "You have no leases yet.",
+    "emptyFiltered": "No leases with this status.",
+    "openEnded": "open-ended",
+    "monthlyRent": "{amount}<muted> / month</muted>",
+    "movedOut": "You moved out on {date}"
+  },
+  "invoices": {
+    "title": "Invoices",
+    "month": "Month",
+    "allMonths": "All months",
+    "notCancelled": "Not cancelled",
+    "oneLease": "Showing invoices of one lease. <link>Show all</link>",
+    "empty": "You have no invoices yet.",
+    "emptyFiltered": "No invoices match these filters.",
+    "due": "Due {date}",
+    "toPay": "{amount}<muted> to pay</muted>"
+  },
+  "payments": {
+    "title": "Payments",
+    "empty": "You have no payments yet.",
+    "emptyFiltered": "No payments with this status.",
+    "invoice": "Invoice",
+    "paidBy": "Paid by",
+    "reference": "Reference"
+  }
+}

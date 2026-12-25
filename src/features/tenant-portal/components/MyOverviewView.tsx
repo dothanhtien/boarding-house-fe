@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatus } from "@/features/leases/constants";
@@ -11,6 +12,7 @@ import { isInvoiceUnpaid, isStayingNow } from "../utils";
 import { MyInvoiceCard } from "./MyInvoiceCard";
 import { MyLeaseCard } from "./MyLeaseCard";
 import { PortalList } from "./ui/PortalList";
+import { PortalErrorMessage } from "./ui/PortalErrorMessage";
 import { PortalMessage } from "./ui/PortalMessage";
 import { PortalPageHeader } from "./ui/PortalPageHeader";
 import { PortalSection } from "./ui/PortalSection";
@@ -22,6 +24,7 @@ const linkClassName =
   "text-brand-500 hover:text-brand-600 text-sm font-medium hover:underline";
 
 export const MyOverviewView: React.FC = () => {
+  const t = useTranslations("tenantPortal");
   const today = getUtcToday();
   const { data: tenancy } = useTenancy();
   const hasActiveLease = (tenancy?.activeLeaseCount ?? 0) > 0;
@@ -44,10 +47,10 @@ export const MyOverviewView: React.FC = () => {
       return (
         <div className="py-4 text-center">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            You have no active rental.
+            {t("overview.noActiveRental")}
           </p>
           <Link href={ROUTES.tenantPortalLeases} className={linkClassName}>
-            See your past leases
+            {t("overview.pastLeases")}
           </Link>
         </div>
       );
@@ -56,9 +59,7 @@ export const MyOverviewView: React.FC = () => {
       return <SkeletonList rows={1} variant="cards" />;
     }
     if (leasesQuery.error) {
-      return (
-        <PortalMessage tone="error">{leasesQuery.error.message}</PortalMessage>
-      );
+      return <PortalErrorMessage error={leasesQuery.error} />;
     }
     return (
       <PortalList>
@@ -74,19 +75,13 @@ export const MyOverviewView: React.FC = () => {
       return <SkeletonList rows={2} variant="cards" />;
     }
     if (invoicesQuery.error) {
-      return (
-        <PortalMessage tone="error">
-          {invoicesQuery.error.message}
-        </PortalMessage>
-      );
+      return <PortalErrorMessage error={invoicesQuery.error} />;
     }
     if (unpaidInvoices.length === 0) {
       const hasMorePages = (invoicesQuery.data?.totalPages ?? 0) > 1;
       return (
         <PortalMessage>
-          {hasMorePages
-            ? "No unpaid invoices among your recent ones."
-            : "You're all paid up."}
+          {hasMorePages ? t("overview.noRecentUnpaid") : t("overview.allPaid")}
         </PortalMessage>
       );
     }
@@ -101,24 +96,26 @@ export const MyOverviewView: React.FC = () => {
 
   return (
     <div>
-      <PortalPageHeader title="My rentals" />
+      <PortalPageHeader title={t("overview.title")} />
 
       <div className="space-y-4 md:space-y-6">
         <PortalSection
-          title="Invoices to pay"
+          title={t("overview.invoicesToPay")}
           action={
             <Link
               href={ROUTES.tenantPortalInvoices()}
               className={linkClassName}
             >
-              View all
+              {t("viewAll")}
             </Link>
           }
         >
           {renderInvoices()}
         </PortalSection>
 
-        <PortalSection title="Where you live">{renderLeases()}</PortalSection>
+        <PortalSection title={t("overview.whereYouLive")}>
+          {renderLeases()}
+        </PortalSection>
       </div>
     </div>
   );

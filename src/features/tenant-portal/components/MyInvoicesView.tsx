@@ -3,26 +3,26 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceMonthSelect } from "@/features/invoices/components/InvoiceMonthSelect";
-import {
-  INVOICE_STATUS_OPTIONS,
-  type InvoiceStatus,
-} from "@/features/invoices/constants";
+import { InvoiceStatus } from "@/features/invoices/constants";
 import { toBillingMonth } from "@/utils/month";
 import { useMyInvoices } from "../queries";
 import { MyInvoiceCard } from "./MyInvoiceCard";
 import { PortalList } from "./ui/PortalList";
+import { PortalErrorMessage } from "./ui/PortalErrorMessage";
 import { PortalMessage } from "./ui/PortalMessage";
 import { PortalPageHeader } from "./ui/PortalPageHeader";
 
 const PAGE_SIZE = 10;
 
 export const MyInvoicesView: React.FC = () => {
+  const t = useTranslations();
   const leaseId = useSearchParams().get("leaseId") ?? undefined;
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<InvoiceStatus | "">("");
@@ -39,17 +39,20 @@ export const MyInvoicesView: React.FC = () => {
 
   return (
     <div>
-      <PortalPageHeader title="Invoices" />
+      <PortalPageHeader title={t("tenantPortal.invoices.title")} />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
         <div className="sm:w-48">
           <Label htmlFor="myInvoiceStatusFilter" className="sr-only">
-            Status
+            {t("tenantPortal.status")}
           </Label>
           <Select
             id="myInvoiceStatusFilter"
-            options={INVOICE_STATUS_OPTIONS}
-            placeholder="Not cancelled"
+            options={Object.values(InvoiceStatus).map((value) => ({
+              value,
+              label: t(`invoices.status.${value}`),
+            }))}
+            placeholder={t("tenantPortal.invoices.notCancelled")}
             value={status}
             onChange={(value) => {
               setStatus(value as InvoiceStatus | "");
@@ -59,13 +62,13 @@ export const MyInvoicesView: React.FC = () => {
         </div>
         <div className="sm:w-40">
           <Label htmlFor="myInvoiceMonthFilter" className="sr-only">
-            Month
+            {t("tenantPortal.invoices.month")}
           </Label>
           <InvoiceMonthSelect
             id="myInvoiceMonthFilter"
             value={month}
             allowEmpty
-            placeholder="All months"
+            placeholder={t("tenantPortal.invoices.allMonths")}
             lookback={24}
             onChange={(value) => {
               setMonth(value);
@@ -77,23 +80,26 @@ export const MyInvoicesView: React.FC = () => {
 
       {leaseId && (
         <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-          Showing invoices of one lease.{" "}
-          <Link
-            href={ROUTES.tenantPortalInvoices()}
-            className="text-brand-500 hover:text-brand-600 font-medium hover:underline"
-          >
-            Show all
-          </Link>
+          {t.rich("tenantPortal.invoices.oneLease", {
+            link: (chunks) => (
+              <Link
+                href={ROUTES.tenantPortalInvoices()}
+                className="text-brand-500 hover:text-brand-600 font-medium hover:underline"
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       )}
 
       {isLoading && <SkeletonList rows={4} variant="cards" />}
-      {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
+      {error && <PortalErrorMessage error={error} />}
       {data && invoices.length === 0 && (
         <PortalMessage>
           {hasFilters
-            ? "No invoices match these filters."
-            : "You have no invoices yet."}
+            ? t("tenantPortal.invoices.emptyFiltered")
+            : t("tenantPortal.invoices.empty")}
         </PortalMessage>
       )}
 

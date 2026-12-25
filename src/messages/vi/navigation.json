@@ -15,10 +15,7 @@
     "tasks": "Công việc",
     "payments": "Thanh toán",
     "depositReturns": "Hoàn cọc",
-    "overview": "Tổng quan",
-    "myLeases": "Hợp đồng của tôi",
-    "myInvoices": "Hoá đơn của tôi",
-    "myPayments": "Thanh toán của tôi"
+    "overview": "Tổng quan"
   },
   "account": {
     "menu": "Menu tài khoản",
@@ -28,7 +25,7 @@
   "workspace": {
     "manage": "Quản lý",
     "platform": "Nền tảng",
-    "myRentals": "Phòng tôi thuê",
+    "tenantPortal": "Cổng khách thuê",
     "selectOrganization": "Chọn tổ chức"
   }
 }

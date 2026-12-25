@@ -174,15 +174,15 @@ export const getOrgRoleNavItems = (
 
 export const TENANT_PORTAL_NAV_ITEMS: NavItem[] = [
   { icon: GridIcon, labelKey: "overview", path: ROUTES.tenantPortal },
-  { icon: DocsIcon, labelKey: "myLeases", path: ROUTES.tenantPortalLeases },
+  { icon: DocsIcon, labelKey: "leases", path: ROUTES.tenantPortalLeases },
   {
     icon: ReceiptIcon,
-    labelKey: "myInvoices",
+    labelKey: "invoices",
     path: ROUTES.tenantPortalInvoices(),
   },
   {
     icon: WalletIcon,
-    labelKey: "myPayments",
+    labelKey: "payments",
     path: ROUTES.tenantPortalPayments,
   },
 ];

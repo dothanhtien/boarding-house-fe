@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import Badge from "@/components/ui/badge/Badge";
 import Pagination from "@/components/tables/Pagination";
 import { SkeletonList } from "@/components/ui/skeleton";
@@ -41,35 +42,41 @@ const formatStay = (stay: MyStay) =>
     stay.leftDate ? formatDate(stay.leftDate, DateFormat.Date) : "now"
   }`;
 
-const LeaseSummary: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => (
-  <PortalSection>
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-      <InfoItem label="Organization">{lease.organizationName}</InfoItem>
-      <InfoItem label="Property">{lease.propertyName}</InfoItem>
-      {lease.propertyAddress && (
-        <InfoItem label="Address">{lease.propertyAddress}</InfoItem>
-      )}
-      <InfoItem label="Period">{formatLeasePeriod(lease)}</InfoItem>
-      <InfoItem label="Monthly rent">
-        {formatCurrency(lease.monthlyRent)}
-      </InfoItem>
-      <InfoItem label="Deposit">{formatCurrency(lease.depositAmount)}</InfoItem>
-      {lease.billingDay !== null && (
-        <InfoItem label="Billing day">Day {lease.billingDay}</InfoItem>
-      )}
-      {lease.signedAt && (
-        <InfoItem label="Signed">
-          {formatDate(lease.signedAt, DateFormat.Date)}
+const LeaseSummary: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
+  const t = useTranslations();
+
+  return (
+    <PortalSection>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+        <InfoItem label="Organization">{lease.organizationName}</InfoItem>
+        <InfoItem label="Property">{lease.propertyName}</InfoItem>
+        {lease.propertyAddress && (
+          <InfoItem label="Address">{lease.propertyAddress}</InfoItem>
+        )}
+        <InfoItem label="Period">{formatLeasePeriod(lease, t)}</InfoItem>
+        <InfoItem label="Monthly rent">
+          {formatCurrency(lease.monthlyRent)}
         </InfoItem>
-      )}
-      {lease.terminatedAt && (
-        <InfoItem label="Terminated">
-          {formatDate(lease.terminatedAt, DateFormat.Date)}
+        <InfoItem label="Deposit">
+          {formatCurrency(lease.depositAmount)}
         </InfoItem>
-      )}
-    </dl>
-  </PortalSection>
-);
+        {lease.billingDay !== null && (
+          <InfoItem label="Billing day">Day {lease.billingDay}</InfoItem>
+        )}
+        {lease.signedAt && (
+          <InfoItem label="Signed">
+            {formatDate(lease.signedAt, DateFormat.Date)}
+          </InfoItem>
+        )}
+        {lease.terminatedAt && (
+          <InfoItem label="Terminated">
+            {formatDate(lease.terminatedAt, DateFormat.Date)}
+          </InfoItem>
+        )}
+      </dl>
+    </PortalSection>
+  );
+};
 
 const StaysSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => (
   <PortalSection title="Your stay">

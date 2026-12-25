@@ -1,0 +1,43 @@
+{
+  "room": "Phòng {room}",
+  "roomAt": "Phòng {room} · {property}",
+  "viewAll": "Xem tất cả",
+  "status": "Trạng thái",
+  "allStatuses": "Tất cả trạng thái",
+  "overview": {
+    "title": "Tổng quan",
+    "invoicesToPay": "Hoá đơn cần thanh toán",
+    "whereYouLive": "Nơi bạn đang ở",
+    "noActiveRental": "Bạn không có phòng nào đang thuê.",
+    "pastLeases": "Xem các hợp đồng cũ",
+    "noRecentUnpaid": "Các hoá đơn gần đây đều đã thanh toán.",
+    "allPaid": "Bạn đã thanh toán hết hoá đơn."
+  },
+  "leases": {
+    "title": "Hợp đồng",
+    "empty": "Bạn chưa có hợp đồng nào.",
+    "emptyFiltered": "Không có hợp đồng nào ở trạng thái này.",
+    "openEnded": "không thời hạn",
+    "monthlyRent": "{amount}<muted> / tháng</muted>",
+    "movedOut": "Bạn đã trả phòng ngày {date}"
+  },
+  "invoices": {
+    "title": "Hoá đơn",
+    "month": "Tháng",
+    "allMonths": "Tất cả các tháng",
+    "notCancelled": "Chưa huỷ",
+    "oneLease": "Đang hiện hoá đơn của một hợp đồng. <link>Hiện tất cả</link>",
+    "empty": "Bạn chưa có hoá đơn nào.",
+    "emptyFiltered": "Không có hoá đơn nào khớp bộ lọc.",
+    "due": "Hạn {date}",
+    "toPay": "<muted>Cần trả </muted>{amount}"
+  },
+  "payments": {
+    "title": "Thanh toán",
+    "empty": "Bạn chưa có khoản thanh toán nào.",
+    "emptyFiltered": "Không có khoản thanh toán nào ở trạng thái này.",
+    "invoice": "Hoá đơn",
+    "paidBy": "Người trả",
+    "reference": "Mã giao dịch"
+  }
+}

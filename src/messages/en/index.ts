@@ -8,6 +8,7 @@ import leases from "./leases.json";
 import metadata from "./metadata.json";
 import navigation from "./navigation.json";
 import payments from "./payments.json";
+import tenantPortal from "./tenantPortal.json";
 import tenantProfiles from "./tenantProfiles.json";
 import ui from "./ui.json";
 import validation from "./validation.json";
@@ -24,6 +25,7 @@ const messages = {
   metadata,
   navigation,
   payments,
+  tenantPortal,
   tenantProfiles,
   ui,
   validation,

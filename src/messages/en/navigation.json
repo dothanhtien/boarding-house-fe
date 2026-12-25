@@ -15,10 +15,7 @@
     "tasks": "Tasks",
     "payments": "Payments",
     "depositReturns": "Deposit returns",
-    "overview": "Overview",
-    "myLeases": "My leases",
-    "myInvoices": "My invoices",
-    "myPayments": "My payments"
+    "overview": "Overview"
   },
   "account": {
     "menu": "Account menu",
@@ -28,7 +25,7 @@
   "workspace": {
     "manage": "Manage",
     "platform": "Platform",
-    "myRentals": "My rentals",
+    "tenantPortal": "Tenant portal",
     "selectOrganization": "Select organization"
   }
 }
