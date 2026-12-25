@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleX, KeyRound } from "lucide-react";
@@ -13,6 +14,7 @@ import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { HttpStatus } from "@/enums/httpStatus";
 import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { clearSessionMarker } from "@/utils/sessionMarker";
@@ -27,32 +29,42 @@ import { AuthPanel } from "./AuthPanel";
 
 const linkClassName = "text-brand-500 hover:text-brand-600 dark:text-brand-400";
 
-const InvalidLink: React.FC = () => (
-  <AuthPanel
-    title="This link is invalid or has expired"
-    description={
-      <p>
-        Password reset links expire after{" "}
-        {formatRetryAfter(PASSWORD_RESET_LINK_LIFETIME_MINUTES * 60)} and work
-        only once. Request a new one to continue.
-      </p>
-    }
-    icon={<CircleX className="text-error-500 h-10 w-10" aria-hidden />}
-  >
-    <Link
-      href={ROUTES.forgotPassword()}
-      className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 inline-flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-medium text-white transition"
+const InvalidLink: React.FC = () => {
+  const t = useTranslations();
+
+  return (
+    <AuthPanel
+      title={t("auth.invalidLinkTitle")}
+      description={
+        <p>
+          {t("auth.resetPassword.invalidLink", {
+            lifetime: formatRetryAfter(
+              PASSWORD_RESET_LINK_LIFETIME_MINUTES * 60,
+              t,
+            ),
+          })}
+        </p>
+      }
+      icon={<CircleX className="text-error-500 h-10 w-10" aria-hidden />}
     >
-      Request a new link
-    </Link>
-    <p className="mt-6 text-sm text-gray-700 dark:text-gray-400">
-      Remembered it?{" "}
-      <Link href={ROUTES.signIn} className={linkClassName}>
-        Sign in
+      <Link
+        href={ROUTES.forgotPassword()}
+        className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 inline-flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-medium text-white transition"
+      >
+        {t("auth.resetPassword.requestNewLink")}
       </Link>
-    </p>
-  </AuthPanel>
-);
+      <p className="mt-6 text-sm text-gray-700 dark:text-gray-400">
+        {t.rich("auth.rememberedIt", {
+          link: (chunks) => (
+            <Link href={ROUTES.signIn} className={linkClassName}>
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
+    </AuthPanel>
+  );
+};
 
 interface ResetPasswordViewProps {
   /** `?token=` from the link in the email. */
@@ -62,6 +74,8 @@ interface ResetPasswordViewProps {
 export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
   token: rawToken,
 }) => {
+  const t = useTranslations("auth");
+  const localizeApiError = useLocalizeApiError();
   const token = rawToken?.trim() ?? "";
   const router = useRouter();
   const [isInvalid, setIsInvalid] = useState(false);
@@ -105,7 +119,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
             return;
           }
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             ["password", "passwordConfirmation"],
             setError,
             setGeneralError,
@@ -117,13 +131,8 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
 
   return (
     <AuthPanel
-      title="Set a new password"
-      description={
-        <p>
-          Choose a new password for your account. You&apos;ll be signed out on
-          your other devices.
-        </p>
-      }
+      title={t("resetPassword.title")}
+      description={<p>{t("resetPassword.description")}</p>}
       icon={<KeyRound className="text-brand-500 h-10 w-10" aria-hidden />}
     >
       <Form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -135,12 +144,12 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
 
         <div>
           <Label htmlFor="resetPassword">
-            New password <span className="text-error-500">*</span>
+            {t("newPassword")} <span className="text-error-500">*</span>
           </Label>
           <PasswordInput
             id="resetPassword"
             autoComplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder={t("passwordPlaceholder")}
             error={!!errors.password}
             hint={errors.password?.message}
             {...register("password", {
@@ -155,7 +164,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
 
         <div>
           <Label htmlFor="resetPasswordConfirmation">
-            Confirm new password <span className="text-error-500">*</span>
+            {t("confirmNewPassword")} <span className="text-error-500">*</span>
           </Label>
           <PasswordInput
             id="resetPasswordConfirmation"
@@ -172,7 +181,9 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
           className="w-full"
           disabled={isSubmitting}
         >
-          {isSubmitting ? "Resetting..." : "Reset password"}
+          {isSubmitting
+            ? t("resetPassword.submitting")
+            : t("resetPassword.submit")}
         </Button>
       </Form>
     </AuthPanel>
