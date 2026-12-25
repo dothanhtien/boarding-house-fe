@@ -39,5 +39,33 @@
     "invoice": "Invoice",
     "paidBy": "Paid by",
     "reference": "Reference"
+  },
+  "leaseDetail": {
+    "title": "Lease",
+    "back": "Back to leases",
+    "notFound": "This lease doesn't exist or isn't yours.",
+    "organization": "Organization",
+    "property": "Property",
+    "address": "Address",
+    "period": "Period",
+    "monthlyRent": "Monthly rent",
+    "deposit": "Deposit",
+    "billingDay": "Billing day",
+    "billingDayValue": "Day {day}",
+    "signed": "Signed",
+    "terminated": "Terminated",
+    "yourStay": "Your stay",
+    "now": "now",
+    "youAreRepresentative": "You are the representative of this lease.",
+    "people": "People in this lease",
+    "representative": "Representative",
+    "services": "Services",
+    "noServices": "No services are billed for this lease.",
+    "readings": "Meter readings",
+    "noReadings": "No meter readings for your stay yet.",
+    "readOn": "Read on {date}",
+    "photo": "Photo",
+    "invoices": "Invoices",
+    "noInvoices": "No invoices for your stay yet."
   }
 }

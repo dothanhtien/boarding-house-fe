@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import type { AppTranslator } from "@/i18n/translator";
 import { DateFormat, formatDate } from "@/utils/date";
 import {
   MonthFormat,
@@ -11,7 +12,6 @@ import {
   MeterCellState,
   READING_MONTH_DEFAULT_SWITCH_DAY,
   READING_MONTH_LOOKBACK,
-  UTILITY_READING_TYPE_LABELS,
   UtilityReadingRoomStatus,
   UtilityReadingType,
 } from "./constants";
@@ -175,11 +175,12 @@ export function getLatestMoveReadOn(cells: MeterCell[]): string | undefined {
 
 export function formatReadingPeriod(
   reading: Pick<UtilityReading, "type" | "readingMonth" | "readOn">,
+  t: AppTranslator,
 ) {
   if (reading.type === UtilityReadingType.Periodic && reading.readingMonth) {
     return formatMonth(reading.readingMonth);
   }
-  return `${UTILITY_READING_TYPE_LABELS[reading.type]} · ${formatDate(reading.readOn, DateFormat.Date)}`;
+  return `${t(`utilityReadings.type.${reading.type}`)} · ${formatDate(reading.readOn, DateFormat.Date)}`;
 }
 
 export const isRoomDone = (room: UtilityReadingRoomListItem) =>

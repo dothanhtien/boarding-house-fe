@@ -1,0 +1,7 @@
+{
+  "type": {
+    "periodic": "Monthly",
+    "moveIn": "Move-in",
+    "moveOut": "Move-out"
+  }
+}

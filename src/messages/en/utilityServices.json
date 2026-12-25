@@ -1,0 +1,7 @@
+{
+  "billingMethod": {
+    "metered": "Metered",
+    "fixed": "Fixed",
+    "perTenant": "Per tenant"
+  }
+}

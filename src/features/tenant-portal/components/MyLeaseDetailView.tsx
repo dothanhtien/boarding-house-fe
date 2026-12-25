@@ -9,11 +9,11 @@ import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatusBadge } from "@/features/leases/components/LeaseStatusBadge";
 import {
-  UTILITY_BILLING_METHOD_LABELS,
   UTILITY_TYPE_ICONS,
   UtilityBillingMethod,
 } from "@/features/utility-services/constants";
 import { formatReadingPeriod } from "@/features/utility-readings/utils";
+import type { AppTranslator } from "@/i18n/translator";
 import { formatCurrency } from "@/utils/currency";
 import { DateFormat, formatDate } from "@/utils/date";
 import {
@@ -27,6 +27,7 @@ import { formatLeasePeriod } from "./MyLeaseCard";
 import { DetailState } from "./ui/DetailState";
 import { InfoItem } from "./ui/InfoItem";
 import { PortalList } from "./ui/PortalList";
+import { PortalErrorMessage } from "./ui/PortalErrorMessage";
 import { PortalMessage } from "./ui/PortalMessage";
 import { PortalPageHeader } from "./ui/PortalPageHeader";
 import { PortalSection } from "./ui/PortalSection";
@@ -37,9 +38,11 @@ const READINGS_PAGE_SIZE = 10;
 const linkClassName =
   "text-brand-500 hover:text-brand-600 text-sm font-medium hover:underline";
 
-const formatStay = (stay: MyStay) =>
+const formatStay = (stay: MyStay, t: AppTranslator) =>
   `${formatDate(stay.joinedDate, DateFormat.Date)} → ${
-    stay.leftDate ? formatDate(stay.leftDate, DateFormat.Date) : "now"
+    stay.leftDate
+      ? formatDate(stay.leftDate, DateFormat.Date)
+      : t("tenantPortal.leaseDetail.now")
   }`;
 
 const LeaseSummary: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
@@ -48,28 +51,40 @@ const LeaseSummary: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
   return (
     <PortalSection>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-        <InfoItem label="Organization">{lease.organizationName}</InfoItem>
-        <InfoItem label="Property">{lease.propertyName}</InfoItem>
+        <InfoItem label={t("tenantPortal.leaseDetail.organization")}>
+          {lease.organizationName}
+        </InfoItem>
+        <InfoItem label={t("tenantPortal.leaseDetail.property")}>
+          {lease.propertyName}
+        </InfoItem>
         {lease.propertyAddress && (
-          <InfoItem label="Address">{lease.propertyAddress}</InfoItem>
+          <InfoItem label={t("tenantPortal.leaseDetail.address")}>
+            {lease.propertyAddress}
+          </InfoItem>
         )}
-        <InfoItem label="Period">{formatLeasePeriod(lease, t)}</InfoItem>
-        <InfoItem label="Monthly rent">
+        <InfoItem label={t("tenantPortal.leaseDetail.period")}>
+          {formatLeasePeriod(lease, t)}
+        </InfoItem>
+        <InfoItem label={t("tenantPortal.leaseDetail.monthlyRent")}>
           {formatCurrency(lease.monthlyRent)}
         </InfoItem>
-        <InfoItem label="Deposit">
+        <InfoItem label={t("tenantPortal.leaseDetail.deposit")}>
           {formatCurrency(lease.depositAmount)}
         </InfoItem>
         {lease.billingDay !== null && (
-          <InfoItem label="Billing day">Day {lease.billingDay}</InfoItem>
+          <InfoItem label={t("tenantPortal.leaseDetail.billingDay")}>
+            {t("tenantPortal.leaseDetail.billingDayValue", {
+              day: lease.billingDay,
+            })}
+          </InfoItem>
         )}
         {lease.signedAt && (
-          <InfoItem label="Signed">
+          <InfoItem label={t("tenantPortal.leaseDetail.signed")}>
             {formatDate(lease.signedAt, DateFormat.Date)}
           </InfoItem>
         )}
         {lease.terminatedAt && (
-          <InfoItem label="Terminated">
+          <InfoItem label={t("tenantPortal.leaseDetail.terminated")}>
             {formatDate(lease.terminatedAt, DateFormat.Date)}
           </InfoItem>
         )}
@@ -78,91 +93,111 @@ const LeaseSummary: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
   );
 };
 
-const StaysSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => (
-  <PortalSection title="Your stay">
-    <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
-      {lease.myStays.map((stay) => (
-        <li key={stay.joinedDate} className="tabular-nums">
-          {formatStay(stay)}
-        </li>
-      ))}
-    </ul>
-    {lease.isRepresentative && (
-      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-        You are the representative of this lease.
-      </p>
-    )}
-  </PortalSection>
-);
+const StaysSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
+  const t = useTranslations();
 
-const RoommatesSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => (
-  <PortalSection title="People in this lease">
-    <ul className="divide-y divide-gray-100 dark:divide-white/5">
-      {lease.tenants.map((tenant, index) => (
-        <li
-          // Roommates come without ids (the backend shares names only).
-          key={`${tenant.fullName}-${tenant.joinedDate}-${index}`}
-          className={`flex flex-wrap items-center justify-between gap-2 py-2 ${
-            tenant.leftDate ? "opacity-60" : ""
-          }`}
-        >
-          <span className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-white/90">
-            {tenant.fullName}
-            {tenant.isRepresentative && (
-              <Badge size="sm" color="primary">
-                Representative
-              </Badge>
-            )}
-          </span>
-          <span className="text-xs text-gray-500 tabular-nums dark:text-gray-400">
-            {formatStay(tenant)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  </PortalSection>
-);
+  return (
+    <PortalSection title={t("tenantPortal.leaseDetail.yourStay")}>
+      <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+        {lease.myStays.map((stay) => (
+          <li key={stay.joinedDate} className="tabular-nums">
+            {formatStay(stay, t)}
+          </li>
+        ))}
+      </ul>
+      {lease.isRepresentative && (
+        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+          {t("tenantPortal.leaseDetail.youAreRepresentative")}
+        </p>
+      )}
+    </PortalSection>
+  );
+};
 
-const ServicesSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => (
-  <PortalSection title="Services">
-    {lease.utilityServices.length === 0 ? (
-      <PortalMessage>No services are billed for this lease.</PortalMessage>
-    ) : (
+const RoommatesSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
+  const t = useTranslations();
+
+  return (
+    <PortalSection title={t("tenantPortal.leaseDetail.people")}>
       <ul className="divide-y divide-gray-100 dark:divide-white/5">
-        {lease.utilityServices.map((service) => {
-          const Icon = UTILITY_TYPE_ICONS[service.type];
-          const showQuantity =
-            service.billingMethod === UtilityBillingMethod.Fixed &&
-            service.quantity !== 1;
-          return (
-            <li
-              key={service.serviceId}
-              className="flex items-center justify-between gap-3 py-2"
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <Icon className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-gray-800 dark:text-white/90">
-                    {service.name}
-                  </span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400">
-                    {UTILITY_BILLING_METHOD_LABELS[service.billingMethod]}
-                    {showQuantity && ` · × ${service.quantity}`}
+        {lease.tenants.map((tenant, index) => (
+          <li
+            // Roommates come without ids (the backend shares names only).
+            key={`${tenant.fullName}-${tenant.joinedDate}-${index}`}
+            className={`flex flex-wrap items-center justify-between gap-2 py-2 ${
+              tenant.leftDate ? "opacity-60" : ""
+            }`}
+          >
+            <span className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-white/90">
+              {tenant.fullName}
+              {tenant.isRepresentative && (
+                <Badge size="sm" color="primary">
+                  {t("tenantPortal.leaseDetail.representative")}
+                </Badge>
+              )}
+            </span>
+            <span className="text-xs text-gray-500 tabular-nums dark:text-gray-400">
+              {formatStay(tenant, t)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </PortalSection>
+  );
+};
+
+const ServicesSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
+  const t = useTranslations();
+
+  return (
+    <PortalSection title={t("tenantPortal.leaseDetail.services")}>
+      {lease.utilityServices.length === 0 ? (
+        <PortalMessage>
+          {t("tenantPortal.leaseDetail.noServices")}
+        </PortalMessage>
+      ) : (
+        <ul className="divide-y divide-gray-100 dark:divide-white/5">
+          {lease.utilityServices.map((service) => {
+            const Icon = UTILITY_TYPE_ICONS[service.type];
+            const showQuantity =
+              service.billingMethod === UtilityBillingMethod.Fixed &&
+              service.quantity !== 1;
+            return (
+              <li
+                key={service.serviceId}
+                className="flex items-center justify-between gap-3 py-2"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Icon
+                    className="h-4 w-4 shrink-0 text-gray-400"
+                    aria-hidden
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-gray-800 dark:text-white/90">
+                      {service.name}
+                    </span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                      {t(
+                        `utilityServices.billingMethod.${service.billingMethod}`,
+                      )}
+                      {showQuantity && ` · × ${service.quantity}`}
+                    </span>
                   </span>
                 </span>
-              </span>
-              <span className="text-sm text-gray-700 tabular-nums dark:text-gray-300">
-                {formatCurrency(service.unitPrice)} / {service.unit}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    )}
-  </PortalSection>
-);
+                <span className="text-sm text-gray-700 tabular-nums dark:text-gray-300">
+                  {formatCurrency(service.unitPrice)} / {service.unit}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </PortalSection>
+  );
+};
 
 const ReadingsSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
+  const t = useTranslations();
   const [page, setPage] = useState(1);
   const { data, isLoading, error } = useMyLeaseUtilityReadings(leaseId, {
     page,
@@ -171,11 +206,13 @@ const ReadingsSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
   const readings = data?.items ?? [];
 
   return (
-    <PortalSection title="Meter readings">
+    <PortalSection title={t("tenantPortal.leaseDetail.readings")}>
       {isLoading && <SkeletonList rows={3} variant="divided" />}
-      {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
+      {error && <PortalErrorMessage error={error} />}
       {data && readings.length === 0 && (
-        <PortalMessage>No meter readings for your stay yet.</PortalMessage>
+        <PortalMessage>
+          {t("tenantPortal.leaseDetail.noReadings")}
+        </PortalMessage>
       )}
       {readings.length > 0 && (
         <ul className="divide-y divide-gray-100 dark:divide-white/5">
@@ -186,10 +223,12 @@ const ReadingsSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
             >
               <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  {reading.serviceName} · {formatReadingPeriod(reading)}
+                  {reading.serviceName} · {formatReadingPeriod(reading, t)}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Read on {formatDate(reading.readOn, DateFormat.Date)}
+                  {t("tenantPortal.leaseDetail.readOn", {
+                    date: formatDate(reading.readOn, DateFormat.Date),
+                  })}
                   {reading.invoiceNumber && ` · ${reading.invoiceNumber}`}
                   {reading.imageUrl && (
                     <>
@@ -200,7 +239,7 @@ const ReadingsSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
                         rel="noopener noreferrer"
                         className="text-brand-500 hover:underline"
                       >
-                        Photo
+                        {t("tenantPortal.leaseDetail.photo")}
                       </a>
                     </>
                   )}
@@ -232,6 +271,7 @@ const ReadingsSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
 };
 
 const InvoicesSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
+  const t = useTranslations();
   const { data, isLoading, error } = useMyInvoices({
     leaseId,
     pageSize: INVOICES_PREVIEW_SIZE,
@@ -240,22 +280,24 @@ const InvoicesSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
 
   return (
     <PortalSection
-      title="Invoices"
+      title={t("tenantPortal.leaseDetail.invoices")}
       action={
         data && data.totalItems > INVOICES_PREVIEW_SIZE ? (
           <Link
             href={ROUTES.tenantPortalInvoices({ leaseId })}
             className={linkClassName}
           >
-            View all
+            {t("tenantPortal.viewAll")}
           </Link>
         ) : undefined
       }
     >
       {isLoading && <SkeletonList rows={2} variant="cards" />}
-      {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
+      {error && <PortalErrorMessage error={error} />}
       {data && invoices.length === 0 && (
-        <PortalMessage>No invoices for your stay yet.</PortalMessage>
+        <PortalMessage>
+          {t("tenantPortal.leaseDetail.noInvoices")}
+        </PortalMessage>
       )}
       {invoices.length > 0 && (
         <PortalList>
@@ -275,14 +317,17 @@ interface MyLeaseDetailViewProps {
 export const MyLeaseDetailView: React.FC<MyLeaseDetailViewProps> = ({
   leaseId,
 }) => {
+  const t = useTranslations("tenantPortal");
   const { data: lease, isLoading, error } = useMyLease(leaseId);
 
   return (
     <div>
       <PortalPageHeader
         backHref={ROUTES.tenantPortalLeases}
-        backLabel="Back to leases"
-        title={lease ? `Room ${lease.roomNumber}` : "Lease"}
+        backLabel={t("leaseDetail.back")}
+        title={
+          lease ? t("room", { room: lease.roomNumber }) : t("leaseDetail.title")
+        }
         subtitle={lease?.leaseCode}
         aside={lease && <LeaseStatusBadge status={lease.status} />}
       />
@@ -290,7 +335,7 @@ export const MyLeaseDetailView: React.FC<MyLeaseDetailViewProps> = ({
       <DetailState
         isLoading={isLoading}
         error={error}
-        notFoundMessage="This lease doesn't exist or isn't yours."
+        notFoundMessage={t("leaseDetail.notFound")}
       />
 
       {lease && (

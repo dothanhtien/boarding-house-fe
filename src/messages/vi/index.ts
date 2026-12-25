@@ -11,6 +11,8 @@ import payments from "./payments.json";
 import tenantPortal from "./tenantPortal.json";
 import tenantProfiles from "./tenantProfiles.json";
 import ui from "./ui.json";
+import utilityReadings from "./utilityReadings.json";
+import utilityServices from "./utilityServices.json";
 import validation from "./validation.json";
 import vietqr from "./vietqr.json";
 
@@ -28,6 +30,8 @@ const messages = {
   tenantPortal,
   tenantProfiles,
   ui,
+  utilityReadings,
+  utilityServices,
   validation,
   vietqr,
 };
