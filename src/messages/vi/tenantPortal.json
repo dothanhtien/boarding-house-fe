@@ -96,5 +96,38 @@
     "title": "Chuyển khoản ngân hàng",
     "notAvailable": "Hoá đơn này chưa nhận được chuyển khoản. Vui lòng liên hệ chủ trọ.",
     "notice": "Quét mã bằng ứng dụng ngân hàng. Giữ nguyên nội dung chuyển khoản để chủ trọ đối chiếu được."
+  },
+  "paymentReturn": {
+    "title": "Thanh toán online",
+    "back": "Về hoá đơn",
+    "linkIncomplete": "Link thanh toán này không đầy đủ.",
+    "goToInvoice": "Mở hoá đơn",
+    "goToInvoices": "Mở danh sách hoá đơn",
+    "invoice": "Hoá đơn",
+    "gateway": "Cổng thanh toán",
+    "amount": "Số tiền",
+    "remaining": "Còn lại trên hoá đơn",
+    "viewInvoice": "Xem hoá đơn",
+    "checkAgain": "Kiểm tra lại",
+    "confirming": {
+      "title": "Đang xác nhận thanh toán...",
+      "description": "Chúng tôi đang chờ {gateway} xác nhận. Việc này thường chỉ mất vài giây."
+    },
+    "confirmed": {
+      "title": "Đã nhận thanh toán",
+      "description": "Cảm ơn bạn! Khoản thanh toán đã được ghi vào hoá đơn."
+    },
+    "cancelled": {
+      "title": "Đã huỷ thanh toán",
+      "description": "Bạn đã huỷ thanh toán trên {gateway}. Tiền chưa bị trừ. Bạn có thể thanh toán lại từ hoá đơn."
+    },
+    "failed": {
+      "title": "Thanh toán chưa hoàn tất",
+      "description": "Khoản thanh toán không thành công. Nếu tài khoản của bạn đã bị trừ tiền, hãy liên hệ chủ trọ kèm số hoá đơn."
+    },
+    "delayed": {
+      "title": "Vẫn đang chờ xác nhận",
+      "description": "{gateway} chưa xác nhận khoản thanh toán. Hoá đơn sẽ tự cập nhật khi có xác nhận, bạn không cần trả lại lần nữa."
+    }
   }
 }

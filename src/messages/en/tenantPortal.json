@@ -96,5 +96,38 @@
     "title": "Pay by bank transfer",
     "notAvailable": "Bank transfer isn't available for this invoice. Please contact your landlord.",
     "notice": "Scan with your banking app. Keep the transfer content as it is so your landlord can match the payment."
+  },
+  "paymentReturn": {
+    "title": "Online payment",
+    "back": "Back to invoice",
+    "linkIncomplete": "This payment link is incomplete.",
+    "goToInvoice": "Go to the invoice",
+    "goToInvoices": "Go to your invoices",
+    "invoice": "Invoice",
+    "gateway": "Payment gateway",
+    "amount": "Amount",
+    "remaining": "Remaining on invoice",
+    "viewInvoice": "View invoice",
+    "checkAgain": "Check again",
+    "confirming": {
+      "title": "Confirming your payment...",
+      "description": "We're waiting for {gateway} to confirm the payment. This usually takes a few seconds."
+    },
+    "confirmed": {
+      "title": "Payment received",
+      "description": "Thank you! Your payment has been applied to the invoice."
+    },
+    "cancelled": {
+      "title": "Payment cancelled",
+      "description": "You cancelled the payment on {gateway}. No money was taken. You can pay again from the invoice."
+    },
+    "failed": {
+      "title": "Payment not completed",
+      "description": "The payment didn't go through. If money left your account, please contact your landlord with the invoice number."
+    },
+    "delayed": {
+      "title": "Still waiting for confirmation",
+      "description": "{gateway} hasn't confirmed the payment yet. The invoice will update on its own once it does, so there's no need to pay again."
+    }
   }
 }
