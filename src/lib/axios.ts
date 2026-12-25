@@ -81,6 +81,8 @@ function refreshAccessToken(): Promise<boolean> {
 }
 
 api.interceptors.request.use((config) => {
+  if ((config as RetriableConfig)._retried) return config;
+
   const selectedOrganizationId =
     useOrganizationStore.getState().selectedOrganizationId;
   if (selectedOrganizationId) {

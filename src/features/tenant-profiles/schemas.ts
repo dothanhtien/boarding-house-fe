@@ -165,9 +165,9 @@ export const toTenantProfileFormValues = (
 
 const orNull = (value: string) => value.trim() || null;
 
-export function toTenantProfilePayload(
+function toFullPayload(
   values: TenantProfileFormValues,
-): UpdateTenantProfilePayload {
+): Required<UpdateTenantProfilePayload> {
   const hasIdentity = !!values.identityNumber.trim();
 
   return {
@@ -187,6 +187,29 @@ export function toTenantProfilePayload(
   };
 }
 
-export const isTenantProfilePayloadEmpty = (
-  payload: UpdateTenantProfilePayload,
-) => Object.values(payload).every((value) => value === null);
+const IDENTITY_FIELDS = [
+  "identityType",
+  "identityNumber",
+  "identityIssuedDate",
+  "identityIssuedPlace",
+  "identityExpiryDate",
+] as const satisfies (keyof UpdateTenantProfilePayload)[];
+
+export function buildTenantProfilePatch(
+  original: TenantProfile | null,
+  values: TenantProfileFormValues,
+): UpdateTenantProfilePayload {
+  const before = toFullPayload(toTenantProfileFormValues(original));
+  const after = toFullPayload(values);
+  const isChanged = (field: keyof UpdateTenantProfilePayload) =>
+    after[field] !== before[field];
+  const isIdentityChanged = IDENTITY_FIELDS.some(isChanged);
+
+  return Object.fromEntries(
+    TENANT_PROFILE_FORM_FIELDS.filter((field) =>
+      (IDENTITY_FIELDS as readonly string[]).includes(field)
+        ? isIdentityChanged
+        : isChanged(field),
+    ).map((field) => [field, after[field]]),
+  );
+}

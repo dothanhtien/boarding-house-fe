@@ -130,6 +130,23 @@ export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
   ],
 };
 
+const HIDDEN_PATHS_BY_ROLE: Record<string, string[]> = {
+  [RoleSlugs.OrganizationAdmin]: [ROUTES.tenants],
+  [RoleSlugs.OrganizationStaff]: [ROUTES.tenants],
+};
+
+export const getHiddenPaths = (roleSlug: string | null): string[] =>
+  roleSlug ? (HIDDEN_PATHS_BY_ROLE[roleSlug] ?? []) : [];
+
+export const isPathAllowed = (
+  pathname: string,
+  navItems: Pick<NavItem, "path">[],
+  extraPaths: string[],
+) =>
+  [...navItems.map((item) => item.path), ...extraPaths].some(
+    (path) => !!path && (pathname === path || pathname.startsWith(`${path}/`)),
+  );
+
 export const getOrgRoleNavItems = (
   orgRoleSlug: string | null,
   selectedOrganizationId: string | null,

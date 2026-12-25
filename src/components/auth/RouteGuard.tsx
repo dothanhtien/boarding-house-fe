@@ -4,7 +4,9 @@ import React, { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useMe } from "@/features/auth/queries";
 import { useAllowedNavItems } from "@/hooks/useAllowedNavItems";
+import { useUserRole } from "@/hooks/useUserRole";
 import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath";
+import { getHiddenPaths, isPathAllowed } from "@/components/sidebar/navItems";
 import { Unauthorized } from "@/components/auth/Unauthorized";
 import { ROUTES } from "@/config/routeDefinition";
 import { SkeletonPage } from "@/components/ui/skeleton";
@@ -20,6 +22,7 @@ export const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
   const pathname = usePathname();
   const { data: user, isLoading } = useMe();
   const allowedNavItems = useAllowedNavItems();
+  const { currentOrgRoleSlug } = useUserRole();
   const homePath = useWorkspaceHomePath();
 
   const redirectHome =
@@ -29,17 +32,13 @@ export const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
     if (redirectHome) router.replace(homePath);
   }, [redirectHome, homePath, router]);
 
-  const isPathAllowed =
-    allowedNavItems.some(
-      (item) =>
-        item.path &&
-        (pathname === item.path || pathname.startsWith(`${item.path}/`)),
-    ) ||
-    ALWAYS_ALLOWED_PATHS.some(
-      (path) => pathname === path || pathname.startsWith(`${path}/`),
-    );
-
-  const isAllowed = !isLoading && !!user && isPathAllowed;
+  const isAllowed =
+    !isLoading &&
+    !!user &&
+    isPathAllowed(pathname, allowedNavItems, [
+      ...ALWAYS_ALLOWED_PATHS,
+      ...getHiddenPaths(currentOrgRoleSlug),
+    ]);
 
   if (isLoading || redirectHome) return <SkeletonPage />;
   if (!isAllowed) return <Unauthorized />;

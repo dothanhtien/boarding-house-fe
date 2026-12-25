@@ -82,6 +82,8 @@ export const ROUTES = {
     `/leases/${id}${origin ? `?origin=${encodeURIComponent(origin)}` : ""}`,
   editLease: (id: string, origin?: string) =>
     `/leases/${id}/edit${origin ? `?origin=${encodeURIComponent(origin)}` : ""}`,
+  tenants: "/tenants",
+  tenantDetail: (userId: string) => `/tenants/${userId}`,
   tasks: "/tasks",
   taskDetail: (id: string) => `/tasks/${id}`,
   tenantPortal: "/tenant-portal",

@@ -20,6 +20,7 @@ import { paymentKeys } from "@/features/payments/queries";
 import { propertyKeys } from "@/features/properties/queries";
 import { roomKeys } from "@/features/rooms/queries";
 import { taskKeys } from "@/features/tasks/queries";
+import { tenantKeys } from "@/features/tenants/queries";
 import { userKeys } from "@/features/users/queries";
 import { utilityReadingKeys } from "@/features/utility-readings/queries";
 import { utilityServiceKeys } from "@/features/utility-services/queries";
@@ -37,6 +38,7 @@ const ORGANIZATION_SCOPED_KEYS = [
   roomKeys.all,
   userKeys.all,
   leaseKeys.all,
+  tenantKeys.all,
   utilityServiceKeys.all,
   leaseUtilityServiceKeys.all,
   utilityReadingKeys.all,

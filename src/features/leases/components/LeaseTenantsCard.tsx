@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { LogOut, UserPlus, UserStar } from "lucide-react";
 import { toast } from "sonner";
 import Badge from "@/components/ui/badge/Badge";
@@ -8,6 +9,7 @@ import Button from "@/components/ui/button/Button";
 import { Card } from "@/components/ui/card";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { Tooltip } from "@/components/ui/tooltip/Tooltip";
+import { ROUTES } from "@/config/routeDefinition";
 import { useUpdateLease } from "@/features/leases/mutations";
 import type { Lease, LeaseTenant } from "@/features/leases/types";
 import {
@@ -117,15 +119,12 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
               >
                 <div className="col-span-2 min-w-0 sm:col-span-1">
                   <div className="flex items-center gap-2">
-                    <p
-                      className={`truncate text-sm font-medium ${
-                        hasMovedOut
-                          ? "text-gray-500 dark:text-gray-400"
-                          : "text-gray-800 dark:text-white/90"
-                      }`}
+                    <Link
+                      href={ROUTES.tenantDetail(tenant.userId)}
+                      className="text-brand-500 hover:text-brand-600 truncate text-sm font-medium hover:underline"
                     >
                       {tenant.fullName}
-                    </p>
+                    </Link>
                     {tenant.isRepresentative && (
                       <Badge size="sm" color="primary">
                         Representative
