@@ -4,5 +4,115 @@
     "active": "Đang hiệu lực",
     "expired": "Đã hết hạn",
     "terminated": "Đã chấm dứt"
+  },
+  "priceHint": {
+    "monthlyRent": {
+      "noRoom": "Để trống để dùng giá thuê niêm yết của phòng.",
+      "listed": "Để trống để dùng giá thuê của phòng ({amount}).",
+      "required": "Bắt buộc: phòng chưa có giá thuê niêm yết."
+    },
+    "depositAmount": {
+      "noRoom": "Để trống để dùng tiền cọc niêm yết của phòng.",
+      "listed": "Để trống để dùng tiền cọc của phòng ({amount}).",
+      "required": "Bắt buộc: phòng chưa có tiền cọc niêm yết."
+    }
+  },
+  "activateDialog": {
+    "activated": "Đã kích hoạt hợp đồng",
+    "recordMoveIn": "Ghi chỉ số lúc nhận phòng {room} ngay bây giờ? Phần sử dụng trước đó không tính vào hợp đồng này. Bạn cũng có thể ghi sau tại trang này.",
+    "title": "Kích hoạt hợp đồng",
+    "hint": "Kích hoạt nghĩa là hợp đồng đã được ký. Hãy xem lại điều khoản trước khi tiếp tục.",
+    "termsLocked": "Không thể sửa điều khoản hoặc xoá hợp đồng nữa.",
+    "roomOccupied": "Phòng {room} sẽ chuyển sang trạng thái đang có khách thuê.",
+    "startsOn": "Hợp đồng bắt đầu từ ngày {date}.",
+    "activating": "Đang kích hoạt..."
+  },
+  "later": "Để sau",
+  "recordReadings": "Ghi chỉ số",
+  "leaseCode": "Mã hợp đồng",
+  "term": "Thời hạn",
+  "monthlyRent": "Tiền thuê hằng tháng",
+  "depositAmount": "Tiền cọc",
+  "representative": "Người đại diện",
+  "activate": "Kích hoạt",
+  "addTenant": {
+    "added": "Đã thêm {name} vào hợp đồng",
+    "title": "Thêm khách thuê",
+    "hint": "Thêm người vào ở phòng {room} theo hợp đồng <b>{code}</b>.",
+    "change": "Đổi",
+    "moveInDate": "Ngày nhận phòng"
+  },
+  "deleteDialog": {
+    "deleted": "Đã xoá hợp đồng",
+    "title": "Xoá hợp đồng",
+    "confirm": "Bạn có chắc muốn xoá hợp đồng nháp <b>{code}</b> của phòng {room}? Danh sách khách thuê của hợp đồng cũng bị xoá. Không thể hoàn tác thao tác này."
+  },
+  "billingDayValue": "Ngày {day}",
+  "billingDayFromStart": "Ngày {day} (theo ngày bắt đầu)",
+  "leaseTitle": "Hợp đồng {code}",
+  "backToRoom": "Về phòng {number}",
+  "backToLeases": "Về danh sách hợp đồng",
+  "terminate": "Chấm dứt",
+  "termsLocked": "Điều khoản đã khoá. Bạn vẫn đổi được khách thuê ở bên dưới.",
+  "onlyDraft": "Chỉ sửa hoặc xoá được hợp đồng nháp.",
+  "cannotActivate": "Chưa kích hoạt được hợp đồng này:",
+  "edit": "Sửa hợp đồng",
+  "details": "Thông tin hợp đồng",
+  "startDate": "Ngày bắt đầu",
+  "endDate": "Ngày kết thúc",
+  "noEndDate": "Không thời hạn",
+  "billingDay": "Ngày chốt hoá đơn",
+  "previousLease": "Hợp đồng trước",
+  "viewPreviousLease": "Xem hợp đồng trước",
+  "signedAt": "Ngày ký",
+  "terminatedAt": "Ngày chấm dứt",
+  "terminationReason": "Lý do chấm dứt",
+  "tenantsCard": {
+    "madeRepresentative": "{name} đã là người đại diện",
+    "roomFull": "Phòng đã đủ người",
+    "movedOut": "Đã trả phòng",
+    "joined": "Ngày vào ở",
+    "left": "Ngày rời đi",
+    "makeRepresentative": "Đặt làm người đại diện",
+    "makeNamedRepresentative": "Đặt {name} làm người đại diện",
+    "lastTenant": "Khách thuê cuối cùng: hãy chấm dứt hợp đồng",
+    "markMovedOut": "Đánh dấu đã trả phòng",
+    "markNamedMovedOut": "Đánh dấu {name} đã trả phòng"
+  },
+  "tenants": "Khách thuê",
+  "noTenantsYet": "Chưa có khách thuê nào.",
+  "noTenants": "Chưa có khách thuê",
+  "perMonth": "/ tháng",
+  "editItem": "Sửa hợp đồng {code}",
+  "deleteItem": "Xoá hợp đồng {code}",
+  "onlyDraftEditable": "Chỉ sửa được hợp đồng nháp",
+  "notFound": "Không tìm thấy hợp đồng nào.",
+  "title": "Hợp đồng",
+  "searchPlaceholder": "Tìm theo mã hợp đồng",
+  "newLease": "Hợp đồng mới",
+  "moveOut": {
+    "chooseRepresentative": "Chọn người đại diện mới",
+    "done": "Đã đánh dấu {name} trả phòng",
+    "hint": "<b>{name}</b> trả phòng {room}. Hợp đồng vẫn có hiệu lực với những khách thuê còn lại.",
+    "date": "Ngày trả phòng",
+    "newRepresentative": "Người đại diện mới",
+    "selectTenant": "Chọn khách thuê",
+    "representativeHint": "{name} đang là người đại diện nên cần có người khác thay."
+  },
+  "none": "Chưa có hợp đồng nào.",
+  "openEnded": "{start} → Không thời hạn",
+  "blockers": {
+    "onlyDraft": "Chỉ kích hoạt được hợp đồng nháp",
+    "noTenant": "Thêm ít nhất một khách thuê",
+    "noRepresentative": "Chọn đúng một người đại diện",
+    "ended": "Ngày kết thúc đã qua",
+    "roomMaintenance": "Phòng đang bảo trì"
+  },
+  "errors": {
+    "roomCapacity": "Phòng chỉ cho tối đa {capacity} khách thuê",
+    "moveOutDateExact": "Ngày trả phòng phải là {date}",
+    "moveOutDateRange": "Ngày trả phòng phải từ {min} đến {max}",
+    "moveInTooEarly": "Ngày nhận phòng phải từ {date} trở đi",
+    "moveInTooLate": "Ngày nhận phòng phải trước {date}"
   }
 }

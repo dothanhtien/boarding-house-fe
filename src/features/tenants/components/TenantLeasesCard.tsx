@@ -80,7 +80,7 @@ export const TenantLeasesCard: React.FC<TenantLeasesCardProps> = ({
                   {t("common.roomNumber", { number: lease.roomNumber })}
                 </p>
                 <p className="text-sm text-gray-800 dark:text-white/90">
-                  {formatLeaseTerm(lease)}
+                  {formatLeaseTerm(lease, t)}
                 </p>
                 <div>
                   <LeaseStatusBadge status={lease.status} />

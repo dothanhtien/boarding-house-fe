@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { testTranslator as t } from "@/test/translator";
 import type { LeaseTenant } from "./types";
 import type { LeaseTenantFormValue } from "./schemas";
 import {
@@ -220,11 +221,17 @@ describe("getActivationBlockers", () => {
     tenants: [tenant()],
     ...overrides,
   });
-  const messages = (...args: Parameters<typeof getActivationBlockers>) =>
-    getActivationBlockers(...args).map((blocker) => blocker.message);
+  const messages = (
+    lease: Parameters<typeof getActivationBlockers>[0],
+    room: Parameters<typeof getActivationBlockers>[1],
+    today: string,
+  ) =>
+    getActivationBlockers(lease, room, t, today).map(
+      (blocker) => blocker.message,
+    );
 
   it("returns no blockers when the lease can be activated", () => {
-    expect(getActivationBlockers(draft(), room, today)).toEqual([]);
+    expect(getActivationBlockers(draft(), room, t, today)).toEqual([]);
   });
 
   it("blocks leases that are not drafts", () => {
@@ -271,6 +278,7 @@ describe("getActivationBlockers", () => {
       getActivationBlockers(
         draft({ tenants }),
         { ...room, capacity: null },
+        t,
         today,
       ),
     ).toEqual([]);
@@ -294,6 +302,7 @@ describe("getActivationBlockers", () => {
       getActivationBlockers(
         draft(),
         { ...room, roomStatus: "maintenance" },
+        t,
         today,
       ),
     ).toEqual([
@@ -302,7 +311,7 @@ describe("getActivationBlockers", () => {
   });
 
   it("skips room checks while the room is unknown", () => {
-    expect(getActivationBlockers(draft(), undefined, today)).toEqual([]);
+    expect(getActivationBlockers(draft(), undefined, t, today)).toEqual([]);
   });
 });
 

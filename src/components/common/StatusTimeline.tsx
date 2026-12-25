@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { DateFormat, formatDate } from "@/utils/date";
 
 export interface StatusTimelineEntry {
@@ -41,6 +42,7 @@ export const StatusTimeline: React.FC<StatusTimelineProps> = ({
   emptyMessage,
 }) => {
   const t = useTranslations("ui.timeline");
+  const localizeApiError = useLocalizeApiError();
 
   if (isLoading) {
     return (
@@ -61,7 +63,12 @@ export const StatusTimeline: React.FC<StatusTimelineProps> = ({
     );
   }
 
-  if (error) return <p className="text-error-500 text-sm">{error.message}</p>;
+  if (error)
+    return (
+      <p className="text-error-500 text-sm">
+        {localizeApiError(error).message}
+      </p>
+    );
 
   if (entries.length === 0) {
     return (

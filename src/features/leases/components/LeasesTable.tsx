@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { SquarePen, Trash2 } from "lucide-react";
 import {
@@ -44,61 +45,65 @@ const LeaseCard: React.FC<LeaseCardProps> = ({
   lease,
   propertyName,
   onDelete,
-}) => (
-  <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <Link
-          href={ROUTES.leaseDetail(lease.id)}
-          className="text-brand-500 hover:text-brand-600 font-medium"
-        >
-          {lease.leaseCode}
-        </Link>
-        <p className="text-theme-xs truncate">
-          Room {lease.roomNumber}
-          {propertyName && ` · ${propertyName}`}
-        </p>
+}) => {
+  const t = useTranslations();
+
+  return (
+    <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Link
+            href={ROUTES.leaseDetail(lease.id)}
+            className="text-brand-500 hover:text-brand-600 font-medium"
+          >
+            {lease.leaseCode}
+          </Link>
+          <p className="text-theme-xs truncate">
+            {t("common.roomNumber", { number: lease.roomNumber })}
+            {propertyName && ` · ${propertyName}`}
+          </p>
+        </div>
+        <LeaseStatusBadge status={lease.status} />
       </div>
-      <LeaseStatusBadge status={lease.status} />
-    </div>
 
-    <div className="text-gray-800 dark:text-white/90">
-      <LeaseTenantsSummary tenants={lease.tenants} />
-    </div>
+      <div className="text-gray-800 dark:text-white/90">
+        <LeaseTenantsSummary tenants={lease.tenants} />
+      </div>
 
-    <div className="flex items-end justify-between gap-3">
-      <p>
-        <span className="font-medium text-gray-800 dark:text-white/90">
-          {formatCurrency(lease.monthlyRent)}
-        </span>
-        <span className="text-theme-xs"> / month</span>
-      </p>
-      <p className="text-theme-xs text-right">{formatLeaseTerm(lease)}</p>
-    </div>
+      <div className="flex items-end justify-between gap-3">
+        <p>
+          <span className="font-medium text-gray-800 dark:text-white/90">
+            {formatCurrency(lease.monthlyRent)}
+          </span>
+          <span className="text-theme-xs"> {t("leases.perMonth")}</span>
+        </p>
+        <p className="text-theme-xs text-right">{formatLeaseTerm(lease, t)}</p>
+      </div>
 
-    {isLeaseEditable(lease) && (
-      <MobileCardActions>
-        <Link
-          href={ROUTES.editLease(lease.id)}
-          aria-label={`Edit lease ${lease.leaseCode}`}
-          className={mobileCardActionClassName("primary")}
-        >
-          <SquarePen className="h-4 w-4" aria-hidden />
-          Edit
-        </Link>
-        <button
-          type="button"
-          aria-label={`Delete lease ${lease.leaseCode}`}
-          onClick={() => onDelete(lease)}
-          className={mobileCardActionClassName("danger")}
-        >
-          <Trash2 className="h-4 w-4" aria-hidden />
-          Delete
-        </button>
-      </MobileCardActions>
-    )}
-  </div>
-);
+      {isLeaseEditable(lease) && (
+        <MobileCardActions>
+          <Link
+            href={ROUTES.editLease(lease.id)}
+            aria-label={t("leases.editItem", { code: lease.leaseCode })}
+            className={mobileCardActionClassName("primary")}
+          >
+            <SquarePen className="h-4 w-4" aria-hidden />
+            {t("common.actions.edit")}
+          </Link>
+          <button
+            type="button"
+            aria-label={t("leases.deleteItem", { code: lease.leaseCode })}
+            onClick={() => onDelete(lease)}
+            className={mobileCardActionClassName("danger")}
+          >
+            <Trash2 className="h-4 w-4" aria-hidden />
+            {t("common.actions.delete")}
+          </button>
+        </MobileCardActions>
+      )}
+    </div>
+  );
+};
 
 export function LeasesTable({
   leases,
@@ -111,12 +116,14 @@ export function LeasesTable({
   onSortChange,
   onDelete,
 }: LeasesTableProps) {
+  const t = useTranslations();
+
   const getPropertyName = (lease: Lease) =>
     properties.find((p) => p.id === lease.propertyId)?.name;
 
   const columns: SortableColumn<Lease>[] = [
     {
-      label: "Lease code",
+      label: t("leases.leaseCode"),
       field: "leaseCode",
       cellClassName:
         "text-theme-sm px-5 py-4 text-start font-medium text-gray-800 sm:px-6 dark:text-white/90",
@@ -130,14 +137,14 @@ export function LeasesTable({
       ),
     },
     {
-      label: "Room",
+      label: t("common.fields.room"),
       render: (lease) => {
         const propertyName = getPropertyName(lease);
 
         return (
           <div>
             <p className="text-gray-800 dark:text-white/90">
-              Room {lease.roomNumber}
+              {t("common.roomNumber", { number: lease.roomNumber })}
             </p>
             {propertyName && <p className="text-theme-xs">{propertyName}</p>}
           </div>
@@ -145,39 +152,39 @@ export function LeasesTable({
       },
     },
     {
-      label: "Tenants",
+      label: t("leases.tenants"),
       render: (lease) => <LeaseTenantsSummary tenants={lease.tenants} />,
     },
     {
-      label: "Term",
+      label: t("leases.term"),
       field: "startDate",
-      render: (lease) => formatLeaseTerm(lease),
+      render: (lease) => formatLeaseTerm(lease, t),
     },
     {
-      label: "Monthly rent",
+      label: t("leases.monthlyRent"),
       render: (lease) => formatCurrency(lease.monthlyRent),
     },
     {
-      label: "Status",
+      label: t("common.fields.status"),
       render: (lease) => <LeaseStatusBadge status={lease.status} />,
     },
     {
-      label: "Created at",
+      label: t("common.fields.createdAt"),
       field: "createdAt",
       render: (lease) => formatDate(lease.createdAt),
     },
     {
-      label: "Actions",
+      label: t("common.fields.actions"),
       render: (lease) => {
         const editable = isLeaseEditable(lease);
-        const disabledTitle = "Only draft leases can be changed";
+        const disabledTitle = t("leases.onlyDraftEditable");
 
         return (
           <div className="flex items-center gap-3">
             {editable ? (
               <Link
                 href={ROUTES.editLease(lease.id)}
-                aria-label={`Edit lease ${lease.leaseCode}`}
+                aria-label={t("leases.editItem", { code: lease.leaseCode })}
                 className={editActionClassName}
               >
                 <SquarePen className="h-5 w-5" aria-hidden />
@@ -186,7 +193,7 @@ export function LeasesTable({
               <button
                 type="button"
                 disabled
-                aria-label={`Edit lease ${lease.leaseCode}`}
+                aria-label={t("leases.editItem", { code: lease.leaseCode })}
                 title={disabledTitle}
                 className={editActionClassName}
               >
@@ -196,7 +203,7 @@ export function LeasesTable({
             <button
               type="button"
               disabled={!editable}
-              aria-label={`Delete lease ${lease.leaseCode}`}
+              aria-label={t("leases.deleteItem", { code: lease.leaseCode })}
               title={editable ? undefined : disabledTitle}
               onClick={() => onDelete(lease)}
               className={`${deleteActionClassName} cursor-pointer`}
@@ -220,7 +227,7 @@ export function LeasesTable({
       sortBy={sortBy}
       sortOrder={sortOrder}
       onSortChange={onSortChange}
-      emptyMessage="No leases found."
+      emptyMessage={t("leases.notFound")}
       minWidthClassName="min-w-[1000px]"
       renderMobileCard={(lease) => (
         <LeaseCard

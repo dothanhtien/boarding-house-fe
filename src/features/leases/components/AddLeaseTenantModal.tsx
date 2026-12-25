@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
@@ -27,6 +29,8 @@ export const AddLeaseTenantModal: React.FC<AddLeaseTenantModalProps> = ({
   lease,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [tenant, setTenant] = useState<SelectedTenant | null>(null);
   const [joinedDate, setJoinedDate] = useState(() => getLatestLeftDate(lease));
   const [dateError, setDateError] = useState<string | null>(null);
@@ -41,7 +45,7 @@ export const AddLeaseTenantModal: React.FC<AddLeaseTenantModalProps> = ({
 
   const handleSubmit = () => {
     if (!tenant) return;
-    const error = validateJoinedDate(joinedDate, lease);
+    const error = validateJoinedDate(joinedDate, lease, t);
     setDateError(error);
     if (error) return;
     setGeneralError(null);
@@ -53,10 +57,10 @@ export const AddLeaseTenantModal: React.FC<AddLeaseTenantModalProps> = ({
       },
       {
         onSuccess: () => {
-          toast.success(`${tenant.fullName} added to the lease`);
+          toast.success(t("leases.addTenant.added", { name: tenant.fullName }));
           onClose();
         },
-        onError: (error) => setGeneralError(error.message),
+        onError: (error) => setGeneralError(localizeApiError(error).message),
       },
     );
   };
@@ -70,14 +74,18 @@ export const AddLeaseTenantModal: React.FC<AddLeaseTenantModalProps> = ({
     >
       <div className="relative w-full rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90">
-          Add tenant
+          {t("leases.addTenant.title")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Add someone who moves into room {lease.roomNumber} under lease{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {lease.leaseCode}
-          </span>
-          .
+          {t.rich("leases.addTenant.hint", {
+            room: lease.roomNumber,
+            code: lease.leaseCode,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         <div className="mt-6 flex flex-col gap-5">
@@ -105,7 +113,7 @@ export const AddLeaseTenantModal: React.FC<AddLeaseTenantModalProps> = ({
                   setGeneralError(null);
                 }}
               >
-                Change
+                {t("leases.addTenant.change")}
               </Button>
             </div>
           ) : (
@@ -117,16 +125,18 @@ export const AddLeaseTenantModal: React.FC<AddLeaseTenantModalProps> = ({
 
           <div>
             <Label htmlFor="joinedDate">
-              Move-in date <span className="text-red-500">*</span>
+              {t("leases.addTenant.moveInDate")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <DatePicker
               id="joinedDate"
-              placeholder="Select a date"
+              placeholder={t("common.selectDate")}
               value={joinedDate}
               minDate={lease.startDate.slice(0, 10)}
               onChange={(_, dateStr) => {
                 setJoinedDate(dateStr);
-                if (dateError) setDateError(validateJoinedDate(dateStr, lease));
+                if (dateError)
+                  setDateError(validateJoinedDate(dateStr, lease, t));
               }}
               disabled={isPending}
               error={!!dateError}
@@ -142,14 +152,16 @@ export const AddLeaseTenantModal: React.FC<AddLeaseTenantModalProps> = ({
             disabled={isPending}
             onClick={handleClose}
           >
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button
             type="button"
             disabled={!tenant || isPending}
             onClick={handleSubmit}
           >
-            {isPending ? "Adding..." : "Add tenant"}
+            {isPending
+              ? t("common.actions.adding")
+              : t("leases.addTenant.title")}
           </Button>
         </div>
       </div>

@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
-import { LEASE_STATUS_LABELS } from "@/features/leases/constants";
 import {
   roomLeasesParams,
   useLease,
@@ -22,6 +22,7 @@ export const PreviousLeaseField: React.FC<PreviousLeaseFieldProps> = ({
   roomId,
   excludeLeaseId,
 }) => {
+  const t = useTranslations();
   const {
     control,
     formState: { errors },
@@ -47,7 +48,7 @@ export const PreviousLeaseField: React.FC<PreviousLeaseFieldProps> = ({
 
   const options = leases.map((lease) => ({
     value: lease.id,
-    label: `${lease.leaseCode} · ${formatLeaseTerm(lease)} · ${LEASE_STATUS_LABELS[lease.status]}`,
+    label: `${lease.leaseCode} · ${formatLeaseTerm(lease, t)} · ${t(`leases.status.${lease.status}`)}`,
   }));
 
   const placeholder = !roomId
