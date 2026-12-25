@@ -1,0 +1,106 @@
+{
+  "condition": {
+    "good": "Good",
+    "damaged": "Damaged",
+    "broken": "Broken"
+  },
+  "menu": {
+    "view": "View details",
+    "edit": "Edit info",
+    "record": "Record condition",
+    "split": "Split",
+    "delete": "Delete"
+  },
+  "timeline": {
+    "to": "to",
+    "addedAs": "Added as",
+    "current": "Current · editable above",
+    "lockedHint": "A newer condition has been recorded, so this entry can't be edited",
+    "locked": "Locked",
+    "edited": "· edited {date}",
+    "photos": "{count, plural, one {# photo} other {# photos}}"
+  },
+  "create": {
+    "added": "Asset added successfully",
+    "hint": "Record a piece of furniture or equipment in this room. New assets start in good condition.",
+    "photos": "Condition photos",
+    "photosHint": "Baseline photos used to compare against when the tenant moves out."
+  },
+  "add": "Add asset",
+  "current": {
+    "tooManyPicked": "Only {count, plural, one {# more photo} other {# more photos}} can be added; extra files were skipped.",
+    "updated": "Condition photos updated successfully",
+    "conflict": "A newer condition was recorded in the meantime, so this entry can no longer be edited. The history has been refreshed.",
+    "title": "Current condition",
+    "photoCount": "{count} / {max} photos",
+    "since": "since {date}",
+    "viewPhoto": "View {name}",
+    "willBeRemoved": "Will be removed",
+    "undoRemove": "Undo removing {name}",
+    "undo": "Undo",
+    "new": "New",
+    "entryLimit": "An entry can have at most {max} photos",
+    "requestLimit": "At most {max} new photos per save",
+    "addPhotos": "Add photos",
+    "notePlaceholder": "Add a note about this condition",
+    "discard": "Discard",
+    "save": "Save photo changes"
+  },
+  "deleteDialog": {
+    "deleted": "Asset deleted successfully",
+    "title": "Delete asset",
+    "confirm": "Are you sure you want to delete <b>{name}</b>? Its condition history and photos will be removed too. This action cannot be undone."
+  },
+  "editForm": {
+    "updated": "Asset updated successfully",
+    "hint": "Update the asset's information."
+  },
+  "edit": "Edit asset",
+  "record": {
+    "recorded": "Condition recorded successfully",
+    "title": "Record new condition",
+    "hint": "Adds a new entry to <b>{name}</b>'s condition history. Earlier entries become read-only.",
+    "select": "Select a condition",
+    "photos": "Photos"
+  },
+  "conditionLabel": "Condition",
+  "recordCondition": "Record condition",
+  "actionsFor": "Actions for {name}",
+  "missing": "This asset no longer exists.",
+  "information": "Information",
+  "editInfo": "Edit info",
+  "unitPrice": "Unit price",
+  "purchaseDate": "Purchase date",
+  "addedAt": "Added",
+  "splitFrom": "Split from",
+  "deletedAsset": "A deleted asset",
+  "loadingHistory": "Loading condition history...",
+  "history": "History",
+  "purchaseUnitPrice": "Purchase unit price",
+  "title": "Assets",
+  "none": "No assets.",
+  "asset": "Asset",
+  "viewPhotosOf": "View photos of {name}",
+  "splitFromAsset": "Split from {name}",
+  "splitFromDeleted": "Split from a deleted asset",
+  "split": {
+    "done": "Split {quantity} × {name} into a separate row",
+    "title": "Split asset",
+    "hint": "Move some of the <b>{quantity} × {name}</b> into a separate row with its own condition, e.g. when 1 of 4 chairs is damaged.",
+    "single": "This asset has a quantity of 1, so it can't be split. Record a new condition instead.",
+    "quantity": "Quantity to split",
+    "newCondition": "New condition",
+    "splitting": "Splitting...",
+    "submit": "Split"
+  },
+  "errors": {
+    "tooManyImages": "At most {max} images can be uploaded",
+    "fileEmpty": "\"{name}\" is empty",
+    "fileTooLarge": "\"{name}\" exceeds {max} MB",
+    "fileType": "\"{name}\" is not a JPEG, PNG or WebP image",
+    "fileName": "\"{name}\" has a name longer than {max} characters",
+    "splitQuantity": "Quantity must be a whole number between 1 and {max}",
+    "sameCondition": "New condition must differ from the current condition"
+  },
+  "uploading": "Uploading {progress}%..."
+}
