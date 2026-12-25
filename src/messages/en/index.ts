@@ -10,6 +10,7 @@ import navigation from "./navigation.json";
 import payments from "./payments.json";
 import ui from "./ui.json";
 import validation from "./validation.json";
+import vietqr from "./vietqr.json";
 
 const messages = {
   account,
@@ -24,6 +25,7 @@ const messages = {
   payments,
   ui,
   validation,
+  vietqr,
 };
 
 export type Messages = typeof messages;

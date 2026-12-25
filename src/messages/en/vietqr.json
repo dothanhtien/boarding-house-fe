@@ -1,0 +1,29 @@
+{
+  "bank": "Bank",
+  "accountNumber": "Account number",
+  "accountHolder": "Account holder",
+  "amount": "Amount",
+  "transferContent": "Transfer content",
+  "imageContent": "Content: {content}",
+  "download": "Download PNG",
+  "imageAlt": "VietQR code to pay {invoice}",
+  "drawing": "Drawing QR code...",
+  "drawFailed": "Couldn't draw the QR code.",
+  "copy": {
+    "accountNumber": {
+      "action": "Copy account number",
+      "success": "Account number copied",
+      "failed": "Couldn't copy the account number"
+    },
+    "amount": {
+      "action": "Copy amount",
+      "success": "Amount copied",
+      "failed": "Couldn't copy the amount"
+    },
+    "transferContent": {
+      "action": "Copy transfer content",
+      "success": "Transfer content copied",
+      "failed": "Couldn't copy the transfer content"
+    }
+  }
+}
