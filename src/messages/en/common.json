@@ -5,7 +5,10 @@
     "retry": "Retry",
     "retrying": "Retrying...",
     "signOut": "Sign out",
-    "signingOut": "Signing out..."
+    "signingOut": "Signing out...",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving..."
   },
   "fields": {
     "email": "Email",

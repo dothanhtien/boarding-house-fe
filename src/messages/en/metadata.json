@@ -22,5 +22,13 @@
   "resetPassword": {
     "title": "Reset password",
     "description": "Set a new password for your Boarding House account."
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "Your Boarding House account"
+  },
+  "tenantPortalProfile": {
+    "title": "Profile",
+    "description": "Profile in the Boarding House tenant portal"
   }
 }

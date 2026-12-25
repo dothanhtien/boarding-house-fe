@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -16,6 +17,7 @@ import {
 } from "@/features/auth/schemas";
 import type { AuthUser } from "@/features/auth/types";
 import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { applyApiFormErrors } from "@/utils/formErrors";
 
 interface UpdateProfileModalProps {
@@ -27,6 +29,8 @@ export const UpdateProfileModal: React.FC<UpdateProfileModalProps> = ({
   user,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const updateMe = useUpdateMe();
   const schema = useLocalizedSchema(buildUpdateProfileSchema);
@@ -52,11 +56,16 @@ export const UpdateProfileModal: React.FC<UpdateProfileModalProps> = ({
       { fullName: values.fullName },
       {
         onSuccess: () => {
-          toast.success("Name updated");
+          toast.success(t("account.details.nameUpdated"));
           onClose();
         },
         onError: (error) =>
-          applyApiFormErrors(error, ["fullName"], setError, setGeneralError),
+          applyApiFormErrors(
+            localizeApiError(error),
+            ["fullName"],
+            setError,
+            setGeneralError,
+          ),
       },
     );
   };
@@ -74,7 +83,7 @@ export const UpdateProfileModal: React.FC<UpdateProfileModalProps> = ({
           id="update-profile-title"
           className="mb-6 text-xl font-semibold text-gray-800 dark:text-white/90"
         >
-          Edit name
+          {t("account.details.editName")}
         </h4>
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
           {generalError && (
@@ -84,7 +93,8 @@ export const UpdateProfileModal: React.FC<UpdateProfileModalProps> = ({
           )}
           <div>
             <Label htmlFor="profileFullName">
-              Full name <span className="text-error-500">*</span>
+              {t("common.fields.fullName")}{" "}
+              <span className="text-error-500">*</span>
             </Label>
             <Input
               id="profileFullName"
@@ -101,10 +111,12 @@ export const UpdateProfileModal: React.FC<UpdateProfileModalProps> = ({
               disabled={updateMe.isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={updateMe.isPending || !isDirty}>
-              {updateMe.isPending ? "Saving..." : "Save"}
+              {updateMe.isPending
+                ? t("common.actions.saving")
+                : t("common.actions.save")}
             </Button>
           </div>
         </Form>

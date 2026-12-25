@@ -22,5 +22,13 @@
   "resetPassword": {
     "title": "Đặt lại mật khẩu",
     "description": "Đặt mật khẩu mới cho tài khoản Boarding House."
+  },
+  "profile": {
+    "title": "Hồ sơ",
+    "description": "Tài khoản Boarding House của bạn"
+  },
+  "tenantPortalProfile": {
+    "title": "Hồ sơ",
+    "description": "Hồ sơ của bạn trong cổng khách thuê Boarding House"
   }
 }
