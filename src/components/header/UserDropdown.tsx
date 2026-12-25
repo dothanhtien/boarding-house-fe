@@ -6,6 +6,7 @@ import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { ROUTES } from "@/config/routeDefinition";
 import AvatarText from "@/components/ui/avatar/AvatarText";
+import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import { useLogout } from "@/features/auth/mutations";
 import { useMe } from "@/features/auth/queries";
 
@@ -134,6 +135,9 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
             </li>
           </ul>
         )}
+
+        <LanguageSwitcher className="mt-3 w-full" />
+
         <DropdownItem
           onClick={handleSignOut}
           tag="button"
@@ -157,6 +161,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
           </svg>
           {logoutMutation.isPending ? "Signing out..." : "Sign out"}
         </DropdownItem>
+
         {signOutError && (
           <p className="text-theme-xs text-error-500 mt-2">{signOutError}</p>
         )}
