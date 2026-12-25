@@ -1,4 +1,5 @@
 import dayjs, { type Dayjs } from "dayjs";
+import type { AppTranslator } from "@/i18n/translator";
 import { RoleSlugs } from "@/enums/roles";
 import { InvoiceStatus } from "@/features/invoices/constants";
 import type { Invoice } from "@/features/invoices/types";
@@ -63,7 +64,7 @@ export const toTransferContent = (invoiceNumber: string) =>
 export const getRepresentative = (lease: Lease | undefined) =>
   lease?.tenants.find((tenant) => tenant.isRepresentative);
 
-export function getPayerOptions(lease: Lease | undefined) {
+export function getPayerOptions(lease: Lease | undefined, t: AppTranslator) {
   const tenants = [...(lease?.tenants ?? [])].sort(
     (a, b) => Number(b.isRepresentative) - Number(a.isRepresentative),
   );
@@ -71,10 +72,12 @@ export function getPayerOptions(lease: Lease | undefined) {
     ...tenants.map((tenant) => ({
       value: tenant.userId,
       label: `${tenant.fullName}${
-        tenant.isRepresentative ? " (representative)" : ""
-      }${tenant.leftDate ? " (moved out)" : ""}`,
+        tenant.isRepresentative
+          ? ` ${t("payments.payerOption.representative")}`
+          : ""
+      }${tenant.leftDate ? ` ${t("payments.payerOption.movedOut")}` : ""}`,
     })),
-    { value: OTHER_PAYER, label: "Someone else…" },
+    { value: OTHER_PAYER, label: t("payments.payerOption.other") },
   ];
 }
 

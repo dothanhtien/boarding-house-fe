@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Form from "@/components/form/Form";
 import Checkbox from "@/components/form/input/Checkbox";
@@ -20,7 +22,6 @@ import type { Invoice } from "@/features/invoices/types";
 import { useLease } from "@/features/leases/queries";
 import {
   OTHER_PAYER,
-  PAYMENT_METHOD_LABELS,
   PaymentMethod,
   RECORDABLE_PAYMENT_METHODS,
 } from "@/features/payments/constants";
@@ -64,6 +65,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   onClose,
   defaultValues,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isConfirmTouched, setIsConfirmTouched] = useState(
     defaultValues?.confirm !== undefined,
@@ -75,8 +78,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   const maxAmount = getRecordableAmount(invoice);
   const today = dayjs().format(DateFormat.Date);
   const schema = useMemo(
-    () => buildRecordPaymentSchema(maxAmount, today),
-    [maxAmount, today],
+    () => buildRecordPaymentSchema(maxAmount, today, t),
+    [maxAmount, today, t],
   );
   const initialMethod = defaultValues?.method ?? PaymentMethod.Cash;
   const {
@@ -104,7 +107,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   const payer = useWatch({ control, name: "payer" });
 
   const representative = getRepresentative(lease);
-  const payerOptions = getPayerOptions(lease).filter(
+  const payerOptions = getPayerOptions(lease, t).filter(
     (option) => option.value !== representative?.userId,
   );
 
@@ -129,20 +132,27 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
       {
         onSuccess: (payment) => {
           toast.success(
-            `Payment of ${formatCurrency(payment.amount)} recorded${
-              values.confirm ? " and confirmed" : ""
-            }`,
+            values.confirm
+              ? t("payments.form.recordedAndConfirmed", {
+                  amount: formatCurrency(payment.amount),
+                })
+              : t("payments.form.recorded", {
+                  amount: formatCurrency(payment.amount),
+                }),
           );
           onClose();
         },
         onError: (error: ApiError) => {
           if (error.status === HttpStatus.Forbidden) {
-            setGeneralError(
-              "You don't have permission to confirm payments. Uncheck “Mark as confirmed” to record it as pending.",
-            );
+            setGeneralError(t("payments.form.noConfirmPermission"));
             return;
           }
-          applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+          applyApiFormErrors(
+            localizeApiError(error),
+            FORM_FIELDS,
+            setError,
+            setGeneralError,
+          );
         },
       },
     );
@@ -161,14 +171,18 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
           id="recordPaymentTitle"
           className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90"
         >
-          Record payment
+          {t("payments.record")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Invoice{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {invoice.invoiceNumber}
-          </span>{" "}
-          · Room {invoice.roomNumber}
+          {t.rich("payments.form.invoice", {
+            invoice: invoice.invoiceNumber,
+            room: invoice.roomNumber,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="mt-6">
@@ -181,7 +195,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
 
             <div>
               <Label htmlFor="paymentAmount">
-                Amount <span className="text-red-500">*</span>
+                {t("payments.amount")} <span className="text-red-500">*</span>
               </Label>
               <div className="flex gap-3">
                 <div className="flex-1">
@@ -192,7 +206,9 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                     error={!!errors.amount}
                     hint={
                       errors.amount?.message ??
-                      `Remaining: ${formatCurrency(invoice.remainingAmount)}`
+                      t("payments.form.remaining", {
+                        amount: formatCurrency(invoice.remainingAmount),
+                      })
                     }
                     {...register("amount")}
                   />
@@ -209,13 +225,13 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                     })
                   }
                 >
-                  Full remaining
+                  {t("payments.form.fullRemaining")}
                 </Button>
               </div>
             </div>
 
             <div>
-              <Label>Method</Label>
+              <Label>{t("payments.methodLabel")}</Label>
               <div className="flex flex-wrap gap-6">
                 {RECORDABLE_PAYMENT_METHODS.map((value) => (
                   <Radio
@@ -223,7 +239,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                     id={`paymentMethod-${value}`}
                     name="paymentMethod"
                     value={value}
-                    label={PAYMENT_METHOD_LABELS[value]}
+                    label={t(`payments.method.${value}`)}
                     checked={method === value}
                     disabled={isPending}
                     onChange={handleMethodChange}
@@ -235,16 +251,18 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             {method === PaymentMethod.BankTransfer && (
               <div>
                 <Label htmlFor="transactionReference">
-                  Transaction reference
+                  {t("payments.form.transactionReference")}
                 </Label>
                 <Input
                   id="transactionReference"
-                  placeholder="Bank transaction ID"
+                  placeholder={t("payments.form.transactionId")}
                   disabled={isPending}
                   error={!!errors.transactionReference}
                   hint={
                     errors.transactionReference?.message ??
-                    `Transfer content to look for: ${toTransferContent(invoice.invoiceNumber)}`
+                    t("payments.form.transferContent", {
+                      content: toTransferContent(invoice.invoiceNumber),
+                    })
                   }
                   {...register("transactionReference")}
                 />
@@ -254,7 +272,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
                 <Label htmlFor="receivedOn">
-                  Received on <span className="text-red-500">*</span>
+                  {t("payments.receivedOn")}{" "}
+                  <span className="text-red-500">*</span>
                 </Label>
                 <Controller
                   name="receivedOn"
@@ -262,7 +281,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                   render={({ field }) => (
                     <DatePicker
                       id="receivedOn"
-                      placeholder="Select a date"
+                      placeholder={t("common.selectDate")}
                       value={field.value}
                       maxDate={today}
                       onChange={(_, dateStr) => field.onChange(dateStr)}
@@ -275,7 +294,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 />
               </div>
               <div>
-                <Label htmlFor="payer">Paid by</Label>
+                <Label htmlFor="payer">{t("payments.form.paidBy")}</Label>
                 <Controller
                   name="payer"
                   control={control}
@@ -285,8 +304,10 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                       options={payerOptions}
                       placeholder={
                         representative
-                          ? `${representative.fullName} (representative)`
-                          : "Lease representative"
+                          ? t("payments.form.representative", {
+                              name: representative.fullName,
+                            })
+                          : t("payments.form.leaseRepresentative")
                       }
                       value={field.value}
                       onChange={field.onChange}
@@ -299,7 +320,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             {payer === OTHER_PAYER && (
               <div>
                 <Label htmlFor="payerNameOverride">
-                  Payer name <span className="text-red-500">*</span>
+                  {t("payments.form.payerName")}{" "}
+                  <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="payerNameOverride"
@@ -312,7 +334,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             )}
 
             <div>
-              <Label htmlFor="paymentNote">Note</Label>
+              <Label htmlFor="paymentNote">{t("common.fields.note")}</Label>
               <Controller
                 name="note"
                 control={control}
@@ -337,7 +359,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 <div>
                   <Checkbox
                     id="confirmPayment"
-                    label="Mark as confirmed"
+                    label={t("payments.form.markConfirmed")}
                     checked={field.value}
                     disabled={isPending}
                     onChange={(checked) => {
@@ -347,8 +369,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                   />
                   <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
                     {field.value
-                      ? "The money counts towards the invoice right away."
-                      : "Saved as pending until someone confirms it, e.g. after checking the bank statement."}
+                      ? t("payments.form.confirmedHint")
+                      : t("payments.form.pendingHint")}
                   </p>
                 </div>
               )}
@@ -362,10 +384,10 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
               disabled={isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={isPending}>
-              {isPending ? "Saving..." : "Record payment"}
+              {isPending ? t("common.actions.saving") : t("payments.record")}
             </Button>
           </div>
         </Form>

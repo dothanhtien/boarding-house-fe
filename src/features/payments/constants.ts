@@ -24,25 +24,6 @@ export const RECORDABLE_PAYMENT_METHODS = [
 export type RecordablePaymentMethod =
   (typeof RECORDABLE_PAYMENT_METHODS)[number];
 
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  [PaymentMethod.Cash]: "Cash",
-  [PaymentMethod.BankTransfer]: "Bank transfer",
-  [PaymentMethod.Momo]: "MoMo",
-  [PaymentMethod.ZaloPay]: "ZaloPay",
-  [PaymentMethod.VnPay]: "VNPay",
-};
-
-export const PAYMENT_METHOD_OPTIONS = Object.values(PaymentMethod).map(
-  (value) => ({ value, label: PAYMENT_METHOD_LABELS[value] }),
-);
-
-export const PAYMENT_STATUS_OPTIONS: { value: PaymentStatus; label: string }[] =
-  [
-    { value: PaymentStatus.Pending, label: "Pending" },
-    { value: PaymentStatus.Confirmed, label: "Confirmed" },
-    { value: PaymentStatus.Voided, label: "Voided" },
-  ];
-
 export const OTHER_PAYER = "__other__";
 
 export const PAYER_NAME_MAX_LENGTH = 100;

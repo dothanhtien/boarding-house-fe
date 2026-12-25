@@ -1,19 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import DatePicker from "@/components/form/DatePicker";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
-import {
-  PAYMENT_METHOD_OPTIONS,
-  PAYMENT_STATUS_OPTIONS,
-  type PaymentMethod,
-  type PaymentStatus,
-} from "@/features/payments/constants";
+import { PaymentMethod, PaymentStatus } from "@/features/payments/constants";
 import { usePayments } from "@/features/payments/queries";
 import {
   isDateRangeValid,
@@ -27,6 +24,8 @@ import { PaymentsTable } from "./PaymentsTable";
 const PAGE_SIZE = 20;
 
 export const PaymentsView: React.FC = () => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const {
     page,
     search,
@@ -87,17 +86,17 @@ export const PaymentsView: React.FC = () => {
 
   return (
     <div>
-      <PageTitle title="Payments" />
+      <PageTitle title={t("payments.title")} />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start">
           <SearchInput
             className="w-full lg:max-w-xs"
-            placeholder="Search by invoice #, lease code or reference"
+            placeholder={t("payments.searchPlaceholder")}
             onSearchChange={setSearch}
           />
           <Label htmlFor="paymentPropertyFilter" className="sr-only">
-            Property
+            {t("common.fields.property")}
           </Label>
           <Select
             id="paymentPropertyFilter"
@@ -106,31 +105,37 @@ export const PaymentsView: React.FC = () => {
               value: property.id,
               label: property.name,
             }))}
-            placeholder="All properties"
+            placeholder={t("common.allProperties")}
             value={propertyId}
             onChange={changeFilter(setPropertyId)}
           />
           <Label htmlFor="paymentMethodFilter" className="sr-only">
-            Method
+            {t("payments.methodLabel")}
           </Label>
           <Select
             id="paymentMethodFilter"
             className="lg:w-40"
-            options={PAYMENT_METHOD_OPTIONS}
-            placeholder="All methods"
+            options={Object.values(PaymentMethod).map((value) => ({
+              value,
+              label: t(`payments.method.${value}`),
+            }))}
+            placeholder={t("payments.allMethods")}
             value={method}
             onChange={changeFilter((value: string) =>
               setMethod(value as PaymentMethod | ""),
             )}
           />
           <Label htmlFor="paymentStatusFilter" className="sr-only">
-            Status
+            {t("common.fields.status")}
           </Label>
           <Select
             id="paymentStatusFilter"
             className="lg:w-40"
-            options={PAYMENT_STATUS_OPTIONS}
-            placeholder="All statuses"
+            options={Object.values(PaymentStatus).map((value) => ({
+              value,
+              label: t(`payments.status.${value}`),
+            }))}
+            placeholder={t("common.allStatuses")}
             value={status}
             onChange={changeFilter((value: string) =>
               setStatus(value as PaymentStatus | ""),
@@ -140,7 +145,7 @@ export const PaymentsView: React.FC = () => {
             <div className="flex-1">
               <DatePicker
                 id="paymentFrom"
-                placeholder="From"
+                placeholder={t("payments.from")}
                 value={from}
                 clearable
                 onChange={(_, dateStr) => changeFilter(setFrom)(dateStr)}
@@ -149,18 +154,22 @@ export const PaymentsView: React.FC = () => {
             <div className="flex-1">
               <DatePicker
                 id="paymentTo"
-                placeholder="To"
+                placeholder={t("payments.to")}
                 value={to}
                 clearable
                 error={!isRangeValid}
-                hint={isRangeValid ? undefined : "Must be on or after From"}
+                hint={isRangeValid ? undefined : t("payments.rangeInvalid")}
                 onChange={(_, dateStr) => changeFilter(setTo)(dateStr)}
               />
             </div>
           </div>
         </div>
 
-        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
 
         <PaymentsTable
           payments={isRangeValid ? payments : []}
@@ -172,10 +181,10 @@ export const PaymentsView: React.FC = () => {
           onSortChange={handleSortChange}
           emptyMessage={
             !isRangeValid
-              ? "Fix the date range to see payments."
+              ? t("payments.fixRange")
               : hasFilters
-                ? "No payments match these filters."
-                : "No payments yet."
+                ? t("payments.noMatch")
+                : t("payments.none")
           }
         />
 

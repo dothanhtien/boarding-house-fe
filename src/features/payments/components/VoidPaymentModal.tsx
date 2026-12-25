@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import TextArea from "@/components/form/input/TextArea";
 import Label from "@/components/form/Label";
@@ -12,7 +15,7 @@ import { Modal } from "@/components/ui/modal";
 import { PaymentStatus } from "@/features/payments/constants";
 import { useVoidPayment } from "@/features/payments/mutations";
 import {
-  voidPaymentSchema,
+  buildVoidPaymentSchema,
   type VoidPaymentFormValues,
 } from "@/features/payments/schemas";
 import type { Payment } from "@/features/payments/types";
@@ -31,6 +34,9 @@ export const VoidPaymentModal: React.FC<VoidPaymentModalProps> = ({
   payment,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildVoidPaymentSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const voidPaymentMutation = useVoidPayment();
   const isPending = voidPaymentMutation.isPending;
@@ -40,7 +46,7 @@ export const VoidPaymentModal: React.FC<VoidPaymentModalProps> = ({
     setError,
     formState: { errors },
   } = useForm<VoidPaymentFormValues>({
-    resolver: zodResolver(voidPaymentSchema),
+    resolver: zodResolver(schema),
     defaultValues: { reason: "" },
     mode: "all",
   });
@@ -56,11 +62,20 @@ export const VoidPaymentModal: React.FC<VoidPaymentModalProps> = ({
       { payment, payload: { reason: values.reason.trim() } },
       {
         onSuccess: () => {
-          toast.success(`Payment of ${formatCurrency(payment.amount)} voided`);
+          toast.success(
+            t("payments.voidDialog.done", {
+              amount: formatCurrency(payment.amount),
+            }),
+          );
           onClose();
         },
         onError: (error: ApiError) => {
-          applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+          applyApiFormErrors(
+            localizeApiError(error),
+            FORM_FIELDS,
+            setError,
+            setGeneralError,
+          );
         },
       },
     );
@@ -79,20 +94,24 @@ export const VoidPaymentModal: React.FC<VoidPaymentModalProps> = ({
           id="voidPaymentTitle"
           className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90"
         >
-          Void payment
+          {t("payments.void")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Void the payment of{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {formatCurrency(payment.amount)}
-          </span>{" "}
-          on invoice {payment.invoiceNumber}. This can&apos;t be undone; record
-          it again if it was a mistake.
+          {t.rich("payments.voidDialog.hint", {
+            amount: formatCurrency(payment.amount),
+            invoice: payment.invoiceNumber,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
         {payment.status === PaymentStatus.Confirmed && (
           <p className="border-warning-500/30 bg-warning-50 dark:bg-warning-500/15 mt-4 rounded-lg border px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-            The invoice&apos;s paid amount will decrease by{" "}
-            {formatCurrency(payment.amount)}.
+            {t("payments.voidDialog.paidDecreases", {
+              amount: formatCurrency(payment.amount),
+            })}
           </p>
         )}
 
@@ -105,7 +124,8 @@ export const VoidPaymentModal: React.FC<VoidPaymentModalProps> = ({
             )}
             <div>
               <Label htmlFor="voidReason">
-                Reason <span className="text-red-500">*</span>
+                {t("common.fields.reason")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Controller
                 name="reason"
@@ -131,10 +151,12 @@ export const VoidPaymentModal: React.FC<VoidPaymentModalProps> = ({
               disabled={isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("payments.voidDialog.keep")}
             </Button>
             <Button variant="danger" disabled={isPending}>
-              {isPending ? "Voiding..." : "Void payment"}
+              {isPending
+                ? t("payments.voidDialog.voiding")
+                : t("payments.void")}
             </Button>
           </div>
         </Form>

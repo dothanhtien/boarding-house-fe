@@ -10,5 +10,73 @@
     "momo": "MoMo",
     "zaloPay": "ZaloPay",
     "vnPay": "VNPay"
+  },
+  "confirmDialog": {
+    "done": "Payment of {amount} confirmed",
+    "hint": "Confirm that <b>{amount}</b> was received for invoice {invoice}. Remaining after this: <b2>{remaining}</b2>.",
+    "confirming": "Confirming..."
+  },
+  "confirm": "Confirm payment",
+  "title": "Payments",
+  "record": "Record payment",
+  "awaiting": "{count, plural, one {# payment} other {# payments}} awaiting confirmation · {total}",
+  "none": "No payments yet.",
+  "row": {
+    "reference": "· Ref {reference}",
+    "voidedReason": "Voided: {reason}",
+    "recorded": "Recorded {date} by {name}",
+    "confirmed": "Confirmed {date} by {name}",
+    "voided": "Voided {date} by {name}"
+  },
+  "voidShort": "Void",
+  "referenceValue": "Ref: {reference}",
+  "receivedOn": "Received on",
+  "payer": "Payer",
+  "methodLabel": "Method",
+  "reference": "Reference",
+  "amount": "Amount",
+  "searchPlaceholder": "Search by invoice #, lease code or reference",
+  "allMethods": "All methods",
+  "from": "From",
+  "to": "To",
+  "rangeInvalid": "Must be on or after From",
+  "fixRange": "Fix the date range to see payments.",
+  "noMatch": "No payments match these filters.",
+  "form": {
+    "recordedAndConfirmed": "Payment of {amount} recorded and confirmed",
+    "recorded": "Payment of {amount} recorded",
+    "noConfirmPermission": "You don't have permission to confirm payments. Uncheck “Mark as confirmed” to record it as pending.",
+    "invoice": "Invoice <b>{invoice}</b> · Room {room}",
+    "remaining": "Remaining: {amount}",
+    "fullRemaining": "Full remaining",
+    "transactionReference": "Transaction reference",
+    "transactionId": "Bank transaction ID",
+    "transferContent": "Transfer content to look for: {content}",
+    "paidBy": "Paid by",
+    "representative": "{name} (representative)",
+    "leaseRepresentative": "Lease representative",
+    "payerName": "Payer name",
+    "markConfirmed": "Mark as confirmed",
+    "confirmedHint": "The money counts towards the invoice right away.",
+    "pendingHint": "Saved as pending until someone confirms it, e.g. after checking the bank statement."
+  },
+  "voidDialog": {
+    "done": "Payment of {amount} voided",
+    "hint": "Void the payment of <b>{amount}</b> on invoice {invoice}. This can't be undone; record it again if it was a mistake.",
+    "paidDecreases": "The invoice's paid amount will decrease by {amount}.",
+    "voiding": "Voiding...",
+    "keep": "Keep payment"
+  },
+  "void": "Void payment",
+  "errors": {
+    "amountInteger": "Amount must be a whole number",
+    "amountPositive": "Amount must be greater than 0",
+    "amountTooHigh": "Amount must not exceed the remaining amount",
+    "receivedInFuture": "Received date must not be in the future"
+  },
+  "payerOption": {
+    "representative": "(representative)",
+    "movedOut": "(moved out)",
+    "other": "Someone else…"
   }
 }
