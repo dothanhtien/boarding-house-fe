@@ -1,8 +1,10 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/axios";
+import { useOrganizationStore } from "@/store/organizationStore";
 import { invoicesApi } from "./api";
 import type {
   CreateInvoicePayload,
+  GetInvoiceGenerationRunsParams,
   GetInvoicesParams,
   InvoicePreview,
 } from "./types";
@@ -19,6 +21,15 @@ export const invoiceKeys = {
   previews: () => [...invoiceKeys.all, "preview"] as const,
   preview: (payload: CreateInvoicePayload | null) =>
     [...invoiceKeys.previews(), payload] as const,
+};
+
+export const invoiceGenerationRunKeys = {
+  all: ["invoice-generation-runs"] as const,
+  lists: () => [...invoiceGenerationRunKeys.all, "list"] as const,
+  list: (
+    organizationId: string | null,
+    params: GetInvoiceGenerationRunsParams,
+  ) => [...invoiceGenerationRunKeys.lists(), organizationId, params] as const,
 };
 
 export function useInvoices(
@@ -56,5 +67,19 @@ export function useInvoiceStatusHistories(id: string) {
   return useQuery({
     queryKey: invoiceKeys.statusHistories(id),
     queryFn: ({ signal }) => invoicesApi.getStatusHistories(id, signal),
+  });
+}
+
+export function useInvoiceGenerationRuns(
+  params: GetInvoiceGenerationRunsParams,
+) {
+  const organizationId = useOrganizationStore((s) => s.selectedOrganizationId);
+
+  return useQuery({
+    queryKey: invoiceGenerationRunKeys.list(organizationId, params),
+    queryFn: ({ signal }) =>
+      invoicesApi.getInvoiceGenerationRuns(params, signal),
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[2] === organizationId ? previousData : undefined,
   });
 }

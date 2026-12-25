@@ -7,13 +7,12 @@ interface InvoiceMonthSelectProps {
   id?: string;
   value: string;
   onChange: (month: string) => void;
-  /** Label of the empty option. Without it, the empty option can't be picked. */
   placeholder?: string;
   allowEmpty?: boolean;
-  /** How many months back the list goes. */
   lookback?: number;
   className?: string;
   error?: boolean;
+  disabled?: boolean;
 }
 
 export const InvoiceMonthSelect: React.FC<InvoiceMonthSelectProps> = ({
@@ -25,6 +24,7 @@ export const InvoiceMonthSelect: React.FC<InvoiceMonthSelectProps> = ({
   lookback,
   className,
   error,
+  disabled,
 }) => {
   const currentMonth = getCurrentUtcMonth();
   const options = useMemo(
@@ -41,6 +41,7 @@ export const InvoiceMonthSelect: React.FC<InvoiceMonthSelectProps> = ({
       placeholder={placeholder}
       value={value}
       error={error}
+      disabled={disabled}
       onChange={(month) => {
         if (month || allowEmpty) onChange(month);
       }}

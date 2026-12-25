@@ -66,6 +66,9 @@ export const ROUTES = {
   ) => `/invoices${toQueryString(params)}`,
   invoiceDetail: (id: string) => `/invoices/${id}`,
   createInvoice: "/invoices/new",
+  invoiceGenerationRuns: (
+    params: { propertyId?: string; month?: string; page?: number } = {},
+  ) => `/invoices/generation-runs${toQueryString(params)}`,
   payments: (params: { propertyId?: string; status?: string } = {}) =>
     `/payments${toQueryString(params)}`,
   depositReturns: (

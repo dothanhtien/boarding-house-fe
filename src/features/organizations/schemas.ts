@@ -87,6 +87,7 @@ export const organizationSettingsSchema = z
       .string()
       .max(100, "Bank account name exceeds 100 characters"),
     bankBin: z.string(),
+    autoGenerateInvoices: z.boolean(),
   })
   .refine((data) => (data.lateFeeType === "") === (data.lateFeeValue === ""), {
     message: "Late fee type and late fee value must be set together",

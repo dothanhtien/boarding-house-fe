@@ -121,6 +121,9 @@ const BillingSection: React.FC<{ settings: OrganizationSettings }> = ({
       <DetailRow label="VAT rate">
         {settings.vatRate !== null ? `${settings.vatRate}%` : null}
       </DetailRow>
+      <DetailRow label="Auto-generate invoices">
+        {settings.autoGenerateInvoices ? "On" : "Off"}
+      </DetailRow>
     </dl>
   </SettingsSection>
 );

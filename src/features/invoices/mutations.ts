@@ -9,11 +9,13 @@ import { invalidateSystemTasks } from "@/features/tasks/queries";
 import { utilityReadingKeys } from "@/features/utility-readings/queries";
 import type { ApiError } from "@/lib/axios";
 import { invoicesApi } from "./api";
-import { invoiceKeys } from "./queries";
+import { invoiceGenerationRunKeys, invoiceKeys } from "./queries";
 import type {
   CancelInvoicePayload,
   CreateInvoicePayload,
+  GenerateInvoicesPayload,
   InvoiceDetail,
+  InvoiceGenerationRun,
   UpdateInvoicePayload,
 } from "./types";
 
@@ -93,5 +95,25 @@ export function useCancelInvoice() {
       await onInvoiceChanged(queryClient, data);
     },
     onError: (error, { id }) => onInvoiceChangeFailed(queryClient, error, id),
+  });
+}
+
+export function useGenerateInvoices() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    InvoiceGenerationRun,
+    ApiError,
+    { propertyId: string; payload: GenerateInvoicesPayload }
+  >({
+    mutationFn: ({ propertyId, payload }) =>
+      invoicesApi.generateInvoices(propertyId, payload),
+    onSettled() {
+      queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: invoiceGenerationRunKeys.all });
+      queryClient.invalidateQueries({ queryKey: utilityReadingKeys.all });
+      queryClient.removeQueries({ queryKey: invoiceKeys.previews() });
+      invalidateSystemTasks(queryClient);
+    },
   });
 }

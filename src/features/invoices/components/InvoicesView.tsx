@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PageTitle } from "@/components/common/PageTitle";
 import Label from "@/components/form/Label";
@@ -17,10 +18,12 @@ import {
 import { useInvoices } from "@/features/invoices/queries";
 import { parseInvoiceListQuery } from "@/features/invoices/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
+import { useModal } from "@/hooks/useModal";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
 import { PlusIcon } from "@/icons";
 import { toBillingMonth } from "@/utils/month";
+import { GenerateInvoicesModal } from "./GenerateInvoicesModal";
 import { InvoiceMonthSelect } from "./InvoiceMonthSelect";
 import { InvoicesTable } from "./InvoicesTable";
 
@@ -39,6 +42,7 @@ export const InvoicesView: React.FC = () => {
     handlePageChange,
     resetPage,
   } = useListPageState();
+  const [searchInputKey, setSearchInputKey] = useState(0);
   const [initialFilters] = useState(() => parseInvoiceListQuery(searchParams));
   const [propertyId, setPropertyId] = useState(initialFilters.propertyId);
   const [status, setStatus] = useState<InvoiceStatus | "">(
@@ -53,6 +57,8 @@ export const InvoicesView: React.FC = () => {
     setMonth(filters.month);
     resetPage();
   });
+
+  const generateModal = useModal();
 
   const { data: properties = [] } = usePropertyLookup();
   const { data, isLoading, isFetching, error } = useInvoices({
@@ -76,6 +82,7 @@ export const InvoicesView: React.FC = () => {
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <SearchInput
+              key={searchInputKey}
               className="w-full lg:max-w-xs"
               placeholder="Search by invoice # or lease code"
               onSearchChange={setSearch}
@@ -128,14 +135,28 @@ export const InvoicesView: React.FC = () => {
             />
           </div>
 
-          <Button
-            size="sm"
-            className="lg:self-start xl:self-auto"
-            startIcon={<PlusIcon />}
-            onClick={() => router.push(ROUTES.createInvoice)}
-          >
-            New invoice
-          </Button>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center xl:shrink-0 xl:justify-end">
+            <Link
+              href={ROUTES.invoiceGenerationRuns()}
+              className="text-brand-500 hover:text-brand-600 text-center text-sm font-medium"
+            >
+              Generation history
+            </Link>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={generateModal.openModal}
+            >
+              Generate invoices
+            </Button>
+            <Button
+              size="sm"
+              startIcon={<PlusIcon />}
+              onClick={() => router.push(ROUTES.createInvoice)}
+            >
+              New invoice
+            </Button>
+          </div>
         </div>
 
         {error && <p className="text-error-500 text-sm">{error.message}</p>}
@@ -165,6 +186,23 @@ export const InvoicesView: React.FC = () => {
           />
         )}
       </div>
+
+      {generateModal.isOpen && (
+        <GenerateInvoicesModal
+          initialPropertyId={propertyId}
+          initialMonth={month}
+          onClose={generateModal.closeModal}
+          onViewInvoices={(filters) => {
+            setPropertyId(filters.propertyId);
+            setStatus("");
+            setSearch("");
+            setSearchInputKey((key) => key + 1);
+            setMonth(filters.month);
+            resetPage();
+            generateModal.closeModal();
+          }}
+        />
+      )}
     </div>
   );
 };

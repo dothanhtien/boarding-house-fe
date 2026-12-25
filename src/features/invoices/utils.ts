@@ -1,5 +1,7 @@
 import dayjs from "dayjs";
+import { ROUTES } from "@/config/routeDefinition";
 import { RoleSlugs } from "@/enums/roles";
+import { isSelectableReadingMonth } from "@/features/utility-readings/utils";
 import {
   formatMonth,
   getCurrentLocalMonth,
@@ -10,6 +12,7 @@ import {
 } from "@/utils/month";
 import {
   INVOICE_MONTH_LOOKBACK,
+  InvoiceIssueCode,
   InvoiceItemSourceType,
   InvoiceStatus,
 } from "./constants";
@@ -23,6 +26,8 @@ import type {
   CreateInvoicePayload,
   Invoice,
   InvoiceDetail,
+  InvoiceGenerationRun,
+  InvoiceGenerationSkipReason,
   InvoiceItem,
   UpdateInvoiceCustomItemPayload,
   UpdateInvoicePayload,
@@ -194,3 +199,39 @@ export const parseInvoiceListQuery = (query: URLSearchParams) => {
     month: isMonthValue(month) ? month : "",
   } as const;
 };
+
+export const parseGenerationRunListQuery = (query: URLSearchParams) => {
+  const month = query.get("month");
+  const page = Number(query.get("page"));
+  return {
+    propertyId: query.get("propertyId") ?? "",
+    month: isMonthValue(month) ? month : "",
+    page: Number.isInteger(page) && page > 0 ? page : 1,
+  };
+};
+
+export const getSkipReasonAction = (
+  reason: Pick<InvoiceGenerationSkipReason, "code">,
+  { propertyId, month }: { propertyId: string | null; month: string },
+) =>
+  reason.code === InvoiceIssueCode.MissingReading &&
+  propertyId &&
+  isSelectableReadingMonth(month)
+    ? {
+        label: "Record readings",
+        href: ROUTES.utilityReadings({ propertyId, month }),
+      }
+    : null;
+
+export const formatRunDuration = (startedAt: string, finishedAt: string) => {
+  const milliseconds = dayjs(finishedAt).diff(startedAt);
+  if (milliseconds < 1000) return "< 1s";
+  const seconds = Math.floor(milliseconds / 1000);
+  const minutes = Math.floor(seconds / 60);
+  return minutes > 0 ? `${minutes}m ${seconds % 60}s` : `${seconds}s`;
+};
+
+export const describeRunTrigger = (
+  run: Pick<InvoiceGenerationRun, "triggeredBy">,
+  actorName: (userId: string | null) => string,
+) => (run.triggeredBy ? actorName(run.triggeredBy) : "Auto (daily job)");
