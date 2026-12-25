@@ -76,5 +76,11 @@
   "loadingProperties": "Loading properties...",
   "loadingRooms": "Loading rooms...",
   "roomNumber": "Room {number}",
-  "statusHistory": "Status history"
+  "statusHistory": "Status history",
+  "actor": {
+    "system": "System",
+    "you": "You",
+    "anotherUser": "Another user",
+    "formerMember": "Former member"
+  }
 }

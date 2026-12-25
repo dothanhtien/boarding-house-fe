@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import TextArea from "@/components/form/input/TextArea";
@@ -29,6 +31,8 @@ export const CancelInvoiceModal: React.FC<CancelInvoiceModalProps> = ({
   invoice,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const cancelInvoiceMutation = useCancelInvoice();
   const isPending = cancelInvoiceMutation.isPending;
@@ -55,11 +59,20 @@ export const CancelInvoiceModal: React.FC<CancelInvoiceModalProps> = ({
       { id: invoice.id, payload: { reason: values.reason.trim() } },
       {
         onSuccess: () => {
-          toast.success(`Invoice ${invoice.invoiceNumber} cancelled`);
+          toast.success(
+            t("invoices.cancelDialog.cancelled", {
+              number: invoice.invoiceNumber,
+            }),
+          );
           onClose();
         },
         onError: (error: ApiError) => {
-          applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+          applyApiFormErrors(
+            localizeApiError(error),
+            FORM_FIELDS,
+            setError,
+            setGeneralError,
+          );
         },
       },
     );
@@ -74,23 +87,24 @@ export const CancelInvoiceModal: React.FC<CancelInvoiceModalProps> = ({
     >
       <div className="relative w-full rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90">
-          Cancel invoice
+          {t("invoices.cancel")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Cancel invoice{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {invoice.invoiceNumber}
-          </span>{" "}
-          for room {invoice.roomNumber}.
+          {t.rich("invoices.cancelDialog.hint", {
+            number: invoice.invoiceNumber,
+            room: invoice.roomNumber,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-gray-500 dark:text-gray-400">
-          <li>Pending payments on this invoice will be voided.</li>
-          <li>
-            Meter readings and the deposit on this invoice become billable
-            again, so a new invoice can be created for this month.
-          </li>
-          <li>The invoice keeps its number and cannot be restored.</li>
+          <li>{t("invoices.cancelDialog.paymentsVoided")}</li>
+          <li>{t("invoices.cancelDialog.billableAgain")}</li>
+          <li>{t("invoices.cancelDialog.notReversible")}</li>
         </ul>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="mt-6">
@@ -101,7 +115,8 @@ export const CancelInvoiceModal: React.FC<CancelInvoiceModalProps> = ({
 
             <div>
               <Label htmlFor="cancelReason">
-                Reason <span className="text-red-500">*</span>
+                {t("common.fields.reason")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Controller
                 name="reason"
@@ -127,10 +142,12 @@ export const CancelInvoiceModal: React.FC<CancelInvoiceModalProps> = ({
               disabled={isPending}
               onClick={handleClose}
             >
-              Keep invoice
+              {t("invoices.cancelDialog.keep")}
             </Button>
             <Button variant="danger" disabled={isPending}>
-              {isPending ? "Cancelling..." : "Cancel invoice"}
+              {isPending
+                ? t("common.actions.cancelling")
+                : t("invoices.cancel")}
             </Button>
           </div>
         </Form>

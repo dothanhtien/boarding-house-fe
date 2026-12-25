@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { formatCurrency } from "@/utils/currency";
 import { DateFormat, formatDate } from "@/utils/date";
 import { InvoiceStatus } from "../constants";
@@ -23,6 +24,8 @@ const SummaryItem: React.FC<{
 export const InvoiceAmountSummary: React.FC<{ invoice: InvoiceDetail }> = ({
   invoice,
 }) => {
+  const t = useTranslations("invoices");
+
   const isOverdue = isInvoiceOverdue(invoice);
   const overdueClassName = "text-error-500";
   const cancelledClassName =
@@ -33,7 +36,7 @@ export const InvoiceAmountSummary: React.FC<{ invoice: InvoiceDetail }> = ({
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
       <SummaryItem
-        label="Remaining"
+        label={t("remaining")}
         className={`text-2xl ${
           isOverdue && invoice.remainingAmount > 0
             ? overdueClassName
@@ -42,14 +45,14 @@ export const InvoiceAmountSummary: React.FC<{ invoice: InvoiceDetail }> = ({
       >
         {formatCurrency(invoice.remainingAmount)}
       </SummaryItem>
-      <SummaryItem label="Total" className={cancelledClassName}>
+      <SummaryItem label={t("totals.total")} className={cancelledClassName}>
         {formatCurrency(invoice.totalAmount)}
       </SummaryItem>
-      <SummaryItem label="Paid">
+      <SummaryItem label={t("paid")}>
         {formatCurrency(invoice.paidAmount)}
       </SummaryItem>
       <SummaryItem
-        label="Due date"
+        label={t("dueDate")}
         className={isOverdue ? overdueClassName : undefined}
       >
         {formatDate(invoice.dueDate, DateFormat.Date)}

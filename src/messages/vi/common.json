@@ -76,5 +76,11 @@
   "loadingProperties": "Đang tải khu trọ...",
   "loadingRooms": "Đang tải phòng...",
   "roomNumber": "Phòng {number}",
-  "statusHistory": "Lịch sử trạng thái"
+  "statusHistory": "Lịch sử trạng thái",
+  "actor": {
+    "system": "Hệ thống",
+    "you": "Bạn",
+    "anotherUser": "Người dùng khác",
+    "formerMember": "Thành viên cũ"
+  }
 }

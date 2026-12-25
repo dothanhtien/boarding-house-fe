@@ -13,5 +13,93 @@
     "discount": "Discount",
     "total": "Total"
   },
-  "selectMonth": "Select month"
+  "selectMonth": "Select month",
+  "cancelDialog": {
+    "cancelled": "Invoice {number} cancelled",
+    "hint": "Cancel invoice <b>{number}</b> for room {room}.",
+    "paymentsVoided": "Pending payments on this invoice will be voided.",
+    "billableAgain": "Meter readings and the deposit on this invoice become billable again, so a new invoice can be created for this month.",
+    "notReversible": "The invoice keeps its number and cannot be restored.",
+    "keep": "Keep invoice"
+  },
+  "cancel": "Cancel invoice",
+  "generate": {
+    "title": "Generate invoices",
+    "hint": "Creates invoices for every lease in this property that is billable this month and has no invoice yet. Leases with problems are skipped and listed.",
+    "selectProperty": "Select property",
+    "takesTime": "This can take a minute or two for a large property. Please keep this page open.",
+    "maybeCreated": "Some invoices may have been created already. Check the invoice list; generating again won't create duplicates.",
+    "generating": "Generating…",
+    "again": "Generate again",
+    "generate": "Generate"
+  },
+  "billingMonth": "Billing month",
+  "runs": {
+    "nothing": "Nothing to generate: every billable lease already has an invoice for {month}.",
+    "summary": "Created {created, plural, one {# invoice} other {# invoices}} · Skipped {skipped, plural, one {# lease} other {# leases}}",
+    "skippedLease": "Room {room} · <link>{lease}</link>",
+    "hideSkipped": "{count} skipped, hide details",
+    "showSkipped": "{count} skipped, show details",
+    "startedAt": "Started at",
+    "triggeredBy": "Triggered by",
+    "created": "Created",
+    "skipped": "Skipped",
+    "duration": "Duration",
+    "createdCount": "Created: {count}",
+    "skippedLabel": "Skipped:",
+    "unknownProperty": "Unknown property",
+    "title": "Invoice generation history",
+    "automaticHidden": "Automatic daily runs cover all properties, so they are hidden while a property is selected.",
+    "noMatch": "No generation runs match these filters.",
+    "noneYet": "No invoices have been generated in bulk yet.",
+    "automatic": "Auto (daily job)"
+  },
+  "viewInvoices": "View invoices",
+  "month": "Month",
+  "backToInvoices": "Back to invoices",
+  "allMonths": "All months",
+  "remaining": "Remaining",
+  "paid": "Paid",
+  "dueDate": "Due date",
+  "invoiceTitle": "Invoice {number}",
+  "invoice": "Invoice",
+  "detail": {
+    "summary": "{month} · <roomLink>Room {room}</roomLink> · {property} · Lease <leaseLink>{lease}</leaseLink>",
+    "created": "Created {date}",
+    "updated": "· updated {date}",
+    "charges": "Charges"
+  },
+  "form": {
+    "notes": "Notes"
+  },
+  "issues": {
+    "cannotCreate": "This invoice can't be created yet:",
+    "check": "Please check:"
+  },
+  "recordReadings": "Record readings",
+  "leaseOption": "{lease} · Room {room}",
+  "leaseOptionWithStatus": "{lease} · Room {room} ({status})",
+  "selectLease": "Select a lease",
+  "searchLease": "Search by lease code",
+  "noBillableLeases": "No billable leases found",
+  "lines": {
+    "none": "No lines.",
+    "quantity": "Qty",
+    "unitPrice": "Unit price",
+    "amount": "Amount"
+  },
+  "roomAt": "Room {room} · {property}",
+  "of": "of",
+  "dueOn": "Due {date}",
+  "invoiceNumber": "Invoice #",
+  "notFound": "No invoices found.",
+  "title": "Invoices",
+  "searchPlaceholder": "Search by invoice # or lease code",
+  "generationHistory": "Generation history",
+  "newInvoice": "New invoice",
+  "noMatch": "No invoices match these filters.",
+  "noneYet": "No invoices yet. Create one from a lease.",
+  "create": "Create invoice",
+  "none": "No invoices yet.",
+  "activateFirst": "Activate the lease before creating invoices."
 }

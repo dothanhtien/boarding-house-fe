@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   SortableDataTable,
@@ -28,6 +29,8 @@ const SkippedToggle: React.FC<{
   isExpanded: boolean;
   onToggle: () => void;
 }> = ({ run, isExpanded, onToggle }) => {
+  const t = useTranslations("invoices");
+
   if (run.skippedCount === 0) return <>0</>;
   const Icon = isExpanded ? ChevronUp : ChevronDown;
 
@@ -36,7 +39,11 @@ const SkippedToggle: React.FC<{
       type="button"
       onClick={onToggle}
       aria-expanded={isExpanded}
-      aria-label={`${run.skippedCount} skipped, ${isExpanded ? "hide" : "show"} details`}
+      aria-label={
+        isExpanded
+          ? t("runs.hideSkipped", { count: run.skippedCount })
+          : t("runs.showSkipped", { count: run.skippedCount })
+      }
       className="text-brand-500 hover:text-brand-600 inline-flex items-center gap-1 font-medium"
     >
       {run.skippedCount}
@@ -53,6 +60,7 @@ export const GenerationRunsTable: React.FC<GenerationRunsTableProps> = ({
   hasError,
   emptyMessage,
 }) => {
+  const t = useTranslations();
   const actorName = useActorName();
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -70,19 +78,25 @@ export const GenerationRunsTable: React.FC<GenerationRunsTableProps> = ({
 
   const columns: SortableColumn<InvoiceGenerationRun>[] = [
     {
-      label: "Started at",
+      label: t("invoices.runs.startedAt"),
       render: (run) => formatDate(run.startedAt, DateFormat.DateTime),
     },
-    { label: "Month", render: (run) => formatBillingMonth(run.billingMonth) },
-    { label: "Property", render: (run) => getPropertyName(run.propertyId) },
     {
-      label: "Triggered by",
-      render: (run) => describeRunTrigger(run, actorName),
+      label: t("invoices.month"),
+      render: (run) => formatBillingMonth(run.billingMonth),
     },
-    { label: "Created", render: (run) => run.createdCount },
-    { label: "Skipped", render: renderToggle },
     {
-      label: "Duration",
+      label: t("common.fields.property"),
+      render: (run) => getPropertyName(run.propertyId),
+    },
+    {
+      label: t("invoices.runs.triggeredBy"),
+      render: (run) => describeRunTrigger(run, actorName, t),
+    },
+    { label: t("invoices.runs.created"), render: (run) => run.createdCount },
+    { label: t("invoices.runs.skipped"), render: renderToggle },
+    {
+      label: t("invoices.runs.duration"),
       render: (run) => formatRunDuration(run.startedAt, run.finishedAt),
     },
   ];
@@ -108,12 +122,14 @@ export const GenerationRunsTable: React.FC<GenerationRunsTableProps> = ({
           <p className="text-theme-xs">
             {formatDate(run.startedAt, DateFormat.DateTime)} ·{" "}
             {formatRunDuration(run.startedAt, run.finishedAt)} ·{" "}
-            {describeRunTrigger(run, actorName)}
+            {describeRunTrigger(run, actorName, t)}
           </p>
           <div className="flex items-center gap-4">
-            <span>Created: {run.createdCount}</span>
+            <span>
+              {t("invoices.runs.createdCount", { count: run.createdCount })}
+            </span>
             <span className="inline-flex items-center gap-1">
-              Skipped: {renderToggle(run)}
+              {t("invoices.runs.skippedLabel")} {renderToggle(run)}
             </span>
           </div>
           {renderResult(run)}

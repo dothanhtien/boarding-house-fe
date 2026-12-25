@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -12,8 +14,7 @@ import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { ROUTES } from "@/config/routeDefinition";
 import {
   INVOICE_FILTER_MONTH_LOOKBACK,
-  INVOICE_STATUS_OPTIONS,
-  type InvoiceStatus,
+  InvoiceStatus,
 } from "@/features/invoices/constants";
 import { useInvoices } from "@/features/invoices/queries";
 import { parseInvoiceListQuery } from "@/features/invoices/utils";
@@ -30,6 +31,8 @@ import { InvoicesTable } from "./InvoicesTable";
 const PAGE_SIZE = 20;
 
 export const InvoicesView: React.FC = () => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -76,7 +79,7 @@ export const InvoicesView: React.FC = () => {
 
   return (
     <div>
-      <PageTitle title="Invoices" />
+      <PageTitle title={t("invoices.title")} />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
@@ -84,11 +87,11 @@ export const InvoicesView: React.FC = () => {
             <SearchInput
               key={searchInputKey}
               className="w-full lg:max-w-xs"
-              placeholder="Search by invoice # or lease code"
+              placeholder={t("invoices.searchPlaceholder")}
               onSearchChange={setSearch}
             />
             <Label htmlFor="invoicePropertyFilter" className="sr-only">
-              Property
+              {t("common.fields.property")}
             </Label>
             <Select
               id="invoicePropertyFilter"
@@ -97,7 +100,7 @@ export const InvoicesView: React.FC = () => {
                 value: property.id,
                 label: property.name,
               }))}
-              placeholder="All properties"
+              placeholder={t("common.allProperties")}
               value={propertyId}
               onChange={(value) => {
                 setPropertyId(value);
@@ -105,13 +108,16 @@ export const InvoicesView: React.FC = () => {
               }}
             />
             <Label htmlFor="invoiceStatusFilter" className="sr-only">
-              Status
+              {t("common.fields.status")}
             </Label>
             <Select
               id="invoiceStatusFilter"
               className="lg:w-44"
-              options={INVOICE_STATUS_OPTIONS}
-              placeholder="All statuses"
+              options={Object.values(InvoiceStatus).map((value) => ({
+                value,
+                label: t(`invoices.status.${value}`),
+              }))}
+              placeholder={t("common.allStatuses")}
               value={status}
               onChange={(value) => {
                 setStatus(value as InvoiceStatus | "");
@@ -119,12 +125,12 @@ export const InvoicesView: React.FC = () => {
               }}
             />
             <Label htmlFor="invoiceMonthFilter" className="sr-only">
-              Billing month
+              {t("invoices.billingMonth")}
             </Label>
             <InvoiceMonthSelect
               id="invoiceMonthFilter"
               className="lg:w-40"
-              placeholder="All months"
+              placeholder={t("invoices.allMonths")}
               allowEmpty
               lookback={INVOICE_FILTER_MONTH_LOOKBACK}
               value={month}
@@ -140,26 +146,30 @@ export const InvoicesView: React.FC = () => {
               href={ROUTES.invoiceGenerationRuns()}
               className="text-brand-500 hover:text-brand-600 text-center text-sm font-medium"
             >
-              Generation history
+              {t("invoices.generationHistory")}
             </Link>
             <Button
               size="sm"
               variant="outline"
               onClick={generateModal.openModal}
             >
-              Generate invoices
+              {t("invoices.generate.title")}
             </Button>
             <Button
               size="sm"
               startIcon={<PlusIcon />}
               onClick={() => router.push(ROUTES.createInvoice)}
             >
-              New invoice
+              {t("invoices.newInvoice")}
             </Button>
           </div>
         </div>
 
-        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
 
         <InvoicesTable
           invoices={data?.items ?? []}
@@ -170,9 +180,7 @@ export const InvoicesView: React.FC = () => {
           sortOrder={sortOrder}
           onSortChange={handleSortChange}
           emptyMessage={
-            hasFilters
-              ? "No invoices match these filters."
-              : "No invoices yet. Create one from a lease."
+            hasFilters ? t("invoices.noMatch") : t("invoices.noneYet")
           }
         />
 
