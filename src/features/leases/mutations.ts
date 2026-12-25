@@ -35,6 +35,9 @@ export function useUpdateLease() {
     mutationFn: ({ id, payload }) => leasesApi.updateLease(id, payload),
     onSuccess(data, { id }) {
       queryClient.setQueryData(leaseKeys.detail(id), data);
+      queryClient.invalidateQueries({
+        queryKey: leaseKeys.statusHistories(id),
+      });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
       invalidateSystemTasks(queryClient);
     },
@@ -76,6 +79,9 @@ function useLeaseStatusChangeCache() {
   return {
     onChanged(lease: Lease) {
       queryClient.setQueryData(leaseKeys.detail(lease.id), lease);
+      queryClient.invalidateQueries({
+        queryKey: leaseKeys.statusHistories(lease.id),
+      });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
       queryClient.invalidateQueries({
         queryKey: roomKeys.detail(lease.roomId),

@@ -35,6 +35,7 @@ import { DateFormat, formatDate } from "@/utils/date";
 import { ActivateLeaseDialog } from "./ActivateLeaseDialog";
 import { DeleteLeaseDialog } from "./DeleteLeaseDialog";
 import { LeaseStatusBadge } from "./LeaseStatusBadge";
+import { LeaseStatusTimeline } from "./LeaseStatusTimeline";
 import { LeaseTenantsCard } from "./LeaseTenantsCard";
 import { TerminateLeaseModal } from "./TerminateLeaseModal";
 import { Card } from "@/components/ui/card";
@@ -292,6 +293,13 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
           <LeaseInvoicesCard lease={lease} />
 
           <LeaseDepositReturnCard lease={lease} />
+
+          <Card>
+            <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
+              Status history
+            </h4>
+            <LeaseStatusTimeline leaseId={lease.id} />
+          </Card>
         </div>
       )}
 

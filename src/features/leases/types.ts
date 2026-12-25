@@ -35,6 +35,15 @@ export type Lease = {
   tenants: LeaseTenant[];
 };
 
+export type LeaseStatusHistory = {
+  id: string;
+  oldStatus: LeaseStatus | null;
+  newStatus: LeaseStatus;
+  reason: string | null;
+  changedBy: string | null;
+  changedAt: string;
+};
+
 export type GetLeasesParams = Omit<ListQueryParams, "isActive"> & {
   organizationId?: string;
   propertyId?: string;
