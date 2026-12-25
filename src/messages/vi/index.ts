@@ -16,6 +16,7 @@ import payments from "./payments.json";
 import properties from "./properties.json";
 import roomAssets from "./roomAssets.json";
 import rooms from "./rooms.json";
+import tasks from "./tasks.json";
 import tenantPortal from "./tenantPortal.json";
 import tenantProfiles from "./tenantProfiles.json";
 import tenants from "./tenants.json";
@@ -45,6 +46,7 @@ const messages = {
   properties,
   roomAssets,
   rooms,
+  tasks,
   tenantPortal,
   tenantProfiles,
   tenants,

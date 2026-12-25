@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TaskSummary } from "@/features/tasks/types";
 
@@ -20,6 +21,8 @@ export const TaskSummaryTiles: React.FC<TaskSummaryTilesProps> = ({
   isOpenStatusFilter,
   onAssignedToMeChange,
 }) => {
+  const t = useTranslations("tasks");
+
   const tiles: {
     filter?: "mine" | "all";
     label: string;
@@ -28,28 +31,28 @@ export const TaskSummaryTiles: React.FC<TaskSummaryTilesProps> = ({
     tone?: "error" | "warning";
   }[] = [
     {
-      label: "Overdue",
+      label: t("tiles.overdue"),
       value: summary?.overdue,
-      hint: "Past their due date",
+      hint: t("tiles.overdueHint"),
       tone: "error",
     },
     {
-      label: "Due today",
+      label: t("tiles.dueToday"),
       value: summary?.dueToday,
-      hint: "Need doing today",
+      hint: t("tiles.dueTodayHint"),
       tone: "warning",
     },
     {
       filter: "mine",
-      label: "Assigned to me",
+      label: t("tiles.mine"),
       value: summary?.assignedToMe,
-      hint: "Open tasks you own",
+      hint: t("tiles.mineHint"),
     },
     {
       filter: "all",
-      label: "All open",
+      label: t("tiles.all"),
       value: summary?.open,
-      hint: "Open and in progress",
+      hint: t("tiles.allHint"),
     },
   ];
 

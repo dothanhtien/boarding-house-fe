@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Form from "@/components/form/Form";
 import Input from "@/components/form/input/InputField";
@@ -14,12 +17,12 @@ import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useAllRoomsOfProperty } from "@/features/rooms/queries";
-import { TASK_PRIORITY_OPTIONS } from "@/features/tasks/constants";
+import { TASK_PRIORITIES } from "@/features/tasks/constants";
 import { useAssigneeOptions } from "@/features/tasks/hooks";
 import { useCreateTask, useUpdateTask } from "@/features/tasks/mutations";
 import {
-  systemTaskFormSchema,
-  taskFormSchema,
+  buildSystemTaskFormSchema,
+  buildTaskFormSchema,
   type TaskFormValues,
 } from "@/features/tasks/schemas";
 import type { TaskDetail } from "@/features/tasks/types";
@@ -54,25 +57,31 @@ const LookupError: React.FC<{
   message: string;
   isRetrying: boolean;
   onRetry: () => void;
-}> = ({ message, isRetrying, onRetry }) => (
-  <p className="text-error-500 mt-1.5 text-xs">
-    {message}{" "}
-    <button
-      type="button"
-      disabled={isRetrying}
-      onClick={onRetry}
-      className="cursor-pointer font-medium underline disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      {isRetrying ? "Retrying..." : "Retry"}
-    </button>
-  </p>
-);
+}> = ({ message, isRetrying, onRetry }) => {
+  const t = useTranslations("common");
+
+  return (
+    <p className="text-error-500 mt-1.5 text-xs">
+      {message}{" "}
+      <button
+        type="button"
+        disabled={isRetrying}
+        onClick={onRetry}
+        className="cursor-pointer font-medium underline disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {isRetrying ? t("actions.retrying") : t("actions.retry")}
+      </button>
+    </p>
+  );
+};
 
 export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   task,
   onClose,
   onCreated,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [initialTask] = useState(task);
   const isEdit = !!task;
   const isSystem = !!task && isSystemTask(task);
@@ -82,6 +91,9 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   const isPending =
     createTaskMutation.isPending || updateTaskMutation.isPending;
 
+  const schema = useLocalizedSchema(
+    isSystem ? buildSystemTaskFormSchema : buildTaskFormSchema,
+  );
   const {
     register,
     handleSubmit,
@@ -90,7 +102,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
     setValue,
     formState: { errors },
   } = useForm<TaskFormValues>({
-    resolver: zodResolver(isSystem ? systemTaskFormSchema : taskFormSchema),
+    resolver: zodResolver(schema),
     defaultValues: getTaskFormDefaults(task),
     mode: "all",
   });
@@ -110,7 +122,12 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   };
 
   const onError = (error: ApiError) =>
-    applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+    applyApiFormErrors(
+      localizeApiError(error),
+      FORM_FIELDS,
+      setError,
+      setGeneralError,
+    );
 
   const onSubmit = (values: TaskFormValues) => {
     setGeneralError(null);
@@ -118,7 +135,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
     if (!task || !initialTask) {
       createTaskMutation.mutate(toCreateTaskPayload(values), {
         onSuccess: (created) => {
-          toast.success("Task created");
+          toast.success(t("tasks.created"));
           onCreated?.(created);
           onClose();
         },
@@ -137,7 +154,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
       { id: task.id, payload },
       {
         onSuccess: () => {
-          toast.success("Task updated");
+          toast.success(t("tasks.updated"));
           onClose();
         },
         onError,
@@ -160,15 +177,18 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
           id={titleId}
           className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90"
         >
-          {isEdit ? "Edit task" : "New task"}
+          {isEdit ? t("tasks.edit") : t("tasks.new")}
         </h4>
         {isSystem && (
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            <span className="font-medium text-gray-800 dark:text-white/90">
-              {describeTask(task).title}
-            </span>{" "}
-            is created by the system: you can change who does it and its
-            priority.
+            {t.rich("tasks.form.systemHint", {
+              title: describeTask(task, t).title,
+              b: (chunks) => (
+                <span className="font-medium text-gray-800 dark:text-white/90">
+                  {chunks}
+                </span>
+              ),
+            })}
           </p>
         )}
 
@@ -184,11 +204,12 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
               <>
                 <div>
                   <Label htmlFor="taskTitle">
-                    Title <span className="text-red-500">*</span>
+                    {t("tasks.form.title")}{" "}
+                    <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     id="taskTitle"
-                    placeholder="e.g. Fix the leaking tap in room 101"
+                    placeholder={t("tasks.form.titlePlaceholder")}
                     disabled={isPending}
                     error={!!errors.title}
                     hint={errors.title?.message}
@@ -197,7 +218,9 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                 </div>
 
                 <div>
-                  <Label htmlFor="taskDescription">Description</Label>
+                  <Label htmlFor="taskDescription">
+                    {t("common.fields.description")}
+                  </Label>
                   <Controller
                     name="description"
                     control={control}
@@ -220,7 +243,9 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
             {!isEdit && (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="taskProperty">Property</Label>
+                  <Label htmlFor="taskProperty">
+                    {t("common.fields.property")}
+                  </Label>
                   <Controller
                     name="propertyId"
                     control={control}
@@ -233,8 +258,8 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                         }))}
                         placeholder={
                           propertiesQuery.isLoading
-                            ? "Loading properties..."
-                            : "No property"
+                            ? t("common.loadingProperties")
+                            : t("tasks.form.noProperty")
                         }
                         value={field.value}
                         disabled={isPending}
@@ -253,7 +278,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                   ) : (
                     propertiesQuery.isError && (
                       <LookupError
-                        message="Couldn't load properties."
+                        message={t("tasks.form.propertiesFailed")}
                         isRetrying={propertiesQuery.isFetching}
                         onRetry={() => propertiesQuery.refetch()}
                       />
@@ -261,7 +286,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="taskRoom">Room</Label>
+                  <Label htmlFor="taskRoom">{t("common.fields.room")}</Label>
                   <Controller
                     name="roomId"
                     control={control}
@@ -270,14 +295,16 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                         id="taskRoom"
                         options={rooms.map((room) => ({
                           value: room.id,
-                          label: `Room ${room.roomNumber}`,
+                          label: t("common.roomNumber", {
+                            number: room.roomNumber,
+                          }),
                         }))}
                         placeholder={
                           !propertyId
-                            ? "Pick a property first"
+                            ? t("tasks.form.pickProperty")
                             : roomsQuery.isLoading
-                              ? "Loading rooms..."
-                              : "Whole property"
+                              ? t("common.loadingRooms")
+                              : t("tasks.wholeProperty")
                         }
                         value={field.value}
                         disabled={isPending || !propertyId}
@@ -292,14 +319,14 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                     </p>
                   ) : roomsQuery.isError ? (
                     <LookupError
-                      message="Couldn't load the rooms of this property."
+                      message={t("tasks.form.roomsFailed")}
                       isRetrying={roomsQuery.isFetching}
                       onRetry={() => roomsQuery.refetch()}
                     />
                   ) : (
                     hasNoRooms && (
                       <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
-                        This property has no rooms yet.
+                        {t("tasks.form.noRooms")}
                       </p>
                     )
                   )}
@@ -309,7 +336,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <Label htmlFor="taskAssignee">Assignee</Label>
+                <Label htmlFor="taskAssignee">{t("tasks.assignee")}</Label>
                 <Controller
                   name="assigneeId"
                   control={control}
@@ -317,7 +344,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                     <Select
                       id="taskAssignee"
                       options={assigneeOptions}
-                      placeholder="Unassigned"
+                      placeholder={t("tasks.unassigned")}
                       value={field.value}
                       disabled={isPending}
                       error={!!errors.assigneeId}
@@ -332,21 +359,24 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                 ) : (
                   isAssigneesError && (
                     <p className="text-error-500 mt-1.5 text-xs">
-                      Couldn&apos;t load the members of this organization.
+                      {t("tasks.form.membersFailed")}
                     </p>
                   )
                 )}
               </div>
               <div>
-                <Label htmlFor="taskPriority">Priority</Label>
+                <Label htmlFor="taskPriority">{t("tasks.priorityLabel")}</Label>
                 <Controller
                   name="priority"
                   control={control}
                   render={({ field }) => (
                     <Select
                       id="taskPriority"
-                      options={TASK_PRIORITY_OPTIONS}
-                      placeholder="Select priority"
+                      options={TASK_PRIORITIES.map((value) => ({
+                        value,
+                        label: t(`tasks.priority.${value}`),
+                      }))}
+                      placeholder={t("tasks.form.selectPriority")}
                       value={field.value}
                       disabled={isPending}
                       error={!!errors.priority}
@@ -368,8 +398,8 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                   render={({ field }) => (
                     <DatePicker
                       id="taskDueDate"
-                      label="Due date"
-                      placeholder="No due date"
+                      label={t("tasks.dueDate")}
+                      placeholder={t("tasks.noDueDate")}
                       value={field.value}
                       clearable
                       disabled={isPending}
@@ -390,14 +420,14 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
               disabled={isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={isPending}>
               {isPending
-                ? "Saving..."
+                ? t("common.actions.saving")
                 : isEdit
-                  ? "Save changes"
-                  : "Create task"}
+                  ? t("common.actions.saveChanges")
+                  : t("tasks.create")}
             </Button>
           </div>
         </Form>
