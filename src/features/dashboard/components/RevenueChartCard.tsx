@@ -54,7 +54,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
   const options: ApexOptions = {
     chart: {
       type: "bar",
-      fontFamily: "Outfit, sans-serif",
+      fontFamily: "Lexend, sans-serif",
       toolbar: { show: false },
       zoom: { enabled: false },
       background: "transparent",
@@ -73,7 +73,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
     legend: {
       position: "top",
       horizontalAlign: "left",
-      fontFamily: "Outfit",
+      fontFamily: "Lexend",
       labels: { colors: axisLabelColor },
       markers: { size: 5, shape: "circle" },
     },
