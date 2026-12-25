@@ -70,7 +70,16 @@
     "charges": "Charges"
   },
   "form": {
-    "notes": "Notes"
+    "notes": "Notes",
+    "discountReason": "Discount reason",
+    "alreadyInvoiced": "This lease already has an invoice for this month.",
+    "notCreated": "The invoice was not created:",
+    "createHint": "Lines for rent, utilities and deposit are calculated from lease {lease} for the selected month.",
+    "created": "Invoice {number} created",
+    "updated": "Invoice {number} updated",
+    "editTitle": "Edit invoice {number}",
+    "editHint": "Rent, utilities and deposit lines are calculated from the lease and can't be edited. Cancel the invoice and create it again to recalculate them.",
+    "pastDueDate": "This date has passed: the invoice will become overdue right away."
   },
   "issues": {
     "cannotCreate": "This invoice can't be created yet:",
@@ -101,5 +110,30 @@
   "noneYet": "No invoices yet. Create one from a lease.",
   "create": "Create invoice",
   "none": "No invoices yet.",
-  "activateFirst": "Activate the lease before creating invoices."
+  "activateFirst": "Activate the lease before creating invoices.",
+  "viewInvoice": "View invoice",
+  "customItems": {
+    "title": "Extra lines",
+    "hint": "Use a negative unit price to deduct money (e.g. vacant days).",
+    "add": "Add line",
+    "none": "No extra lines.",
+    "description": "Line {number} description",
+    "quantity": "Line {number} quantity",
+    "unitPrice": "Line {number} unit price",
+    "remove": "Remove line {number}"
+  },
+  "preview": {
+    "title": "Preview",
+    "updating": "Updating…",
+    "waiting": "Pick a lease and a month, and fix any form errors, to see the invoice.",
+    "loading": "Loading preview…",
+    "summary": "Room {room} · {property} · Lease {lease}",
+    "dueDate": "Due date: <b>{date}</b>"
+  },
+  "errors": {
+    "quantityPositive": "Quantity must be greater than 0",
+    "quantityDecimals": "Quantity must have at most 2 decimal places",
+    "tooManyItems": "At most {max} custom items are allowed",
+    "discountReasonRequired": "Discount reason is required when there is a discount"
+  }
 }

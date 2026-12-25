@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -13,7 +14,7 @@ import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { useCancelInvoice } from "@/features/invoices/mutations";
 import {
-  cancelInvoiceSchema,
+  buildCancelInvoiceSchema,
   type CancelInvoiceFormValues,
 } from "@/features/invoices/schemas";
 import type { Invoice } from "@/features/invoices/types";
@@ -31,6 +32,7 @@ export const CancelInvoiceModal: React.FC<CancelInvoiceModalProps> = ({
   invoice,
   onClose,
 }) => {
+  const schema = useLocalizedSchema(buildCancelInvoiceSchema);
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export const CancelInvoiceModal: React.FC<CancelInvoiceModalProps> = ({
     setError,
     formState: { errors },
   } = useForm<CancelInvoiceFormValues>({
-    resolver: zodResolver(cancelInvoiceSchema),
+    resolver: zodResolver(schema),
     defaultValues: { reason: "" },
     mode: "all",
   });

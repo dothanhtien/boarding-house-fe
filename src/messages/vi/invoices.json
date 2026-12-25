@@ -70,7 +70,16 @@
     "charges": "Các khoản thu"
   },
   "form": {
-    "notes": "Ghi chú"
+    "notes": "Ghi chú",
+    "discountReason": "Lý do giảm giá",
+    "alreadyInvoiced": "Hợp đồng này đã có hoá đơn cho tháng này.",
+    "notCreated": "Chưa tạo được hoá đơn:",
+    "createHint": "Tiền thuê, dịch vụ và tiền cọc được tính từ hợp đồng {lease} cho tháng đã chọn.",
+    "created": "Đã tạo hoá đơn {number}",
+    "updated": "Đã cập nhật hoá đơn {number}",
+    "editTitle": "Sửa hoá đơn {number}",
+    "editHint": "Tiền thuê, dịch vụ và tiền cọc được tính từ hợp đồng nên không sửa được. Muốn tính lại, hãy huỷ hoá đơn rồi tạo mới.",
+    "pastDueDate": "Ngày này đã qua: hoá đơn sẽ thành quá hạn ngay."
   },
   "issues": {
     "cannotCreate": "Chưa tạo được hoá đơn này:",
@@ -101,5 +110,30 @@
   "noneYet": "Chưa có hoá đơn nào. Hãy tạo từ một hợp đồng.",
   "create": "Tạo hoá đơn",
   "none": "Chưa có hoá đơn nào.",
-  "activateFirst": "Hãy kích hoạt hợp đồng trước khi tạo hoá đơn."
+  "activateFirst": "Hãy kích hoạt hợp đồng trước khi tạo hoá đơn.",
+  "viewInvoice": "Xem hoá đơn",
+  "customItems": {
+    "title": "Khoản thêm",
+    "hint": "Dùng đơn giá âm để trừ tiền (ví dụ những ngày phòng trống).",
+    "add": "Thêm khoản",
+    "none": "Chưa có khoản thêm nào.",
+    "description": "Mô tả khoản {number}",
+    "quantity": "Số lượng khoản {number}",
+    "unitPrice": "Đơn giá khoản {number}",
+    "remove": "Xoá khoản {number}"
+  },
+  "preview": {
+    "title": "Xem trước",
+    "updating": "Đang cập nhật…",
+    "waiting": "Chọn hợp đồng và tháng, sửa các lỗi trong biểu mẫu (nếu có) để xem hoá đơn.",
+    "loading": "Đang tải bản xem trước…",
+    "summary": "Phòng {room} · {property} · Hợp đồng {lease}",
+    "dueDate": "Hạn thanh toán: <b>{date}</b>"
+  },
+  "errors": {
+    "quantityPositive": "Số lượng phải lớn hơn 0",
+    "quantityDecimals": "Số lượng chỉ được có tối đa 2 chữ số thập phân",
+    "tooManyItems": "Chỉ được thêm tối đa {max} khoản",
+    "discountReasonRequired": "Cần nhập lý do khi có giảm giá"
+  }
 }
