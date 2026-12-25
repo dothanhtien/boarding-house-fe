@@ -158,7 +158,7 @@ export const getOrgRoleNavItems = (
   }
 
   return items.map((item) =>
-    item.name === "Organizations"
+    item.path === ROUTES.organizations
       ? organizationDetailNavItem(selectedOrganizationId)
       : item,
   );
