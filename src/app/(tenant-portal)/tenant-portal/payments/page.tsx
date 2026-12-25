@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
 import { MyPaymentsView } from "@/features/tenant-portal/components/MyPaymentsView";
+import { pageMetadata } from "@/i18n/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "My payments | Boarding House",
-  description: "My payments in the Boarding House tenant portal",
-};
+export const generateMetadata = () => pageMetadata("tenantPortalPayments");
 
 export default function Page() {
   return <MyPaymentsView />;

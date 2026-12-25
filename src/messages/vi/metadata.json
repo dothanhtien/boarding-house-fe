@@ -30,5 +30,33 @@
   "tenantPortalProfile": {
     "title": "Hồ sơ",
     "description": "Hồ sơ của bạn trong cổng khách thuê Boarding House"
+  },
+  "tenantPortalOverview": {
+    "title": "Tổng quan",
+    "description": "Tổng quan phòng bạn đang thuê trong cổng khách thuê Boarding House"
+  },
+  "tenantPortalLeases": {
+    "title": "Hợp đồng",
+    "description": "Hợp đồng của bạn trong cổng khách thuê Boarding House"
+  },
+  "tenantPortalLeaseDetail": {
+    "title": "Chi tiết hợp đồng",
+    "description": "Chi tiết hợp đồng trong cổng khách thuê Boarding House"
+  },
+  "tenantPortalInvoices": {
+    "title": "Hoá đơn",
+    "description": "Hoá đơn của bạn trong cổng khách thuê Boarding House"
+  },
+  "tenantPortalInvoiceDetail": {
+    "title": "Chi tiết hoá đơn",
+    "description": "Chi tiết hoá đơn trong cổng khách thuê Boarding House"
+  },
+  "tenantPortalPayments": {
+    "title": "Thanh toán",
+    "description": "Các khoản thanh toán của bạn trong cổng khách thuê Boarding House"
+  },
+  "tenantPortalPaymentReturn": {
+    "title": "Thanh toán online",
+    "description": "Kết quả thanh toán online trong cổng khách thuê Boarding House"
   }
 }

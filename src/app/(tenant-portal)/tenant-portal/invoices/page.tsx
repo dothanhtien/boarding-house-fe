@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
 import { MyInvoicesView } from "@/features/tenant-portal/components/MyInvoicesView";
+import { pageMetadata } from "@/i18n/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "My invoices | Boarding House",
-  description: "My invoices in the Boarding House tenant portal",
-};
+export const generateMetadata = () => pageMetadata("tenantPortalInvoices");
 
 export default function Page() {
   return <MyInvoicesView />;
