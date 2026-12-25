@@ -19,10 +19,11 @@ export function useProperties(params: GetPropertiesParams) {
   });
 }
 
-export function usePropertyLookup() {
+export function usePropertyLookup(options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: propertyKeys.lookup(),
     queryFn: ({ signal }) => propertiesApi.lookupProperties(signal),
+    enabled: options.enabled ?? true,
   });
 }
 

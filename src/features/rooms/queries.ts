@@ -6,6 +6,8 @@ export const roomKeys = {
   all: ["rooms"] as const,
   lists: () => [...roomKeys.all, "list"] as const,
   list: (params: GetRoomsParams) => [...roomKeys.lists(), params] as const,
+  allOfProperty: (propertyId: string) =>
+    [...roomKeys.lists(), "all", propertyId] as const,
   detail: (id: string) => [...roomKeys.all, "detail", id] as const,
 };
 
@@ -18,6 +20,18 @@ export function useRooms(
     queryFn: ({ signal }) => roomsApi.getRooms(params, signal),
     placeholderData: keepPreviousData,
     enabled: options.enabled ?? true,
+  });
+}
+
+export function useAllRoomsOfProperty(
+  propertyId: string,
+  options: { enabled?: boolean } = {},
+) {
+  return useQuery({
+    queryKey: roomKeys.allOfProperty(propertyId),
+    queryFn: ({ signal }) =>
+      roomsApi.getAllRooms({ propertyId, sortBy: "roomNumber" }, signal),
+    enabled: (options.enabled ?? true) && !!propertyId,
   });
 }
 

@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 import { HttpStatus } from "@/enums/httpStatus";
 import { paymentKeys } from "@/features/payments/queries";
+import { invalidateSystemTasks } from "@/features/tasks/queries";
 import { utilityReadingKeys } from "@/features/utility-readings/queries";
 import type { ApiError } from "@/lib/axios";
 import { invoicesApi } from "./api";
@@ -31,6 +32,7 @@ async function onInvoiceChanged(
     queryKey: invoiceKeys.paymentQr(invoice.id),
   });
   queryClient.removeQueries({ queryKey: invoiceKeys.previews() });
+  invalidateSystemTasks(queryClient);
 }
 
 function onInvoiceChangeFailed(

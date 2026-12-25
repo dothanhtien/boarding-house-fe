@@ -58,6 +58,7 @@ import HomeIcon from "./home.svg";
 import ReceiptIcon from "./receipt.svg";
 import WalletIcon from "./wallet.svg";
 import HandCoinsIcon from "./hand-coins.svg";
+import ClipboardCheckIcon from "./clipboard-check.svg";
 import DoorIcon from "./door.svg";
 import VnPayLogo from "./vnpay.svg";
 import MoMoLogo from "./momo.svg";
@@ -121,6 +122,7 @@ export {
   ReceiptIcon,
   WalletIcon,
   HandCoinsIcon,
+  ClipboardCheckIcon,
   DoorIcon,
   VnPayLogo,
   MoMoLogo,
