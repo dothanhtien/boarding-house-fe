@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
+import { testTranslator as t } from "@/test/translator";
 import { RoleSlugs } from "@/enums/roles";
 import { InvoiceStatus } from "@/features/invoices/constants";
 import type { Invoice } from "@/features/invoices/types";
@@ -146,7 +147,7 @@ describe("toTransferContent", () => {
 
 describe("getPayerOptions", () => {
   it("puts the representative first and ends with someone else", () => {
-    expect(getPayerOptions(lease)).toEqual([
+    expect(getPayerOptions(lease, t)).toEqual([
       { value: "user-1", label: "An Nguyen (representative)" },
       { value: "user-2", label: "Binh Tran" },
       { value: "user-3", label: "Chi Le (moved out)" },
@@ -155,7 +156,7 @@ describe("getPayerOptions", () => {
   });
 
   it("only offers someone else without a lease", () => {
-    expect(getPayerOptions(undefined)).toEqual([
+    expect(getPayerOptions(undefined, t)).toEqual([
       { value: OTHER_PAYER, label: "Someone else…" },
     ]);
   });

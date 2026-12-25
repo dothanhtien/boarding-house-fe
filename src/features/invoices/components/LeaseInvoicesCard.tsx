@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { PlusIcon } from "@/icons";
 import { ROUTES } from "@/config/routeDefinition";
@@ -26,6 +28,8 @@ interface LeaseInvoicesCardProps {
 export const LeaseInvoicesCard: React.FC<LeaseInvoicesCardProps> = ({
   lease,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const { data, isLoading, error } = useInvoices({
     leaseId: lease.id,
     pageSize: RECENT_INVOICES_LIMIT,
@@ -41,7 +45,7 @@ export const LeaseInvoicesCard: React.FC<LeaseInvoicesCardProps> = ({
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 lg:mb-6">
         <div className="flex items-center gap-3">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Invoices
+            {t("invoices.title")}
           </h4>
           {data && (
             <span className="text-sm text-gray-500 dark:text-gray-400">
@@ -56,19 +60,21 @@ export const LeaseInvoicesCard: React.FC<LeaseInvoicesCardProps> = ({
             className="shadow-theme-xs bg-brand-500 hover:bg-brand-600 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition"
           >
             <PlusIcon />
-            Create invoice
+            {t("invoices.create")}
           </button>
         )}
       </div>
 
       {isLoading && <SkeletonList rows={3} variant="divided" />}
-      {error && <p className="text-error-500 text-sm">{error.message}</p>}
+      {error && (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      )}
 
       {data && invoices.length === 0 && (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          {canCreate
-            ? "No invoices yet."
-            : "Activate the lease before creating invoices."}
+          {canCreate ? t("invoices.none") : t("invoices.activateFirst")}
         </p>
       )}
 
@@ -77,11 +83,19 @@ export const LeaseInvoicesCard: React.FC<LeaseInvoicesCardProps> = ({
           <table className="w-full min-w-[560px] text-sm">
             <thead>
               <tr className="text-theme-xs border-b border-gray-100 text-left text-gray-500 dark:border-white/5 dark:text-gray-400">
-                <th className="py-2 pr-3 font-medium">Month</th>
-                <th className="px-3 py-2 font-medium">Invoice #</th>
-                <th className="px-3 py-2 text-right font-medium">Total</th>
-                <th className="px-3 py-2 text-right font-medium">Remaining</th>
-                <th className="py-2 pl-3 font-medium">Status</th>
+                <th className="py-2 pr-3 font-medium">{t("invoices.month")}</th>
+                <th className="px-3 py-2 font-medium">
+                  {t("invoices.invoiceNumber")}
+                </th>
+                <th className="px-3 py-2 text-right font-medium">
+                  {t("invoices.totals.total")}
+                </th>
+                <th className="px-3 py-2 text-right font-medium">
+                  {t("invoices.remaining")}
+                </th>
+                <th className="py-2 pl-3 font-medium">
+                  {t("common.fields.status")}
+                </th>
               </tr>
             </thead>
             <tbody>

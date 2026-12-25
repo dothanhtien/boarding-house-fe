@@ -25,5 +25,16 @@
       "success": "Đã sao chép nội dung chuyển khoản",
       "failed": "Không sao chép được nội dung chuyển khoản"
     }
-  }
+  },
+  "notSet": "Chưa chọn",
+  "searchBank": "Tìm theo tên hoặc mã ngân hàng",
+  "noBanks": "Không tìm thấy ngân hàng nào",
+  "pendingNotice": "Có khoản thanh toán {amount} đang chờ nên chưa được trừ. Nếu khách thuê đã trả, hãy xác nhận khoản đó trước.",
+  "recordTransfer": "Ghi nhận chuyển khoản này",
+  "setUpAccount": "Hãy thiết lập tài khoản ngân hàng của tổ chức để hiện mã QR thanh toán.",
+  "openSettings": "Mở cài đặt tổ chức",
+  "askAdmin": "Hãy nhờ quản trị viên tổ chức thiết lập.",
+  "payByTransfer": "Thanh toán chuyển khoản",
+  "hideQr": "Ẩn mã QR",
+  "showQr": "Hiện mã QR"
 }

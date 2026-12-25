@@ -8,6 +8,7 @@ import leaseUtilityServices from "./leaseUtilityServices.json";
 import leases from "./leases.json";
 import metadata from "./metadata.json";
 import navigation from "./navigation.json";
+import paymentGateways from "./paymentGateways.json";
 import payments from "./payments.json";
 import tenantPortal from "./tenantPortal.json";
 import tenantProfiles from "./tenantProfiles.json";
@@ -29,6 +30,7 @@ const messages = {
   leases,
   metadata,
   navigation,
+  paymentGateways,
   payments,
   tenantPortal,
   tenantProfiles,

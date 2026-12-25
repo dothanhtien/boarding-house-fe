@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Ban, CircleCheck, SquarePen } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -26,7 +27,6 @@ import {
 import { LeaseStatus } from "@/features/leases/constants";
 import { useLeaseRenewal } from "@/features/leases/queries";
 import type { Lease } from "@/features/leases/types";
-import { PAYMENT_METHOD_LABELS } from "@/features/payments/constants";
 import { useActorName } from "@/hooks/useActorName";
 import { useUserRole } from "@/hooks/useUserRole";
 import { PlusIcon } from "@/icons";
@@ -112,6 +112,7 @@ const DepositReturnSummary: React.FC<{ depositReturn: DepositReturn }> = ({
 const CompletedDetails: React.FC<{ depositReturn: DepositReturn }> = ({
   depositReturn,
 }) => {
+  const t = useTranslations("payments");
   const actorName = useActorName();
   return (
     <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-4">
@@ -123,7 +124,7 @@ const CompletedDetails: React.FC<{ depositReturn: DepositReturn }> = ({
         label="Method"
         value={
           depositReturn.paymentMethod
-            ? PAYMENT_METHOD_LABELS[depositReturn.paymentMethod]
+            ? t(`method.${depositReturn.paymentMethod}`)
             : "Nothing paid out"
         }
       />

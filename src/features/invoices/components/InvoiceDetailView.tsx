@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { CircleX, SquarePen } from "lucide-react";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import {
   SkeletonCard,
@@ -72,6 +74,8 @@ const InvoiceDetailSkeleton: React.FC = () => (
 export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
   invoiceId,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const { currentOrgRoleSlug } = useUserRole();
@@ -87,7 +91,11 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
   return (
     <div>
       <PageTitle
-        title={invoice ? `Invoice ${invoice.invoiceNumber}` : "Invoice"}
+        title={
+          invoice
+            ? t("invoices.invoiceTitle", { number: invoice.invoiceNumber })
+            : t("invoices.invoice")
+        }
       />
 
       <Link
@@ -95,13 +103,15 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back to invoices
+        {t("invoices.backToInvoices")}
       </Link>
 
       {isLoading && <InvoiceDetailSkeleton />}
 
       {error && !isLoading && (
-        <p className="text-error-500 text-sm">{error.message}</p>
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
       )}
 
       {invoice && (
@@ -116,25 +126,35 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
                   <InvoiceStatusBadge status={invoice.status} />
                 </div>
                 <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                  {formatBillingMonth(invoice.billingMonth)} ·{" "}
-                  <Link
-                    href={ROUTES.roomDetail(invoice.roomId)}
-                    className="text-brand-500 hover:text-brand-600 hover:underline"
-                  >
-                    Room {invoice.roomNumber}
-                  </Link>{" "}
-                  · {invoice.propertyName} · Lease{" "}
-                  <Link
-                    href={ROUTES.leaseDetail(invoice.leaseId)}
-                    className="text-brand-500 hover:text-brand-600 hover:underline"
-                  >
-                    {invoice.leaseCode}
-                  </Link>
+                  {t.rich("invoices.detail.summary", {
+                    month: formatBillingMonth(invoice.billingMonth),
+                    room: invoice.roomNumber,
+                    property: invoice.propertyName,
+                    lease: invoice.leaseCode,
+                    roomLink: (chunks) => (
+                      <Link
+                        href={ROUTES.roomDetail(invoice.roomId)}
+                        className="text-brand-500 hover:text-brand-600 hover:underline"
+                      >
+                        {chunks}
+                      </Link>
+                    ),
+                    leaseLink: (chunks) => (
+                      <Link
+                        href={ROUTES.leaseDetail(invoice.leaseId)}
+                        className="text-brand-500 hover:text-brand-600 hover:underline"
+                      >
+                        {chunks}
+                      </Link>
+                    ),
+                  })}
                 </p>
                 <p className="mt-1 text-xs text-gray-400">
-                  Created {formatDate(invoice.createdAt, DateFormat.DateTime)}
+                  {t("invoices.detail.created", {
+                    date: formatDate(invoice.createdAt, DateFormat.DateTime),
+                  })}
                   {invoice.updatedAt &&
-                    ` · updated ${formatDate(invoice.updatedAt, DateFormat.DateTime)}`}
+                    ` ${t("invoices.detail.updated", { date: formatDate(invoice.updatedAt, DateFormat.DateTime) })}`}
                 </p>
               </div>
 
@@ -147,7 +167,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
                       className="shadow-theme-xs inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
                     >
                       <SquarePen className="h-4 w-4" aria-hidden />
-                      Edit
+                      {t("common.actions.edit")}
                     </button>
                   )}
                   {canCancel && (
@@ -157,7 +177,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
                       className="shadow-theme-xs bg-error-500 hover:bg-error-600 focus-visible:ring-error-500/20 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden sm:w-auto"
                     >
                       <CircleX className="h-4 w-4" aria-hidden />
-                      Cancel invoice
+                      {t("invoices.cancel")}
                     </button>
                   )}
                 </div>
@@ -179,7 +199,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
             <div className="flex flex-col gap-6 xl:col-start-1 xl:row-start-1">
               <Card className={isCancelled ? "opacity-70" : undefined}>
                 <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
-                  Charges
+                  {t("invoices.detail.charges")}
                 </h4>
                 <InvoiceLinesTable lines={invoice.items} />
                 <div className="mt-5 border-t border-gray-100 pt-5 sm:ml-auto sm:max-w-sm dark:border-white/5">
@@ -190,7 +210,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
               {invoice.notes && (
                 <Card>
                   <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
-                    Notes
+                    {t("invoices.form.notes")}
                   </h4>
                   <p className="text-sm whitespace-pre-line text-gray-700 dark:text-gray-300">
                     {invoice.notes}
@@ -200,7 +220,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
 
               <Card>
                 <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
-                  Status history
+                  {t("common.statusHistory")}
                 </h4>
                 <InvoiceStatusTimeline invoiceId={invoice.id} />
               </Card>

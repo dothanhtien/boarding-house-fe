@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ROUTES } from "@/config/routeDefinition";
 import type { InvoiceGenerationRun } from "@/features/invoices/types";
@@ -16,20 +17,20 @@ interface GenerationRunResultProps {
 const LINK_CLASS_NAME =
   "text-brand-500 hover:text-brand-600 font-medium hover:underline";
 
-const pluralize = (count: number, noun: string) =>
-  `${count} ${noun}${count === 1 ? "" : "s"}`;
-
 export const GenerationRunResult: React.FC<GenerationRunResultProps> = ({
   run,
   onViewInvoices,
 }) => {
+  const t = useTranslations();
+
   const month = fromBillingMonth(run.billingMonth);
 
   if (run.createdCount === 0 && run.skippedCount === 0) {
     return (
       <p className="text-sm text-gray-600 dark:text-gray-400">
-        Nothing to generate: every billable lease already has an invoice for{" "}
-        {formatBillingMonth(run.billingMonth)}.
+        {t("invoices.runs.nothing", {
+          month: formatBillingMonth(run.billingMonth),
+        })}
       </p>
     );
   }
@@ -38,8 +39,10 @@ export const GenerationRunResult: React.FC<GenerationRunResultProps> = ({
     <div className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p className="font-medium text-gray-800 dark:text-white/90">
-          Created {pluralize(run.createdCount, "invoice")} · Skipped{" "}
-          {pluralize(run.skippedCount, "lease")}
+          {t("invoices.runs.summary", {
+            created: run.createdCount,
+            skipped: run.skippedCount,
+          })}
         </p>
         {run.createdCount > 0 && (
           <Link
@@ -50,7 +53,7 @@ export const GenerationRunResult: React.FC<GenerationRunResultProps> = ({
             onClick={onViewInvoices}
             className={LINK_CLASS_NAME}
           >
-            View invoices
+            {t("invoices.viewInvoices")}
           </Link>
         )}
       </div>
@@ -60,20 +63,29 @@ export const GenerationRunResult: React.FC<GenerationRunResultProps> = ({
           {run.skipped.map((skip) => (
             <li key={skip.leaseId} className="px-4 py-3">
               <p className="text-gray-800 dark:text-white/90">
-                Room {skip.roomNumber} ·{" "}
-                <Link
-                  href={ROUTES.leaseDetail(skip.leaseId)}
-                  className={LINK_CLASS_NAME}
-                >
-                  {skip.leaseCode}
-                </Link>
+                {t.rich("invoices.runs.skippedLease", {
+                  room: skip.roomNumber,
+                  lease: skip.leaseCode,
+                  link: (chunks) => (
+                    <Link
+                      href={ROUTES.leaseDetail(skip.leaseId)}
+                      className={LINK_CLASS_NAME}
+                    >
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
               <ul className="mt-1 list-disc space-y-1 pl-5">
                 {skip.reasons.map((reason, index) => {
-                  const action = getSkipReasonAction(reason, {
-                    propertyId: run.propertyId,
-                    month,
-                  });
+                  const action = getSkipReasonAction(
+                    reason,
+                    {
+                      propertyId: run.propertyId,
+                      month,
+                    },
+                    t,
+                  );
                   return (
                     <li key={`${reason.code}-${index}`}>
                       {reason.message}

@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import type { AppTranslator } from "@/i18n/translator";
 import { ROUTES } from "@/config/routeDefinition";
 import { RoleSlugs } from "@/enums/roles";
 import { isSelectableReadingMonth } from "@/features/utility-readings/utils";
@@ -213,12 +214,13 @@ export const parseGenerationRunListQuery = (query: URLSearchParams) => {
 export const getSkipReasonAction = (
   reason: Pick<InvoiceGenerationSkipReason, "code">,
   { propertyId, month }: { propertyId: string | null; month: string },
+  t: AppTranslator,
 ) =>
   reason.code === InvoiceIssueCode.MissingReading &&
   propertyId &&
   isSelectableReadingMonth(month)
     ? {
-        label: "Record readings",
+        label: t("invoices.recordReadings"),
         href: ROUTES.utilityReadings({ propertyId, month }),
       }
     : null;
@@ -234,4 +236,6 @@ export const formatRunDuration = (startedAt: string, finishedAt: string) => {
 export const describeRunTrigger = (
   run: Pick<InvoiceGenerationRun, "triggeredBy">,
   actorName: (userId: string | null) => string,
-) => (run.triggeredBy ? actorName(run.triggeredBy) : "Auto (daily job)");
+  t: AppTranslator,
+) =>
+  run.triggeredBy ? actorName(run.triggeredBy) : t("invoices.runs.automatic");

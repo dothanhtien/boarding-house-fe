@@ -25,5 +25,16 @@
       "success": "Transfer content copied",
       "failed": "Couldn't copy the transfer content"
     }
-  }
+  },
+  "notSet": "Not set",
+  "searchBank": "Search by bank name or code",
+  "noBanks": "No banks found",
+  "pendingNotice": "A pending payment of {amount} is not deducted yet. Confirm it first if the tenant already paid.",
+  "recordTransfer": "Record this transfer",
+  "setUpAccount": "Set up the organization's bank account to show a payment QR.",
+  "openSettings": "Open organization settings",
+  "askAdmin": "Ask an organization admin to set it up.",
+  "payByTransfer": "Pay by bank transfer",
+  "hideQr": "Hide QR",
+  "showQr": "Show QR"
 }

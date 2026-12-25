@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { Trash2 } from "lucide-react";
 import Input from "@/components/form/input/InputField";
@@ -21,6 +22,7 @@ interface CustomItemsFieldsProps {
 export const CustomItemsFields: React.FC<CustomItemsFieldsProps> = ({
   disabled = false,
 }) => {
+  const t = useTranslations();
   const {
     control,
     register,
@@ -39,10 +41,10 @@ export const CustomItemsFields: React.FC<CustomItemsFieldsProps> = ({
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-gray-700 dark:text-gray-400">
-            Extra lines
+            {t("invoices.customItems.title")}
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Use a negative unit price to deduct money (e.g. vacant days).
+            {t("invoices.customItems.hint")}
           </p>
         </div>
         <Button
@@ -53,13 +55,13 @@ export const CustomItemsFields: React.FC<CustomItemsFieldsProps> = ({
           disabled={disabled || isFull}
           onClick={() => append({ ...EMPTY_CUSTOM_ITEM })}
         >
-          Add line
+          {t("invoices.customItems.add")}
         </Button>
       </div>
 
       {fields.length === 0 ? (
         <p className="rounded-lg border border-dashed border-gray-300 px-4 py-3 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-          No extra lines.
+          {t("invoices.customItems.none")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -72,8 +74,10 @@ export const CustomItemsFields: React.FC<CustomItemsFieldsProps> = ({
               >
                 <div className="col-span-2 sm:col-span-1">
                   <Input
-                    placeholder="Description"
-                    aria-label={`Line ${index + 1} description`}
+                    placeholder={t("common.fields.description")}
+                    aria-label={t("invoices.customItems.description", {
+                      number: index + 1,
+                    })}
                     disabled={disabled}
                     error={!!itemErrors?.description}
                     hint={itemErrors?.description?.message}
@@ -81,18 +85,22 @@ export const CustomItemsFields: React.FC<CustomItemsFieldsProps> = ({
                   />
                 </div>
                 <Input
-                  placeholder="Qty"
+                  placeholder={t("invoices.lines.quantity")}
                   inputMode="decimal"
-                  aria-label={`Line ${index + 1} quantity`}
+                  aria-label={t("invoices.customItems.quantity", {
+                    number: index + 1,
+                  })}
                   disabled={disabled}
                   error={!!itemErrors?.quantity}
                   hint={itemErrors?.quantity?.message}
                   {...register(`customItems.${index}.quantity`)}
                 />
                 <Input
-                  placeholder="Unit price"
+                  placeholder={t("invoices.lines.unitPrice")}
                   inputMode="decimal"
-                  aria-label={`Line ${index + 1} unit price`}
+                  aria-label={t("invoices.customItems.unitPrice", {
+                    number: index + 1,
+                  })}
                   disabled={disabled}
                   error={!!itemErrors?.unitPrice}
                   hint={itemErrors?.unitPrice?.message}
@@ -100,7 +108,9 @@ export const CustomItemsFields: React.FC<CustomItemsFieldsProps> = ({
                 />
                 <button
                   type="button"
-                  aria-label={`Remove line ${index + 1}`}
+                  aria-label={t("invoices.customItems.remove", {
+                    number: index + 1,
+                  })}
                   disabled={disabled}
                   onClick={() => remove(index)}
                   className="hover:text-error-500 flex h-11 w-11 items-center justify-center rounded-lg text-gray-500 transition disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-400"

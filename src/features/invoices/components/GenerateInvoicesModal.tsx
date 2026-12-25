@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Button from "@/components/ui/button/Button";
@@ -37,6 +39,8 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
   onClose,
   onViewInvoices,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [propertyId, setPropertyId] = useState(initialPropertyId);
   const [month, setMonth] = useState(() => getInitialMonth(initialMonth));
   const {
@@ -74,18 +78,18 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
           id="generateInvoicesTitle"
           className="mb-2 pr-12 text-xl font-semibold text-gray-800 dark:text-white/90"
         >
-          Generate invoices
+          {t("invoices.generate.title")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Creates invoices for every lease in this property that is billable
-          this month and has no invoice yet. Leases with problems are skipped
-          and listed.
+          {t("invoices.generate.hint")}
         </p>
 
         <div className="custom-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-1 pb-1">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <Label htmlFor="generateInvoicesProperty">Property</Label>
+              <Label htmlFor="generateInvoicesProperty">
+                {t("common.fields.property")}
+              </Label>
               <Select
                 id="generateInvoicesProperty"
                 options={properties.map((property) => ({
@@ -93,7 +97,9 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
                   label: property.name,
                 }))}
                 placeholder={
-                  isLoadingProperties ? "Loading..." : "Select property"
+                  isLoadingProperties
+                    ? t("common.loading")
+                    : t("invoices.generate.selectProperty")
                 }
                 value={propertyId}
                 disabled={isPending || isLoadingProperties}
@@ -104,12 +110,14 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
               />
               {propertiesError && (
                 <p className="text-error-500 mt-1.5 text-sm">
-                  {propertiesError.message}
+                  {localizeApiError(propertiesError).message}
                 </p>
               )}
             </div>
             <div>
-              <Label htmlFor="generateInvoicesMonth">Billing month</Label>
+              <Label htmlFor="generateInvoicesMonth">
+                {t("invoices.billingMonth")}
+              </Label>
               <InvoiceMonthSelect
                 id="generateInvoicesMonth"
                 lookback={INVOICE_FILTER_MONTH_LOOKBACK}
@@ -128,20 +136,16 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
               role="status"
               className="text-sm text-gray-500 dark:text-gray-400"
             >
-              This can take a minute or two for a large property. Please keep
-              this page open.
+              {t("invoices.generate.takesTime")}
             </p>
           )}
 
           {error && (
             <div role="alert" className="text-error-500 text-sm">
-              <p>{error.message}</p>
+              <p>{localizeApiError(error).message}</p>
               {(error.status === null ||
                 error.status >= HttpStatus.InternalServerError) && (
-                <p className="mt-1">
-                  Some invoices may have been created already. Check the invoice
-                  list; generating again won&apos;t create duplicates.
-                </p>
+                <p className="mt-1">{t("invoices.generate.maybeCreated")}</p>
               )}
             </div>
           )}
@@ -163,7 +167,7 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
             disabled={isPending}
             onClick={handleClose}
           >
-            {run ? "Close" : "Cancel"}
+            {run ? t("common.actions.close") : t("common.actions.cancel")}
           </Button>
           <Button
             type="button"
@@ -175,7 +179,11 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
               })
             }
           >
-            {isPending ? "Generating…" : run ? "Generate again" : "Generate"}
+            {isPending
+              ? t("invoices.generate.generating")
+              : run
+                ? t("invoices.generate.again")
+                : t("invoices.generate.generate")}
           </Button>
         </div>
       </div>

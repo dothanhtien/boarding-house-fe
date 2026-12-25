@@ -19,11 +19,16 @@ const BILLABLE_LEASE_STATUSES = [
 const LEASES_PER_STATUS = 20;
 
 export const formatLeaseOption = (lease: Lease, t: AppTranslator) =>
-  `${lease.leaseCode} · Room ${lease.roomNumber}${
-    lease.status === LeaseStatus.Active
-      ? ""
-      : ` (${t(`leases.status.${lease.status}`)})`
-  }`;
+  lease.status === LeaseStatus.Active
+    ? t("invoices.leaseOption", {
+        lease: lease.leaseCode,
+        room: lease.roomNumber,
+      })
+    : t("invoices.leaseOptionWithStatus", {
+        lease: lease.leaseCode,
+        room: lease.roomNumber,
+        status: t(`leases.status.${lease.status}`),
+      });
 
 interface InvoiceLeaseSelectProps {
   id?: string;
@@ -75,10 +80,10 @@ export const InvoiceLeaseSelect: React.FC<InvoiceLeaseSelectProps> = ({
       }
       onChange={onChange}
       onSearchChange={setSearch}
-      placeholder="Select a lease"
-      searchPlaceholder="Search by lease code"
+      placeholder={t("invoices.selectLease")}
+      searchPlaceholder={t("invoices.searchLease")}
       isLoading={isFetching}
-      emptyMessage="No billable leases found"
+      emptyMessage={t("invoices.noBillableLeases")}
       error={error}
     />
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,7 +25,6 @@ import {
   toCompleteDepositReturnPayload,
 } from "@/features/deposit-returns/utils";
 import {
-  PAYMENT_METHOD_LABELS,
   PaymentMethod,
   RECORDABLE_PAYMENT_METHODS,
 } from "@/features/payments/constants";
@@ -47,6 +47,7 @@ const FORM_FIELDS: (keyof CompleteDepositReturnFormValues)[] = [
 export const CompleteDepositReturnModal: React.FC<
   CompleteDepositReturnModalProps
 > = ({ depositReturn, onClose }) => {
+  const t = useTranslations("payments");
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [pendingValues, setPendingValues] =
     useState<CompleteDepositReturnFormValues | null>(null);
@@ -178,7 +179,7 @@ export const CompleteDepositReturnModal: React.FC<
             )}
             <p className="text-sm text-gray-800 dark:text-white/90">
               {isPaidOut
-                ? `This records ${formatCurrency(amountToReturn)} paid out to the tenant (${PAYMENT_METHOD_LABELS[pendingValues.method || PaymentMethod.Cash]}) and cannot be undone.`
+                ? `This records ${formatCurrency(amountToReturn)} paid out to the tenant (${t(`method.${pendingValues.method || PaymentMethod.Cash}`)}) and cannot be undone.`
                 : "This closes the deposit return with nothing paid out and cannot be undone."}
             </p>
             <div className="mt-6 flex items-center justify-end gap-3">
@@ -224,7 +225,7 @@ export const CompleteDepositReturnModal: React.FC<
                         id={`depositReturnMethod-${value}`}
                         name="depositReturnMethod"
                         value={value}
-                        label={PAYMENT_METHOD_LABELS[value]}
+                        label={t(`method.${value}`)}
                         checked={method === value}
                         onChange={handleMethodChange}
                       />

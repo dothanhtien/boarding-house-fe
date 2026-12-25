@@ -13,5 +13,127 @@
     "discount": "Giảm giá",
     "total": "Tổng cộng"
   },
-  "selectMonth": "Chọn tháng"
+  "selectMonth": "Chọn tháng",
+  "cancelDialog": {
+    "cancelled": "Đã huỷ hoá đơn {number}",
+    "hint": "Huỷ hoá đơn <b>{number}</b> của phòng {room}.",
+    "paymentsVoided": "Các khoản thanh toán đang chờ của hoá đơn này sẽ bị huỷ.",
+    "billableAgain": "Chỉ số điện nước và tiền cọc trên hoá đơn này có thể thu lại, nên bạn tạo được hoá đơn mới cho tháng này.",
+    "notReversible": "Hoá đơn vẫn giữ số và không thể khôi phục.",
+    "keep": "Giữ hoá đơn"
+  },
+  "cancel": "Huỷ hoá đơn",
+  "generate": {
+    "title": "Tạo hoá đơn hàng loạt",
+    "hint": "Tạo hoá đơn cho mọi hợp đồng của khu trọ cần thu tiền trong tháng này mà chưa có hoá đơn. Hợp đồng gặp vấn đề sẽ được bỏ qua và liệt kê lại.",
+    "selectProperty": "Chọn khu trọ",
+    "takesTime": "Khu trọ lớn có thể mất một, hai phút. Vui lòng không đóng trang này.",
+    "maybeCreated": "Một số hoá đơn có thể đã được tạo. Hãy kiểm tra danh sách hoá đơn; tạo lại sẽ không bị trùng.",
+    "generating": "Đang tạo…",
+    "again": "Tạo lại",
+    "generate": "Tạo hoá đơn"
+  },
+  "billingMonth": "Tháng hoá đơn",
+  "runs": {
+    "nothing": "Không có gì để tạo: mọi hợp đồng cần thu tiền đều đã có hoá đơn {month}.",
+    "summary": "Đã tạo {created, plural, other {# hoá đơn}} · Bỏ qua {skipped, plural, other {# hợp đồng}}",
+    "skippedLease": "Phòng {room} · <link>{lease}</link>",
+    "hideSkipped": "Bỏ qua {count}, ẩn chi tiết",
+    "showSkipped": "Bỏ qua {count}, xem chi tiết",
+    "startedAt": "Bắt đầu lúc",
+    "triggeredBy": "Người chạy",
+    "created": "Đã tạo",
+    "skipped": "Bỏ qua",
+    "duration": "Thời gian chạy",
+    "createdCount": "Đã tạo: {count}",
+    "skippedLabel": "Bỏ qua:",
+    "unknownProperty": "Khu trọ không xác định",
+    "title": "Lịch sử tạo hoá đơn hàng loạt",
+    "automaticHidden": "Lượt chạy tự động hằng ngày áp dụng cho tất cả khu trọ nên bị ẩn khi bạn chọn một khu trọ.",
+    "noMatch": "Không có lượt tạo nào khớp bộ lọc.",
+    "noneYet": "Chưa có lượt tạo hoá đơn hàng loạt nào.",
+    "automatic": "Tự động (hằng ngày)"
+  },
+  "viewInvoices": "Xem hoá đơn",
+  "month": "Tháng",
+  "backToInvoices": "Về danh sách hoá đơn",
+  "allMonths": "Tất cả các tháng",
+  "remaining": "Còn lại",
+  "paid": "Đã trả",
+  "dueDate": "Hạn thanh toán",
+  "invoiceTitle": "Hoá đơn {number}",
+  "invoice": "Hoá đơn",
+  "detail": {
+    "summary": "{month} · <roomLink>Phòng {room}</roomLink> · {property} · Hợp đồng <leaseLink>{lease}</leaseLink>",
+    "created": "Tạo lúc {date}",
+    "updated": "· cập nhật lúc {date}",
+    "charges": "Các khoản thu"
+  },
+  "form": {
+    "notes": "Ghi chú",
+    "discountReason": "Lý do giảm giá",
+    "alreadyInvoiced": "Hợp đồng này đã có hoá đơn cho tháng này.",
+    "notCreated": "Chưa tạo được hoá đơn:",
+    "createHint": "Tiền thuê, dịch vụ và tiền cọc được tính từ hợp đồng {lease} cho tháng đã chọn.",
+    "created": "Đã tạo hoá đơn {number}",
+    "updated": "Đã cập nhật hoá đơn {number}",
+    "editTitle": "Sửa hoá đơn {number}",
+    "editHint": "Tiền thuê, dịch vụ và tiền cọc được tính từ hợp đồng nên không sửa được. Muốn tính lại, hãy huỷ hoá đơn rồi tạo mới.",
+    "pastDueDate": "Ngày này đã qua: hoá đơn sẽ thành quá hạn ngay."
+  },
+  "issues": {
+    "cannotCreate": "Chưa tạo được hoá đơn này:",
+    "check": "Cần kiểm tra:"
+  },
+  "recordReadings": "Ghi chỉ số",
+  "leaseOption": "{lease} · Phòng {room}",
+  "leaseOptionWithStatus": "{lease} · Phòng {room} ({status})",
+  "selectLease": "Chọn hợp đồng",
+  "searchLease": "Tìm theo mã hợp đồng",
+  "noBillableLeases": "Không tìm thấy hợp đồng nào có thể lập hoá đơn",
+  "lines": {
+    "none": "Chưa có khoản nào.",
+    "quantity": "SL",
+    "unitPrice": "Đơn giá",
+    "amount": "Thành tiền"
+  },
+  "roomAt": "Phòng {room} · {property}",
+  "of": "trên",
+  "dueOn": "Hạn {date}",
+  "invoiceNumber": "Số hoá đơn",
+  "notFound": "Không tìm thấy hoá đơn nào.",
+  "title": "Hoá đơn",
+  "searchPlaceholder": "Tìm theo số hoá đơn hoặc mã hợp đồng",
+  "generationHistory": "Lịch sử tạo hàng loạt",
+  "newInvoice": "Hoá đơn mới",
+  "noMatch": "Không có hoá đơn nào khớp bộ lọc.",
+  "noneYet": "Chưa có hoá đơn nào. Hãy tạo từ một hợp đồng.",
+  "create": "Tạo hoá đơn",
+  "none": "Chưa có hoá đơn nào.",
+  "activateFirst": "Hãy kích hoạt hợp đồng trước khi tạo hoá đơn.",
+  "viewInvoice": "Xem hoá đơn",
+  "customItems": {
+    "title": "Khoản thêm",
+    "hint": "Dùng đơn giá âm để trừ tiền (ví dụ những ngày phòng trống).",
+    "add": "Thêm khoản",
+    "none": "Chưa có khoản thêm nào.",
+    "description": "Mô tả khoản {number}",
+    "quantity": "Số lượng khoản {number}",
+    "unitPrice": "Đơn giá khoản {number}",
+    "remove": "Xoá khoản {number}"
+  },
+  "preview": {
+    "title": "Xem trước",
+    "updating": "Đang cập nhật…",
+    "waiting": "Chọn hợp đồng và tháng, sửa các lỗi trong biểu mẫu (nếu có) để xem hoá đơn.",
+    "loading": "Đang tải bản xem trước…",
+    "summary": "Phòng {room} · {property} · Hợp đồng {lease}",
+    "dueDate": "Hạn thanh toán: <b>{date}</b>"
+  },
+  "errors": {
+    "quantityPositive": "Số lượng phải lớn hơn 0",
+    "quantityDecimals": "Số lượng chỉ được có tối đa 2 chữ số thập phân",
+    "tooManyItems": "Chỉ được thêm tối đa {max} khoản",
+    "discountReasonRequired": "Cần nhập lý do khi có giảm giá"
+  }
 }

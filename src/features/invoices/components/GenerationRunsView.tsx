@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -20,6 +22,8 @@ import { InvoiceMonthSelect } from "./InvoiceMonthSelect";
 const PAGE_SIZE = 20;
 
 export const GenerationRunsView: React.FC = () => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const { propertyId, month, page } =
     parseGenerationRunListQuery(useSearchParams());
@@ -50,27 +54,29 @@ export const GenerationRunsView: React.FC = () => {
   });
 
   const getPropertyName = (id: string | null) => {
-    if (!id) return "All properties";
+    if (!id) return t("common.allProperties");
     const name = properties?.find((property) => property.id === id)?.name;
-    return name ?? (isLoadingProperties ? "…" : "Unknown property");
+    return (
+      name ?? (isLoadingProperties ? "…" : t("invoices.runs.unknownProperty"))
+    );
   };
 
   return (
     <div>
-      <PageTitle title="Invoice generation history" />
+      <PageTitle title={t("invoices.runs.title")} />
 
       <Link
         href={ROUTES.invoices()}
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back to invoices
+        {t("invoices.backToInvoices")}
       </Link>
 
       <div className="space-y-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <Label htmlFor="generationRunPropertyFilter" className="sr-only">
-            Property
+            {t("common.fields.property")}
           </Label>
           <Select
             id="generationRunPropertyFilter"
@@ -79,17 +85,17 @@ export const GenerationRunsView: React.FC = () => {
               value: property.id,
               label: property.name,
             }))}
-            placeholder="All properties"
+            placeholder={t("common.allProperties")}
             value={propertyId}
             onChange={(value) => updateQuery({ propertyId: value })}
           />
           <Label htmlFor="generationRunMonthFilter" className="sr-only">
-            Billing month
+            {t("invoices.billingMonth")}
           </Label>
           <InvoiceMonthSelect
             id="generationRunMonthFilter"
             className="lg:w-40"
-            placeholder="All months"
+            placeholder={t("invoices.allMonths")}
             allowEmpty
             lookback={INVOICE_FILTER_MONTH_LOOKBACK}
             value={month}
@@ -99,12 +105,15 @@ export const GenerationRunsView: React.FC = () => {
 
         {propertyId && (
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Automatic daily runs cover all properties, so they are hidden while
-            a property is selected.
+            {t("invoices.runs.automaticHidden")}
           </p>
         )}
 
-        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
 
         <GenerationRunsTable
           runs={data?.items ?? []}
@@ -114,8 +123,8 @@ export const GenerationRunsView: React.FC = () => {
           hasError={!!error}
           emptyMessage={
             propertyId || month
-              ? "No generation runs match these filters."
-              : "No invoices have been generated in bulk yet."
+              ? t("invoices.runs.noMatch")
+              : t("invoices.runs.noneYet")
           }
         />
 
