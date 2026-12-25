@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { ROUTES } from "@/config/routeDefinition";
@@ -17,6 +18,7 @@ interface UserDropdownProps {
 export const UserDropdown: React.FC<UserDropdownProps> = ({
   profileHref = ROUTES.profile,
 }) => {
+  const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const logoutMutation = useLogout();
@@ -40,7 +42,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
         closeDropdown();
       },
       onError: () => {
-        setSignOutError("Sign out failed. Please try again.");
+        setSignOutError(t("navigation.account.signOutFailed"));
       },
     });
   };
@@ -49,7 +51,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
     <div className="relative">
       <button
         onClick={toggleDropdown}
-        aria-label="Account menu"
+        aria-label={t("navigation.account.menu")}
         aria-expanded={isOpen}
         className="dropdown-toggle flex items-center text-gray-700 dark:text-gray-400"
       >
@@ -130,7 +132,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
                     fill=""
                   />
                 </svg>
-                Edit profile
+                {t("navigation.account.editProfile")}
               </DropdownItem>
             </li>
           </ul>
@@ -159,7 +161,9 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
               fill=""
             />
           </svg>
-          {logoutMutation.isPending ? "Signing out..." : "Sign out"}
+          {logoutMutation.isPending
+            ? t("common.actions.signingOut")
+            : t("common.actions.signOut")}
         </DropdownItem>
 
         {signOutError && (

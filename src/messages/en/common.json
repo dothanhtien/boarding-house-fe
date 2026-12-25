@@ -1,4 +1,8 @@
 {
   "language": "Language",
-  "logoAlt": "Logo"
+  "logoAlt": "Logo",
+  "actions": {
+    "signOut": "Sign out",
+    "signingOut": "Signing out..."
+  }
 }

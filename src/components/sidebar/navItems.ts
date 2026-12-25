@@ -14,84 +14,92 @@ import {
 } from "@/icons";
 import { ROUTES } from "@/config/routeDefinition";
 import { RoleSlugs } from "@/enums/roles";
+import type { Messages } from "@/messages/en";
+
+export type NavLabelKey = keyof Messages["navigation"]["items"];
 
 export type NavItem = {
-  name: string;
+  labelKey: NavLabelKey;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   path?: string;
-  subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
+  subItems?: {
+    labelKey: NavLabelKey;
+    path: string;
+    pro?: boolean;
+    new?: boolean;
+  }[];
 };
 
 export const dashboardNavItem: NavItem = {
   icon: GridIcon,
-  name: "Dashboard",
+  labelKey: "dashboard",
   path: ROUTES.dashboard,
 };
 
 export const organizationsNavItem: NavItem = {
   icon: BuildingsIcon,
-  name: "Organizations",
+  labelKey: "organizations",
   path: ROUTES.organizations,
 };
 
 export const usersNavItem: NavItem = {
   icon: UserIcon,
-  name: "Users",
+  labelKey: "users",
   path: ROUTES.users,
 };
 
 export const propertiesNavItem: NavItem = {
   icon: HomeIcon,
-  name: "Properties",
+  labelKey: "properties",
   path: ROUTES.properties,
 };
 
 export const roomsNavItem: NavItem = {
   icon: DoorIcon,
-  name: "Rooms",
+  labelKey: "rooms",
   path: ROUTES.rooms(),
 };
 
 export const leasesNavItem: NavItem = {
   icon: DocsIcon,
-  name: "Leases",
+  labelKey: "leases",
   path: ROUTES.leases(),
 };
 
 export const utilityReadingsNavItem: NavItem = {
   icon: BoltIcon,
-  name: "Meter readings",
+  labelKey: "utilityReadings",
   path: ROUTES.utilityReadings(),
 };
 
 export const invoicesNavItem: NavItem = {
   icon: ReceiptIcon,
-  name: "Invoices",
+  labelKey: "invoices",
   path: ROUTES.invoices(),
 };
 
 export const tasksNavItem: NavItem = {
   icon: ClipboardCheckIcon,
-  name: "Tasks",
+  labelKey: "tasks",
   path: ROUTES.tasks,
 };
 
 export const paymentsNavItem: NavItem = {
   icon: WalletIcon,
-  name: "Payments",
+  labelKey: "payments",
   path: ROUTES.payments(),
 };
 
 export const depositReturnsNavItem: NavItem = {
   icon: HandCoinsIcon,
-  name: "Deposit returns",
+  labelKey: "depositReturns",
   path: ROUTES.depositReturns(),
 };
 
 export const organizationDetailNavItem = (organizationId: string): NavItem => {
   return {
     icon: BuildingsIcon,
-    name: "Organization",
+    labelKey: "organization",
     path: ROUTES.organizationDetail(organizationId),
   };
 };
@@ -165,14 +173,18 @@ export const getOrgRoleNavItems = (
 };
 
 export const TENANT_PORTAL_NAV_ITEMS: NavItem[] = [
-  { icon: GridIcon, name: "Overview", path: ROUTES.tenantPortal },
-  { icon: DocsIcon, name: "My leases", path: ROUTES.tenantPortalLeases },
+  { icon: GridIcon, labelKey: "overview", path: ROUTES.tenantPortal },
+  { icon: DocsIcon, labelKey: "myLeases", path: ROUTES.tenantPortalLeases },
   {
     icon: ReceiptIcon,
-    name: "My invoices",
+    labelKey: "myInvoices",
     path: ROUTES.tenantPortalInvoices(),
   },
-  { icon: WalletIcon, name: "My payments", path: ROUTES.tenantPortalPayments },
+  {
+    icon: WalletIcon,
+    labelKey: "myPayments",
+    path: ROUTES.tenantPortalPayments,
+  },
 ];
 
 export const WORKSPACE_HOME_PATHS: string[] = [

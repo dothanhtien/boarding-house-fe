@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useSidebar } from "../context/SidebarContext";
 import { useTheme } from "../context/ThemeContext";
 import { useAllowedNavItems } from "@/hooks/useAllowedNavItems";
@@ -19,6 +20,7 @@ import { HorizontaLDots } from "../icons";
 const othersItems: NavItem[] = [];
 
 const AppSidebar: React.FC = () => {
+  const t = useTranslations();
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const { theme } = useTheme();
   const pathname = usePathname();
@@ -41,7 +43,7 @@ const AppSidebar: React.FC = () => {
     <ul className="flex flex-col gap-1">
       {navItems.map((nav, index) => (
         <SidebarNavItem
-          key={nav.name}
+          key={nav.path ?? nav.labelKey}
           nav={nav}
           index={index}
           menuType={menuType}
@@ -152,7 +154,7 @@ const AppSidebar: React.FC = () => {
                   ? "/images/logo/logo-dark.svg"
                   : "/images/logo/logo.svg"
               }
-              alt="Logo"
+              alt={t("common.logoAlt")}
               width={200}
               height={32}
               priority
@@ -160,7 +162,7 @@ const AppSidebar: React.FC = () => {
           ) : (
             <Image
               src="/images/logo/logo-icon.svg"
-              alt="Logo"
+              alt={t("common.logoAlt")}
               width={32}
               height={32}
               priority
@@ -180,7 +182,7 @@ const AppSidebar: React.FC = () => {
                 }`}
               >
                 {isExpanded || isHovered || isMobileOpen ? (
-                  "Menu"
+                  t("navigation.menu")
                 ) : (
                   <HorizontaLDots />
                 )}

@@ -1,0 +1,34 @@
+{
+  "menu": "Menu",
+  "toggleSidebar": "Toggle sidebar",
+  "needAttention": "{count, plural, one {# needs attention} other {# need attention}}",
+  "items": {
+    "dashboard": "Dashboard",
+    "organizations": "Organizations",
+    "organization": "Organization",
+    "users": "Users",
+    "properties": "Properties",
+    "rooms": "Rooms",
+    "leases": "Leases",
+    "utilityReadings": "Meter readings",
+    "invoices": "Invoices",
+    "tasks": "Tasks",
+    "payments": "Payments",
+    "depositReturns": "Deposit returns",
+    "overview": "Overview",
+    "myLeases": "My leases",
+    "myInvoices": "My invoices",
+    "myPayments": "My payments"
+  },
+  "account": {
+    "menu": "Account menu",
+    "editProfile": "Edit profile",
+    "signOutFailed": "Sign out failed. Please try again."
+  },
+  "workspace": {
+    "manage": "Manage",
+    "platform": "Platform",
+    "myRentals": "My rentals",
+    "selectOrganization": "Select organization"
+  }
+}

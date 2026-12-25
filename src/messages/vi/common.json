@@ -1,4 +1,8 @@
 {
   "language": "Ngôn ngữ",
-  "logoAlt": "Logo"
+  "logoAlt": "Logo",
+  "actions": {
+    "signOut": "Đăng xuất",
+    "signingOut": "Đang đăng xuất..."
+  }
 }
