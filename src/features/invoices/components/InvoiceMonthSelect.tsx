@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { Select } from "@/components/form/Select";
 import { getInvoiceMonthOptions } from "@/features/invoices/utils";
 import { getCurrentUtcMonth } from "@/utils/month";
@@ -19,13 +20,14 @@ export const InvoiceMonthSelect: React.FC<InvoiceMonthSelectProps> = ({
   id,
   value,
   onChange,
-  placeholder = "Select month",
+  placeholder,
   allowEmpty = false,
   lookback,
   className,
   error,
   disabled,
 }) => {
+  const t = useTranslations("invoices");
   const currentMonth = getCurrentUtcMonth();
   const options = useMemo(
     () => getInvoiceMonthOptions(lookback),
@@ -38,7 +40,7 @@ export const InvoiceMonthSelect: React.FC<InvoiceMonthSelectProps> = ({
       id={id}
       className={className}
       options={options}
-      placeholder={placeholder}
+      placeholder={placeholder ?? t("selectMonth")}
       value={value}
       error={error}
       disabled={disabled}

@@ -3,10 +3,15 @@ import apiErrors from "./apiErrors.json";
 import auth from "./auth.json";
 import common from "./common.json";
 import errorPages from "./errorPages.json";
+import invoices from "./invoices.json";
+import leases from "./leases.json";
 import metadata from "./metadata.json";
 import navigation from "./navigation.json";
+import payments from "./payments.json";
+import tenantProfiles from "./tenantProfiles.json";
 import ui from "./ui.json";
 import validation from "./validation.json";
+import vietqr from "./vietqr.json";
 
 const messages = {
   account,
@@ -14,10 +19,15 @@ const messages = {
   auth,
   common,
   errorPages,
+  invoices,
+  leases,
   metadata,
   navigation,
+  payments,
+  tenantProfiles,
   ui,
   validation,
+  vietqr,
 };
 
 export default messages;

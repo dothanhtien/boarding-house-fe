@@ -14,14 +14,18 @@ function loadImage(src: string) {
   });
 }
 
-export async function downloadQrImage(qr: InvoicePaymentQr, dataUrl: string) {
+export async function downloadQrImage(
+  qr: InvoicePaymentQr,
+  dataUrl: string,
+  contentLine: string,
+) {
   const image = await loadImage(dataUrl);
   const lines = [
     qr.invoiceNumber,
     formatCurrency(qr.amount),
     `${qr.bankShortName} · ${qr.accountNumber}`,
     ...(qr.accountName ? [qr.accountName] : []),
-    `Content: ${qr.transferContent}`,
+    contentLine,
   ];
 
   const canvas = document.createElement("canvas");

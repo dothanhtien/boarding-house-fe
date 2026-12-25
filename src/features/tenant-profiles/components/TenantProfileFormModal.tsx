@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
+import { useTranslations } from "next-intl";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -12,21 +13,20 @@ import { Select } from "@/components/form/Select";
 import Input from "@/components/form/input/InputField";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
-import {
-  GENDER_OPTIONS,
-  IDENTITY_TYPE_OPTIONS,
-} from "@/features/tenant-profiles/constants";
+import { Gender, IdentityType } from "@/features/tenant-profiles/constants";
 import {
   TENANT_PROFILE_FORM_FIELDS,
   type TenantProfileFormValues,
   buildTenantProfilePatch,
-  tenantProfileSchema,
+  buildTenantProfileSchema,
   toTenantProfileFormValues,
 } from "@/features/tenant-profiles/schemas";
 import type {
   TenantProfile,
   UpdateTenantProfilePayload,
 } from "@/features/tenant-profiles/types";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 
@@ -47,6 +47,9 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
   mutation,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildTenantProfileSchema);
   const [original] = useState(profile);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const {
@@ -58,7 +61,7 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
     clearErrors,
     formState: { errors },
   } = useForm<TenantProfileFormValues>({
-    resolver: zodResolver(tenantProfileSchema),
+    resolver: zodResolver(schema),
     defaultValues: toTenantProfileFormValues(original),
     mode: "all",
   });
@@ -78,20 +81,20 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
     if (Object.keys(payload).length === 0) {
       setGeneralError(
         original
-          ? "You haven't changed anything yet."
-          : "Fill in at least one field.",
+          ? t("tenantProfiles.nothingChanged")
+          : t("tenantProfiles.nothingFilled"),
       );
       return;
     }
 
     mutation.mutate(payload, {
       onSuccess: () => {
-        toast.success("Profile saved");
+        toast.success(t("tenantProfiles.saved"));
         onClose();
       },
       onError: (error) =>
         applyApiFormErrors(
-          error,
+          localizeApiError(error),
           [...TENANT_PROFILE_FORM_FIELDS],
           setError,
           setGeneralError,
@@ -110,7 +113,7 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
       render={({ field }) => (
         <DatePicker
           id={id}
-          placeholder="Select a date"
+          placeholder={t("tenantProfiles.selectDate")}
           value={field.value}
           clearable
           disabled={disabled}
@@ -136,7 +139,9 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
           id="tenant-profile-form-title"
           className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90"
         >
-          {profile ? "Edit personal information" : "Add personal information"}
+          {profile
+            ? t("tenantProfiles.editTitle")
+            : t("tenantProfiles.addTitle")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
           {description}
@@ -154,18 +159,23 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
 
             <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <legend className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">
-                Identity document
+                {t("tenantProfiles.sections.identity")}
               </legend>
               <div>
-                <Label htmlFor="identityType">Type</Label>
+                <Label htmlFor="identityType">
+                  {t("tenantProfiles.labels.identityType")}
+                </Label>
                 <Controller
                   control={control}
                   name="identityType"
                   render={({ field }) => (
                     <Select
                       id="identityType"
-                      options={IDENTITY_TYPE_OPTIONS}
-                      placeholder="None"
+                      options={Object.values(IdentityType).map((value) => ({
+                        value,
+                        label: t(`tenantProfiles.identityType.${value}`),
+                      }))}
+                      placeholder={t("tenantProfiles.none")}
                       value={field.value}
                       onChange={field.onChange}
                       error={!!errors.identityType}
@@ -179,7 +189,9 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
                 )}
               </div>
               <div>
-                <Label htmlFor="identityNumber">Number</Label>
+                <Label htmlFor="identityNumber">
+                  {t("tenantProfiles.labels.identityNumber")}
+                </Label>
                 <Input
                   id="identityNumber"
                   error={!!errors.identityNumber}
@@ -200,7 +212,9 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
                 />
               </div>
               <div>
-                <Label htmlFor="identityIssuedDate">Issued date</Label>
+                <Label htmlFor="identityIssuedDate">
+                  {t("tenantProfiles.labels.identityIssuedDate")}
+                </Label>
                 {renderDate(
                   "identityIssuedDate",
                   "identityIssuedDate",
@@ -208,7 +222,9 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
                 )}
               </div>
               <div>
-                <Label htmlFor="identityExpiryDate">Expiry date</Label>
+                <Label htmlFor="identityExpiryDate">
+                  {t("tenantProfiles.labels.identityExpiryDate")}
+                </Label>
                 {renderDate(
                   "identityExpiryDate",
                   "identityExpiryDate",
@@ -216,7 +232,9 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
                 )}
               </div>
               <div className="sm:col-span-2">
-                <Label htmlFor="identityIssuedPlace">Issued place</Label>
+                <Label htmlFor="identityIssuedPlace">
+                  {t("tenantProfiles.labels.identityIssuedPlace")}
+                </Label>
                 <Input
                   id="identityIssuedPlace"
                   disabled={!hasIdentityNumber}
@@ -229,22 +247,29 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
 
             <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <legend className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">
-                Personal
+                {t("tenantProfiles.sections.personal")}
               </legend>
               <div>
-                <Label htmlFor="dateOfBirth">Date of birth</Label>
+                <Label htmlFor="dateOfBirth">
+                  {t("tenantProfiles.labels.dateOfBirth")}
+                </Label>
                 {renderDate("dateOfBirth", "dateOfBirth")}
               </div>
               <div>
-                <Label htmlFor="gender">Gender</Label>
+                <Label htmlFor="gender">
+                  {t("tenantProfiles.labels.gender")}
+                </Label>
                 <Controller
                   control={control}
                   name="gender"
                   render={({ field }) => (
                     <Select
                       id="gender"
-                      options={GENDER_OPTIONS}
-                      placeholder="Not specified"
+                      options={Object.values(Gender).map((value) => ({
+                        value,
+                        label: t(`tenantProfiles.gender.${value}`),
+                      }))}
+                      placeholder={t("tenantProfiles.notSpecified")}
                       value={field.value}
                       onChange={field.onChange}
                       error={!!errors.gender}
@@ -253,7 +278,9 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
                 />
               </div>
               <div className="sm:col-span-2">
-                <Label htmlFor="permanentAddress">Permanent address</Label>
+                <Label htmlFor="permanentAddress">
+                  {t("tenantProfiles.labels.permanentAddress")}
+                </Label>
                 <Input
                   id="permanentAddress"
                   error={!!errors.permanentAddress}
@@ -265,10 +292,12 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
 
             <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <legend className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">
-                Emergency contact
+                {t("tenantProfiles.sections.emergencyContact")}
               </legend>
               <div>
-                <Label htmlFor="emergencyContactName">Name</Label>
+                <Label htmlFor="emergencyContactName">
+                  {t("tenantProfiles.labels.emergencyContactName")}
+                </Label>
                 <Input
                   id="emergencyContactName"
                   error={!!errors.emergencyContactName}
@@ -277,7 +306,9 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
                 />
               </div>
               <div>
-                <Label htmlFor="emergencyContactPhone">Phone</Label>
+                <Label htmlFor="emergencyContactPhone">
+                  {t("tenantProfiles.labels.emergencyContactPhone")}
+                </Label>
                 <Input
                   id="emergencyContactPhone"
                   type="tel"
@@ -296,10 +327,12 @@ export const TenantProfileFormModal: React.FC<TenantProfileFormModalProps> = ({
               disabled={mutation.isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={mutation.isPending}>
-              {mutation.isPending ? "Saving..." : "Save"}
+              {mutation.isPending
+                ? t("common.actions.saving")
+                : t("common.actions.save")}
             </Button>
           </div>
         </Form>

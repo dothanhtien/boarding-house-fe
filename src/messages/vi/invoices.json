@@ -1,0 +1,17 @@
+{
+  "status": {
+    "pending": "Chờ thanh toán",
+    "partial": "Trả một phần",
+    "paid": "Đã thanh toán",
+    "overdue": "Quá hạn",
+    "cancelled": "Đã huỷ"
+  },
+  "totals": {
+    "subtotal": "Tạm tính",
+    "vat": "VAT ({rate}%)",
+    "lateFee": "Phí trễ hạn",
+    "discount": "Giảm giá",
+    "total": "Tổng cộng"
+  },
+  "selectMonth": "Chọn tháng"
+}

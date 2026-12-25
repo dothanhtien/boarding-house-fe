@@ -1,0 +1,8 @@
+{
+  "status": {
+    "draft": "Draft",
+    "active": "Active",
+    "expired": "Expired",
+    "terminated": "Terminated"
+  }
+}

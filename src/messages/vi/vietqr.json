@@ -1,0 +1,29 @@
+{
+  "bank": "Ngân hàng",
+  "accountNumber": "Số tài khoản",
+  "accountHolder": "Chủ tài khoản",
+  "amount": "Số tiền",
+  "transferContent": "Nội dung chuyển khoản",
+  "imageContent": "Nội dung: {content}",
+  "download": "Tải ảnh PNG",
+  "imageAlt": "Mã VietQR để thanh toán {invoice}",
+  "drawing": "Đang tạo mã QR...",
+  "drawFailed": "Không tạo được mã QR.",
+  "copy": {
+    "accountNumber": {
+      "action": "Sao chép số tài khoản",
+      "success": "Đã sao chép số tài khoản",
+      "failed": "Không sao chép được số tài khoản"
+    },
+    "amount": {
+      "action": "Sao chép số tiền",
+      "success": "Đã sao chép số tiền",
+      "failed": "Không sao chép được số tiền"
+    },
+    "transferContent": {
+      "action": "Sao chép nội dung chuyển khoản",
+      "success": "Đã sao chép nội dung chuyển khoản",
+      "failed": "Không sao chép được nội dung chuyển khoản"
+    }
+  }
+}

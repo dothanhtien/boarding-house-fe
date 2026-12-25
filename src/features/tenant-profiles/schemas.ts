@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import { z } from "zod";
+import type { AppTranslator } from "@/i18n/translator";
 import { DateFormat } from "@/utils/date";
 import {
   EMERGENCY_CONTACT_NAME_MAX_LENGTH,
@@ -13,127 +14,131 @@ import {
 } from "./constants";
 import type { TenantProfile, UpdateTenantProfilePayload } from "./types";
 
-const IDENTITY_NUMBER_RULES: Record<
-  IdentityType,
-  { pattern: RegExp; message: string }
-> = {
-  [IdentityType.CitizenIdentityCard]: {
-    pattern: /^\d{12}$/,
-    message: "Citizen identity card number must be exactly 12 digits",
-  },
-  [IdentityType.Passport]: {
-    pattern: /^[A-Za-z0-9]{6,20}$/,
-    message: "Passport number must be 6 to 20 letters or digits",
-  },
-  [IdentityType.Other]: {
-    pattern: /^[A-Za-z0-9]{4,20}$/,
-    message: "Identity number must be 4 to 20 letters or digits",
-  },
+const IDENTITY_NUMBER_PATTERNS: Record<IdentityType, RegExp> = {
+  [IdentityType.CitizenIdentityCard]: /^\d{12}$/,
+  [IdentityType.Passport]: /^[A-Za-z0-9]{6,20}$/,
+  [IdentityType.Other]: /^[A-Za-z0-9]{4,20}$/,
 };
 
 const today = () => dayjs().format(DateFormat.Date);
 
-const optionalText = (max: number, label: string) =>
-  z.string().trim().max(max, `${label} exceeds ${max} characters`);
+const optionalText = (t: AppTranslator, max: number, label: string) =>
+  z.string().trim().max(max, t("validation.tooLong", { label, max }));
 
-export const tenantProfileSchema = z
-  .object({
-    identityType: z.union([z.enum(IdentityType), z.literal("")]),
-    identityNumber: optionalText(IDENTITY_NUMBER_MAX_LENGTH, "Identity number"),
-    identityIssuedDate: z.string(),
-    identityIssuedPlace: optionalText(
-      IDENTITY_ISSUED_PLACE_MAX_LENGTH,
-      "Issued place",
-    ),
-    identityExpiryDate: z.string(),
-    dateOfBirth: z.string(),
-    gender: z.union([z.enum(Gender), z.literal("")]),
-    permanentAddress: optionalText(
-      PERMANENT_ADDRESS_MAX_LENGTH,
-      "Permanent address",
-    ),
-    emergencyContactName: optionalText(
-      EMERGENCY_CONTACT_NAME_MAX_LENGTH,
-      "Emergency contact name",
-    ),
-    emergencyContactPhone: optionalText(
-      EMERGENCY_CONTACT_PHONE_MAX_LENGTH,
-      "Emergency contact phone",
-    ).regex(
-      /^(\+?\d+)?$/,
-      "Phone must contain only digits, optionally starting with +",
-    ),
-  })
-  .superRefine((values, ctx) => {
-    if (values.identityType && !values.identityNumber) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["identityNumber"],
-        message: "Identity number is required",
-      });
-    }
-    if (values.identityNumber && !values.identityType) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["identityType"],
-        message: "Identity type is required",
-      });
-    }
-    if (values.identityType && values.identityNumber) {
-      const rule = IDENTITY_NUMBER_RULES[values.identityType];
-      if (!rule.pattern.test(values.identityNumber)) {
+export const buildTenantProfileSchema = (t: AppTranslator) =>
+  z
+    .object({
+      identityType: z.union([z.enum(IdentityType), z.literal("")]),
+      identityNumber: optionalText(
+        t,
+        IDENTITY_NUMBER_MAX_LENGTH,
+        t("tenantProfiles.errors.identityNumberLabel"),
+      ),
+      identityIssuedDate: z.string(),
+      identityIssuedPlace: optionalText(
+        t,
+        IDENTITY_ISSUED_PLACE_MAX_LENGTH,
+        t("tenantProfiles.labels.identityIssuedPlace"),
+      ),
+      identityExpiryDate: z.string(),
+      dateOfBirth: z.string(),
+      gender: z.union([z.enum(Gender), z.literal("")]),
+      permanentAddress: optionalText(
+        t,
+        PERMANENT_ADDRESS_MAX_LENGTH,
+        t("tenantProfiles.labels.permanentAddress"),
+      ),
+      emergencyContactName: optionalText(
+        t,
+        EMERGENCY_CONTACT_NAME_MAX_LENGTH,
+        t("tenantProfiles.errors.emergencyContactNameLabel"),
+      ),
+      emergencyContactPhone: optionalText(
+        t,
+        EMERGENCY_CONTACT_PHONE_MAX_LENGTH,
+        t("tenantProfiles.errors.emergencyContactPhoneLabel"),
+      ).regex(/^(\+?\d+)?$/, t("tenantProfiles.errors.phoneDigits")),
+    })
+    .superRefine((values, ctx) => {
+      if (values.identityType && !values.identityNumber) {
         ctx.addIssue({
           code: "custom",
           path: ["identityNumber"],
-          message: rule.message,
+          message: t("validation.required", {
+            label: t("tenantProfiles.errors.identityNumberLabel"),
+          }),
         });
       }
-    }
-    const hasIdentityNumber = !!values.identityNumber;
-    if (
-      hasIdentityNumber &&
-      values.identityIssuedDate &&
-      values.identityIssuedDate > today()
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["identityIssuedDate"],
-        message: "Issued date must not be in the future",
-      });
-    }
-    if (
-      hasIdentityNumber &&
-      values.identityIssuedDate &&
-      values.identityExpiryDate &&
-      values.identityExpiryDate <= values.identityIssuedDate
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["identityExpiryDate"],
-        message: "Expiry date must be after the issued date",
-      });
-    }
-    if (values.dateOfBirth) {
-      const oldest = dayjs()
-        .subtract(MAX_AGE_YEARS, "year")
-        .format(DateFormat.Date);
-      if (values.dateOfBirth > today()) {
+      if (values.identityNumber && !values.identityType) {
         ctx.addIssue({
           code: "custom",
-          path: ["dateOfBirth"],
-          message: "Date of birth must not be in the future",
-        });
-      } else if (values.dateOfBirth < oldest) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["dateOfBirth"],
-          message: `Date of birth must be within the last ${MAX_AGE_YEARS} years`,
+          path: ["identityType"],
+          message: t("validation.required", {
+            label: t("tenantProfiles.errors.identityTypeLabel"),
+          }),
         });
       }
-    }
-  });
+      if (values.identityType && values.identityNumber) {
+        const pattern = IDENTITY_NUMBER_PATTERNS[values.identityType];
+        if (!pattern.test(values.identityNumber)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["identityNumber"],
+            message: t(
+              `tenantProfiles.errors.identityNumber.${values.identityType}`,
+            ),
+          });
+        }
+      }
+      const hasIdentityNumber = !!values.identityNumber;
+      if (
+        hasIdentityNumber &&
+        values.identityIssuedDate &&
+        values.identityIssuedDate > today()
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["identityIssuedDate"],
+          message: t("tenantProfiles.errors.issuedInFuture"),
+        });
+      }
+      if (
+        hasIdentityNumber &&
+        values.identityIssuedDate &&
+        values.identityExpiryDate &&
+        values.identityExpiryDate <= values.identityIssuedDate
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["identityExpiryDate"],
+          message: t("tenantProfiles.errors.expiryBeforeIssued"),
+        });
+      }
+      if (values.dateOfBirth) {
+        const oldest = dayjs()
+          .subtract(MAX_AGE_YEARS, "year")
+          .format(DateFormat.Date);
+        if (values.dateOfBirth > today()) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["dateOfBirth"],
+            message: t("tenantProfiles.errors.bornInFuture"),
+          });
+        } else if (values.dateOfBirth < oldest) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["dateOfBirth"],
+            message: t("tenantProfiles.errors.tooOld", {
+              years: String(MAX_AGE_YEARS),
+            }),
+          });
+        }
+      }
+    });
 
-export type TenantProfileFormValues = z.infer<typeof tenantProfileSchema>;
+export type TenantProfileFormValues = z.infer<
+  ReturnType<typeof buildTenantProfileSchema>
+>;
 
 export const TENANT_PROFILE_FORM_FIELDS = [
   "identityType",
