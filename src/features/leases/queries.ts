@@ -7,6 +7,8 @@ export const leaseKeys = {
   lists: () => [...leaseKeys.all, "list"] as const,
   list: (params: GetLeasesParams) => [...leaseKeys.lists(), params] as const,
   detail: (id: string) => [...leaseKeys.all, "detail", id] as const,
+  statusHistories: (id: string) =>
+    [...leaseKeys.detail(id), "status-histories"] as const,
 };
 
 export function useLeases(
@@ -26,6 +28,13 @@ export function useLease(id: string, options: { enabled?: boolean } = {}) {
     queryKey: leaseKeys.detail(id),
     queryFn: ({ signal }) => leasesApi.getLease(id, signal),
     enabled: options.enabled ?? true,
+  });
+}
+
+export function useLeaseStatusHistories(id: string) {
+  return useQuery({
+    queryKey: leaseKeys.statusHistories(id),
+    queryFn: ({ signal }) => leasesApi.getStatusHistories(id, signal),
   });
 }
 
