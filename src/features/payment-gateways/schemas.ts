@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AppTranslator } from "@/i18n/translator";
 import {
   GATEWAY_ACCESS_KEY_MAX_LENGTH,
   GATEWAY_SECRET_MAX_LENGTH,
@@ -6,43 +7,62 @@ import {
 } from "./constants";
 import type { UpsertOrganizationPaymentGatewayPayload } from "./types";
 
-export const createPaymentGatewaySchema = ({
-  requireSecret,
-  requireAccessKey,
-}: {
-  requireSecret: boolean;
-  requireAccessKey: boolean;
-}) =>
+export const createPaymentGatewaySchema = (
+  {
+    requireSecret,
+    requireAccessKey,
+  }: {
+    requireSecret: boolean;
+    requireAccessKey: boolean;
+  },
+  t: AppTranslator,
+) =>
   z.object({
     merchantCode: z
       .string()
       .trim()
-      .min(1, "Merchant code is required")
+      .min(
+        1,
+        t("validation.required", { label: t("paymentGateways.merchantCode") }),
+      )
       .max(
         MERCHANT_CODE_MAX_LENGTH,
-        `Merchant code exceeds ${MERCHANT_CODE_MAX_LENGTH} characters`,
+        t("validation.tooLong", {
+          label: t("paymentGateways.merchantCode"),
+          max: MERCHANT_CODE_MAX_LENGTH,
+        }),
       ),
     accessKey: z
       .string()
       .trim()
       .max(
         GATEWAY_ACCESS_KEY_MAX_LENGTH,
-        `Access key exceeds ${GATEWAY_ACCESS_KEY_MAX_LENGTH} characters`,
+        t("validation.tooLong", {
+          label: t("paymentGateways.accessKey"),
+          max: GATEWAY_ACCESS_KEY_MAX_LENGTH,
+        }),
       )
       .refine((value) => !requireAccessKey || value.length > 0, {
-        message: "Access key is required",
+        message: t("validation.required", {
+          label: t("paymentGateways.accessKey"),
+        }),
       }),
     secret: z
       .string()
       .max(
         GATEWAY_SECRET_MAX_LENGTH,
-        `Secret exceeds ${GATEWAY_SECRET_MAX_LENGTH} characters`,
+        t("validation.tooLong", {
+          label: t("paymentGateways.secretKey"),
+          max: GATEWAY_SECRET_MAX_LENGTH,
+        }),
       )
       .refine((value) => !requireSecret || value.length > 0, {
-        message: "Secret is required",
+        message: t("validation.required", {
+          label: t("paymentGateways.secretKey"),
+        }),
       })
       .refine((value) => value === value.trim(), {
-        message: "Secret must not start or end with spaces",
+        message: t("paymentGateways.secretEdgeSpace"),
       }),
     isActive: z.boolean(),
   });
