@@ -11,6 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
+    "i18n:check": "node scripts/check-messages.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "prepare": "husky"
@@ -45,6 +46,7 @@
     "flatpickr": "^4.6.13",
     "lucide-react": "^1.47.0",
     "next": "^16.1.6",
+    "next-intl": "^4.17.5",
     "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-apexcharts": "^1.8.0",
@@ -61,6 +63,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "@svgr/webpack": "^8.1.0",
     "@tanstack/react-query-devtools": "^5.102.8",
     "@testing-library/dom": "^10.4.1",

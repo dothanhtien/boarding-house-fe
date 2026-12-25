@@ -1,0 +1,45 @@
+{
+  "title": "Profile",
+  "loadFailed": "Couldn't load your account",
+  "details": {
+    "title": "Account",
+    "contactNote": {
+      "manage": "To change your email or phone, contact an administrator.",
+      "tenant": "To change your phone or email, contact your landlord."
+    },
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "lastSignIn": "Last sign-in",
+    "editName": "Edit name",
+    "nameUpdated": "Name updated"
+  },
+  "photo": {
+    "upload": "Upload photo",
+    "change": "Change photo",
+    "uploading": "Uploading...",
+    "remove": "Remove",
+    "removing": "Removing...",
+    "updated": "Profile photo updated",
+    "removed": "Profile photo removed",
+    "wrongType": "Choose a JPEG, PNG or WebP image",
+    "empty": "The image is empty",
+    "tooLarge": "The image exceeds {max} MB",
+    "nameTooLong": "The file name exceeds {max} characters"
+  },
+  "password": {
+    "title": "Password",
+    "description": "Changing your password signs you out on your other devices.",
+    "new": "New password",
+    "confirmNew": "Confirm new password",
+    "placeholder": "At least 8 characters",
+    "submit": "Change password",
+    "submitting": "Changing...",
+    "success": "Password changed. You've been signed out on other devices.",
+    "rateLimited": "Too many wrong passwords. Try again in {duration}."
+  },
+  "access": {
+    "title": "Access",
+    "platformRole": "Platform role",
+    "organizations": "Organizations"
+  }
+}

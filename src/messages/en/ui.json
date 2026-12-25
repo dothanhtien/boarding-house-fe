@@ -1,0 +1,33 @@
+{
+  "select": {
+    "placeholder": "Select an option",
+    "search": "Search...",
+    "empty": "No results found"
+  },
+  "searchPlaceholder": "Search",
+  "textAreaPlaceholder": "Enter your message",
+  "clearDate": "Clear date",
+  "table": {
+    "sortBy": "Sort by",
+    "sortAscending": "Sort direction: ascending",
+    "sortDescending": "Sort direction: descending"
+  },
+  "timeline": {
+    "empty": "No history yet.",
+    "to": "to",
+    "createdAs": "Created as"
+  },
+  "imageViewer": {
+    "title": "Image viewer",
+    "previous": "Previous image",
+    "next": "Next image",
+    "show": "Show image {number}"
+  },
+  "imageInput": {
+    "full": "{max, plural, one {Maximum of # image reached} other {Maximum of # images reached}}",
+    "drop": "Drop images here",
+    "browse": "Drag & drop images here, or click to browse",
+    "limits": "{extensions} · up to {maxSize} MB each · max {max, plural, one {# image} other {# images}}",
+    "remove": "Remove {name}"
+  }
+}

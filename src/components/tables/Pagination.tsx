@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 type PaginationProps = {
   currentPage: number;
   totalPages: number;
@@ -9,6 +11,7 @@ const Pagination: React.FC<PaginationProps> = ({
   totalPages,
   onPageChange,
 }) => {
+  const t = useTranslations("common.actions");
   const rangeEnd = Math.min(currentPage + 1, totalPages);
   const rangeStart = Math.max(rangeEnd - 2, 1);
   const pagesAroundCurrent = Array.from(
@@ -23,7 +26,7 @@ const Pagination: React.FC<PaginationProps> = ({
         disabled={currentPage === 1}
         className="shadow-theme-xs mr-2.5 flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03]"
       >
-        Previous
+        {t("previous")}
       </button>
       <div className="flex items-center gap-2">
         {currentPage > 3 && <span className="px-2">...</span>}
@@ -47,7 +50,7 @@ const Pagination: React.FC<PaginationProps> = ({
         disabled={currentPage === totalPages}
         className="shadow-theme-xs ml-2.5 flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03]"
       >
-        Next
+        {t("next")}
       </button>
     </div>
   );

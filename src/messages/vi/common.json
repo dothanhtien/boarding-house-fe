@@ -1,0 +1,34 @@
+{
+  "language": "Ngôn ngữ",
+  "logoAlt": "Logo",
+  "actions": {
+    "retry": "Thử lại",
+    "retrying": "Đang thử lại...",
+    "signOut": "Đăng xuất",
+    "signingOut": "Đang đăng xuất...",
+    "cancel": "Đóng",
+    "save": "Lưu",
+    "saving": "Đang lưu...",
+    "close": "Đóng",
+    "delete": "Xoá",
+    "deleting": "Đang xoá...",
+    "previous": "Trước",
+    "next": "Sau"
+  },
+  "fields": {
+    "email": "Email",
+    "phone": "Số điện thoại",
+    "password": "Mật khẩu",
+    "fullName": "Họ tên",
+    "currentPassword": "Mật khẩu hiện tại",
+    "passwordConfirmation": "Mật khẩu xác nhận"
+  },
+  "duration": {
+    "seconds": "{count, plural, other {# giây}}",
+    "minutes": "{count, plural, other {# phút}}",
+    "hours": "{count, plural, other {# giờ}}"
+  },
+  "hidePassword": "Ẩn mật khẩu",
+  "showPassword": "Hiện mật khẩu",
+  "loading": "Đang tải..."
+}

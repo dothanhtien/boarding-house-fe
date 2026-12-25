@@ -1,4 +1,5 @@
 import axios, { AxiosError, AxiosRequestConfig } from "axios";
+import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { HttpStatus } from "@/enums/httpStatus";
 import { useOrganizationStore } from "@/store/organizationStore";
 
@@ -115,6 +116,10 @@ api.interceptors.response.use(
     }
 
     const data = error.response?.data;
+    const isTimeout = error.code === "ECONNABORTED";
+    const noResponseCode = isTimeout
+      ? ApiErrorCode.Timeout
+      : ApiErrorCode.Network;
     const firstFieldMessage = data?.errors
       ? Object.values(data.errors)[0]?.[0]
       : undefined;
@@ -126,11 +131,11 @@ api.interceptors.response.use(
         data?.message ??
         data?.detail ??
         data?.title ??
-        (error.code === "ECONNABORTED"
+        (isTimeout
           ? "Request timed out"
           : "Something went wrong, please try again"),
       errors: data?.errors,
-      errorCode: data?.errorCode,
+      errorCode: error.response ? data?.errorCode : noResponseCode,
       retryAfterSeconds: data?.retryAfterSeconds,
     };
     return Promise.reject(apiError);

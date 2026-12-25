@@ -1,0 +1,34 @@
+{
+  "language": "Language",
+  "logoAlt": "Logo",
+  "actions": {
+    "retry": "Retry",
+    "retrying": "Retrying...",
+    "signOut": "Sign out",
+    "signingOut": "Signing out...",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "close": "Close",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "fields": {
+    "email": "Email",
+    "phone": "Phone",
+    "password": "Password",
+    "fullName": "Full name",
+    "currentPassword": "Current password",
+    "passwordConfirmation": "Password confirmation"
+  },
+  "duration": {
+    "seconds": "{count, plural, one {# second} other {# seconds}}",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "hours": "{count, plural, one {# hour} other {# hours}}"
+  },
+  "hidePassword": "Hide password",
+  "showPassword": "Show password",
+  "loading": "Loading..."
+}

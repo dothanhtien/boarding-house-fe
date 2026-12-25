@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { ROUTES } from "@/config/routeDefinition";
 import AvatarText from "@/components/ui/avatar/AvatarText";
+import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import { useLogout } from "@/features/auth/mutations";
 import { useMe } from "@/features/auth/queries";
 
@@ -16,8 +18,8 @@ interface UserDropdownProps {
 export const UserDropdown: React.FC<UserDropdownProps> = ({
   profileHref = ROUTES.profile,
 }) => {
+  const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
-  const [signOutError, setSignOutError] = useState<string | null>(null);
   const logoutMutation = useLogout();
   const { data: user } = useMe();
   const fullName = user?.fullName ?? "";
@@ -33,13 +35,9 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
   const closeDropdown = () => setIsOpen(false);
 
   const handleSignOut = () => {
-    setSignOutError(null);
     logoutMutation.mutate(undefined, {
       onSuccess: () => {
         closeDropdown();
-      },
-      onError: () => {
-        setSignOutError("Sign out failed. Please try again.");
       },
     });
   };
@@ -48,7 +46,7 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
     <div className="relative">
       <button
         onClick={toggleDropdown}
-        aria-label="Account menu"
+        aria-label={t("navigation.account.menu")}
         aria-expanded={isOpen}
         className="dropdown-toggle flex items-center text-gray-700 dark:text-gray-400"
       >
@@ -129,11 +127,14 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
                     fill=""
                   />
                 </svg>
-                Edit profile
+                {t("navigation.account.editProfile")}
               </DropdownItem>
             </li>
           </ul>
         )}
+
+        <LanguageSwitcher className="mt-3 w-full" />
+
         <DropdownItem
           onClick={handleSignOut}
           tag="button"
@@ -155,10 +156,15 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
               fill=""
             />
           </svg>
-          {logoutMutation.isPending ? "Signing out..." : "Sign out"}
+          {logoutMutation.isPending
+            ? t("common.actions.signingOut")
+            : t("common.actions.signOut")}
         </DropdownItem>
-        {signOutError && (
-          <p className="text-theme-xs text-error-500 mt-2">{signOutError}</p>
+
+        {logoutMutation.isError && (
+          <p className="text-theme-xs text-error-500 mt-2">
+            {t("navigation.account.signOutFailed")}
+          </p>
         )}
       </Dropdown>
     </div>

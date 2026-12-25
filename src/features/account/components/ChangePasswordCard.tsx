@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -11,10 +12,13 @@ import Button from "@/components/ui/button/Button";
 import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { useChangePassword } from "@/features/auth/mutations";
 import {
-  changePasswordSchema,
+  buildChangePasswordSchema,
   type ChangePasswordFormValues,
 } from "@/features/auth/schemas";
 import { formatRetryAfter } from "@/features/auth/utils";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { useRevalidateOnLocaleChange } from "@/i18n/useRevalidateOnLocaleChange";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import type { AccountVariant } from "../constants";
@@ -33,8 +37,11 @@ const EMPTY_VALUES: ChangePasswordFormValues = {
 };
 
 export const ChangePasswordForm: React.FC = () => {
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const [generalError, setGeneralError] = useState<ApiError | null>(null);
   const changePassword = useChangePassword();
+  const schema = useLocalizedSchema(buildChangePasswordSchema);
   const {
     register,
     handleSubmit,
@@ -44,18 +51,24 @@ export const ChangePasswordForm: React.FC = () => {
     getValues,
     formState: { errors },
   } = useForm<ChangePasswordFormValues>({
-    resolver: zodResolver(changePasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: EMPTY_VALUES,
     mode: "onTouched",
   });
+  useRevalidateOnLocaleChange({ errors, trigger });
+
+  const getGeneralErrorMessage = (error: ApiError) =>
+    error.errorCode === ApiErrorCode.RateLimited && error.retryAfterSeconds
+      ? t("account.password.rateLimited", {
+          duration: formatRetryAfter(error.retryAfterSeconds, t),
+        })
+      : localizeApiError(error).message;
 
   const onSubmit = (values: ChangePasswordFormValues) => {
     setGeneralError(null);
     changePassword.mutate(values, {
       onSuccess: () => {
-        toast.success(
-          "Password changed. You've been signed out on other devices.",
-        );
+        toast.success(t("account.password.success"));
         reset(EMPTY_VALUES);
       },
       onError: (error: ApiError) => {
@@ -63,12 +76,12 @@ export const ChangePasswordForm: React.FC = () => {
           error.errorCode === ApiErrorCode.RateLimited &&
           error.retryAfterSeconds
         ) {
-          setGeneralError(
-            `Too many wrong passwords. Try again in ${formatRetryAfter(error.retryAfterSeconds)}.`,
-          );
+          setGeneralError(error);
           return;
         }
-        applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+        applyApiFormErrors(error, FORM_FIELDS, setError, (message) =>
+          setGeneralError({ ...error, message }),
+        );
       },
     });
   };
@@ -86,13 +99,14 @@ export const ChangePasswordForm: React.FC = () => {
     >
       {generalError && (
         <p className="text-error-500 text-sm" role="alert">
-          {generalError}
+          {getGeneralErrorMessage(generalError)}
         </p>
       )}
 
       <div>
         <Label htmlFor="currentPassword">
-          Current password <span className="text-error-500">*</span>
+          {t("common.fields.currentPassword")}{" "}
+          <span className="text-error-500">*</span>
         </Label>
         <PasswordInput
           id="currentPassword"
@@ -109,12 +123,12 @@ export const ChangePasswordForm: React.FC = () => {
 
       <div>
         <Label htmlFor="newPassword">
-          New password <span className="text-error-500">*</span>
+          {t("account.password.new")} <span className="text-error-500">*</span>
         </Label>
         <PasswordInput
           id="newPassword"
           autoComplete="new-password"
-          placeholder="At least 8 characters"
+          placeholder={t("account.password.placeholder")}
           error={!!errors.newPassword}
           hint={errors.newPassword?.message}
           {...register("newPassword", { onChange: revalidateConfirmation })}
@@ -123,7 +137,8 @@ export const ChangePasswordForm: React.FC = () => {
 
       <div>
         <Label htmlFor="newPasswordConfirmation">
-          Confirm new password <span className="text-error-500">*</span>
+          {t("account.password.confirmNew")}{" "}
+          <span className="text-error-500">*</span>
         </Label>
         <PasswordInput
           id="newPasswordConfirmation"
@@ -136,7 +151,9 @@ export const ChangePasswordForm: React.FC = () => {
 
       <div>
         <Button size="sm" disabled={changePassword.isPending}>
-          {changePassword.isPending ? "Changing..." : "Change password"}
+          {changePassword.isPending
+            ? t("account.password.submitting")
+            : t("account.password.submit")}
         </Button>
       </div>
     </Form>
@@ -145,11 +162,15 @@ export const ChangePasswordForm: React.FC = () => {
 
 export const ChangePasswordCard: React.FC<{ variant: AccountVariant }> = ({
   variant,
-}) => (
-  <AccountSection variant={variant} title="Password">
-    <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">
-      Changing your password signs you out on your other devices.
-    </p>
-    <ChangePasswordForm />
-  </AccountSection>
-);
+}) => {
+  const t = useTranslations("account.password");
+
+  return (
+    <AccountSection variant={variant} title={t("title")}>
+      <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">
+        {t("description")}
+      </p>
+      <ChangePasswordForm />
+    </AccountSection>
+  );
+};

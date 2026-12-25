@@ -1,0 +1,19 @@
+{
+  "required": "{label} is required",
+  "tooLong": "{label} exceeds {max} characters",
+  "emailInvalid": "Email is invalid",
+  "phoneInvalid": "Phone must be a 10-digit number starting with 0 or +84",
+  "emailOrPhoneRequired": "Email or phone is required",
+  "money": {
+    "notZero": "{label} must not be 0",
+    "notNegative": "{label} must not be negative",
+    "positive": "{label} must be greater than 0",
+    "decimals": "{label} must have at most 2 decimal places"
+  },
+  "password": {
+    "tooShort": "Password must be at least {min} characters",
+    "edgeSpace": "Password can't start or end with a space",
+    "notMatching": "Passwords do not match",
+    "sameAsCurrent": "New password must differ from the current password"
+  }
+}

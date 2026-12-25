@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { DateFormat, formatDate } from "@/utils/date";
@@ -37,8 +38,10 @@ export const StatusTimeline: React.FC<StatusTimelineProps> = ({
   entries,
   isLoading = false,
   error,
-  emptyMessage = "No history yet.",
+  emptyMessage,
 }) => {
+  const t = useTranslations("ui.timeline");
+
   if (isLoading) {
     return (
       <SkeletonRegion>
@@ -62,7 +65,9 @@ export const StatusTimeline: React.FC<StatusTimelineProps> = ({
 
   if (entries.length === 0) {
     return (
-      <p className="text-sm text-gray-500 dark:text-gray-400">{emptyMessage}</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400">
+        {emptyMessage ?? t("empty")}
+      </p>
     );
   }
 
@@ -79,12 +84,12 @@ export const StatusTimeline: React.FC<StatusTimelineProps> = ({
                 {entry.from}
                 <ArrowRight
                   className="h-3.5 w-3.5 text-gray-400"
-                  aria-label="to"
+                  aria-label={t("to")}
                 />
               </>
             ) : (
               <span className="text-xs text-gray-500 dark:text-gray-400">
-                Created as
+                {t("createdAs")}
               </span>
             )}
             {entry.to}

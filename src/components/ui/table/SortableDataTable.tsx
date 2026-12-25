@@ -1,4 +1,5 @@
 import React, { Fragment, ReactNode, useId } from "react";
+import { useTranslations } from "next-intl";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
@@ -43,19 +44,20 @@ const MobileSortBar: React.FC<MobileSortBarProps> = ({
   sortOrder,
   onSortChange,
 }) => {
+  const t = useTranslations("ui.table");
   const selectId = useId();
   const isDesc = sortOrder === "desc";
 
   return (
     <div className="flex items-center gap-2 md:hidden">
       <Label htmlFor={selectId} className="sr-only">
-        Sort by
+        {t("sortBy")}
       </Label>
       <div className="flex-1">
         <Select
           id={selectId}
           options={options}
-          placeholder="Sort by"
+          placeholder={t("sortBy")}
           value={sortBy ?? ""}
           onChange={(field) => {
             if (field && field !== sortBy) onSortChange(field);
@@ -66,7 +68,7 @@ const MobileSortBar: React.FC<MobileSortBarProps> = ({
         type="button"
         disabled={!sortBy}
         onClick={() => sortBy && onSortChange(sortBy)}
-        aria-label={`Sort direction: ${isDesc ? "descending" : "ascending"}`}
+        aria-label={t(isDesc ? "sortDescending" : "sortAscending")}
         className="shadow-theme-xs flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
       >
         {isDesc ? "↓" : "↑"}

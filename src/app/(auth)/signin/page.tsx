@@ -1,11 +1,7 @@
-import { Metadata } from "next";
 import SignInForm from "@/features/auth/components/SignInForm";
+import { pageMetadata } from "@/i18n/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Sign In | Boarding House",
-  description:
-    "Sign in to your Boarding House account to manage your properties, tenants, and bookings.",
-};
+export const generateMetadata = () => pageMetadata("signIn");
 
 export default async function SignIn({
   searchParams,

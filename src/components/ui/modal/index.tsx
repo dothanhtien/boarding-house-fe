@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { useOverlay } from "@/hooks/useOverlay";
 
 const FOCUSABLE_SELECTOR = [
@@ -34,6 +35,7 @@ export const Modal: React.FC<ModalProps> = ({
   labelledBy,
   ariaLabel,
 }) => {
+  const t = useTranslations("common.actions");
   const modalRef = useRef<HTMLDivElement>(null);
 
   useOverlay(isOpen, closeOnBackdropClick ? onClose : undefined);
@@ -107,7 +109,7 @@ export const Modal: React.FC<ModalProps> = ({
         {showCloseButton && (
           <button
             type="button"
-            aria-label="Close"
+            aria-label={t("close")}
             onClick={onClose}
             className="absolute top-3 right-3 z-999 flex h-9.5 w-9.5 items-center justify-center rounded-full bg-gray-100 text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-700 sm:top-6 sm:right-6 sm:h-11 sm:w-11 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
           >

@@ -3,18 +3,24 @@ import {
   MEDIA_MAX_FILE_NAME_LENGTH,
   MEDIA_MAX_FILE_SIZE_BYTES,
 } from "@/config/media";
+import type { AppTranslator } from "@/i18n/translator";
 
-export const getAvatarFileError = (file: File): string | null => {
+export const getAvatarFileError = (
+  file: File,
+  t: AppTranslator,
+): string | null => {
   const allowedTypes: readonly string[] = MEDIA_ALLOWED_IMAGE_MIME_TYPES;
   if (!allowedTypes.includes(file.type)) {
-    return "Choose a JPEG, PNG or WebP image";
+    return t("account.photo.wrongType");
   }
-  if (file.size === 0) return "The image is empty";
+  if (file.size === 0) return t("account.photo.empty");
   if (file.size > MEDIA_MAX_FILE_SIZE_BYTES) {
-    return `The image exceeds ${MEDIA_MAX_FILE_SIZE_BYTES / 1024 / 1024} MB`;
+    return t("account.photo.tooLarge", {
+      max: MEDIA_MAX_FILE_SIZE_BYTES / 1024 / 1024,
+    });
   }
   if (file.name.length > MEDIA_MAX_FILE_NAME_LENGTH) {
-    return `The file name exceeds ${MEDIA_MAX_FILE_NAME_LENGTH} characters`;
+    return t("account.photo.nameTooLong", { max: MEDIA_MAX_FILE_NAME_LENGTH });
   }
   return null;
 };
