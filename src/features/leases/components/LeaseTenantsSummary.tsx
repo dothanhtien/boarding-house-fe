@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { Tooltip } from "@/components/ui/tooltip/Tooltip";
 import type { LeaseTenant } from "@/features/leases/types";
 
@@ -9,6 +10,7 @@ interface LeaseTenantsSummaryProps {
 export const LeaseTenantsSummary: React.FC<LeaseTenantsSummaryProps> = ({
   tenants,
 }) => {
+  const t = useTranslations("leases");
   const { primary, rest } = useMemo(() => {
     const primary =
       tenants.find((tenant) => tenant.isRepresentative) ?? tenants[0];
@@ -17,7 +19,9 @@ export const LeaseTenantsSummary: React.FC<LeaseTenantsSummaryProps> = ({
   }, [tenants]);
 
   if (!primary) {
-    return <span className="text-gray-400 dark:text-gray-500">No tenants</span>;
+    return (
+      <span className="text-gray-400 dark:text-gray-500">{t("noTenants")}</span>
+    );
   }
 
   return (

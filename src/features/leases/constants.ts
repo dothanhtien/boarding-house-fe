@@ -13,17 +13,6 @@ export const LEASE_CODE_MAX_LENGTH = 50;
 
 export const TERMINATION_REASON_MAX_LENGTH = 1000;
 
-export const LEASE_STATUS_OPTIONS: { value: LeaseStatus; label: string }[] = [
-  { value: LeaseStatus.Draft, label: "Draft" },
-  { value: LeaseStatus.Active, label: "Active" },
-  { value: LeaseStatus.Expired, label: "Expired" },
-  { value: LeaseStatus.Terminated, label: "Terminated" },
-];
-
-export const LEASE_STATUS_LABELS = Object.fromEntries(
-  LEASE_STATUS_OPTIONS.map((option) => [option.value, option.label]),
-) as Record<LeaseStatus, string>;
-
 export const LeaseOrigin = {
   Room: "room",
 } as const;

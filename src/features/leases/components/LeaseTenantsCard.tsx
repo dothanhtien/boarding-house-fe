@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { LogOut, UserPlus, UserStar } from "lucide-react";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { Card } from "@/components/ui/card";
@@ -36,6 +38,8 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
   lease,
   capacity,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const closeDialog = () => setDialog(null);
   const updateLeaseMutation = useUpdateLease();
@@ -59,8 +63,12 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
       },
       {
         onSuccess: () =>
-          toast.success(`${tenant.fullName} is now the representative`),
-        onError: (error) => toast.error(error.message),
+          toast.success(
+            t("leases.tenantsCard.madeRepresentative", {
+              name: tenant.fullName,
+            }),
+          ),
+        onError: (error) => toast.error(localizeApiError(error).message),
       },
     );
   };
@@ -74,7 +82,7 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
       disabled={isFull || isPending}
       onClick={() => setDialog({ type: "add" })}
     >
-      Add tenant
+      {t("leases.addTenant.title")}
     </Button>
   );
 
@@ -83,7 +91,7 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
       <div className="mb-5 flex items-center justify-between gap-3 lg:mb-6">
         <div className="flex items-center gap-3">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Tenants
+            {t("leases.tenants")}
           </h4>
           <span className="text-sm text-gray-500 dark:text-gray-400">
             ({canManage ? currentCount : lease.tenants.length}
@@ -92,7 +100,9 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
         </div>
         {canManage &&
           (isFull ? (
-            <Tooltip content="The room is full">{addButton}</Tooltip>
+            <Tooltip content={t("leases.tenantsCard.roomFull")}>
+              {addButton}
+            </Tooltip>
           ) : (
             addButton
           ))}
@@ -100,7 +110,7 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
 
       {lease.tenants.length === 0 ? (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          No tenants yet.
+          {t("leases.noTenantsYet")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -127,20 +137,23 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
                     </Link>
                     {tenant.isRepresentative && (
                       <Badge size="sm" color="primary">
-                        Representative
+                        {t("leases.representative")}
                       </Badge>
                     )}
                     {hasMovedOut && (
                       <Badge size="sm" color="light">
-                        Moved out
+                        {t("leases.tenantsCard.movedOut")}
                       </Badge>
                     )}
                   </div>
                 </div>
-                <InfoItem label="Phone" value={tenant.phone} />
+                <InfoItem
+                  label={t("common.fields.phone")}
+                  value={tenant.phone}
+                />
                 <div className="min-w-0">
                   <InfoItem
-                    label="Email"
+                    label={t("common.fields.email")}
                     value={
                       tenant.email && (
                         <span className="block truncate" title={tenant.email}>
@@ -151,15 +164,15 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
                   />
                 </div>
                 <InfoItem
-                  label="Joined"
+                  label={t("leases.tenantsCard.joined")}
                   value={
                     tenant.joinedDate
                       ? formatDate(tenant.joinedDate, DateFormat.Date)
-                      : "Start date"
+                      : t("leases.startDate")
                   }
                 />
                 <InfoItem
-                  label="Left"
+                  label={t("leases.tenantsCard.left")}
                   value={
                     tenant.leftDate
                       ? formatDate(tenant.leftDate, DateFormat.Date)
@@ -170,10 +183,15 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
                 {canManage && (
                   <div className="col-span-2 flex items-center justify-end gap-1 sm:col-span-1">
                     {!hasMovedOut && !tenant.isRepresentative && (
-                      <Tooltip content="Make representative">
+                      <Tooltip
+                        content={t("leases.tenantsCard.makeRepresentative")}
+                      >
                         <button
                           type="button"
-                          aria-label={`Make ${tenant.fullName} the representative`}
+                          aria-label={t(
+                            "leases.tenantsCard.makeNamedRepresentative",
+                            { name: tenant.fullName },
+                          )}
                           disabled={isPending}
                           onClick={() => handleMakeRepresentative(tenant)}
                           className={actionClassName}
@@ -186,13 +204,16 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
                       <Tooltip
                         content={
                           isLastCurrent
-                            ? "Last tenant: terminate the lease instead"
-                            : "Mark as moved out"
+                            ? t("leases.tenantsCard.lastTenant")
+                            : t("leases.tenantsCard.markMovedOut")
                         }
                       >
                         <button
                           type="button"
-                          aria-label={`Mark ${tenant.fullName} as moved out`}
+                          aria-label={t(
+                            "leases.tenantsCard.markNamedMovedOut",
+                            { name: tenant.fullName },
+                          )}
                           disabled={isLastCurrent || isPending}
                           onClick={() =>
                             setDialog({ type: "moveOut", tenantId: tenant.id })

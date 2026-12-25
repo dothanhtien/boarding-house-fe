@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -80,6 +81,7 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
   stickyTopClassName = "lg:top-24",
   idPrefix = "invoice",
 }) => {
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const createInvoiceMutation = useCreateInvoice();
   const isPending = createInvoiceMutation.isPending;
@@ -189,7 +191,7 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
                 {lease ? (
                   <Input
                     id={leaseFieldId}
-                    defaultValue={formatLeaseOption(lease)}
+                    defaultValue={formatLeaseOption(lease, t)}
                     disabled
                   />
                 ) : (

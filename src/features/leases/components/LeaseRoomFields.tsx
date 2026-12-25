@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useFormContext } from "react-hook-form";
 import Label from "@/components/form/Label";
 import { SearchableSelect } from "@/components/form/SearchableSelect";
@@ -11,6 +12,7 @@ import { ROOM_STATUS_LABELS } from "@/features/rooms/constants";
 import { useRooms } from "@/features/rooms/queries";
 
 export const LeaseRoomFields: React.FC = () => {
+  const t = useTranslations();
   const {
     control,
     watch,
@@ -39,14 +41,17 @@ export const LeaseRoomFields: React.FC = () => {
   }));
   const roomOptions = (roomsData?.items ?? []).map((room) => ({
     value: room.id,
-    label: `Room ${room.roomNumber} · ${ROOM_STATUS_LABELS[room.roomStatus]}`,
+    label: t("leases.form.roomOption", {
+      number: room.roomNumber,
+      status: ROOM_STATUS_LABELS[room.roomStatus],
+    }),
   }));
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       <div>
         <Label htmlFor="propertyId">
-          Property <span className="text-red-500">*</span>
+          {t("common.fields.property")} <span className="text-red-500">*</span>
         </Label>
         <Controller
           name="propertyId"
@@ -57,8 +62,8 @@ export const LeaseRoomFields: React.FC = () => {
               options={propertyOptions}
               placeholder={
                 isLoadingProperties
-                  ? "Loading properties..."
-                  : "Select a property"
+                  ? t("common.loadingProperties")
+                  : t("common.selectProperty")
               }
               value={field.value}
               onChange={(value) => {
@@ -73,7 +78,7 @@ export const LeaseRoomFields: React.FC = () => {
       </div>
       <div>
         <Label htmlFor="roomId">
-          Room <span className="text-red-500">*</span>
+          {t("common.fields.room")} <span className="text-red-500">*</span>
         </Label>
         <Controller
           name="roomId"
@@ -86,10 +91,12 @@ export const LeaseRoomFields: React.FC = () => {
                 options={roomOptions}
                 value={field.value}
                 placeholder={
-                  isLoadingRooms ? "Loading rooms..." : "Select a room"
+                  isLoadingRooms
+                    ? t("common.loadingRooms")
+                    : t("leases.form.selectRoom")
                 }
-                searchPlaceholder="Search by room number..."
-                emptyMessage="No rooms found."
+                searchPlaceholder={t("leases.form.searchRoom")}
+                emptyMessage={t("leases.form.noRooms")}
                 isLoading={isLoadingRooms}
                 onSearchChange={setRoomSearch}
                 onChange={(value) => {
@@ -102,7 +109,7 @@ export const LeaseRoomFields: React.FC = () => {
               <Select
                 id="roomId"
                 options={[]}
-                placeholder="Select a property first"
+                placeholder={t("leases.form.selectPropertyFirst")}
                 value=""
                 error={!!errors.roomId}
                 onChange={() => {}}

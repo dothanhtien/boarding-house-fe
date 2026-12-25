@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Button from "@/components/ui/button/Button";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { Modal } from "@/components/ui/modal";
@@ -21,6 +23,8 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
   onClose,
   onRecordReadings,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [isActivated, setIsActivated] = useState(false);
   const activateLeaseMutation = useActivateLease();
   const isPending = activateLeaseMutation.isPending;
@@ -44,7 +48,7 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
     activateLeaseMutation.mutate(lease, {
       onSuccess: () => {
         activateLeaseMutation.reset();
-        toast.success("Lease activated");
+        toast.success(t("leases.activateDialog.activated"));
         if (onRecordReadings) setIsActivated(true);
         else onClose();
       },
@@ -64,19 +68,19 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
             id="recordMoveInPromptTitle"
             className="mb-3 text-xl font-semibold text-gray-800 dark:text-white/90"
           >
-            Lease activated
+            {t("leases.activateDialog.activated")}
           </h4>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Record the move-in meter readings of room {lease.roomNumber} now?
-            Usage before them isn&apos;t billed to this lease. You can also do
-            it later from this page.
+            {t("leases.activateDialog.recordMoveIn", {
+              room: lease.roomNumber,
+            })}
           </p>
           <div className="mt-6 flex items-center justify-end gap-3">
             <Button type="button" variant="outline" onClick={onClose}>
-              Later
+              {t("leases.later")}
             </Button>
             <Button type="button" onClick={onRecordReadings}>
-              Record readings
+              {t("leases.recordReadings")}
             </Button>
           </div>
         </div>
@@ -93,49 +97,60 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
     >
       <div className="relative w-full max-w-[480px] rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-3 text-xl font-semibold text-gray-800 dark:text-white/90">
-          Activate lease
+          {t("leases.activateDialog.title")}
         </h4>
 
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Activating marks the lease as signed. Review the terms before
-          continuing.
+          {t("leases.activateDialog.hint")}
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-          <InfoItem label="Lease code" value={lease.leaseCode} />
-          <InfoItem label="Room" value={`Room ${lease.roomNumber}`} />
+          <InfoItem label={t("leases.leaseCode")} value={lease.leaseCode} />
+          <InfoItem
+            label={t("common.fields.room")}
+            value={t("common.roomNumber", { number: lease.roomNumber })}
+          />
           <div className="col-span-2">
-            <InfoItem label="Term" value={formatLeaseTerm(lease)} />
+            <InfoItem
+              label={t("leases.term")}
+              value={formatLeaseTerm(lease, t)}
+            />
           </div>
           <InfoItem
-            label="Monthly rent"
+            label={t("leases.monthlyRent")}
             value={formatCurrency(lease.monthlyRent)}
           />
           <InfoItem
-            label="Deposit amount"
+            label={t("leases.depositAmount")}
             value={formatCurrency(lease.depositAmount)}
           />
           <div className="col-span-2">
-            <InfoItem label="Representative" value={representative?.fullName} />
+            <InfoItem
+              label={t("leases.representative")}
+              value={representative?.fullName}
+            />
           </div>
         </div>
 
         <ul className="mt-5 list-disc space-y-1 pl-5 text-sm text-gray-500 dark:text-gray-400">
+          <li>{t("leases.activateDialog.termsLocked")}</li>
           <li>
-            The lease terms can no longer be edited and the lease can no longer
-            be deleted.
+            {t("leases.activateDialog.roomOccupied", {
+              room: lease.roomNumber,
+            })}
           </li>
-          <li>Room {lease.roomNumber} will be marked as occupied.</li>
           {startsInFuture && (
             <li>
-              {`The lease starts on ${formatDate(lease.startDate, DateFormat.Date)}.`}
+              {t("leases.activateDialog.startsOn", {
+                date: formatDate(lease.startDate, DateFormat.Date),
+              })}
             </li>
           )}
         </ul>
 
         {activateLeaseMutation.error && (
           <p className="text-error-500 mt-3 text-sm">
-            {activateLeaseMutation.error.message}
+            {localizeApiError(activateLeaseMutation.error).message}
           </p>
         )}
 
@@ -146,10 +161,12 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
             disabled={isPending}
             onClick={handleClose}
           >
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button type="button" disabled={isPending} onClick={handleConfirm}>
-            {isPending ? "Activating..." : "Activate"}
+            {isPending
+              ? t("leases.activateDialog.activating")
+              : t("leases.activate")}
           </Button>
         </div>
       </div>

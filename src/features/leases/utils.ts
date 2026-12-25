@@ -1,14 +1,18 @@
+import type { AppTranslator } from "@/i18n/translator";
 import type { Room } from "@/features/rooms/types";
 import { DateFormat, formatDate, getUtcToday } from "@/utils/date";
 import { LeaseOrigin, LeaseStatus, MAX_LEASE_TENANTS } from "./constants";
 import type { LeaseTenantFormValue } from "./schemas";
 import type { Lease, LeaseTenant, UpdateLeaseTenantPayload } from "./types";
 
-export function formatLeaseTerm(lease: Pick<Lease, "startDate" | "endDate">) {
+export function formatLeaseTerm(
+  lease: Pick<Lease, "startDate" | "endDate">,
+  t: AppTranslator,
+) {
   const start = formatDate(lease.startDate, DateFormat.Date);
   return lease.endDate
     ? `${start} → ${formatDate(lease.endDate, DateFormat.Date)}`
-    : `${start} → Open-ended`;
+    : t("leases.openEnded", { start });
 }
 
 export const isLeaseEditable = (lease: Pick<Lease, "status">) =>
@@ -33,12 +37,11 @@ export type ActivationBlocker = {
 export function getActivationBlockers(
   lease: Pick<Lease, "status" | "endDate" | "tenants">,
   room: Pick<Room, "capacity" | "roomStatus"> | undefined,
+  t: AppTranslator,
   today: string = getUtcToday(),
 ): ActivationBlocker[] {
   if (lease.status !== LeaseStatus.Draft)
-    return [
-      { message: "Only draft leases can be activated", fixableInForm: false },
-    ];
+    return [{ message: t("leases.blockers.onlyDraft"), fixableInForm: false }];
 
   const blockers: ActivationBlocker[] = [];
   const representatives = lease.tenants.filter(
@@ -46,28 +49,31 @@ export function getActivationBlockers(
   );
 
   if (lease.tenants.length === 0)
-    blockers.push({ message: "Add at least one tenant", fixableInForm: true });
+    blockers.push({
+      message: t("leases.blockers.noTenant"),
+      fixableInForm: true,
+    });
   else if (representatives.length !== 1)
     blockers.push({
-      message: "Mark exactly one tenant as the representative",
+      message: t("leases.blockers.noRepresentative"),
       fixableInForm: true,
     });
 
   if (room?.capacity != null && lease.tenants.length > room.capacity)
     blockers.push({
-      message: `The room allows at most ${room.capacity} tenants`,
+      message: t("leases.errors.roomCapacity", { capacity: room.capacity }),
       fixableInForm: true,
     });
 
   if (lease.endDate && lease.endDate.slice(0, 10) <= today)
     blockers.push({
-      message: "The end date has already passed",
+      message: t("leases.blockers.ended"),
       fixableInForm: true,
     });
 
   if (room?.roomStatus === "maintenance")
     blockers.push({
-      message: "The room is under maintenance",
+      message: t("leases.blockers.roomMaintenance"),
       fixableInForm: false,
     });
 
@@ -160,26 +166,32 @@ export const getMoveOutDateRange = (
 export const validateMoveOutDate = (
   leftDate: string,
   range: { min: string; max: string },
+  t: AppTranslator,
 ) => {
-  if (!leftDate) return "Move-out date is required";
+  if (!leftDate)
+    return t("validation.required", { label: t("leases.moveOut.date") });
   if (leftDate < range.min || leftDate > range.max)
     return range.min === range.max
-      ? `Move-out date must be ${range.min}`
-      : `Move-out date must be between ${range.min} and ${range.max}`;
+      ? t("leases.errors.moveOutDateExact", { date: range.min })
+      : t("leases.errors.moveOutDateRange", { min: range.min, max: range.max });
   return null;
 };
 
 export const validateJoinedDate = (
   joinedDate: string,
   lease: Pick<Lease, "startDate" | "endDate">,
+  t: AppTranslator,
 ) => {
-  if (!joinedDate) return "Move-in date is required";
+  if (!joinedDate)
+    return t("validation.required", {
+      label: t("leases.addTenant.moveInDate"),
+    });
   const startDate = lease.startDate.slice(0, 10);
   const endDate = lease.endDate?.slice(0, 10);
   if (joinedDate < startDate)
-    return `Move-in date must be on or after ${startDate}`;
+    return t("leases.errors.moveInTooEarly", { date: startDate });
   if (endDate && joinedDate >= endDate)
-    return `Move-in date must be before ${endDate}`;
+    return t("leases.errors.moveInTooLate", { date: endDate });
   return null;
 };
 

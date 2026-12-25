@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/config/routeDefinition";
@@ -18,6 +19,7 @@ interface TenantLeasesCardProps {
 export const TenantLeasesCard: React.FC<TenantLeasesCardProps> = ({
   leases,
 }) => {
+  const t = useTranslations();
   const selectedOrganizationId = useOrganizationStore(
     (state) => state.selectedOrganizationId,
   );
@@ -26,7 +28,7 @@ export const TenantLeasesCard: React.FC<TenantLeasesCardProps> = ({
     <Card>
       <div className="mb-5 flex items-center gap-3 lg:mb-6">
         <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-          Leases
+          {t("tenants.leases")}
         </h4>
         <span className="text-sm text-gray-500 dark:text-gray-400">
           ({leases.length})
@@ -34,16 +36,18 @@ export const TenantLeasesCard: React.FC<TenantLeasesCardProps> = ({
       </div>
 
       {leases.length === 0 ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400">No leases.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {t("tenants.noLeases")}
+        </p>
       ) : (
         <div>
           <div
             className={`${ROW_GRID} hidden gap-x-4 px-4 pb-2 text-xs font-medium text-gray-500 md:grid dark:text-gray-400`}
           >
-            <span>Lease</span>
-            <span>Room</span>
-            <span>Term</span>
-            <span>Status</span>
+            <span>{t("common.fields.lease")}</span>
+            <span>{t("common.fields.room")}</span>
+            <span>{t("tenants.term")}</span>
+            <span>{t("common.fields.status")}</span>
           </div>
 
           <ul className="flex flex-col gap-3">
@@ -67,16 +71,16 @@ export const TenantLeasesCard: React.FC<TenantLeasesCardProps> = ({
                         {lease.leaseCode}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">
-                        In another organization
+                        {t("tenants.inAnotherOrganization")}
                       </p>
                     </>
                   )}
                 </div>
                 <p className="col-span-2 truncate text-sm text-gray-800 md:col-span-1 dark:text-white/90">
-                  Room {lease.roomNumber}
+                  {t("common.roomNumber", { number: lease.roomNumber })}
                 </p>
                 <p className="text-sm text-gray-800 dark:text-white/90">
-                  {formatLeaseTerm(lease)}
+                  {formatLeaseTerm(lease, t)}
                 </p>
                 <div>
                   <LeaseStatusBadge status={lease.status} />
