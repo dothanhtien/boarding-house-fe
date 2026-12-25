@@ -5,7 +5,7 @@ import type { ApiError } from "@/lib/axios";
 
 const SERVER_ERROR_STATUS = 500;
 
-type LocalizableError = { message: string } & Partial<
+export type LocalizableError = { message: string } & Partial<
   Pick<ApiError, "status" | "errorCode">
 >;
 

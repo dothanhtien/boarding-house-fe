@@ -1,15 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Button from "@/components/ui/button/Button";
 import { SkeletonInfoGrid } from "@/components/ui/skeleton";
 import { TenantProfileDetails } from "@/features/tenant-profiles/components/TenantProfileDetails";
 import { useMyTenantProfile } from "@/features/tenant-profiles/queries";
 import { EditMyProfileModal } from "./EditMyProfileModal";
+import { PortalErrorMessage } from "./ui/PortalErrorMessage";
 import { PortalMessage } from "./ui/PortalMessage";
 import { PortalSection } from "./ui/PortalSection";
 
 export const ProfilePersonalInfoSection: React.FC = () => {
+  const t = useTranslations("tenantProfiles");
   const [isEditing, setIsEditing] = useState(false);
   const { data: profile, isLoading, error } = useMyTenantProfile();
 
@@ -22,22 +25,16 @@ export const ProfilePersonalInfoSection: React.FC = () => {
         />
       );
     }
-    if (error)
-      return <PortalMessage tone="error">{error.message}</PortalMessage>;
+    if (error) return <PortalErrorMessage error={error} />;
     if (!profile) {
-      return (
-        <PortalMessage>
-          You haven&apos;t added your personal information yet. Your landlord
-          needs it for your residence registration.
-        </PortalMessage>
-      );
+      return <PortalMessage>{t("empty")}</PortalMessage>;
     }
     return <TenantProfileDetails profile={profile} />;
   };
 
   return (
     <PortalSection
-      title="Personal information"
+      title={t("title")}
       action={
         !isLoading &&
         !error && (
@@ -46,7 +43,7 @@ export const ProfilePersonalInfoSection: React.FC = () => {
             variant="outline"
             onClick={() => setIsEditing(true)}
           >
-            {profile ? "Edit" : "Add"}
+            {profile ? t("edit") : t("add")}
           </Button>
         )
       }
