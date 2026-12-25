@@ -12,12 +12,16 @@ import { PasswordInput } from "@/components/form/input/PasswordInput";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { HttpStatus } from "@/enums/httpStatus";
+import { useLocalizedSchema } from "@/i18n/translator";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { clearSessionMarker } from "@/utils/sessionMarker";
 import { PASSWORD_RESET_LINK_LIFETIME_MINUTES } from "../constants";
 import { useResetPassword } from "../mutations";
-import { resetPasswordSchema, type ResetPasswordFormValues } from "../schemas";
+import {
+  buildResetPasswordSchema,
+  type ResetPasswordFormValues,
+} from "../schemas";
 import { formatRetryAfter } from "../utils";
 import { AuthPanel } from "./AuthPanel";
 
@@ -63,6 +67,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
   const [isInvalid, setIsInvalid] = useState(false);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const resetMutation = useResetPassword();
+  const schema = useLocalizedSchema(buildResetPasswordSchema);
   const {
     register,
     handleSubmit,
@@ -71,7 +76,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
     getValues,
     formState: { errors },
   } = useForm<ResetPasswordFormValues>({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: { password: "", passwordConfirmation: "" },
     mode: "onTouched",
   });

@@ -10,12 +10,13 @@ import Input from "@/components/form/input/InputField";
 import Button from "@/components/ui/button/Button";
 import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { useCountdown } from "@/hooks/useCountdown";
+import { useLocalizedSchema } from "@/i18n/translator";
 import type { ApiError } from "@/lib/axios";
 import { normalizeEmail } from "@/utils/email";
 import { RESEND_COOLDOWN_SECONDS } from "../constants";
 import { useResendVerificationEmail } from "../mutations";
 import {
-  resendVerificationSchema,
+  buildResendVerificationSchema,
   type ResendVerificationFormValues,
 } from "../schemas";
 import { formatRetryAfter } from "../utils";
@@ -36,12 +37,13 @@ export const ResendVerificationForm: React.FC<ResendVerificationFormProps> = ({
   const [generalError, setGeneralError] = useState<string | null>(null);
   const { secondsLeft, start } = useCountdown(initialCooldownSeconds);
   const resendMutation = useResendVerificationEmail();
+  const schema = useLocalizedSchema(buildResendVerificationSchema);
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<ResendVerificationFormValues>({
-    resolver: zodResolver(resendVerificationSchema),
+    resolver: zodResolver(schema),
     defaultValues: { email: email ?? "" },
   });
 

@@ -12,12 +12,13 @@ import Input from "@/components/form/input/InputField";
 import { PasswordInput } from "@/components/form/input/PasswordInput";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
+import { useLocalizedSchema } from "@/i18n/translator";
 import type { ApiError } from "@/lib/axios";
 import { normalizeEmail } from "@/utils/email";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { normalizePhone } from "@/utils/phone";
 import { useRegister } from "../mutations";
-import { signUpSchema, type SignUpFormValues } from "../schemas";
+import { buildSignUpSchema, type SignUpFormValues } from "../schemas";
 import { AuthPanel } from "./AuthPanel";
 
 export const SignUpForm: React.FC = () => {
@@ -26,6 +27,7 @@ export const SignUpForm: React.FC = () => {
   const [isRedirecting, setIsRedirecting] = useState(false);
   const registerMutation = useRegister();
   const isSubmitting = registerMutation.isPending || isRedirecting;
+  const schema = useLocalizedSchema(buildSignUpSchema);
   const {
     register,
     handleSubmit,
@@ -34,7 +36,7 @@ export const SignUpForm: React.FC = () => {
     trigger,
     formState: { errors },
   } = useForm<SignUpFormValues>({
-    resolver: zodResolver(signUpSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       fullName: "",
       email: "",

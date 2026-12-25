@@ -11,10 +11,11 @@ import Button from "@/components/ui/button/Button";
 import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { useChangePassword } from "@/features/auth/mutations";
 import {
-  changePasswordSchema,
+  buildChangePasswordSchema,
   type ChangePasswordFormValues,
 } from "@/features/auth/schemas";
 import { formatRetryAfter } from "@/features/auth/utils";
+import { useLocalizedSchema } from "@/i18n/translator";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import type { AccountVariant } from "../constants";
@@ -35,6 +36,7 @@ const EMPTY_VALUES: ChangePasswordFormValues = {
 export const ChangePasswordForm: React.FC = () => {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const changePassword = useChangePassword();
+  const schema = useLocalizedSchema(buildChangePasswordSchema);
   const {
     register,
     handleSubmit,
@@ -44,7 +46,7 @@ export const ChangePasswordForm: React.FC = () => {
     getValues,
     formState: { errors },
   } = useForm<ChangePasswordFormValues>({
-    resolver: zodResolver(changePasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: EMPTY_VALUES,
     mode: "onTouched",
   });

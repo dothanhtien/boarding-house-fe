@@ -12,6 +12,7 @@ import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { useCountdown } from "@/hooks/useCountdown";
+import { useLocalizedSchema } from "@/i18n/translator";
 import type { ApiError } from "@/lib/axios";
 import { normalizeEmail } from "@/utils/email";
 import {
@@ -20,7 +21,7 @@ import {
 } from "../constants";
 import { useForgotPassword } from "../mutations";
 import {
-  forgotPasswordSchema,
+  buildForgotPasswordSchema,
   type ForgotPasswordFormValues,
 } from "../schemas";
 import { formatRetryAfter } from "../utils";
@@ -44,12 +45,13 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
   const [generalError, setGeneralError] = useState<string | null>(null);
   const { secondsLeft, start } = useCountdown();
   const forgotMutation = useForgotPassword();
+  const schema = useLocalizedSchema(buildForgotPasswordSchema);
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<ForgotPasswordFormValues>({
-    resolver: zodResolver(forgotPasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: { email: initialEmail },
   });
 

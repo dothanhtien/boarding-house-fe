@@ -4,12 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { MailCheck } from "lucide-react";
 import { ROUTES } from "@/config/routeDefinition";
+import { useLocalizedSchema } from "@/i18n/translator";
 import { normalizeEmail } from "@/utils/email";
 import {
   RESEND_COOLDOWN_SECONDS,
   UNVERIFIED_ACCOUNT_RETENTION_DAYS,
 } from "../constants";
-import { resendVerificationSchema } from "../schemas";
+import { buildResendVerificationSchema } from "../schemas";
 import { AuthPanel } from "./AuthPanel";
 import { ResendVerificationForm } from "./ResendVerificationForm";
 
@@ -24,10 +25,10 @@ export const CheckEmailView: React.FC<CheckEmailViewProps> = ({
   email: emailParam = "",
   justSent = false,
 }) => {
+  const schema = useLocalizedSchema(buildResendVerificationSchema);
   // A missing or malformed ?email= falls back to the email input: with a fixed
   // email the input is hidden, so its validation error would never show.
-  const email = resendVerificationSchema.safeParse({ email: emailParam })
-    .success
+  const email = schema.safeParse({ email: emailParam }).success
     ? normalizeEmail(emailParam)
     : undefined;
 

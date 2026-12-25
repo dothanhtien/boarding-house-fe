@@ -10,7 +10,7 @@ export const englishTranslator = createTranslator({
   messages: { common, validation },
 }) as unknown as AppTranslator;
 
-export function useSchema<T>(buildSchema: (t: AppTranslator) => T): T {
+export function useLocalizedSchema<T>(buildSchema: (t: AppTranslator) => T): T {
   const t = useTranslations();
   return useMemo(() => buildSchema(t), [buildSchema, t]);
 }

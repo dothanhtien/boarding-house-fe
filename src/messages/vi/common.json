@@ -11,6 +11,8 @@
     "email": "Email",
     "phone": "Số điện thoại",
     "password": "Mật khẩu",
-    "fullName": "Họ tên"
+    "fullName": "Họ tên",
+    "currentPassword": "Mật khẩu hiện tại",
+    "passwordConfirmation": "Mật khẩu xác nhận"
   }
 }

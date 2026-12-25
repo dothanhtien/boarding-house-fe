@@ -11,10 +11,11 @@ import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { useUpdateMe } from "@/features/auth/mutations";
 import {
-  updateProfileSchema,
+  buildUpdateProfileSchema,
   type UpdateProfileFormValues,
 } from "@/features/auth/schemas";
 import type { AuthUser } from "@/features/auth/types";
+import { useLocalizedSchema } from "@/i18n/translator";
 import { applyApiFormErrors } from "@/utils/formErrors";
 
 interface UpdateProfileModalProps {
@@ -28,13 +29,14 @@ export const UpdateProfileModal: React.FC<UpdateProfileModalProps> = ({
 }) => {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const updateMe = useUpdateMe();
+  const schema = useLocalizedSchema(buildUpdateProfileSchema);
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isDirty },
   } = useForm<UpdateProfileFormValues>({
-    resolver: zodResolver(updateProfileSchema),
+    resolver: zodResolver(schema),
     defaultValues: { fullName: user.fullName },
     mode: "all",
   });

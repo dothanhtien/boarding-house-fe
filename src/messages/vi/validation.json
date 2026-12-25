@@ -13,7 +13,7 @@
   "password": {
     "tooShort": "Mật khẩu phải có ít nhất {min} ký tự",
     "edgeSpace": "Mật khẩu không được bắt đầu hoặc kết thúc bằng dấu cách",
-    "notMatching": "Mật khẩu nhập lại không khớp",
+    "notMatching": "Mật khẩu xác nhận không khớp",
     "sameAsCurrent": "Mật khẩu mới phải khác mật khẩu hiện tại"
   }
 }

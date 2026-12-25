@@ -11,6 +11,8 @@
     "email": "Email",
     "phone": "Phone",
     "password": "Password",
-    "fullName": "Full name"
+    "fullName": "Full name",
+    "currentPassword": "Current password",
+    "passwordConfirmation": "Password confirmation"
   }
 }
