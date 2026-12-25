@@ -13,7 +13,8 @@
     "delete": "Xoá",
     "deleting": "Đang xoá...",
     "previous": "Trước",
-    "next": "Sau"
+    "next": "Sau",
+    "tryAgain": "Thử lại"
   },
   "fields": {
     "email": "Email",

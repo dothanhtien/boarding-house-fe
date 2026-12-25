@@ -67,5 +67,34 @@
     "photo": "Ảnh",
     "invoices": "Hoá đơn",
     "noInvoices": "Chưa có hoá đơn nào trong thời gian bạn ở."
+  },
+  "invoiceDetail": {
+    "title": "Hoá đơn",
+    "titleWithMonth": "Hoá đơn {month}",
+    "back": "Về danh sách hoá đơn",
+    "notFound": "Hoá đơn này không tồn tại hoặc không phải của bạn.",
+    "toPay": "Cần trả",
+    "total": "Tổng cộng",
+    "dueDate": "Hạn thanh toán",
+    "room": "Phòng",
+    "organization": "Tổ chức",
+    "items": "Chi tiết",
+    "paid": "Đã trả",
+    "remaining": "Còn lại",
+    "payments": "Thanh toán",
+    "noPayments": "Hoá đơn này chưa có khoản thanh toán nào."
+  },
+  "payOnline": {
+    "title": "Thanh toán online",
+    "awaitingConfirmation": "Hoá đơn này có một khoản thanh toán đang chờ chủ trọ xác nhận. Bạn có thể thanh toán online lại sau khi khoản đó được xác nhận hoặc bị từ chối.",
+    "description": "Bạn sẽ được chuyển tới trang thanh toán để trả <b>{amount}</b>. Hoá đơn sẽ cập nhật ngay khi khoản thanh toán được xác nhận.",
+    "inProgress": "Khoản thanh toán online bạn đã bắt đầu vẫn đang được xử lý. Nếu đã trả tiền, hãy đợi xác nhận. Nếu chưa, bạn có thể tiếp tục ở bên dưới.",
+    "payWith": "Thanh toán bằng {gateway}",
+    "redirecting": "Đang chuyển trang..."
+  },
+  "payByTransfer": {
+    "title": "Chuyển khoản ngân hàng",
+    "notAvailable": "Hoá đơn này chưa nhận được chuyển khoản. Vui lòng liên hệ chủ trọ.",
+    "notice": "Quét mã bằng ứng dụng ngân hàng. Giữ nguyên nội dung chuyển khoản để chủ trọ đối chiếu được."
   }
 }

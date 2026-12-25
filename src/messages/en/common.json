@@ -13,7 +13,8 @@
     "delete": "Delete",
     "deleting": "Deleting...",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "tryAgain": "Try again"
   },
   "fields": {
     "email": "Email",

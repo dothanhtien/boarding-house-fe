@@ -67,5 +67,34 @@
     "photo": "Photo",
     "invoices": "Invoices",
     "noInvoices": "No invoices for your stay yet."
+  },
+  "invoiceDetail": {
+    "title": "Invoice",
+    "titleWithMonth": "Invoice {month}",
+    "back": "Back to invoices",
+    "notFound": "This invoice doesn't exist or isn't yours.",
+    "toPay": "To pay",
+    "total": "Total",
+    "dueDate": "Due date",
+    "room": "Room",
+    "organization": "Organization",
+    "items": "Details",
+    "paid": "Paid",
+    "remaining": "Remaining",
+    "payments": "Payments",
+    "noPayments": "No payments for this invoice yet."
+  },
+  "payOnline": {
+    "title": "Pay online",
+    "awaitingConfirmation": "A payment of this invoice is waiting for your landlord to confirm it. You can pay online again once it's confirmed or rejected.",
+    "description": "You'll be taken to the payment page to pay <b>{amount}</b>. The invoice updates as soon as the payment is confirmed.",
+    "inProgress": "An online payment you started is still being processed. If you already paid, wait for it to be confirmed. Otherwise you can continue it below.",
+    "payWith": "Pay with {gateway}",
+    "redirecting": "Redirecting..."
+  },
+  "payByTransfer": {
+    "title": "Pay by bank transfer",
+    "notAvailable": "Bank transfer isn't available for this invoice. Please contact your landlord.",
+    "notice": "Scan with your banking app. Keep the transfer content as it is so your landlord can match the payment."
   }
 }
