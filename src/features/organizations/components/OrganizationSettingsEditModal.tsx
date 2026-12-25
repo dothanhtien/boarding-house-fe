@@ -38,7 +38,7 @@ const buildDefaultValues = (
     bankName: settings.bankName ?? "",
     bankAccountName: settings.bankAccountName ?? "",
     bankBin: settings.bankBin ?? "",
-    autoGenerateInvoices: settings.autoGenerateInvoices,
+    autoGenerateInvoices: settings.autoGenerateInvoices ?? false,
   };
 };
 
