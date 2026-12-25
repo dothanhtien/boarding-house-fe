@@ -14,5 +14,12 @@
     "fullName": "Họ tên",
     "currentPassword": "Mật khẩu hiện tại",
     "passwordConfirmation": "Mật khẩu xác nhận"
-  }
+  },
+  "duration": {
+    "seconds": "{count, plural, other {# giây}}",
+    "minutes": "{count, plural, other {# phút}}",
+    "hours": "{count, plural, other {# giờ}}"
+  },
+  "hidePassword": "Ẩn mật khẩu",
+  "showPassword": "Hiện mật khẩu"
 }

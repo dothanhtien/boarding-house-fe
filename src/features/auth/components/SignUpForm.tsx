@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -13,6 +14,7 @@ import { PasswordInput } from "@/components/form/input/PasswordInput";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import type { ApiError } from "@/lib/axios";
 import { normalizeEmail } from "@/utils/email";
 import { applyApiFormErrors } from "@/utils/formErrors";
@@ -22,6 +24,8 @@ import { buildSignUpSchema, type SignUpFormValues } from "../schemas";
 import { AuthPanel } from "./AuthPanel";
 
 export const SignUpForm: React.FC = () => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -69,12 +73,12 @@ export const SignUpForm: React.FC = () => {
             );
             return;
           }
-          toast.success("Account created. You can sign in now.");
+          toast.success(t("auth.signUp.success"));
           router.push(ROUTES.signInWith({ identifier: email ?? phone }));
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             ["fullName", "email", "phone", "password", "passwordConfirmation"],
             setError,
             setGeneralError,
@@ -86,10 +90,8 @@ export const SignUpForm: React.FC = () => {
 
   return (
     <AuthPanel
-      title="Sign Up"
-      description={
-        <p>Create an account with your email, your phone number, or both.</p>
-      }
+      title={t("auth.signUp.title")}
+      description={<p>{t("auth.signUp.description")}</p>}
     >
       <Form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         {generalError && (
@@ -100,13 +102,14 @@ export const SignUpForm: React.FC = () => {
 
         <div>
           <Label htmlFor="signUpFullName">
-            Full name <span className="text-error-500">*</span>
+            {t("common.fields.fullName")}{" "}
+            <span className="text-error-500">*</span>
           </Label>
           <Input
             id="signUpFullName"
             type="text"
             autoComplete="name"
-            placeholder="Enter your full name"
+            placeholder={t("auth.signUp.fullNamePlaceholder")}
             error={!!errors.fullName}
             hint={errors.fullName?.message}
             {...register("fullName")}
@@ -114,23 +117,20 @@ export const SignUpForm: React.FC = () => {
         </div>
 
         <div>
-          <Label htmlFor="signUpEmail">Email</Label>
+          <Label htmlFor="signUpEmail">{t("common.fields.email")}</Label>
           <Input
             id="signUpEmail"
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
             error={!!errors.email}
-            hint={
-              errors.email?.message ??
-              "We'll send a link to verify this address."
-            }
+            hint={errors.email?.message ?? t("auth.signUp.emailHint")}
             {...register("email", { deps: ["phone"] })}
           />
         </div>
 
         <div>
-          <Label htmlFor="signUpPhone">Phone</Label>
+          <Label htmlFor="signUpPhone">{t("common.fields.phone")}</Label>
           <Input
             id="signUpPhone"
             type="tel"
@@ -144,12 +144,13 @@ export const SignUpForm: React.FC = () => {
 
         <div>
           <Label htmlFor="signUpPassword">
-            Password <span className="text-error-500">*</span>
+            {t("common.fields.password")}{" "}
+            <span className="text-error-500">*</span>
           </Label>
           <PasswordInput
             id="signUpPassword"
             autoComplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder={t("auth.passwordPlaceholder")}
             error={!!errors.password}
             hint={errors.password?.message}
             {...register("password", {
@@ -164,7 +165,8 @@ export const SignUpForm: React.FC = () => {
 
         <div>
           <Label htmlFor="signUpPasswordConfirmation">
-            Confirm password <span className="text-error-500">*</span>
+            {t("auth.signUp.confirmPassword")}{" "}
+            <span className="text-error-500">*</span>
           </Label>
           <PasswordInput
             id="signUpPasswordConfirmation"
@@ -181,18 +183,21 @@ export const SignUpForm: React.FC = () => {
           size="sm"
           disabled={isSubmitting}
         >
-          {isSubmitting ? "Creating account..." : "Sign Up"}
+          {isSubmitting ? t("auth.signUp.submitting") : t("auth.signUp.submit")}
         </Button>
       </Form>
 
       <p className="mt-5 text-center text-sm text-gray-700 sm:text-start dark:text-gray-400">
-        Already have an account?{" "}
-        <Link
-          href={ROUTES.signIn}
-          className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
-        >
-          Sign In
-        </Link>
+        {t.rich("auth.signUp.haveAccount", {
+          link: (chunks) => (
+            <Link
+              href={ROUTES.signIn}
+              className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
+            >
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
     </AuthPanel>
   );

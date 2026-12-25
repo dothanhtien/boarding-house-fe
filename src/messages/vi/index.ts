@@ -1,9 +1,17 @@
 import apiErrors from "./apiErrors.json";
+import auth from "./auth.json";
 import common from "./common.json";
 import errorPages from "./errorPages.json";
 import navigation from "./navigation.json";
 import validation from "./validation.json";
 
-const messages = { apiErrors, common, errorPages, navigation, validation };
+const messages = {
+  apiErrors,
+  auth,
+  common,
+  errorPages,
+  navigation,
+  validation,
+};
 
 export default messages;
