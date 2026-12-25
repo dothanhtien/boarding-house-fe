@@ -20,7 +20,6 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
 }) => {
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
-  const [signOutError, setSignOutError] = useState<string | null>(null);
   const logoutMutation = useLogout();
   const { data: user } = useMe();
   const fullName = user?.fullName ?? "";
@@ -36,13 +35,9 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
   const closeDropdown = () => setIsOpen(false);
 
   const handleSignOut = () => {
-    setSignOutError(null);
     logoutMutation.mutate(undefined, {
       onSuccess: () => {
         closeDropdown();
-      },
-      onError: () => {
-        setSignOutError(t("navigation.account.signOutFailed"));
       },
     });
   };
@@ -166,8 +161,10 @@ export const UserDropdown: React.FC<UserDropdownProps> = ({
             : t("common.actions.signOut")}
         </DropdownItem>
 
-        {signOutError && (
-          <p className="text-theme-xs text-error-500 mt-2">{signOutError}</p>
+        {logoutMutation.isError && (
+          <p className="text-theme-xs text-error-500 mt-2">
+            {t("navigation.account.signOutFailed")}
+          </p>
         )}
       </Dropdown>
     </div>

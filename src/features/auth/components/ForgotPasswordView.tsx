@@ -15,6 +15,7 @@ import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useLocalizedSchema } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { useRevalidateOnLocaleChange } from "@/i18n/useRevalidateOnLocaleChange";
 import type { ApiError } from "@/lib/axios";
 import { normalizeEmail } from "@/utils/email";
 import {
@@ -42,18 +43,20 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  const [generalError, setGeneralError] = useState<ApiError | null>(null);
   const { secondsLeft, start } = useCountdown();
   const forgotMutation = useForgotPassword();
   const schema = useLocalizedSchema(buildForgotPasswordSchema);
   const {
     register,
     handleSubmit,
+    trigger,
     formState: { errors },
   } = useForm<ForgotPasswordFormValues>({
     resolver: zodResolver(schema),
     defaultValues: { email: initialEmail },
   });
+  useRevalidateOnLocaleChange({ errors, trigger });
 
   const isCoolingDown = secondsLeft > 0;
   const isLongWait = secondsLeft > RESEND_COOLDOWN_SECONDS;
@@ -75,7 +78,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
             start(error.retryAfterSeconds);
             return;
           }
-          setGeneralError(localizeApiError(error).message);
+          setGeneralError(error);
         },
       },
     );
@@ -94,7 +97,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
     <>
       {generalError && (
         <p className="text-error-500 text-sm" role="alert">
-          {generalError}
+          {localizeApiError(generalError).message}
         </p>
       )}
       {isLongWait && (

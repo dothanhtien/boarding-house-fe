@@ -15,6 +15,7 @@ import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { useLocalizedSchema } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { useRevalidateOnLocaleChange } from "@/i18n/useRevalidateOnLocaleChange";
 import type { ApiError } from "@/lib/axios";
 import { normalizeEmail } from "@/utils/email";
 import { applyApiFormErrors } from "@/utils/formErrors";
@@ -27,7 +28,7 @@ export const SignUpForm: React.FC = () => {
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
   const router = useRouter();
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  const [generalError, setGeneralError] = useState<ApiError | null>(null);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const registerMutation = useRegister();
   const isSubmitting = registerMutation.isPending || isRedirecting;
@@ -50,6 +51,7 @@ export const SignUpForm: React.FC = () => {
     },
     mode: "all",
   });
+  useRevalidateOnLocaleChange({ errors, trigger });
 
   const onSubmit = (values: SignUpFormValues) => {
     setGeneralError(null);
@@ -78,10 +80,10 @@ export const SignUpForm: React.FC = () => {
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            localizeApiError(error),
+            error,
             ["fullName", "email", "phone", "password", "passwordConfirmation"],
             setError,
-            setGeneralError,
+            (message) => setGeneralError({ ...error, message }),
           );
         },
       },
@@ -96,7 +98,7 @@ export const SignUpForm: React.FC = () => {
       <Form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         {generalError && (
           <p className="text-error-500 text-sm" role="alert">
-            {generalError}
+            {localizeApiError(generalError).message}
           </p>
         )}
 

@@ -15,6 +15,7 @@ import { ROUTES } from "@/config/routeDefinition";
 import { HttpStatus } from "@/enums/httpStatus";
 import { useLocalizedSchema } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { useRevalidateOnLocaleChange } from "@/i18n/useRevalidateOnLocaleChange";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { clearSessionMarker } from "@/utils/sessionMarker";
@@ -79,7 +80,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
   const token = rawToken?.trim() ?? "";
   const router = useRouter();
   const [isInvalid, setIsInvalid] = useState(false);
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  const [generalError, setGeneralError] = useState<ApiError | null>(null);
   const resetMutation = useResetPassword();
   const schema = useLocalizedSchema(buildResetPasswordSchema);
   const {
@@ -94,6 +95,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
     defaultValues: { password: "", passwordConfirmation: "" },
     mode: "onTouched",
   });
+  useRevalidateOnLocaleChange({ errors, trigger });
 
   if (!token || isInvalid) return <InvalidLink />;
 
@@ -119,10 +121,10 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
             return;
           }
           applyApiFormErrors(
-            localizeApiError(error),
+            error,
             ["password", "passwordConfirmation"],
             setError,
-            setGeneralError,
+            (message) => setGeneralError({ ...error, message }),
           );
         },
       },
@@ -138,7 +140,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
       <Form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         {generalError && (
           <p className="text-error-500 text-sm" role="alert">
-            {generalError}
+            {localizeApiError(generalError).message}
           </p>
         )}
 

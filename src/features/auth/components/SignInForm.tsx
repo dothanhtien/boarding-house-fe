@@ -32,6 +32,11 @@ interface SignInFormProps {
   justResetPassword?: boolean;
 }
 
+type SignInError =
+  | { kind: "identifierRequired" }
+  | { kind: "passwordRequired" }
+  | { kind: "api"; error: ApiError };
+
 const linkClassName = "text-brand-500 hover:text-brand-600 dark:text-brand-400";
 
 export default function SignInForm({
@@ -46,7 +51,7 @@ export default function SignInForm({
     identifier: initialIdentifier,
     password: "",
   });
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SignInError | null>(null);
   const { secondsLeft: rateLimitedFor, start: startRateLimit } = useCountdown();
   const loginMutation = useLogin();
   const queryClient = useQueryClient();
@@ -72,6 +77,17 @@ export default function SignInForm({
     }
   }
 
+  function getErrorMessage(error: SignInError) {
+    switch (error.kind) {
+      case "identifierRequired":
+        return t("validation.emailOrPhoneRequired");
+      case "passwordRequired":
+        return t("validation.required", { label: t("common.fields.password") });
+      case "api":
+        return localizeApiError(error.error).message;
+    }
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -80,14 +96,12 @@ export default function SignInForm({
     const password = loginData.password;
 
     if (!identifier) {
-      setError(t("validation.emailOrPhoneRequired"));
+      setError({ kind: "identifierRequired" });
       return;
     }
 
     if (!password) {
-      setError(
-        t("validation.required", { label: t("common.fields.password") }),
-      );
+      setError({ kind: "passwordRequired" });
       return;
     }
 
@@ -118,7 +132,7 @@ export default function SignInForm({
             startRateLimit(error.retryAfterSeconds);
             return;
           }
-          setError(localizeApiError(error).message);
+          setError({ kind: "api", error });
         },
       },
     );
@@ -151,7 +165,7 @@ export default function SignInForm({
                 )}
                 {error && (
                   <p className="text-error-500 text-sm" role="alert">
-                    {error}
+                    {getErrorMessage(error)}
                   </p>
                 )}
                 {rateLimitedFor > 0 && (

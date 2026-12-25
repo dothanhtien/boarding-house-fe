@@ -92,7 +92,7 @@ export const VerifyEmailView: React.FC<VerifyEmailViewProps> = ({
   const localizeApiError = useLocalizeApiError();
   const token = rawToken?.trim() ?? "";
   const verifyMutation = useVerifyEmail();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
   const [isInvalid, setIsInvalid] = useState(false);
 
   if (!token || isInvalid) return <InvalidLink />;
@@ -108,7 +108,7 @@ export const VerifyEmailView: React.FC<VerifyEmailViewProps> = ({
             setIsInvalid(true);
             return;
           }
-          setError(localizeApiError(apiError).message);
+          setError(apiError);
         },
       },
     );
@@ -122,7 +122,7 @@ export const VerifyEmailView: React.FC<VerifyEmailViewProps> = ({
     >
       {error && (
         <p className="text-error-500 mb-4 text-sm" role="alert">
-          {error}
+          {localizeApiError(error).message}
         </p>
       )}
       <Button

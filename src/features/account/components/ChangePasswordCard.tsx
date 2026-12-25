@@ -18,6 +18,7 @@ import {
 import { formatRetryAfter } from "@/features/auth/utils";
 import { useLocalizedSchema } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { useRevalidateOnLocaleChange } from "@/i18n/useRevalidateOnLocaleChange";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import type { AccountVariant } from "../constants";
@@ -38,7 +39,7 @@ const EMPTY_VALUES: ChangePasswordFormValues = {
 export const ChangePasswordForm: React.FC = () => {
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  const [generalError, setGeneralError] = useState<ApiError | null>(null);
   const changePassword = useChangePassword();
   const schema = useLocalizedSchema(buildChangePasswordSchema);
   const {
@@ -54,6 +55,14 @@ export const ChangePasswordForm: React.FC = () => {
     defaultValues: EMPTY_VALUES,
     mode: "onTouched",
   });
+  useRevalidateOnLocaleChange({ errors, trigger });
+
+  const getGeneralErrorMessage = (error: ApiError) =>
+    error.errorCode === ApiErrorCode.RateLimited && error.retryAfterSeconds
+      ? t("account.password.rateLimited", {
+          duration: formatRetryAfter(error.retryAfterSeconds, t),
+        })
+      : localizeApiError(error).message;
 
   const onSubmit = (values: ChangePasswordFormValues) => {
     setGeneralError(null);
@@ -67,18 +76,11 @@ export const ChangePasswordForm: React.FC = () => {
           error.errorCode === ApiErrorCode.RateLimited &&
           error.retryAfterSeconds
         ) {
-          setGeneralError(
-            t("account.password.rateLimited", {
-              duration: formatRetryAfter(error.retryAfterSeconds, t),
-            }),
-          );
+          setGeneralError(error);
           return;
         }
-        applyApiFormErrors(
-          localizeApiError(error),
-          FORM_FIELDS,
-          setError,
-          setGeneralError,
+        applyApiFormErrors(error, FORM_FIELDS, setError, (message) =>
+          setGeneralError({ ...error, message }),
         );
       },
     });
@@ -97,7 +99,7 @@ export const ChangePasswordForm: React.FC = () => {
     >
       {generalError && (
         <p className="text-error-500 text-sm" role="alert">
-          {generalError}
+          {getGeneralErrorMessage(generalError)}
         </p>
       )}
 
