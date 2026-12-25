@@ -3,6 +3,7 @@ import apiErrors from "./apiErrors.json";
 import auth from "./auth.json";
 import billingSettings from "./billingSettings.json";
 import common from "./common.json";
+import depositReturns from "./depositReturns.json";
 import errorPages from "./errorPages.json";
 import invoices from "./invoices.json";
 import leaseUtilityServices from "./leaseUtilityServices.json";
@@ -29,6 +30,7 @@ const messages = {
   auth,
   billingSettings,
   common,
+  depositReturns,
   errorPages,
   invoices,
   leaseUtilityServices,
