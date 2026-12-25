@@ -6,10 +6,12 @@ import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { Card } from "@/components/ui/card";
 import { SkeletonDetailPage } from "@/components/ui/skeleton";
+import { HttpStatus } from "@/enums/httpStatus";
 import { TenantProfileDetails } from "@/features/tenant-profiles/components/TenantProfileDetails";
 import { useTenant } from "@/features/tenants/queries";
 import useGoBack from "@/hooks/useGoBack";
 import { ChevronLeftIcon } from "@/icons";
+import { useOrganizationStore } from "@/store/organizationStore";
 import { EditTenantProfileModal } from "./EditTenantProfileModal";
 import { TenantLeasesCard } from "./TenantLeasesCard";
 
@@ -17,12 +19,14 @@ interface TenantDetailViewProps {
   userId: string;
 }
 
-export const TenantDetailView: React.FC<TenantDetailViewProps> = ({
-  userId,
-}) => {
+const TenantDetail: React.FC<TenantDetailViewProps> = ({ userId }) => {
   const goBack = useGoBack();
   const [isEditing, setIsEditing] = useState(false);
-  const { data: tenant, isLoading, error } = useTenant(userId);
+  const { data, isLoading, error } = useTenant(userId);
+  const isRefused =
+    error?.status === HttpStatus.Forbidden ||
+    error?.status === HttpStatus.NotFound;
+  const tenant = isRefused ? undefined : data;
 
   return (
     <div>
@@ -111,4 +115,10 @@ export const TenantDetailView: React.FC<TenantDetailViewProps> = ({
       )}
     </div>
   );
+};
+
+export const TenantDetailView: React.FC<TenantDetailViewProps> = (props) => {
+  const organizationId = useOrganizationStore((s) => s.selectedOrganizationId);
+
+  return <TenantDetail key={organizationId} {...props} />;
 };

@@ -1,6 +1,7 @@
 import React from "react";
 import { formatCurrency } from "@/utils/currency";
 import { DateFormat, formatDate } from "@/utils/date";
+import { InvoiceStatus } from "../constants";
 import { isInvoiceOverdue } from "../utils";
 import { InvoiceDetail } from "../types";
 
@@ -24,6 +25,10 @@ export const InvoiceAmountSummary: React.FC<{ invoice: InvoiceDetail }> = ({
 }) => {
   const isOverdue = isInvoiceOverdue(invoice);
   const overdueClassName = "text-error-500";
+  const cancelledClassName =
+    invoice.status === InvoiceStatus.Cancelled
+      ? "text-gray-400 line-through"
+      : undefined;
 
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
@@ -32,12 +37,12 @@ export const InvoiceAmountSummary: React.FC<{ invoice: InvoiceDetail }> = ({
         className={`text-2xl ${
           isOverdue && invoice.remainingAmount > 0
             ? overdueClassName
-            : "text-gray-800 dark:text-white/90"
+            : (cancelledClassName ?? "text-gray-800 dark:text-white/90")
         }`}
       >
         {formatCurrency(invoice.remainingAmount)}
       </SummaryItem>
-      <SummaryItem label="Total">
+      <SummaryItem label="Total" className={cancelledClassName}>
         {formatCurrency(invoice.totalAmount)}
       </SummaryItem>
       <SummaryItem label="Paid">
