@@ -47,19 +47,21 @@ export function formatInvoiceMonth(month: string) {
   };
 }
 
-export function getReadingMonthOptions(today = utcNow()) {
+export function getReadingMonthOptions(t: AppTranslator, today = utcNow()) {
   return getMonthOptions({
     today,
     lookback: READING_MONTH_LOOKBACK,
     formatLabel: (value) => {
       const { invoice, usage } = formatInvoiceMonth(value);
-      return `Invoice ${invoice} · usage ${usage}`;
+      return t("utilityReadings.invoiceUsage", { invoice, usage });
     },
   });
 }
 
 export const isSelectableReadingMonth = (month: string, today = utcNow()) =>
-  getReadingMonthOptions(today).some((option) => option.value === month);
+  getMonthOptions({ today, lookback: READING_MONTH_LOOKBACK }).some(
+    (option) => option.value === month,
+  );
 
 const lastDayOfMonth = (readingMonth: string) =>
   dayjs(readingMonth).endOf("month").format(DateFormat.Date);
@@ -82,14 +84,15 @@ export function validateReadOn(
   readOn: string,
   readingMonth: string,
   today: string,
+  t: AppTranslator,
   latestReadOn?: string,
 ): string | undefined {
   const { min, max } = getReadOnRange(readingMonth, today, latestReadOn);
   const date = readOn || today;
   if (date >= min && date <= max) return undefined;
   return readOn
-    ? `Pick a date from ${min} to ${max}`
-    : `Today is outside this billing month, pick a date from ${min} to ${max}`;
+    ? t("utilityReadings.errors.dateRange", { min, max })
+    : t("utilityReadings.errors.todayOutside", { min, max });
 }
 
 export function parseMeterValue(input: string): number | undefined {
@@ -200,23 +203,27 @@ export const hasCellErrors = (errors: CellErrors | undefined) =>
 
 const MAX_INTEGER_DIGITS = 13;
 
-function validateMeterNumber(input: string): {
+function validateMeterNumber(
+  input: string,
+  t: AppTranslator,
+): {
   value?: number;
   error?: string;
 } {
   const value = parseMeterValue(input);
   if (value === undefined) return {};
-  if (Number.isNaN(value)) return { error: "Enter a valid number" };
+  if (Number.isNaN(value))
+    return { error: t("utilityReadings.errors.invalidNumber") };
 
   const [integerPart, fractionPart = ""] = input
     .trim()
     .replace(",", ".")
     .split(".");
   if (fractionPart.length > 2) {
-    return { error: "Use at most 2 decimal places" };
+    return { error: t("utilityReadings.errors.decimals") };
   }
   if (integerPart.replace(/^0+(?=\d)/, "").length > MAX_INTEGER_DIGITS) {
-    return { error: "The value is too large" };
+    return { error: t("utilityReadings.errors.tooLarge") };
   }
   return { value };
 }
@@ -225,14 +232,15 @@ export function validateCell(
   meter: UtilityReadingRoomMeter,
   draft: CellDraft | undefined,
   readOn: string,
+  t: AppTranslator,
 ): CellErrors {
   if (!draft) return {};
 
   const errors: CellErrors = {};
-  const current = validateMeterNumber(draft.currentValue);
+  const current = validateMeterNumber(draft.currentValue, t);
   const start = meter.latest
     ? {}
-    : validateMeterNumber(draft.previousValue ?? "");
+    : validateMeterNumber(draft.previousValue ?? "", t);
 
   if (current.error) errors.currentValue = current.error;
   if (start.error) errors.previousValue = start.error;
@@ -240,20 +248,24 @@ export function validateCell(
 
   if (current.value === undefined) {
     if (start.value !== undefined) {
-      errors.currentValue = "Enter the current value";
+      errors.currentValue = t("utilityReadings.errors.currentRequired");
     }
     return errors;
   }
 
   if (meter.latest) {
     if (current.value < meter.latest.currentValue) {
-      errors.currentValue = `Must be at least ${formatMeterValue(meter.latest.currentValue)}`;
+      errors.currentValue = t("utilityReadings.errors.atLeast", {
+        min: formatMeterValue(meter.latest.currentValue),
+      });
     }
     if (readOn && meter.latest.readOn > readOn) {
-      errors.row = `A later reading (${meter.latest.readOn}) already exists`;
+      errors.row = t("utilityReadings.errors.laterReading", {
+        date: meter.latest.readOn,
+      });
     }
   } else if (start.value !== undefined && start.value > current.value) {
-    errors.previousValue = "Can't be greater than the current value";
+    errors.previousValue = t("utilityReadings.errors.startTooLarge");
   }
 
   return errors;
@@ -348,11 +360,12 @@ export function validateMoveReadOn(
   readOn: string,
   min: string | undefined,
   today: string,
+  t: AppTranslator,
 ): string | undefined {
   const date = readOn || today;
-  if (date > today) return "The date can't be in the future";
+  if (date > today) return t("utilityReadings.errors.dateInFuture");
   if (min && date < min)
-    return `A later reading (${min}) already exists, pick ${min} or later`;
+    return t("utilityReadings.errors.laterReadingFrom", { min });
   return undefined;
 }
 

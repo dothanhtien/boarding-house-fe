@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { CircleCheck } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UtilityReadingRoomStatus } from "@/features/utility-readings/constants";
@@ -9,14 +10,6 @@ interface RoomReadingTileProps {
   room: UtilityReadingRoomListItem;
   onClick: () => void;
 }
-
-const STATUS_LABELS: Record<UtilityReadingRoomStatus, string> = {
-  [UtilityReadingRoomStatus.Pending]: "Not recorded",
-  [UtilityReadingRoomStatus.Partial]: "Partly recorded",
-  [UtilityReadingRoomStatus.Recorded]: "Recorded",
-  [UtilityReadingRoomStatus.NoMeters]: "No meters",
-  [UtilityReadingRoomStatus.Blocked]: "Move-out needed",
-};
 
 export const RoomReadingTileSkeleton: React.FC = () => (
   <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/3">
@@ -31,6 +24,8 @@ export const RoomReadingTile: React.FC<RoomReadingTileProps> = ({
   room,
   onClick,
 }) => {
+  const t = useTranslations("utilityReadings");
+
   const isDone = isRoomDone(room);
   const progress =
     room.meterCount === 0 ? 0 : (room.recordedCount / room.meterCount) * 100;
@@ -51,13 +46,13 @@ export const RoomReadingTile: React.FC<RoomReadingTileProps> = ({
             {room.roomNumber}
           </h3>
           <p className="text-theme-xs truncate text-gray-500 dark:text-gray-400">
-            {room.lease?.leaseCode ?? "Vacant"}
+            {room.lease?.leaseCode ?? t("vacant")}
           </p>
         </div>
         {isDone ? (
           <CircleCheck
             className="text-success-500 h-5 w-5 shrink-0"
-            aria-label="Done"
+            aria-label={t("done")}
           />
         ) : (
           <span className="text-theme-xs shrink-0 font-medium text-gray-500 dark:text-gray-400">
@@ -82,7 +77,7 @@ export const RoomReadingTile: React.FC<RoomReadingTileProps> = ({
                 : "text-gray-500 dark:text-gray-400"
           }`}
         >
-          {STATUS_LABELS[room.status]}
+          {t(`roomStatus.${room.status}`)}
         </p>
       </div>
     </button>
