@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useFieldArray, useFormContext } from "react-hook-form";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Checkbox from "@/components/form/input/Checkbox";
 import Input from "@/components/form/input/InputField";
 import Badge from "@/components/ui/badge/Badge";
@@ -35,6 +37,8 @@ const toSelection = (
 export const LeaseUtilityServicesFields: React.FC<
   LeaseUtilityServicesFieldsProps
 > = ({ propertyId }) => {
+  const t = useTranslations("leaseUtilityServices");
+  const localizeApiError = useLocalizeApiError();
   const {
     register,
     control,
@@ -73,11 +77,10 @@ export const LeaseUtilityServicesFields: React.FC<
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <h5 className="text-sm font-medium text-gray-800 dark:text-white/90">
-            Utility services
+            {t("title")}
           </h5>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Choose the services this lease is charged for. You can change them
-            after the lease is created.
+            {t("chooseHint")}
           </p>
         </div>
         {services.length > 0 && (
@@ -86,7 +89,7 @@ export const LeaseUtilityServicesFields: React.FC<
             onClick={toggleAll}
             className="text-brand-500 hover:text-brand-600 shrink-0 cursor-pointer text-sm font-medium"
           >
-            {allSelected ? "Clear all" : "Select all"}
+            {allSelected ? t("clearAll") : t("selectAll")}
           </button>
         )}
       </div>
@@ -94,20 +97,23 @@ export const LeaseUtilityServicesFields: React.FC<
       {listError && <p className="text-error-500 mb-3 text-sm">{listError}</p>}
 
       {isLoading ? (
-        <SkeletonList rows={2} label="Loading utility services..." />
+        <SkeletonList rows={2} label={t("loading")} />
       ) : error ? (
-        <p className="text-error-500 text-sm">{error.message}</p>
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
       ) : services.length === 0 ? (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          This property has no active utility services. Set them up in the
-          property&apos;s{" "}
-          <Link
-            href={ROUTES.propertyDetail(propertyId)}
-            className="text-brand-500 hover:text-brand-600 hover:underline"
-          >
-            Utility services section
-          </Link>
-          .
+          {t.rich("noneOnProperty", {
+            link: (chunks) => (
+              <Link
+                href={ROUTES.propertyDetail(propertyId)}
+                className="text-brand-500 hover:text-brand-600 hover:underline"
+              >
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -168,11 +174,16 @@ export const LeaseUtilityServicesFields: React.FC<
                       type="number"
                       min={0}
                       step={0.01}
-                      placeholder={`Default: ${formatUnitPrice(service.defaultUnitPrice, service.unit)}`}
+                      placeholder={t("defaultPrice", {
+                        price: formatUnitPrice(
+                          service.defaultUnitPrice,
+                          service.unit,
+                        ),
+                      })}
                       error={!!rowErrors?.unitPriceOverride}
                       hint={
                         rowErrors?.unitPriceOverride?.message ??
-                        "Custom price for this lease. Blank = default price."
+                        t("customPriceHint")
                       }
                       {...register(
                         `utilityServices.${index}.unitPriceOverride`,
@@ -186,7 +197,9 @@ export const LeaseUtilityServicesFields: React.FC<
                         error={!!rowErrors?.quantity}
                         hint={
                           rowErrors?.quantity?.message ??
-                          `Quantity, e.g. 2 × ${service.name.toLowerCase()}.`
+                          t("quantityExample", {
+                            service: service.name.toLowerCase(),
+                          })
                         }
                         {...register(`utilityServices.${index}.quantity`)}
                       />

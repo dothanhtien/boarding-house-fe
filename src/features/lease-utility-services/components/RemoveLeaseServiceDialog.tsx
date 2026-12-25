@@ -1,5 +1,7 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog/ConfirmDeleteDialog";
 import { useRemoveLeaseUtilityService } from "@/features/lease-utility-services/mutations";
 import type { LeaseUtilityService } from "@/features/lease-utility-services/types";
@@ -14,6 +16,8 @@ interface RemoveLeaseServiceDialogProps {
 export const RemoveLeaseServiceDialog: React.FC<
   RemoveLeaseServiceDialogProps
 > = ({ leaseId, service, onClose }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const removeMutation = useRemoveLeaseUtilityService();
 
   const handleConfirm = () => {
@@ -22,10 +26,10 @@ export const RemoveLeaseServiceDialog: React.FC<
       {
         onSuccess: () => {
           onClose();
-          toast.success("Service removed");
+          toast.success(t("leaseUtilityServices.removed"));
         },
         onError: (error) => {
-          const staleMessage = getStaleStateErrorMessage(error);
+          const staleMessage = getStaleStateErrorMessage(error, t);
           if (staleMessage) {
             toast.error(staleMessage);
             onClose();
@@ -37,18 +41,25 @@ export const RemoveLeaseServiceDialog: React.FC<
 
   return (
     <ConfirmDeleteDialog
-      title="Remove service"
+      title={t("leaseUtilityServices.removeTitle")}
       description={
         <>
-          Remove{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {service.name}
-          </span>{" "}
-          from this lease? You can add it again later.
+          {t.rich("leaseUtilityServices.removeConfirm", {
+            name: service.name,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </>
       }
       isPending={removeMutation.isPending}
-      errorMessage={removeMutation.error?.message}
+      errorMessage={
+        removeMutation.error
+          ? localizeApiError(removeMutation.error).message
+          : undefined
+      }
       onClose={onClose}
       onConfirm={handleConfirm}
     />

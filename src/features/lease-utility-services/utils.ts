@@ -1,3 +1,4 @@
+import type { AppTranslator } from "@/i18n/translator";
 import { HttpStatus } from "@/enums/httpStatus";
 import { LeaseStatus } from "@/features/leases/constants";
 import type { UtilityService } from "@/features/utility-services/types";
@@ -24,10 +25,9 @@ export function getAttachableServices(
   return propertyServices.filter((s) => s.isActive && !attached.has(s.id));
 }
 
-const SERVICE_DELETED_MESSAGE = "This service was deleted from the property";
-
-export function getStaleStateErrorMessage(error: ApiError) {
-  if (error.status === HttpStatus.NotFound) return SERVICE_DELETED_MESSAGE;
+export function getStaleStateErrorMessage(error: ApiError, t: AppTranslator) {
+  if (error.status === HttpStatus.NotFound)
+    return t("leaseUtilityServices.deletedFromProperty");
   if (error.status === HttpStatus.Conflict) return error.message;
 
   return null;

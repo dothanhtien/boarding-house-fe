@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
@@ -17,7 +18,7 @@ import { LeaseUtilityServicesFields } from "@/features/lease-utility-services/co
 import { LeaseOrigin } from "@/features/leases/constants";
 import { useCreateLease } from "@/features/leases/mutations";
 import {
-  createLeaseSchema,
+  buildCreateLeaseSchema,
   type CreateLeaseFormValues,
 } from "@/features/leases/schemas";
 import { usePropertyLookup } from "@/features/properties/queries";
@@ -66,13 +67,14 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
   initialRoom,
   onCancel,
 }) => {
+  const schema = useLocalizedSchema(buildCreateLeaseSchema);
   const router = useRouter();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const createLeaseMutation = useCreateLease();
   const isSubmitting =
     createLeaseMutation.isPending || createLeaseMutation.isSuccess;
   const form = useForm<CreateLeaseFormValues>({
-    resolver: zodResolver(createLeaseSchema),
+    resolver: zodResolver(schema),
     defaultValues: buildDefaultValues(initialRoom),
     mode: "all",
   });

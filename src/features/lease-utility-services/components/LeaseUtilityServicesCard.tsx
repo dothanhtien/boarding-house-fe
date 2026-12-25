@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Pause, Play, SquarePen, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Badge from "@/components/ui/badge/Badge";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip/Tooltip";
@@ -40,14 +42,17 @@ type OpenDialog = { type: "price" | "remove"; service: LeaseUtilityService };
 const actionClassName =
   "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:text-gray-400 dark:hover:bg-white/5";
 
-const showActionError = (error: ApiError) =>
-  toast.error(getStaleStateErrorMessage(error) ?? error.message);
-
 export const LeaseUtilityServicesCard: React.FC<
   LeaseUtilityServicesCardProps
 > = ({ lease }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const closeDialog = () => setDialog(null);
+  const showActionError = (error: ApiError) =>
+    toast.error(
+      getStaleStateErrorMessage(error, t) ?? localizeApiError(error).message,
+    );
   const actions = getLeaseServiceActions(lease.status);
   const upsertMutation = useUpsertLeaseUtilityService();
 
@@ -70,7 +75,13 @@ export const LeaseUtilityServicesCard: React.FC<
   const handleAdd = (service: UtilityService) => {
     upsertMutation
       .mutateAsync({ leaseId: lease.id, serviceId: service.id, payload: {} })
-      .then(() => toast.success(`${service.name} added`), showActionError);
+      .then(
+        () =>
+          toast.success(
+            t("leaseUtilityServices.added", { name: service.name }),
+          ),
+        showActionError,
+      );
   };
 
   const handleToggleActive = (service: LeaseUtilityService) => {
@@ -88,7 +99,7 @@ export const LeaseUtilityServicesCard: React.FC<
       <div className="mb-5 flex items-center justify-between gap-3 lg:mb-6">
         <div className="flex items-center gap-3">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Utility services
+            {t("leaseUtilityServices.title")}
           </h4>
           <span className="text-sm text-gray-500 dark:text-gray-400">
             ({services.length})
@@ -107,10 +118,12 @@ export const LeaseUtilityServicesCard: React.FC<
       {isLoading ? (
         <SkeletonList rows={2} />
       ) : error ? (
-        <p className="text-error-500 text-sm">{error.message}</p>
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
       ) : services.length === 0 ? (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          No utility services on this lease.
+          {t("leaseUtilityServices.empty")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -143,17 +156,17 @@ export const LeaseUtilityServicesCard: React.FC<
                       </Badge>
                       {hasCustomPrice && (
                         <Badge size="sm" color="primary">
-                          Custom price
+                          {t("leaseUtilityServices.customPrice")}
                         </Badge>
                       )}
                       {!service.isActive && (
                         <Badge size="sm" color="warning">
-                          Paused
+                          {t("leaseUtilityServices.paused")}
                         </Badge>
                       )}
                       {!service.serviceIsActive && (
                         <Badge size="sm" color="error">
-                          Discontinued
+                          {t("leaseUtilityServices.discontinued")}
                         </Badge>
                       )}
                     </div>
@@ -186,8 +199,10 @@ export const LeaseUtilityServicesCard: React.FC<
                   <div className="flex items-center gap-1 self-end sm:self-auto">
                     <button
                       type="button"
-                      aria-label={`Edit ${service.name}`}
-                      title="Edit"
+                      aria-label={t("common.actions.editItem", {
+                        name: service.name,
+                      })}
+                      title={t("common.actions.edit")}
                       disabled={isPending}
                       onClick={() => setDialog({ type: "price", service })}
                       className={actionClassName}
@@ -197,8 +212,20 @@ export const LeaseUtilityServicesCard: React.FC<
                     {actions.canToggleActive && (
                       <button
                         type="button"
-                        aria-label={`${service.isActive ? "Pause" : "Resume"} ${service.name}`}
-                        title={service.isActive ? "Pause" : "Resume"}
+                        aria-label={
+                          service.isActive
+                            ? t("leaseUtilityServices.pauseItem", {
+                                name: service.name,
+                              })
+                            : t("leaseUtilityServices.resumeItem", {
+                                name: service.name,
+                              })
+                        }
+                        title={
+                          service.isActive
+                            ? t("leaseUtilityServices.pause")
+                            : t("leaseUtilityServices.resume")
+                        }
                         disabled={isPending}
                         onClick={() => handleToggleActive(service)}
                         className={actionClassName}
@@ -213,8 +240,10 @@ export const LeaseUtilityServicesCard: React.FC<
                     {actions.canRemove ? (
                       <button
                         type="button"
-                        aria-label={`Remove ${service.name}`}
-                        title="Remove"
+                        aria-label={t("common.actions.removeItem", {
+                          name: service.name,
+                        })}
+                        title={t("common.actions.remove")}
                         disabled={isPending}
                         onClick={() => setDialog({ type: "remove", service })}
                         className={`${actionClassName} hover:text-error-500 dark:hover:text-error-500`}
@@ -222,10 +251,12 @@ export const LeaseUtilityServicesCard: React.FC<
                         <Trash2 className="h-4 w-4" aria-hidden />
                       </button>
                     ) : (
-                      <Tooltip content="Pause it instead">
+                      <Tooltip content={t("leaseUtilityServices.pauseInstead")}>
                         <button
                           type="button"
-                          aria-label={`Remove ${service.name}`}
+                          aria-label={t("common.actions.removeItem", {
+                            name: service.name,
+                          })}
                           disabled
                           className={actionClassName}
                         >

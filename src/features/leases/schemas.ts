@@ -1,6 +1,7 @@
 import { z } from "zod";
+import type { AppTranslator } from "@/i18n/translator";
 import { getUtcToday } from "@/utils/date";
-import { leaseUtilityServiceSelectionSchema } from "@/features/lease-utility-services/schemas";
+import { buildLeaseUtilityServiceSelectionSchema } from "@/features/lease-utility-services/schemas";
 import { money } from "@/utils/schemas";
 import {
   LEASE_CODE_MAX_LENGTH,
@@ -64,28 +65,31 @@ const refineDates = (
   }
 };
 
-export const createLeaseSchema = z
-  .object({
-    ...leaseTermsShape,
-    propertyId: z.string(),
-    roomId: z.string().min(1, "Room is required"),
-    leaseCode: z
-      .string()
-      .trim()
-      .max(
-        LEASE_CODE_MAX_LENGTH,
-        `Lease code exceeds ${LEASE_CODE_MAX_LENGTH} characters`,
-      ),
-    monthlyRent: money("Monthly rent", { required: false, allowZero: false }),
-    depositAmount: money("Deposit amount", {
-      required: false,
-      allowZero: true,
-    }),
-    utilityServices: z.array(leaseUtilityServiceSelectionSchema),
-  })
-  .superRefine(refineDates);
+export const buildCreateLeaseSchema = (t: AppTranslator) =>
+  z
+    .object({
+      ...leaseTermsShape,
+      propertyId: z.string(),
+      roomId: z.string().min(1, "Room is required"),
+      leaseCode: z
+        .string()
+        .trim()
+        .max(
+          LEASE_CODE_MAX_LENGTH,
+          `Lease code exceeds ${LEASE_CODE_MAX_LENGTH} characters`,
+        ),
+      monthlyRent: money("Monthly rent", { required: false, allowZero: false }),
+      depositAmount: money("Deposit amount", {
+        required: false,
+        allowZero: true,
+      }),
+      utilityServices: z.array(buildLeaseUtilityServiceSelectionSchema(t)),
+    })
+    .superRefine(refineDates);
 
-export type CreateLeaseFormValues = z.infer<typeof createLeaseSchema>;
+export type CreateLeaseFormValues = z.infer<
+  ReturnType<typeof buildCreateLeaseSchema>
+>;
 
 export const updateLeaseSchema = z
   .object({
