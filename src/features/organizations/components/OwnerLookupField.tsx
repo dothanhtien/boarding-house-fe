@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Control, Controller, FieldValues, Path } from "react-hook-form";
 import Label from "@/components/form/Label";
 import type { MemberCandidate, OrganizationMember } from "../types";
@@ -20,25 +21,30 @@ export const OwnerLookupField = <TFieldValues extends FieldValues>({
   currentOwner,
   error,
 }: OwnerLookupFieldProps<TFieldValues>) => {
+  const t = useTranslations("organizations");
+
   const currentOwnerId = currentOwner?.userId ?? "";
 
   const getProblem = (candidate: MemberCandidate) => {
-    if (candidate.id === currentOwnerId) return "Already the owner.";
-    if (!candidate.isActive) return "This account is locked.";
+    if (candidate.id === currentOwnerId) return t("ownerField.already");
+    if (!candidate.isActive) return t("locked");
     return null;
   };
 
   return (
     <div>
-      <Label htmlFor={name}>Owner</Label>
+      <Label htmlFor={name}>{t("owner")}</Label>
       <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
-        Current owner:{" "}
-        <span className="font-medium text-gray-800 dark:text-white/90">
-          {currentOwner
+        {t.rich("ownerField.hint", {
+          owner: currentOwner
             ? `${currentOwner.userFullName} (${currentOwner.userEmail ?? "—"})`
-            : "—"}
-        </span>
-        . To transfer ownership, find the new owner by phone or email.
+            : "—",
+          b: (chunks) => (
+            <span className="font-medium text-gray-800 dark:text-white/90">
+              {chunks}
+            </span>
+          ),
+        })}
       </p>
       <Controller
         name={name}
@@ -50,8 +56,8 @@ export const OwnerLookupField = <TFieldValues extends FieldValues>({
             getProblem={getProblem}
             onChange={(userId) => field.onChange(userId || currentOwnerId)}
             placeholders={{
-              phone: "New owner's phone, e.g. 0912 345 678",
-              email: "New owner's email",
+              phone: t("ownerField.newPhone"),
+              email: t("ownerField.newEmail"),
             }}
             error={!!error}
           />

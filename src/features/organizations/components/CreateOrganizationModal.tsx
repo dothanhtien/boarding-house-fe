@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -14,7 +17,7 @@ import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { useCreateOrganization } from "@/features/organizations/mutations";
 import {
-  createOrganizationSchema,
+  buildCreateOrganizationSchema,
   type CreateOrganizationFormValues,
 } from "@/features/organizations/schemas";
 
@@ -38,6 +41,9 @@ const DEFAULT_VALUES: CreateOrganizationFormValues = {
 export const CreateOrganizationModal: React.FC<
   CreateOrganizationModalProps
 > = ({ isOpen, onClose }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildCreateOrganizationSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const createOrganizationMutation = useCreateOrganization();
   const {
@@ -48,7 +54,7 @@ export const CreateOrganizationModal: React.FC<
     reset,
     formState: { errors },
   } = useForm<CreateOrganizationFormValues>({
-    resolver: zodResolver(createOrganizationSchema),
+    resolver: zodResolver(schema),
     defaultValues: DEFAULT_VALUES,
     mode: "all",
   });
@@ -79,12 +85,12 @@ export const CreateOrganizationModal: React.FC<
       },
       {
         onSuccess: () => {
-          toast.success("Organization created successfully");
+          toast.success(t("organizations.created"));
           handleClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(
               DEFAULT_VALUES,
             ) as (keyof CreateOrganizationFormValues)[],
@@ -105,10 +111,10 @@ export const CreateOrganizationModal: React.FC<
     >
       <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[720px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Add organization
+          {t("organizations.add")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Fill in the organization&apos;s information to add it to the system.
+          {t("organizations.createHint")}
         </p>
 
         <Form
@@ -122,7 +128,8 @@ export const CreateOrganizationModal: React.FC<
 
             <div>
               <Label htmlFor="name">
-                Name <span className="text-red-500">*</span>
+                {t("common.fields.name")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="name"
@@ -141,7 +148,7 @@ export const CreateOrganizationModal: React.FC<
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <Label htmlFor="taxCode">Tax code</Label>
+                <Label htmlFor="taxCode">{t("organizations.taxCode")}</Label>
                 <Input
                   id="taxCode"
                   type="text"
@@ -151,7 +158,7 @@ export const CreateOrganizationModal: React.FC<
                 />
               </div>
               <div>
-                <Label htmlFor="phone">Phone</Label>
+                <Label htmlFor="phone">{t("common.fields.phone")}</Label>
                 <Input
                   id="phone"
                   type="text"
@@ -163,7 +170,7 @@ export const CreateOrganizationModal: React.FC<
             </div>
 
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("common.fields.email")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -175,7 +182,7 @@ export const CreateOrganizationModal: React.FC<
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <div>
-                <Label htmlFor="province">Province</Label>
+                <Label htmlFor="province">{t("common.fields.province")}</Label>
                 <Input
                   id="province"
                   type="text"
@@ -185,7 +192,7 @@ export const CreateOrganizationModal: React.FC<
                 />
               </div>
               <div>
-                <Label htmlFor="district">District</Label>
+                <Label htmlFor="district">{t("common.fields.district")}</Label>
                 <Input
                   id="district"
                   type="text"
@@ -195,7 +202,7 @@ export const CreateOrganizationModal: React.FC<
                 />
               </div>
               <div>
-                <Label htmlFor="ward">Ward</Label>
+                <Label htmlFor="ward">{t("common.fields.ward")}</Label>
                 <Input
                   id="ward"
                   type="text"
@@ -207,7 +214,7 @@ export const CreateOrganizationModal: React.FC<
             </div>
 
             <div>
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address">{t("common.fields.address")}</Label>
               <Input
                 id="address"
                 type="text"
@@ -220,12 +227,12 @@ export const CreateOrganizationModal: React.FC<
 
           <div className="mt-6 flex items-center justify-end gap-3">
             <Button type="button" variant="outline" onClick={handleClose}>
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={createOrganizationMutation.isPending}>
               {createOrganizationMutation.isPending
-                ? "Creating..."
-                : "Create organization"}
+                ? t("common.actions.creating")
+                : t("organizations.create")}
             </Button>
           </div>
         </Form>

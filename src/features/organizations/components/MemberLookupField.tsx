@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
+import type { AppTranslator } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Input from "@/components/form/input/InputField";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
@@ -30,26 +33,29 @@ const modeButtonClassName = (active: boolean) =>
   }`;
 
 export const memberCandidateProblem =
-  (memberUserIds: Set<string>) => (candidate: MemberCandidate) => {
+  (memberUserIds: Set<string>, t: AppTranslator) =>
+  (candidate: MemberCandidate) => {
     if (candidate.isMember || memberUserIds.has(candidate.id))
-      return "Already a member of this organization.";
-    if (!candidate.isActive) return "This account is locked.";
+      return t("organizations.members.alreadyMember");
+    if (!candidate.isActive) return t("organizations.locked");
     return null;
   };
-
-const DEFAULT_PLACEHOLDERS = {
-  phone: "Phone, e.g. 0912 345 678",
-  email: "Email address",
-};
 
 export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
   id,
   organizationId,
   getProblem,
   onChange,
-  placeholders = DEFAULT_PLACEHOLDERS,
+  placeholders,
   error = false,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+
+  const inputPlaceholders = placeholders ?? {
+    phone: t("organizations.lookup.phone"),
+    email: t("organizations.lookup.email"),
+  };
   const inputRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<LookupMode>("phone");
   const [inputError, setInputError] = useState<string | null>(null);
@@ -84,8 +90,8 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
     if (!isValid) {
       setInputError(
         mode === "phone"
-          ? "Enter a 10-digit phone number starting with 0 or +84"
-          : "Enter a valid email address",
+          ? t("organizations.lookup.phoneInvalid")
+          : t("organizations.lookup.emailInvalid"),
       );
       return;
     }
@@ -113,7 +119,7 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
 
   const lookupError =
     lookupMutation.error && lookupMutation.error.status !== HttpStatus.NotFound
-      ? lookupMutation.error.message
+      ? localizeApiError(lookupMutation.error).message
       : null;
   const problem = candidate ? getProblem(candidate) : null;
 
@@ -125,14 +131,14 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
           className={modeButtonClassName(mode === "phone")}
           onClick={() => switchMode("phone")}
         >
-          Phone
+          {t("common.fields.phone")}
         </button>
         <button
           type="button"
           className={modeButtonClassName(mode === "email")}
           onClick={() => switchMode("email")}
         >
-          Email
+          {t("common.fields.email")}
         </button>
       </div>
 
@@ -144,7 +150,7 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
             id={id}
             type={mode === "phone" ? "tel" : "text"}
             inputMode={mode === "phone" ? "tel" : "email"}
-            placeholder={placeholders[mode]}
+            placeholder={inputPlaceholders[mode]}
             error={!!inputError || error}
             hint={inputError ?? undefined}
             onChange={() => {
@@ -172,7 +178,9 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
           disabled={lookupMutation.isPending}
           onClick={handleFind}
         >
-          {lookupMutation.isPending ? "Finding..." : "Find"}
+          {lookupMutation.isPending
+            ? t("common.actions.finding")
+            : t("common.actions.find")}
         </Button>
       </div>
 
@@ -186,7 +194,7 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
             </p>
             {!candidate.isActive && (
               <Badge size="sm" color="error">
-                Inactive
+                {t("common.inactive")}
               </Badge>
             )}
           </div>
@@ -201,11 +209,14 @@ export const MemberLookupField: React.FC<MemberLookupFieldProps> = ({
 
       {notFoundQuery && (
         <p className="rounded-lg border border-dashed border-gray-300 px-4 py-3 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-          No account found with{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {notFoundQuery}
-          </span>
-          . Ask them to sign up first, then look them up again.
+          {t.rich("organizations.lookup.notFound", {
+            query: notFoundQuery,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
       )}
     </div>

@@ -15,5 +15,6 @@
     "edgeSpace": "Mật khẩu không được bắt đầu hoặc kết thúc bằng dấu cách",
     "notMatching": "Mật khẩu xác nhận không khớp",
     "sameAsCurrent": "Mật khẩu mới phải khác mật khẩu hiện tại"
-  }
+  },
+  "phoneDigits": "Số điện thoại chỉ gồm chữ số, có thể bắt đầu bằng +"
 }

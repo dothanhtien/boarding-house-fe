@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import {
   SkeletonCard,
@@ -32,6 +34,8 @@ interface OrganizationEditViewProps {
 export const OrganizationEditView: React.FC<OrganizationEditViewProps> = ({
   organizationId,
 }) => {
+  const t = useTranslations("organizations");
+  const localizeApiError = useLocalizeApiError();
   const {
     data: organization,
     isLoading,
@@ -49,7 +53,7 @@ export const OrganizationEditView: React.FC<OrganizationEditViewProps> = ({
 
   return (
     <div>
-      <PageTitle title={organization?.name ?? "Organization"} />
+      <PageTitle title={organization?.name ?? t("single")} />
 
       {canViewOrganizationList && (
         <Link
@@ -57,12 +61,14 @@ export const OrganizationEditView: React.FC<OrganizationEditViewProps> = ({
           className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
         >
           <ChevronLeftIcon className="h-5 w-5" />
-          Back to organizations
+          {t("backToList")}
         </Link>
       )}
 
       {error && !isLoading && (
-        <p className="text-error-500 text-sm">{error.message}</p>
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
       )}
 
       <div className="space-y-6">

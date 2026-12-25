@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -17,7 +20,7 @@ import { useUsers } from "@/features/users/queries";
 import { useAddOrganizationMember } from "../mutations";
 import {
   AddOrganizationMemberFormValues,
-  addOrganizationMemberSchema,
+  buildAddOrganizationMemberSchema,
 } from "../schemas";
 import type { Organization } from "../types";
 import { MemberLookupField, memberCandidateProblem } from "./MemberLookupField";
@@ -35,6 +38,7 @@ const UserSearchSelect: React.FC<UserSearchSelectProps> = ({
   memberUserIds,
   error,
 }) => {
+  const t = useTranslations("organizations");
   const [userSearch, setUserSearch] = useState("");
   const { data: usersData, isLoading } = useUsers({
     isActive: true,
@@ -47,7 +51,7 @@ const UserSearchSelect: React.FC<UserSearchSelectProps> = ({
       value: user.id,
       label: `${user.fullName} (${user.email ?? user.phone ?? "—"})`,
       disabled: isMember,
-      hint: isMember ? "Already a member" : undefined,
+      hint: isMember ? t("members.alreadyMemberShort") : undefined,
     };
   });
 
@@ -55,9 +59,9 @@ const UserSearchSelect: React.FC<UserSearchSelectProps> = ({
     <SearchableSelect
       id="userId"
       options={options}
-      placeholder={isLoading ? "Loading users..." : "Select a user"}
-      searchPlaceholder="Search by name, email or phone..."
-      emptyMessage="No users found."
+      placeholder={isLoading ? t("userSelect.loading") : t("userSelect.select")}
+      searchPlaceholder={t("userSelect.searchPlaceholder")}
+      emptyMessage={t("userSelect.none")}
       isLoading={isLoading}
       value={value}
       onChange={onChange}
@@ -79,6 +83,9 @@ const DEFAULT_VALUES: AddOrganizationMemberFormValues = { userId: "" };
 export const AddOrganizationMemberModal: React.FC<
   AddOrganizationMemberModalProps
 > = ({ organization, searchAllUsers, isOpen, onClose }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildAddOrganizationMemberSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [pickerKey, setPickerKey] = useState(0);
   const addMemberMutation = useAddOrganizationMember();
@@ -91,6 +98,7 @@ export const AddOrganizationMemberModal: React.FC<
     isFetching: isFetchingRoles,
   } = useAssignableOrganizationRoles({ enabled: isOpen && searchAllUsers });
   const staffRole = assignableRoles?.[0];
+  const staffRoleName = staffRole?.name ?? t("organizations.members.staffRole");
   const isRoleMissing = searchAllUsers && !isLoadingRoles && !staffRole;
 
   const memberUserIds = new Set(
@@ -104,7 +112,7 @@ export const AddOrganizationMemberModal: React.FC<
     reset,
     formState: { errors },
   } = useForm<AddOrganizationMemberFormValues>({
-    resolver: zodResolver(addOrganizationMemberSchema),
+    resolver: zodResolver(schema),
     defaultValues: DEFAULT_VALUES,
   });
 
@@ -136,15 +144,25 @@ export const AddOrganizationMemberModal: React.FC<
       },
       {
         onSuccess: (member) => {
-          toast.success(`${member.userFullName} added to ${organization.name}`);
+          toast.success(
+            t("organizations.members.added", {
+              name: member.userFullName,
+              organization: organization.name,
+            }),
+          );
           resetAndClose();
         },
         onError: (error: ApiError) => {
           if (error.status === HttpStatus.Conflict) {
-            setError("userId", { message: error.message });
+            setError("userId", { message: localizeApiError(error).message });
             return;
           }
-          applyApiFormErrors(error, ["userId"], setError, setGeneralError);
+          applyApiFormErrors(
+            localizeApiError(error),
+            ["userId"],
+            setError,
+            setGeneralError,
+          );
         },
       },
     );
@@ -167,14 +185,18 @@ export const AddOrganizationMemberModal: React.FC<
           id="addOrganizationMemberTitle"
           className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90"
         >
-          Add member
+          {t("organizations.members.add")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          The user joins{" "}
-          <span className="font-medium text-gray-700 dark:text-gray-300">
-            {organization.name}
-          </span>{" "}
-          as {staffRole?.name ?? "organization staff"}.
+          {t.rich("organizations.members.addHint", {
+            organization: organization.name,
+            role: staffRoleName,
+            b: (chunks) => (
+              <span className="font-medium text-gray-700 dark:text-gray-300">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
@@ -186,8 +208,10 @@ export const AddOrganizationMemberModal: React.FC<
             <div className="text-error-500 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               <p>
                 {rolesError
-                  ? `Couldn't load the organization staff role: ${rolesError.message}`
-                  : "The organization staff role is not available, so members can't be added right now."}
+                  ? t("organizations.members.roleLoadFailed", {
+                      message: localizeApiError(rolesError).message,
+                    })
+                  : t("organizations.members.roleMissing")}
               </p>
               {rolesError && (
                 <button
@@ -196,7 +220,9 @@ export const AddOrganizationMemberModal: React.FC<
                   onClick={() => refetchRoles()}
                   className="cursor-pointer font-medium underline disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isFetchingRoles ? "Retrying..." : "Retry"}
+                  {isFetchingRoles
+                    ? t("common.actions.retrying")
+                    : t("common.actions.retry")}
                 </button>
               )}
             </div>
@@ -204,7 +230,8 @@ export const AddOrganizationMemberModal: React.FC<
 
           <div>
             <Label htmlFor="userId">
-              User <span className="text-red-500">*</span>
+              {t("organizations.members.user")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <Controller
               name="userId"
@@ -223,7 +250,7 @@ export const AddOrganizationMemberModal: React.FC<
                     key={pickerKey}
                     id="userId"
                     organizationId={organization.id}
-                    getProblem={memberCandidateProblem(memberUserIds)}
+                    getProblem={memberCandidateProblem(memberUserIds, t)}
                     onChange={field.onChange}
                     error={!!errors.userId}
                   />
@@ -244,10 +271,12 @@ export const AddOrganizationMemberModal: React.FC<
               disabled={addMemberMutation.isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={isSubmitDisabled}>
-              {addMemberMutation.isPending ? "Adding..." : "Add member"}
+              {addMemberMutation.isPending
+                ? t("common.actions.adding")
+                : t("organizations.members.add")}
             </Button>
           </div>
         </Form>

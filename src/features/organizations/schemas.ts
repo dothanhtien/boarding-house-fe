@@ -1,117 +1,186 @@
 import { z } from "zod";
+import type { AppTranslator } from "@/i18n/translator";
 import { isValidVietQrAccountNumber } from "@/features/vietqr/utils";
 
-const organizationBaseSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Name is required")
-    .max(255, "Name exceeds 255 characters"),
-  taxCode: z.string().trim().max(20, "Tax code exceeds 20 characters"),
-  phone: z
-    .string()
-    .trim()
-    .max(20, "Phone exceeds 20 characters")
-    .refine((value) => value === "" || /^\+?\d+$/.test(value), {
-      message: "Phone must contain digits only (optionally starting with +)",
-    }),
-  email: z
-    .string()
-    .trim()
-    .max(255, "Email exceeds 255 characters")
-    .refine(
-      (value) => value === "" || z.string().email().safeParse(value).success,
-      {
-        message: "Email is invalid",
-      },
-    ),
-  province: z.string().trim().max(100, "Province exceeds 100 characters"),
-  district: z.string().trim().max(100, "District exceeds 100 characters"),
-  ward: z.string().trim().max(100, "Ward exceeds 100 characters"),
-  address: z.string(),
-});
+const buildOrganizationBaseSchema = (t: AppTranslator) =>
+  z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1, t("validation.required", { label: t("common.fields.name") }))
+      .max(
+        255,
+        t("validation.tooLong", { label: t("common.fields.name"), max: 255 }),
+      ),
+    taxCode: z
+      .string()
+      .trim()
+      .max(
+        20,
+        t("validation.tooLong", { label: t("organizations.taxCode"), max: 20 }),
+      ),
+    phone: z
+      .string()
+      .trim()
+      .max(
+        20,
+        t("validation.tooLong", { label: t("common.fields.phone"), max: 20 }),
+      )
+      .refine((value) => value === "" || /^\+?\d+$/.test(value), {
+        message: t("validation.phoneDigits"),
+      }),
+    email: z
+      .string()
+      .trim()
+      .max(
+        255,
+        t("validation.tooLong", { label: t("common.fields.email"), max: 255 }),
+      )
+      .refine(
+        (value) => value === "" || z.string().email().safeParse(value).success,
+        {
+          message: t("validation.emailInvalid"),
+        },
+      ),
+    province: z
+      .string()
+      .trim()
+      .max(
+        100,
+        t("validation.tooLong", {
+          label: t("common.fields.province"),
+          max: 100,
+        }),
+      ),
+    district: z
+      .string()
+      .trim()
+      .max(
+        100,
+        t("validation.tooLong", {
+          label: t("common.fields.district"),
+          max: 100,
+        }),
+      ),
+    ward: z
+      .string()
+      .trim()
+      .max(
+        100,
+        t("validation.tooLong", { label: t("common.fields.ward"), max: 100 }),
+      ),
+    address: z.string(),
+  });
 
-export const createOrganizationSchema = organizationBaseSchema.extend({
-  ownerId: z.string().trim().min(1, "Owner is required"),
-});
+export const buildCreateOrganizationSchema = (t: AppTranslator) =>
+  buildOrganizationBaseSchema(t).extend({
+    ownerId: z
+      .string()
+      .trim()
+      .min(1, t("validation.required", { label: t("organizations.owner") })),
+  });
 
 export type CreateOrganizationFormValues = z.infer<
-  typeof createOrganizationSchema
+  ReturnType<typeof buildCreateOrganizationSchema>
 >;
 
-export const updateOrganizationSchema = organizationBaseSchema.extend({
-  ownerId: z.string().trim().min(1, "Owner is required"),
-  keepPreviousOwnerAsStaff: z.boolean(),
-  isActive: z.boolean(),
-});
+export const buildUpdateOrganizationSchema = (t: AppTranslator) =>
+  buildOrganizationBaseSchema(t).extend({
+    ownerId: z
+      .string()
+      .trim()
+      .min(1, t("validation.required", { label: t("organizations.owner") })),
+    keepPreviousOwnerAsStaff: z.boolean(),
+    isActive: z.boolean(),
+  });
 
 export type UpdateOrganizationFormValues = z.infer<
-  typeof updateOrganizationSchema
+  ReturnType<typeof buildUpdateOrganizationSchema>
 >;
 
-export const organizationSettingsSchema = z
-  .object({
-    defaultBillingDay: z
-      .string()
-      .refine((value) => value === "" || /^\d+$/.test(value), {
-        message: "Default billing day must be a whole number",
-      })
-      .refine(
-        (value) => value === "" || (Number(value) >= 1 && Number(value) <= 28),
-        { message: "Default billing day must be between 1 and 28" },
+export const buildOrganizationSettingsSchema = (t: AppTranslator) =>
+  z
+    .object({
+      defaultBillingDay: z
+        .string()
+        .refine((value) => value === "" || /^\d+$/.test(value), {
+          message: t("billingSettings.errors.billingDayInteger"),
+        })
+        .refine(
+          (value) =>
+            value === "" || (Number(value) >= 1 && Number(value) <= 28),
+          { message: t("billingSettings.errors.billingDayRange") },
+        ),
+      lateFeeType: z.enum(["", "percent", "fixed"]),
+      lateFeeValue: z.string().refine((value) => {
+        if (value === "") return true;
+        return !Number.isNaN(Number(value));
+      }, t("organizations.errors.lateFeeNumber")),
+      lateFeeGraceDays: z
+        .string()
+        .refine((value) => value === "" || /^\d+$/.test(value), {
+          message: t("organizations.errors.graceDaysNegative"),
+        }),
+      vatRate: z
+        .string()
+        .refine((value) => value === "" || !Number.isNaN(Number(value)), {
+          message: t("organizations.errors.vatNumber"),
+        })
+        .refine(
+          (value) =>
+            value === "" || (Number(value) >= 0 && Number(value) <= 100),
+          { message: t("organizations.errors.vatRange") },
+        ),
+      bankAccountNumber: z.string().max(
+        50,
+        t("validation.tooLong", {
+          label: t("organizations.settings.bankAccountNumber"),
+          max: 50,
+        }),
       ),
-    lateFeeType: z.enum(["", "percent", "fixed"]),
-    lateFeeValue: z.string().refine((value) => {
-      if (value === "") return true;
-      return !Number.isNaN(Number(value));
-    }, "Late fee value must be a number"),
-    lateFeeGraceDays: z
-      .string()
-      .refine((value) => value === "" || /^\d+$/.test(value), {
-        message: "Late fee grace days must not be negative",
-      }),
-    vatRate: z
-      .string()
-      .refine((value) => value === "" || !Number.isNaN(Number(value)), {
-        message: "Vat rate must be a number",
-      })
-      .refine(
-        (value) => value === "" || (Number(value) >= 0 && Number(value) <= 100),
-        { message: "Vat rate must be between 0 and 100" },
+      bankName: z.string().max(
+        100,
+        t("validation.tooLong", {
+          label: t("organizations.settings.bankName"),
+          max: 100,
+        }),
       ),
-    bankAccountNumber: z
-      .string()
-      .max(50, "Bank account number exceeds 50 characters"),
-    bankName: z.string().max(100, "Bank name exceeds 100 characters"),
-    bankAccountName: z
-      .string()
-      .max(100, "Bank account name exceeds 100 characters"),
-    bankBin: z.string(),
-    autoGenerateInvoices: z.boolean(),
-  })
-  .refine((data) => (data.lateFeeType === "") === (data.lateFeeValue === ""), {
-    message: "Late fee type and late fee value must be set together",
-    path: ["lateFeeValue"],
-  })
-  .refine(
-    (data) =>
-      !data.bankBin ||
-      isValidVietQrAccountNumber(data.bankAccountNumber.trim()),
-    {
-      message:
-        "With a bank selected, the account number must be 1–19 letters or digits, without spaces",
-      path: ["bankAccountNumber"],
-    },
-  );
+      bankAccountName: z.string().max(
+        100,
+        t("validation.tooLong", {
+          label: t("organizations.settings.bankAccountName"),
+          max: 100,
+        }),
+      ),
+      bankBin: z.string(),
+      autoGenerateInvoices: z.boolean(),
+    })
+    .refine(
+      (data) => (data.lateFeeType === "") === (data.lateFeeValue === ""),
+      {
+        message: t("billingSettings.errors.lateFeeIncomplete"),
+        path: ["lateFeeValue"],
+      },
+    )
+    .refine(
+      (data) =>
+        !data.bankBin ||
+        isValidVietQrAccountNumber(data.bankAccountNumber.trim()),
+      {
+        message: t("organizations.errors.accountNumberInvalid"),
+        path: ["bankAccountNumber"],
+      },
+    );
 
 export type OrganizationSettingsFormValues = z.infer<
-  typeof organizationSettingsSchema
+  ReturnType<typeof buildOrganizationSettingsSchema>
 >;
 
-export const addOrganizationMemberSchema = z.object({
-  userId: z.string().trim().min(1, "Choose a user to add"),
-});
+export const buildAddOrganizationMemberSchema = (t: AppTranslator) =>
+  z.object({
+    userId: z.string().trim().min(1, t("organizations.errors.userRequired")),
+  });
 
 export type AddOrganizationMemberFormValues = z.infer<
-  typeof addOrganizationMemberSchema
+  ReturnType<typeof buildAddOrganizationMemberSchema>
 >;

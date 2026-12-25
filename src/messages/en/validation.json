@@ -15,5 +15,6 @@
     "edgeSpace": "Password can't start or end with a space",
     "notMatching": "Passwords do not match",
     "sameAsCurrent": "New password must differ from the current password"
-  }
+  },
+  "phoneDigits": "Phone must contain only digits, optionally starting with +"
 }
