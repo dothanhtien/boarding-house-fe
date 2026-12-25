@@ -1,0 +1,7 @@
+{
+  "billingMethod": {
+    "metered": "Theo chỉ số",
+    "fixed": "Cố định",
+    "perTenant": "Theo đầu người"
+  }
+}

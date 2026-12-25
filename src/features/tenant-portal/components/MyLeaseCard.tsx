@@ -1,7 +1,9 @@
 import React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatusBadge } from "@/features/leases/components/LeaseStatusBadge";
+import type { AppTranslator } from "@/i18n/translator";
 import { formatCurrency } from "@/utils/currency";
 import { DateFormat, formatDate } from "@/utils/date";
 import type { MyLease } from "../types";
@@ -9,9 +11,12 @@ import { getMovedOutDate } from "../utils";
 
 export const formatLeasePeriod = (
   lease: Pick<MyLease, "startDate" | "endDate">,
+  t: AppTranslator,
 ) =>
   `${formatDate(lease.startDate, DateFormat.Date)} → ${
-    lease.endDate ? formatDate(lease.endDate, DateFormat.Date) : "open-ended"
+    lease.endDate
+      ? formatDate(lease.endDate, DateFormat.Date)
+      : t("tenantPortal.leases.openEnded")
   }`;
 
 interface MyLeaseCardProps {
@@ -19,6 +24,7 @@ interface MyLeaseCardProps {
 }
 
 export const MyLeaseCard: React.FC<MyLeaseCardProps> = ({ lease }) => {
+  const t = useTranslations();
   const movedOutDate = getMovedOutDate(lease);
 
   return (
@@ -33,7 +39,10 @@ export const MyLeaseCard: React.FC<MyLeaseCardProps> = ({ lease }) => {
               {lease.organizationName}
             </p>
             <p className="mt-0.5 font-semibold text-gray-800 dark:text-white/90">
-              Room {lease.roomNumber} · {lease.propertyName}
+              {t("tenantPortal.roomAt", {
+                room: lease.roomNumber,
+                property: lease.propertyName,
+              })}
             </p>
             {lease.propertyAddress && (
               <p className="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400">
@@ -46,17 +55,23 @@ export const MyLeaseCard: React.FC<MyLeaseCardProps> = ({ lease }) => {
 
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
           <span className="text-gray-600 dark:text-gray-400">
-            {formatLeasePeriod(lease)}
+            {formatLeasePeriod(lease, t)}
           </span>
           <span className="font-medium text-gray-800 tabular-nums dark:text-white/90">
-            {formatCurrency(lease.monthlyRent)}
-            <span className="font-normal text-gray-500"> / month</span>
+            {t.rich("tenantPortal.leases.monthlyRent", {
+              amount: formatCurrency(lease.monthlyRent),
+              muted: (chunks) => (
+                <span className="font-normal text-gray-500">{chunks}</span>
+              ),
+            })}
           </span>
         </div>
 
         {movedOutDate && (
           <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            You moved out on {formatDate(movedOutDate, DateFormat.Date)}
+            {t("tenantPortal.leases.movedOut", {
+              date: formatDate(movedOutDate, DateFormat.Date),
+            })}
           </p>
         )}
       </Link>

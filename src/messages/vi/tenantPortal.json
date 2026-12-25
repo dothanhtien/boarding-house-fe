@@ -1,0 +1,133 @@
+{
+  "room": "Phòng {room}",
+  "roomAt": "Phòng {room} · {property}",
+  "viewAll": "Xem tất cả",
+  "status": "Trạng thái",
+  "allStatuses": "Tất cả trạng thái",
+  "overview": {
+    "title": "Tổng quan",
+    "invoicesToPay": "Hoá đơn cần thanh toán",
+    "whereYouLive": "Nơi bạn đang ở",
+    "noActiveRental": "Bạn không có phòng nào đang thuê.",
+    "pastLeases": "Xem các hợp đồng cũ",
+    "noRecentUnpaid": "Các hoá đơn gần đây đều đã thanh toán.",
+    "allPaid": "Bạn đã thanh toán hết hoá đơn."
+  },
+  "leases": {
+    "title": "Hợp đồng",
+    "empty": "Bạn chưa có hợp đồng nào.",
+    "emptyFiltered": "Không có hợp đồng nào ở trạng thái này.",
+    "openEnded": "không thời hạn",
+    "monthlyRent": "{amount}<muted> / tháng</muted>",
+    "movedOut": "Bạn đã trả phòng ngày {date}"
+  },
+  "invoices": {
+    "title": "Hoá đơn",
+    "month": "Tháng",
+    "allMonths": "Tất cả các tháng",
+    "notCancelled": "Chưa huỷ",
+    "oneLease": "Đang hiện hoá đơn của một hợp đồng. <link>Hiện tất cả</link>",
+    "empty": "Bạn chưa có hoá đơn nào.",
+    "emptyFiltered": "Không có hoá đơn nào khớp bộ lọc.",
+    "due": "Hạn {date}",
+    "toPay": "<muted>Cần trả </muted>{amount}"
+  },
+  "payments": {
+    "title": "Thanh toán",
+    "empty": "Bạn chưa có khoản thanh toán nào.",
+    "emptyFiltered": "Không có khoản thanh toán nào ở trạng thái này.",
+    "invoice": "Hoá đơn",
+    "paidBy": "Người trả",
+    "reference": "Mã giao dịch"
+  },
+  "leaseDetail": {
+    "title": "Hợp đồng",
+    "back": "Về danh sách hợp đồng",
+    "notFound": "Hợp đồng này không tồn tại hoặc không phải của bạn.",
+    "organization": "Tổ chức",
+    "property": "Khu trọ",
+    "address": "Địa chỉ",
+    "period": "Thời hạn",
+    "monthlyRent": "Tiền thuê hằng tháng",
+    "deposit": "Tiền cọc",
+    "billingDay": "Ngày chốt hoá đơn",
+    "billingDayValue": "Ngày {day}",
+    "signed": "Ngày ký",
+    "terminated": "Ngày chấm dứt",
+    "yourStay": "Thời gian bạn ở",
+    "now": "nay",
+    "youAreRepresentative": "Bạn là người đại diện của hợp đồng này.",
+    "people": "Người trong hợp đồng",
+    "representative": "Người đại diện",
+    "services": "Dịch vụ",
+    "noServices": "Hợp đồng này không tính phí dịch vụ nào.",
+    "readings": "Chỉ số điện nước",
+    "noReadings": "Chưa có chỉ số nào trong thời gian bạn ở.",
+    "readOn": "Ghi ngày {date}",
+    "photo": "Ảnh",
+    "invoices": "Hoá đơn",
+    "noInvoices": "Chưa có hoá đơn nào trong thời gian bạn ở."
+  },
+  "invoiceDetail": {
+    "title": "Hoá đơn",
+    "titleWithMonth": "Hoá đơn {month}",
+    "back": "Về danh sách hoá đơn",
+    "notFound": "Hoá đơn này không tồn tại hoặc không phải của bạn.",
+    "toPay": "Cần trả",
+    "total": "Tổng cộng",
+    "dueDate": "Hạn thanh toán",
+    "room": "Phòng",
+    "organization": "Tổ chức",
+    "items": "Chi tiết",
+    "paid": "Đã trả",
+    "remaining": "Còn lại",
+    "payments": "Thanh toán",
+    "noPayments": "Hoá đơn này chưa có khoản thanh toán nào."
+  },
+  "payOnline": {
+    "title": "Thanh toán online",
+    "awaitingConfirmation": "Hoá đơn này có một khoản thanh toán đang chờ chủ trọ xác nhận. Bạn có thể thanh toán online lại sau khi khoản đó được xác nhận hoặc bị từ chối.",
+    "description": "Bạn sẽ được chuyển tới trang thanh toán để trả <b>{amount}</b>. Hoá đơn sẽ cập nhật ngay khi khoản thanh toán được xác nhận.",
+    "inProgress": "Khoản thanh toán online bạn đã bắt đầu vẫn đang được xử lý. Nếu đã trả tiền, hãy đợi xác nhận. Nếu chưa, bạn có thể tiếp tục ở bên dưới.",
+    "payWith": "Thanh toán bằng {gateway}",
+    "redirecting": "Đang chuyển trang..."
+  },
+  "payByTransfer": {
+    "title": "Chuyển khoản ngân hàng",
+    "notAvailable": "Hoá đơn này chưa nhận được chuyển khoản. Vui lòng liên hệ chủ trọ.",
+    "notice": "Quét mã bằng ứng dụng ngân hàng. Giữ nguyên nội dung chuyển khoản để chủ trọ đối chiếu được."
+  },
+  "paymentReturn": {
+    "title": "Thanh toán online",
+    "back": "Về hoá đơn",
+    "linkIncomplete": "Link thanh toán này không đầy đủ.",
+    "goToInvoice": "Mở hoá đơn",
+    "goToInvoices": "Mở danh sách hoá đơn",
+    "invoice": "Hoá đơn",
+    "gateway": "Cổng thanh toán",
+    "amount": "Số tiền",
+    "remaining": "Còn lại trên hoá đơn",
+    "viewInvoice": "Xem hoá đơn",
+    "checkAgain": "Kiểm tra lại",
+    "confirming": {
+      "title": "Đang xác nhận thanh toán...",
+      "description": "Chúng tôi đang chờ {gateway} xác nhận. Việc này thường chỉ mất vài giây."
+    },
+    "confirmed": {
+      "title": "Đã nhận thanh toán",
+      "description": "Cảm ơn bạn! Khoản thanh toán đã được ghi vào hoá đơn."
+    },
+    "cancelled": {
+      "title": "Đã huỷ thanh toán",
+      "description": "Bạn đã huỷ thanh toán trên {gateway}. Tiền chưa bị trừ. Bạn có thể thanh toán lại từ hoá đơn."
+    },
+    "failed": {
+      "title": "Thanh toán chưa hoàn tất",
+      "description": "Khoản thanh toán không thành công. Nếu tài khoản của bạn đã bị trừ tiền, hãy liên hệ chủ trọ kèm số hoá đơn."
+    },
+    "delayed": {
+      "title": "Vẫn đang chờ xác nhận",
+      "description": "{gateway} chưa xác nhận khoản thanh toán. Hoá đơn sẽ tự cập nhật khi có xác nhận, bạn không cần trả lại lần nữa."
+    }
+  }
+}

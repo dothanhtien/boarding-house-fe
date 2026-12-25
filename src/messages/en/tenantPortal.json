@@ -1,0 +1,133 @@
+{
+  "room": "Room {room}",
+  "roomAt": "Room {room} · {property}",
+  "viewAll": "View all",
+  "status": "Status",
+  "allStatuses": "All statuses",
+  "overview": {
+    "title": "Overview",
+    "invoicesToPay": "Invoices to pay",
+    "whereYouLive": "Where you live",
+    "noActiveRental": "You have no active rental.",
+    "pastLeases": "See your past leases",
+    "noRecentUnpaid": "No unpaid invoices among your recent ones.",
+    "allPaid": "You're all paid up."
+  },
+  "leases": {
+    "title": "Leases",
+    "empty": "You have no leases yet.",
+    "emptyFiltered": "No leases with this status.",
+    "openEnded": "open-ended",
+    "monthlyRent": "{amount}<muted> / month</muted>",
+    "movedOut": "You moved out on {date}"
+  },
+  "invoices": {
+    "title": "Invoices",
+    "month": "Month",
+    "allMonths": "All months",
+    "notCancelled": "Not cancelled",
+    "oneLease": "Showing invoices of one lease. <link>Show all</link>",
+    "empty": "You have no invoices yet.",
+    "emptyFiltered": "No invoices match these filters.",
+    "due": "Due {date}",
+    "toPay": "{amount}<muted> to pay</muted>"
+  },
+  "payments": {
+    "title": "Payments",
+    "empty": "You have no payments yet.",
+    "emptyFiltered": "No payments with this status.",
+    "invoice": "Invoice",
+    "paidBy": "Paid by",
+    "reference": "Reference"
+  },
+  "leaseDetail": {
+    "title": "Lease",
+    "back": "Back to leases",
+    "notFound": "This lease doesn't exist or isn't yours.",
+    "organization": "Organization",
+    "property": "Property",
+    "address": "Address",
+    "period": "Period",
+    "monthlyRent": "Monthly rent",
+    "deposit": "Deposit",
+    "billingDay": "Billing day",
+    "billingDayValue": "Day {day}",
+    "signed": "Signed",
+    "terminated": "Terminated",
+    "yourStay": "Your stay",
+    "now": "now",
+    "youAreRepresentative": "You are the representative of this lease.",
+    "people": "People in this lease",
+    "representative": "Representative",
+    "services": "Services",
+    "noServices": "No services are billed for this lease.",
+    "readings": "Meter readings",
+    "noReadings": "No meter readings for your stay yet.",
+    "readOn": "Read on {date}",
+    "photo": "Photo",
+    "invoices": "Invoices",
+    "noInvoices": "No invoices for your stay yet."
+  },
+  "invoiceDetail": {
+    "title": "Invoice",
+    "titleWithMonth": "Invoice {month}",
+    "back": "Back to invoices",
+    "notFound": "This invoice doesn't exist or isn't yours.",
+    "toPay": "To pay",
+    "total": "Total",
+    "dueDate": "Due date",
+    "room": "Room",
+    "organization": "Organization",
+    "items": "Details",
+    "paid": "Paid",
+    "remaining": "Remaining",
+    "payments": "Payments",
+    "noPayments": "No payments for this invoice yet."
+  },
+  "payOnline": {
+    "title": "Pay online",
+    "awaitingConfirmation": "A payment of this invoice is waiting for your landlord to confirm it. You can pay online again once it's confirmed or rejected.",
+    "description": "You'll be taken to the payment page to pay <b>{amount}</b>. The invoice updates as soon as the payment is confirmed.",
+    "inProgress": "An online payment you started is still being processed. If you already paid, wait for it to be confirmed. Otherwise you can continue it below.",
+    "payWith": "Pay with {gateway}",
+    "redirecting": "Redirecting..."
+  },
+  "payByTransfer": {
+    "title": "Pay by bank transfer",
+    "notAvailable": "Bank transfer isn't available for this invoice. Please contact your landlord.",
+    "notice": "Scan with your banking app. Keep the transfer content as it is so your landlord can match the payment."
+  },
+  "paymentReturn": {
+    "title": "Online payment",
+    "back": "Back to invoice",
+    "linkIncomplete": "This payment link is incomplete.",
+    "goToInvoice": "Go to the invoice",
+    "goToInvoices": "Go to your invoices",
+    "invoice": "Invoice",
+    "gateway": "Payment gateway",
+    "amount": "Amount",
+    "remaining": "Remaining on invoice",
+    "viewInvoice": "View invoice",
+    "checkAgain": "Check again",
+    "confirming": {
+      "title": "Confirming your payment...",
+      "description": "We're waiting for {gateway} to confirm the payment. This usually takes a few seconds."
+    },
+    "confirmed": {
+      "title": "Payment received",
+      "description": "Thank you! Your payment has been applied to the invoice."
+    },
+    "cancelled": {
+      "title": "Payment cancelled",
+      "description": "You cancelled the payment on {gateway}. No money was taken. You can pay again from the invoice."
+    },
+    "failed": {
+      "title": "Payment not completed",
+      "description": "The payment didn't go through. If money left your account, please contact your landlord with the invoice number."
+    },
+    "delayed": {
+      "title": "Still waiting for confirmation",
+      "description": "{gateway} hasn't confirmed the payment yet. The invoice will update on its own once it does, so there's no need to pay again."
+    }
+  }
+}

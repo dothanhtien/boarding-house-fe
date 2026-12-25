@@ -30,5 +30,33 @@
   "tenantPortalProfile": {
     "title": "Profile",
     "description": "Profile in the Boarding House tenant portal"
+  },
+  "tenantPortalOverview": {
+    "title": "Overview",
+    "description": "Overview of your rentals in the Boarding House tenant portal"
+  },
+  "tenantPortalLeases": {
+    "title": "Leases",
+    "description": "My leases in the Boarding House tenant portal"
+  },
+  "tenantPortalLeaseDetail": {
+    "title": "Lease details",
+    "description": "Lease details in the Boarding House tenant portal"
+  },
+  "tenantPortalInvoices": {
+    "title": "Invoices",
+    "description": "My invoices in the Boarding House tenant portal"
+  },
+  "tenantPortalInvoiceDetail": {
+    "title": "Invoice details",
+    "description": "Invoice details in the Boarding House tenant portal"
+  },
+  "tenantPortalPayments": {
+    "title": "Payments",
+    "description": "My payments in the Boarding House tenant portal"
+  },
+  "tenantPortalPaymentReturn": {
+    "title": "Online payment",
+    "description": "Online payment result in the Boarding House tenant portal"
   }
 }
