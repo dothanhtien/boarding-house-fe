@@ -1,0 +1,14 @@
+{
+  "status": {
+    "pending": "Chờ xác nhận",
+    "confirmed": "Đã xác nhận",
+    "voided": "Đã huỷ"
+  },
+  "method": {
+    "cash": "Tiền mặt",
+    "bankTransfer": "Chuyển khoản",
+    "momo": "MoMo",
+    "zaloPay": "ZaloPay",
+    "vnPay": "VNPay"
+  }
+}

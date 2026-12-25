@@ -1,0 +1,17 @@
+{
+  "status": {
+    "pending": "Pending",
+    "partial": "Partially paid",
+    "paid": "Paid",
+    "overdue": "Overdue",
+    "cancelled": "Cancelled"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "vat": "VAT ({rate}%)",
+    "lateFee": "Late fee",
+    "discount": "Discount",
+    "total": "Total"
+  },
+  "selectMonth": "Select month"
+}

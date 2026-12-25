@@ -43,10 +43,6 @@ export const PAYMENT_STATUS_OPTIONS: { value: PaymentStatus; label: string }[] =
     { value: PaymentStatus.Voided, label: "Voided" },
   ];
 
-export const PAYMENT_STATUS_LABELS = Object.fromEntries(
-  PAYMENT_STATUS_OPTIONS.map((option) => [option.value, option.label]),
-) as Record<PaymentStatus, string>;
-
 export const OTHER_PAYER = "__other__";
 
 export const PAYER_NAME_MAX_LENGTH = 100;

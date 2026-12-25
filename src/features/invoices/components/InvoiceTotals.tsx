@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { formatCurrency } from "@/utils/currency";
 
 interface InvoiceTotalsProps {
@@ -42,31 +43,41 @@ export const InvoiceTotals: React.FC<InvoiceTotalsProps> = ({
   discountReason,
   totalAmount,
   children,
-}) => (
-  <dl className="flex flex-col gap-2">
-    <InvoiceTotalRow label="Subtotal" value={subtotal} />
-    {(vatRate > 0 || vatAmount > 0) && (
-      <InvoiceTotalRow label={`VAT (${vatRate}%)`} value={vatAmount} />
-    )}
-    {lateFeeAmount > 0 && (
-      <InvoiceTotalRow label="Late fee" value={lateFeeAmount} />
-    )}
-    {discountAmount > 0 && (
-      <InvoiceTotalRow
-        label={
-          <>
-            Discount
-            {discountReason && (
-              <span className="text-xs text-gray-400"> · {discountReason}</span>
-            )}
-          </>
-        }
-        value={discountAmount}
-        negative
-      />
-    )}
-    <div className="my-1 border-t border-gray-100 dark:border-white/5" />
-    <InvoiceTotalRow label="Total" value={totalAmount} strong />
-    {children}
-  </dl>
-);
+}) => {
+  const t = useTranslations("invoices.totals");
+
+  return (
+    <dl className="flex flex-col gap-2">
+      <InvoiceTotalRow label={t("subtotal")} value={subtotal} />
+      {(vatRate > 0 || vatAmount > 0) && (
+        <InvoiceTotalRow
+          label={t("vat", { rate: String(vatRate) })}
+          value={vatAmount}
+        />
+      )}
+      {lateFeeAmount > 0 && (
+        <InvoiceTotalRow label={t("lateFee")} value={lateFeeAmount} />
+      )}
+      {discountAmount > 0 && (
+        <InvoiceTotalRow
+          label={
+            <>
+              {t("discount")}
+              {discountReason && (
+                <span className="text-xs text-gray-400">
+                  {" "}
+                  · {discountReason}
+                </span>
+              )}
+            </>
+          }
+          value={discountAmount}
+          negative
+        />
+      )}
+      <div className="my-1 border-t border-gray-100 dark:border-white/5" />
+      <InvoiceTotalRow label={t("total")} value={totalAmount} strong />
+      {children}
+    </dl>
+  );
+};

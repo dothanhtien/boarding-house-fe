@@ -1,0 +1,14 @@
+{
+  "status": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "voided": "Voided"
+  },
+  "method": {
+    "cash": "Cash",
+    "bankTransfer": "Bank transfer",
+    "momo": "MoMo",
+    "zaloPay": "ZaloPay",
+    "vnPay": "VNPay"
+  }
+}

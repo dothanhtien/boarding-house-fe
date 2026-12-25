@@ -1,0 +1,8 @@
+{
+  "status": {
+    "draft": "Nháp",
+    "active": "Đang hiệu lực",
+    "expired": "Đã hết hạn",
+    "terminated": "Đã chấm dứt"
+  }
+}
