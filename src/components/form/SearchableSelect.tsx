@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDownIcon } from "@/icons";
 
 interface Option {
@@ -33,14 +34,15 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   valueLabel,
   onChange,
   onSearchChange,
-  placeholder = "Select an option",
-  searchPlaceholder = "Search...",
+  placeholder,
+  searchPlaceholder,
   isLoading = false,
-  emptyMessage = "No results found",
+  emptyMessage,
   className = "",
   error = false,
   debounceMs = 300,
 }) => {
+  const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [selectedLabel, setSelectedLabel] = useState<string | null>(
@@ -105,7 +107,9 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             : "text-gray-400 dark:text-gray-400"
         } ${className}`}
       >
-        <span className="truncate">{displayLabel ?? placeholder}</span>
+        <span className="truncate">
+          {displayLabel ?? placeholder ?? t("ui.select.placeholder")}
+        </span>
         <ChevronDownIcon className="h-5 w-5 shrink-0 text-gray-400" />
       </button>
 
@@ -117,16 +121,18 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={searchPlaceholder}
+              placeholder={searchPlaceholder ?? t("ui.select.search")}
               className="focus:border-brand-300 h-9 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
             />
           </div>
           <ul className="custom-scrollbar max-h-60 overflow-y-auto px-2 pb-2">
             {isLoading ? (
-              <li className="px-2 py-2 text-sm text-gray-400">Loading...</li>
+              <li className="px-2 py-2 text-sm text-gray-400">
+                {t("common.loading")}
+              </li>
             ) : options.length === 0 ? (
               <li className="px-2 py-2 text-sm text-gray-400">
-                {emptyMessage}
+                {emptyMessage ?? t("ui.select.empty")}
               </li>
             ) : (
               options.map((option) => (

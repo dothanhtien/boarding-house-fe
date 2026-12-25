@@ -5,6 +5,7 @@ import common from "./common.json";
 import errorPages from "./errorPages.json";
 import metadata from "./metadata.json";
 import navigation from "./navigation.json";
+import ui from "./ui.json";
 import validation from "./validation.json";
 
 const messages = {
@@ -15,6 +16,7 @@ const messages = {
   errorPages,
   metadata,
   navigation,
+  ui,
   validation,
 };
 

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import flatpickr from "flatpickr";
+import { Vietnamese } from "flatpickr/dist/l10n/vn";
 import "flatpickr/dist/flatpickr.css";
 import { X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Label from "./Label";
 import { CalenderIcon } from "../../icons";
 import Hook = flatpickr.Options.Hook;
@@ -54,6 +56,8 @@ export default function DatePicker({
   minDate,
   maxDate,
 }: PropsType) {
+  const t = useTranslations("ui");
+  const locale = useLocale();
   const inputRef = useRef<HTMLInputElement>(null);
   const instanceRef = useRef<flatpickr.Instance | null>(null);
   const onChangeRef = useRef(onChange);
@@ -114,6 +118,14 @@ export default function DatePicker({
     };
   }, [mode]);
 
+  // Set on the instance: recreating it would lose the chosen date.
+  useEffect(() => {
+    instanceRef.current?.set(
+      "locale",
+      locale === "vi" ? Vietnamese : "default",
+    );
+  }, [locale, mode]);
+
   useEffect(() => {
     const instance = instanceRef.current;
     if (!instance) return;
@@ -172,7 +184,7 @@ export default function DatePicker({
           <button
             type="button"
             onClick={clear}
-            aria-label="Clear date"
+            aria-label={t("clearDate")}
             className="absolute top-1/2 right-3 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200"
           >
             <X className="size-4" aria-hidden />

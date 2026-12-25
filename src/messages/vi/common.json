@@ -8,7 +8,12 @@
     "signingOut": "Đang đăng xuất...",
     "cancel": "Đóng",
     "save": "Lưu",
-    "saving": "Đang lưu..."
+    "saving": "Đang lưu...",
+    "close": "Đóng",
+    "delete": "Xoá",
+    "deleting": "Đang xoá...",
+    "previous": "Trước",
+    "next": "Sau"
   },
   "fields": {
     "email": "Email",
@@ -24,5 +29,6 @@
     "hours": "{count, plural, other {# giờ}}"
   },
   "hidePassword": "Ẩn mật khẩu",
-  "showPassword": "Hiện mật khẩu"
+  "showPassword": "Hiện mật khẩu",
+  "loading": "Đang tải..."
 }
