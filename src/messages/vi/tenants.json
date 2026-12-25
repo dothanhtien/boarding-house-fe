@@ -1,0 +1,30 @@
+{
+  "created": "Đã tạo tài khoản khách thuê",
+  "newTenant": "Khách thuê mới",
+  "newTenantHint": "Tạo tài khoản cho khách thuê chưa có trong hệ thống. Nhập số điện thoại, email hoặc cả hai, rồi gửi mật khẩu ban đầu cho họ. Email phải được xác nhận qua liên kết chúng tôi gửi thì mới dùng để đăng nhập được.",
+  "initialPassword": "Mật khẩu ban đầu",
+  "confirmPassword": "Xác nhận mật khẩu",
+  "createAndAdd": "Tạo và thêm",
+  "tenant": "Khách thuê",
+  "unconfirmed": "(chưa xác nhận)",
+  "personalInformation": "Thông tin cá nhân",
+  "addInformation": "Thêm thông tin",
+  "noProfileInformation": "Chưa có thông tin cá nhân.",
+  "leases": "Hợp đồng",
+  "noLeases": "Chưa có hợp đồng nào.",
+  "inAnotherOrganization": "Ở tổ chức khác",
+  "term": "Thời hạn",
+  "lookup": {
+    "invalidPhone": "Nhập số điện thoại 10 chữ số, bắt đầu bằng 0 hoặc +84",
+    "invalidEmail": "Nhập email hợp lệ",
+    "limitReached": "Phòng này đã đủ số khách thuê tối đa.",
+    "phonePlaceholder": "Số điện thoại khách thuê, ví dụ 0912 345 678",
+    "emailPlaceholder": "Email khách thuê",
+    "noProfile": "Chưa có hồ sơ khách thuê",
+    "locked": "Tài khoản này đang bị khoá, không thêm vào hợp đồng được.",
+    "alreadyAdded": "Đã thêm",
+    "addTenant": "Thêm khách thuê",
+    "notFound": "Không tìm thấy khách thuê với <b>{query}</b>.",
+    "createNew": "Tạo khách thuê mới"
+  }
+}

@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -14,7 +17,7 @@ import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { useCreateTenant } from "@/features/tenants/mutations";
 import {
-  createTenantSchema,
+  buildCreateTenantSchema,
   type CreateTenantFormValues,
 } from "@/features/tenants/schemas";
 import type { Tenant } from "@/features/tenants/types";
@@ -34,6 +37,9 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
   onClose,
   onCreated,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildCreateTenantSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const createTenantMutation = useCreateTenant();
   const {
@@ -42,7 +48,7 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
     setError,
     formState: { errors },
   } = useForm<CreateTenantFormValues>({
-    resolver: zodResolver(createTenantSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       fullName: "",
       phone: initialPhone,
@@ -71,12 +77,12 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
       },
       {
         onSuccess: (tenant) => {
-          toast.success("Tenant account created");
+          toast.success(t("tenants.created"));
           onCreated(tenant);
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             ["fullName", "phone", "email", "password", "passwordConfirmation"],
             setError,
             setGeneralError,
@@ -95,13 +101,10 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
     >
       <div className="no-scrollbar relative w-full max-w-[500px] rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          New tenant
+          {t("tenants.newTenant")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Create an account for a tenant who isn&apos;t in the system yet. Enter
-          a phone, an email or both, and share the initial password with them.
-          An email has to be confirmed from the link we send before they can
-          sign in with it.
+          {t("tenants.newTenantHint")}
         </p>
 
         <Form
@@ -117,7 +120,8 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
 
           <div>
             <Label htmlFor="tenantFullName">
-              Full name <span className="text-red-500">*</span>
+              {t("common.fields.fullName")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <Input
               id="tenantFullName"
@@ -129,7 +133,7 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
           </div>
 
           <div>
-            <Label htmlFor="tenantPhone">Phone</Label>
+            <Label htmlFor="tenantPhone">{t("common.fields.phone")}</Label>
             <Input
               id="tenantPhone"
               type="tel"
@@ -140,7 +144,7 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
           </div>
 
           <div>
-            <Label htmlFor="tenantEmail">Email</Label>
+            <Label htmlFor="tenantEmail">{t("common.fields.email")}</Label>
             <Input
               id="tenantEmail"
               type="email"
@@ -152,7 +156,8 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
 
           <div>
             <Label htmlFor="tenantPassword">
-              Initial password <span className="text-red-500">*</span>
+              {t("tenants.initialPassword")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <Input
               id="tenantPassword"
@@ -165,7 +170,8 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
 
           <div>
             <Label htmlFor="tenantPasswordConfirmation">
-              Confirm password <span className="text-red-500">*</span>
+              {t("tenants.confirmPassword")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <Input
               id="tenantPasswordConfirmation"
@@ -183,12 +189,12 @@ export const CreateTenantModal: React.FC<CreateTenantModalProps> = ({
               disabled={createTenantMutation.isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={createTenantMutation.isPending}>
               {createTenantMutation.isPending
-                ? "Creating..."
-                : "Create and add"}
+                ? t("common.actions.creating")
+                : t("tenants.createAndAdd")}
             </Button>
           </div>
         </Form>
