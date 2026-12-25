@@ -1,8 +1,6 @@
 import React from "react";
-import {
-  ROOM_STATUS_INDICATOR_CLASSES,
-  ROOM_STATUS_LABELS,
-} from "@/features/rooms/constants";
+import { useTranslations } from "next-intl";
+import { ROOM_STATUS_INDICATOR_CLASSES } from "@/features/rooms/constants";
 import type { RoomStatus } from "@/features/rooms/types";
 
 interface RoomStatusIndicatorProps {
@@ -14,6 +12,8 @@ export const RoomStatusIndicator: React.FC<RoomStatusIndicatorProps> = ({
   status,
   className = "",
 }) => {
+  const t = useTranslations("rooms");
+
   const classes = ROOM_STATUS_INDICATOR_CLASSES[status];
 
   return (
@@ -24,7 +24,7 @@ export const RoomStatusIndicator: React.FC<RoomStatusIndicatorProps> = ({
         <div className={`h-2.5 w-2.5 rounded-full ${classes.dot}`} />
       </div>
       <span className={`text-sm font-medium ${classes.text}`}>
-        {ROOM_STATUS_LABELS[status]}
+        {t(`status.${status}`)}
       </span>
     </div>
   );

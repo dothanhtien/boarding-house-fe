@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
@@ -22,6 +24,8 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
   propertyId,
   canAddRoom,
 }) => {
+  const t = useTranslations("rooms");
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const { page, search, setSearch, handlePageChange } = useListPageState();
   const { data, isLoading, isFetching, isPlaceholderData, error } = useRooms({
@@ -40,7 +44,7 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-baseline gap-2">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Rooms
+            {t("title")}
           </h4>
           {data && (
             <span className="text-sm text-gray-500 dark:text-gray-400">
@@ -51,7 +55,7 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <SearchInput
-            placeholder="Search by room number"
+            placeholder={t("searchPlaceholder")}
             onSearchChange={setSearch}
           />
           {(totalItems > 0 || !!search) && (
@@ -62,7 +66,7 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
               className="w-full shrink-0 whitespace-nowrap sm:w-auto"
               onClick={() => router.push(ROUTES.rooms({ propertyId }))}
             >
-              Open in rooms list
+              {t("openInList")}
             </Button>
           )}
           {canAddRoom && (
@@ -73,13 +77,17 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
               startIcon={<Plus className="h-4 w-4" aria-hidden />}
               onClick={() => router.push(ROUTES.createPropertyRoom(propertyId))}
             >
-              Add room
+              {t("add")}
             </Button>
           )}
         </div>
       </div>
 
-      {error && <p className="text-error-500 text-sm">{error.message}</p>}
+      {error && (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      )}
 
       <RoomsGrid
         rooms={data?.items ?? []}
@@ -87,11 +95,7 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
         isFetching={isFetching}
         hasError={!!error}
         getRoomHref={(room) => ROUTES.propertyRoomDetail(propertyId, room.id)}
-        emptyMessage={
-          search
-            ? "No rooms match your search."
-            : "This property has no rooms yet."
-        }
+        emptyMessage={search ? t("noMatch") : t("noneInProperty")}
       />
 
       {data && data.totalPages > 1 && (

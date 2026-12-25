@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
@@ -13,6 +14,7 @@ import { PlusIcon, TrashBinIcon } from "@/icons";
 import { AmenityIconPicker } from "./AmenityIconPicker";
 
 export const RoomAmenitiesFields: React.FC = () => {
+  const t = useTranslations();
   const {
     register,
     control,
@@ -32,11 +34,10 @@ export const RoomAmenitiesFields: React.FC = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h5 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Amenities
+            {t("rooms.amenities.title")}
           </h5>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Features shown in the room listing, e.g. WiFi, air conditioner,
-            balcony. Leave quantity blank for features that aren&apos;t counted.
+            {t("rooms.amenities.hint")}
           </p>
         </div>
         <Button
@@ -47,7 +48,7 @@ export const RoomAmenitiesFields: React.FC = () => {
           disabled={!canAddMore}
           onClick={() => append({ name: "", quantity: "", icon: "" })}
         >
-          Add amenity
+          {t("rooms.amenities.add")}
         </Button>
       </div>
 
@@ -59,7 +60,7 @@ export const RoomAmenitiesFields: React.FC = () => {
 
       {fields.length === 0 ? (
         <p className="rounded-lg border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-          No amenities added yet.
+          {t("rooms.amenities.noneYet")}
         </p>
       ) : (
         <div className="space-y-4">
@@ -72,7 +73,9 @@ export const RoomAmenitiesFields: React.FC = () => {
                 className="grid grid-cols-[auto_1fr_5rem_auto] items-start gap-3 sm:grid-cols-[auto_1fr_8rem_auto]"
               >
                 <div>
-                  <Label htmlFor={`amenities.${index}.icon`}>Icon</Label>
+                  <Label htmlFor={`amenities.${index}.icon`}>
+                    {t("rooms.amenities.icon")}
+                  </Label>
                   <Controller
                     name={`amenities.${index}.icon`}
                     control={control}
@@ -84,10 +87,14 @@ export const RoomAmenitiesFields: React.FC = () => {
                           field.onChange(key);
                           const namePath = `amenities.${index}.name` as const;
                           if (option && !getValues(namePath).trim()) {
-                            setValue(namePath, option.label, {
-                              shouldDirty: true,
-                              shouldValidate: true,
-                            });
+                            setValue(
+                              namePath,
+                              t(`rooms.amenityIcons.${option.key}`),
+                              {
+                                shouldDirty: true,
+                                shouldValidate: true,
+                              },
+                            );
                           }
                         }}
                       />
@@ -96,12 +103,13 @@ export const RoomAmenitiesFields: React.FC = () => {
                 </div>
                 <div>
                   <Label htmlFor={`amenities.${index}.name`}>
-                    Name <span className="text-red-500">*</span>
+                    {t("common.fields.name")}{" "}
+                    <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     id={`amenities.${index}.name`}
                     type="text"
-                    placeholder="e.g. WiFi"
+                    placeholder={t("rooms.amenities.namePlaceholder")}
                     error={!!fieldErrors?.name}
                     hint={fieldErrors?.name?.message}
                     {...register(`amenities.${index}.name`)}
@@ -109,7 +117,7 @@ export const RoomAmenitiesFields: React.FC = () => {
                 </div>
                 <div>
                   <Label htmlFor={`amenities.${index}.quantity`}>
-                    Quantity
+                    {t("common.fields.quantity")}
                   </Label>
                   <Input
                     id={`amenities.${index}.quantity`}
@@ -123,7 +131,7 @@ export const RoomAmenitiesFields: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  aria-label="Remove amenity"
+                  aria-label={t("rooms.amenities.remove")}
                   onClick={() => remove(index)}
                   className="hover:text-error-500 dark:hover:text-error-500 mt-9.5 cursor-pointer text-gray-700 dark:text-gray-400"
                 >

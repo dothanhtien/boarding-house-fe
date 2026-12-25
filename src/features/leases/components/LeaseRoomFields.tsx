@@ -8,7 +8,6 @@ import { SearchableSelect } from "@/components/form/SearchableSelect";
 import { Select } from "@/components/form/Select";
 import type { CreateLeaseFormValues } from "@/features/leases/schemas";
 import { usePropertyLookup } from "@/features/properties/queries";
-import { ROOM_STATUS_LABELS } from "@/features/rooms/constants";
 import { useRooms } from "@/features/rooms/queries";
 
 export const LeaseRoomFields: React.FC = () => {
@@ -43,7 +42,7 @@ export const LeaseRoomFields: React.FC = () => {
     value: room.id,
     label: t("leases.form.roomOption", {
       number: room.roomNumber,
-      status: ROOM_STATUS_LABELS[room.roomStatus],
+      status: t(`rooms.status.${room.roomStatus}`),
     }),
   }));
 

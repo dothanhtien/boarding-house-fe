@@ -10,6 +10,7 @@ import metadata from "./metadata.json";
 import navigation from "./navigation.json";
 import paymentGateways from "./paymentGateways.json";
 import payments from "./payments.json";
+import rooms from "./rooms.json";
 import tenantPortal from "./tenantPortal.json";
 import tenantProfiles from "./tenantProfiles.json";
 import tenants from "./tenants.json";
@@ -32,6 +33,7 @@ const messages = {
   navigation,
   paymentGateways,
   payments,
+  rooms,
   tenantPortal,
   tenantProfiles,
   tenants,

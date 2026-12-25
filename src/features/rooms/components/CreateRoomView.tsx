@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -18,7 +21,7 @@ import { usePropertyLookup } from "@/features/properties/queries";
 import { RoomOrigin } from "@/features/rooms/constants";
 import { useCreateRoom } from "@/features/rooms/mutations";
 import {
-  createRoomSchema,
+  buildCreateRoomSchema,
   type CreateRoomFormValues,
 } from "@/features/rooms/schemas";
 import { ChevronLeftIcon } from "@/icons";
@@ -51,6 +54,9 @@ export function CreateRoomView({
   initialPropertyId,
   origin,
 }: CreateRoomViewProps) {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildCreateRoomSchema);
   const router = useRouter();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const {
@@ -64,7 +70,7 @@ export function CreateRoomView({
   const isSubmitting =
     createRoomMutation.isPending || createRoomMutation.isSuccess;
   const form = useForm<CreateRoomFormValues>({
-    resolver: zodResolver(createRoomSchema),
+    resolver: zodResolver(schema),
     defaultValues: { ...DEFAULT_VALUES, propertyId: initialPropertyId },
     mode: "all",
   });
@@ -107,7 +113,7 @@ export function CreateRoomView({
     setGeneralError(null);
 
     if (isPropertyListReady && !isKnownProperty(values.propertyId)) {
-      form.setError("propertyId", { message: "Select a valid property" });
+      form.setError("propertyId", { message: t("rooms.form.invalidProperty") });
       return;
     }
 
@@ -130,7 +136,7 @@ export function CreateRoomView({
       },
       {
         onSuccess: (room) => {
-          toast.success("Room created successfully");
+          toast.success(t("rooms.created"));
           router.push(
             origin === RoomOrigin.Property
               ? ROUTES.propertyRoomDetail(values.propertyId, room.id)
@@ -139,7 +145,7 @@ export function CreateRoomView({
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(DEFAULT_VALUES) as (keyof CreateRoomFormValues)[],
             form.setError,
             setGeneralError,
@@ -151,26 +157,29 @@ export function CreateRoomView({
 
   return (
     <div>
-      <PageTitle title="Add room" />
+      <PageTitle title={t("rooms.add")} />
 
       <Link
         href={backPath}
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back to {backPropertyName ?? (backToProperty ? "property" : "rooms")}
+        {backPropertyName
+          ? t("rooms.backToNamedProperty", { property: backPropertyName })
+          : backToProperty
+            ? t("rooms.backToProperty")
+            : t("rooms.backToRooms")}
       </Link>
 
       <Card>
         {propertiesError && (
           <p className="text-error-500 mb-5 text-sm">
-            {propertiesError.message}
+            {localizeApiError(propertiesError).message}
           </p>
         )}
         {isUnknownInitialProperty && (
           <p className="text-error-500 mb-5 text-sm">
-            The property in the link doesn&apos;t exist or you don&apos;t have
-            access to it. Choose another property.
+            {t("rooms.form.unknownProperty")}
           </p>
         )}
 
@@ -179,10 +188,10 @@ export function CreateRoomView({
             <div className="flex flex-col gap-5">
               <div>
                 <h5 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                  Room information
+                  {t("rooms.form.information")}
                 </h5>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Choose a property and fill in the room&apos;s information.
+                  {t("rooms.form.createHint")}
                 </p>
               </div>
 
@@ -193,7 +202,8 @@ export function CreateRoomView({
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="propertyId">
-                    Property <span className="text-red-500">*</span>
+                    {t("common.fields.property")}{" "}
+                    <span className="text-red-500">*</span>
                   </Label>
                   <Controller
                     name="propertyId"
@@ -208,8 +218,8 @@ export function CreateRoomView({
                           }))}
                           placeholder={
                             isLoadingProperties
-                              ? "Loading properties..."
-                              : "Select a property"
+                              ? t("common.loadingProperties")
+                              : t("common.selectProperty")
                           }
                           value={field.value}
                           error={!!fieldState.error}
@@ -241,10 +251,12 @@ export function CreateRoomView({
                 disabled={isSubmitting}
                 onClick={() => router.push(backPath)}
               >
-                Cancel
+                {t("common.actions.cancel")}
               </Button>
               <Button disabled={isSubmitting || isLoadingProperties}>
-                {isSubmitting ? "Creating..." : "Create room"}
+                {isSubmitting
+                  ? t("common.actions.creating")
+                  : t("rooms.create")}
               </Button>
             </div>
           </Form>
