@@ -1,0 +1,26 @@
+{
+  "signIn": {
+    "title": "Sign In",
+    "description": "Sign in to your Boarding House account to manage your properties, tenants, and bookings."
+  },
+  "signUp": {
+    "title": "Sign Up",
+    "description": "Create a Boarding House account to start managing your properties, tenants, and bookings."
+  },
+  "checkEmail": {
+    "title": "Check your email",
+    "description": "Verify your email address to finish creating your account."
+  },
+  "verifyEmail": {
+    "title": "Verify your email",
+    "description": "Confirm your email address for your Boarding House account."
+  },
+  "forgotPassword": {
+    "title": "Forgot password",
+    "description": "Get a link to reset the password of your Boarding House account."
+  },
+  "resetPassword": {
+    "title": "Reset password",
+    "description": "Set a new password for your Boarding House account."
+  }
+}

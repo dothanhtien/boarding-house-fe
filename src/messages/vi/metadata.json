@@ -1,0 +1,26 @@
+{
+  "signIn": {
+    "title": "Đăng nhập",
+    "description": "Đăng nhập Boarding House để quản lý khu trọ, khách thuê và hợp đồng."
+  },
+  "signUp": {
+    "title": "Đăng ký",
+    "description": "Tạo tài khoản Boarding House để bắt đầu quản lý khu trọ, khách thuê và hợp đồng."
+  },
+  "checkEmail": {
+    "title": "Kiểm tra email",
+    "description": "Xác minh email để hoàn tất việc tạo tài khoản."
+  },
+  "verifyEmail": {
+    "title": "Xác minh email",
+    "description": "Xác nhận email cho tài khoản Boarding House của bạn."
+  },
+  "forgotPassword": {
+    "title": "Quên mật khẩu",
+    "description": "Nhận link đặt lại mật khẩu cho tài khoản Boarding House."
+  },
+  "resetPassword": {
+    "title": "Đặt lại mật khẩu",
+    "description": "Đặt mật khẩu mới cho tài khoản Boarding House."
+  }
+}
