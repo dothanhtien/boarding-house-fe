@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
@@ -11,7 +14,7 @@ import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { useUpdateRoomAsset } from "@/features/room-assets/mutations";
 import {
-  updateRoomAssetSchema,
+  buildUpdateRoomAssetSchema,
   type UpdateRoomAssetFormValues,
 } from "@/features/room-assets/schemas";
 import type {
@@ -39,11 +42,14 @@ export const EditRoomAssetModal: React.FC<EditRoomAssetModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildUpdateRoomAssetSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const updateRoomAssetMutation = useUpdateRoomAsset();
   const form = useForm<UpdateRoomAssetFormValues>({
-    resolver: zodResolver(updateRoomAssetSchema),
+    resolver: zodResolver(schema),
     defaultValues: buildDefaultValues(asset),
     mode: "all",
   });
@@ -82,7 +88,7 @@ export const EditRoomAssetModal: React.FC<EditRoomAssetModalProps> = ({
     if (dirtyFields.note) payload.note = values.note.trim() || null;
 
     if (Object.keys(payload).length === 0) {
-      setWarning("You haven't changed anything yet.");
+      setWarning(t("common.nothingChanged"));
       return;
     }
 
@@ -90,12 +96,12 @@ export const EditRoomAssetModal: React.FC<EditRoomAssetModalProps> = ({
       { roomId: asset.roomId, assetId: asset.id, payload },
       {
         onSuccess: () => {
-          toast.success("Asset updated successfully");
+          toast.success(t("roomAssets.editForm.updated"));
           handleClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(
               buildDefaultValues(asset),
             ) as (keyof UpdateRoomAssetFormValues)[],
@@ -116,10 +122,10 @@ export const EditRoomAssetModal: React.FC<EditRoomAssetModalProps> = ({
     >
       <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[600px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Edit asset
+          {t("roomAssets.edit")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Update the asset&apos;s information.
+          {t("roomAssets.editForm.hint")}
         </p>
 
         <FormProvider {...form}>
@@ -144,12 +150,12 @@ export const EditRoomAssetModal: React.FC<EditRoomAssetModalProps> = ({
                 onClick={handleClose}
                 disabled={updateRoomAssetMutation.isPending}
               >
-                Cancel
+                {t("common.actions.cancel")}
               </Button>
               <Button disabled={updateRoomAssetMutation.isPending}>
                 {updateRoomAssetMutation.isPending
-                  ? "Saving..."
-                  : "Save changes"}
+                  ? t("common.actions.saving")
+                  : t("common.actions.saveChanges")}
               </Button>
             </div>
           </Form>

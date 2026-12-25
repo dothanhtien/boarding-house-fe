@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -23,7 +24,7 @@ import Button from "@/components/ui/button/Button";
 import { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { BankSelectField } from "@/features/vietqr/components/BankSelectField";
-import { LATE_FEE_TYPE_OPTIONS } from "./OrganizationSettingsCard";
+import { LATE_FEE_TYPES } from "@/features/organizations/types";
 
 const buildDefaultValues = (
   settings: OrganizationSettings,
@@ -52,6 +53,7 @@ interface OrganizationSettingsEditModalProps {
 export const OrganizationSettingsEditModal: React.FC<
   OrganizationSettingsEditModalProps
 > = ({ organizationId, settings, isOpen, onClose }) => {
+  const t = useTranslations("billingSettings");
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const updateSettingsMutation = useUpdateOrganizationSettings();
@@ -231,7 +233,10 @@ export const OrganizationSettingsEditModal: React.FC<
                   control={control}
                   render={({ field }) => (
                     <Select
-                      options={LATE_FEE_TYPE_OPTIONS}
+                      options={LATE_FEE_TYPES.map((value) => ({
+                        value,
+                        label: t(`lateFeeType.${value}`),
+                      }))}
                       placeholder="No late fee"
                       value={field.value}
                       error={!!errors.lateFeeType}

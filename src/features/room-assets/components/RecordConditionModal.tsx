@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -18,10 +21,10 @@ import {
 } from "@/config/media";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
-import { ASSET_CONDITION_OPTIONS } from "@/features/room-assets/constants";
+import { ASSET_CONDITIONS } from "@/features/room-assets/constants";
 import { useCreateRoomAssetConditionHistory } from "@/features/room-assets/mutations";
 import {
-  recordConditionSchema,
+  buildRecordConditionSchema,
   type RecordConditionFormInput,
   type RecordConditionFormValues,
 } from "@/features/room-assets/schemas";
@@ -43,6 +46,9 @@ export const RecordConditionModal: React.FC<RecordConditionModalProps> = ({
   asset,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildRecordConditionSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const createHistoryMutation = useCreateRoomAssetConditionHistory();
@@ -52,7 +58,7 @@ export const RecordConditionModal: React.FC<RecordConditionModalProps> = ({
     setError,
     formState: { errors },
   } = useForm<RecordConditionFormInput, unknown, RecordConditionFormValues>({
-    resolver: zodResolver(recordConditionSchema),
+    resolver: zodResolver(schema),
     defaultValues: DEFAULT_VALUES,
     mode: "all",
   });
@@ -81,12 +87,12 @@ export const RecordConditionModal: React.FC<RecordConditionModalProps> = ({
       },
       {
         onSuccess: () => {
-          toast.success("Condition recorded successfully");
+          toast.success(t("roomAssets.record.recorded"));
           onClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(DEFAULT_VALUES) as (keyof RecordConditionFormInput)[],
             setError,
             setGeneralError,
@@ -105,14 +111,17 @@ export const RecordConditionModal: React.FC<RecordConditionModalProps> = ({
     >
       <div className="no-scrollbar relative flex max-h-[90vh] w-full flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Record new condition
+          {t("roomAssets.record.title")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Adds a new entry to{" "}
-          <span className="font-medium text-gray-700 dark:text-gray-300">
-            {asset.name}
-          </span>
-          &apos;s condition history. Earlier entries become read-only.
+          {t.rich("roomAssets.record.hint", {
+            name: asset.name,
+            b: (chunks) => (
+              <span className="font-medium text-gray-700 dark:text-gray-300">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         <Form
@@ -126,7 +135,8 @@ export const RecordConditionModal: React.FC<RecordConditionModalProps> = ({
 
             <div>
               <Label htmlFor="newCondition">
-                Condition <span className="text-red-500">*</span>
+                {t("roomAssets.conditionLabel")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Controller
                 name="newCondition"
@@ -134,8 +144,11 @@ export const RecordConditionModal: React.FC<RecordConditionModalProps> = ({
                 render={({ field }) => (
                   <Select
                     id="newCondition"
-                    options={ASSET_CONDITION_OPTIONS}
-                    placeholder="Select a condition"
+                    options={ASSET_CONDITIONS.map((value) => ({
+                      value,
+                      label: t(`roomAssets.condition.${value}`),
+                    }))}
+                    placeholder={t("roomAssets.record.select")}
                     value={field.value}
                     error={!!errors.newCondition}
                     onChange={field.onChange}
@@ -150,7 +163,7 @@ export const RecordConditionModal: React.FC<RecordConditionModalProps> = ({
             </div>
 
             <div>
-              <Label htmlFor="note">Note</Label>
+              <Label htmlFor="note">{t("common.fields.note")}</Label>
               <Controller
                 name="note"
                 control={control}
@@ -167,7 +180,7 @@ export const RecordConditionModal: React.FC<RecordConditionModalProps> = ({
             </div>
 
             <div>
-              <Label htmlFor="files">Photos</Label>
+              <Label htmlFor="files">{t("roomAssets.record.photos")}</Label>
               <Controller
                 name="files"
                 control={control}
@@ -195,12 +208,16 @@ export const RecordConditionModal: React.FC<RecordConditionModalProps> = ({
               disabled={createHistoryMutation.isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={createHistoryMutation.isPending}>
               {createHistoryMutation.isPending
-                ? formatSavingLabel("Saving", uploadProgress)
-                : "Record condition"}
+                ? formatSavingLabel(
+                    t("common.actions.saving"),
+                    uploadProgress,
+                    t,
+                  )
+                : t("roomAssets.recordCondition")}
             </Button>
           </div>
         </Form>

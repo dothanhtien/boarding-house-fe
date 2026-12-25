@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useFormContext } from "react-hook-form";
 import DatePicker from "@/components/form/DatePicker";
 import Label from "@/components/form/Label";
@@ -9,6 +10,7 @@ import TextArea from "@/components/form/input/TextArea";
 import type { UpdateRoomAssetFormValues } from "@/features/room-assets/schemas";
 
 export const RoomAssetFormFields: React.FC = () => {
+  const t = useTranslations();
   const {
     register,
     control,
@@ -20,7 +22,7 @@ export const RoomAssetFormFields: React.FC = () => {
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <div className="sm:col-span-2">
           <Label htmlFor="name">
-            Name <span className="text-red-500">*</span>
+            {t("common.fields.name")} <span className="text-red-500">*</span>
           </Label>
           <Input
             id="name"
@@ -32,7 +34,8 @@ export const RoomAssetFormFields: React.FC = () => {
         </div>
         <div>
           <Label htmlFor="quantity">
-            Quantity <span className="text-red-500">*</span>
+            {t("common.fields.quantity")}{" "}
+            <span className="text-red-500">*</span>
           </Label>
           <Input
             id="quantity"
@@ -47,14 +50,14 @@ export const RoomAssetFormFields: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <Label htmlFor="purchaseDate">Purchase date</Label>
+          <Label htmlFor="purchaseDate">{t("roomAssets.purchaseDate")}</Label>
           <Controller
             name="purchaseDate"
             control={control}
             render={({ field }) => (
               <DatePicker
                 id="purchaseDate"
-                placeholder="Select a date"
+                placeholder={t("common.selectDate")}
                 clearable
                 value={field.value}
                 onChange={(_, dateStr) => field.onChange(dateStr)}
@@ -66,7 +69,9 @@ export const RoomAssetFormFields: React.FC = () => {
           />
         </div>
         <div>
-          <Label htmlFor="purchaseUnitPrice">Purchase unit price</Label>
+          <Label htmlFor="purchaseUnitPrice">
+            {t("roomAssets.purchaseUnitPrice")}
+          </Label>
           <Input
             id="purchaseUnitPrice"
             type="number"
@@ -79,7 +84,7 @@ export const RoomAssetFormFields: React.FC = () => {
       </div>
 
       <div>
-        <Label htmlFor="note">Note</Label>
+        <Label htmlFor="note">{t("common.fields.note")}</Label>
         <Controller
           name="note"
           control={control}

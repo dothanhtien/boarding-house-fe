@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import {
   BedSingle,
   Building,
@@ -7,7 +8,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Badge from "@/components/ui/badge/Badge";
-import { ROOM_CATEGORY_LABELS } from "@/features/rooms/constants";
 import type { RoomCategory } from "@/features/rooms/types";
 
 type BadgeColor = React.ComponentProps<typeof Badge>["color"];
@@ -31,6 +31,8 @@ export const RoomCategoryBadge: React.FC<RoomCategoryBadgeProps> = ({
   category,
   size = "sm",
 }) => {
+  const t = useTranslations("rooms");
+
   const { color, icon: Icon } = CATEGORY_STYLES[category];
 
   return (
@@ -39,7 +41,7 @@ export const RoomCategoryBadge: React.FC<RoomCategoryBadgeProps> = ({
       color={color}
       startIcon={<Icon className="-mr-1 h-3.5 w-3.5" aria-hidden />}
     >
-      {ROOM_CATEGORY_LABELS[category]}
+      {t(`category.${category}`)}
     </Badge>
   );
 };

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
@@ -137,10 +138,12 @@ export function RoomsGrid({
   isLoading,
   isFetching = false,
   hasError = false,
-  emptyMessage = "No rooms found.",
+  emptyMessage,
   propertyNames,
   getRoomHref,
 }: RoomsGridProps) {
+  const t = useTranslations("rooms");
+
   if (isLoading && rooms.length === 0) {
     return (
       <SkeletonRegion className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -154,7 +157,7 @@ export function RoomsGrid({
   if (!isLoading && !hasError && rooms.length === 0) {
     return (
       <div className="text-theme-sm rounded-xl border border-gray-200 bg-white px-5 py-10 text-center text-gray-500 dark:border-white/[0.05] dark:bg-white/[0.03] dark:text-gray-400">
-        {emptyMessage}
+        {emptyMessage ?? t("notFound")}
       </div>
     );
   }
@@ -185,7 +188,7 @@ export function RoomsGrid({
                 <RoomCategoryBadge category={room.roomCategory} />
                 {room.floorNumber != null && (
                   <span className="text-theme-xs text-gray-500 dark:text-gray-400">
-                    Floor {room.floorNumber}
+                    {t("floorValue", { floor: room.floorNumber })}
                   </span>
                 )}
               </div>
@@ -194,7 +197,7 @@ export function RoomsGrid({
             <div className="relative mt-5 flex min-h-[106px] justify-between">
               <div className="relative z-10">
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Monthly rent
+                  {t("monthlyRent")}
                 </p>
                 <p className="mb-1 text-xl font-medium text-gray-700 dark:text-white/90">
                   {formatCurrency(room.monthlyRent)}
@@ -204,7 +207,7 @@ export function RoomsGrid({
                   className="mt-4"
                 />
                 <RoomStat
-                  label="Deposit"
+                  label={t("deposit")}
                   value={formatCurrency(room.depositAmount)}
                   className="text-theme-xs col-span-2 mt-4"
                 />
@@ -221,10 +224,10 @@ export function RoomsGrid({
 
             <div className="text-theme-xs mt-4 grid grid-cols-2 gap-3">
               <RoomStat
-                label="Area"
+                label={t("area")}
                 value={room.area != null ? `${room.area} m²` : "—"}
               />
-              <RoomStat label="Capacity" value={room.capacity ?? "—"} />
+              <RoomStat label={t("capacity")} value={room.capacity ?? "—"} />
             </div>
 
             <RoomAmenities amenities={room.amenities} />

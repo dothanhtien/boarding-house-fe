@@ -1,6 +1,7 @@
 import account from "./account.json";
 import apiErrors from "./apiErrors.json";
 import auth from "./auth.json";
+import billingSettings from "./billingSettings.json";
 import common from "./common.json";
 import errorPages from "./errorPages.json";
 import invoices from "./invoices.json";
@@ -10,6 +11,9 @@ import metadata from "./metadata.json";
 import navigation from "./navigation.json";
 import paymentGateways from "./paymentGateways.json";
 import payments from "./payments.json";
+import properties from "./properties.json";
+import roomAssets from "./roomAssets.json";
+import rooms from "./rooms.json";
 import tenantPortal from "./tenantPortal.json";
 import tenantProfiles from "./tenantProfiles.json";
 import tenants from "./tenants.json";
@@ -23,6 +27,7 @@ const messages = {
   account,
   apiErrors,
   auth,
+  billingSettings,
   common,
   errorPages,
   invoices,
@@ -32,6 +37,9 @@ const messages = {
   navigation,
   paymentGateways,
   payments,
+  properties,
+  roomAssets,
+  rooms,
   tenantPortal,
   tenantProfiles,
   tenants,

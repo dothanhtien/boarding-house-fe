@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SquarePen, Trash2 } from "lucide-react";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
@@ -34,6 +36,8 @@ interface PropertyDetailViewProps {
 export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
   propertyId,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -41,14 +45,16 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
 
   return (
     <div>
-      <PageTitle title={property ? property.name : "Property"} />
+      <PageTitle
+        title={property ? property.name : t("common.fields.property")}
+      />
 
       <Link
         href={ROUTES.properties}
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back to properties
+        {t("properties.backToProperties")}
       </Link>
 
       <div className="space-y-6">
@@ -61,7 +67,9 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
           )}
 
           {error && !isLoading && (
-            <p className="text-error-500 text-sm">{error.message}</p>
+            <p className="text-error-500 text-sm">
+              {localizeApiError(error).message}
+            </p>
           )}
 
           {property && (
@@ -76,7 +84,9 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
                       size="sm"
                       color={property.isActive ? "success" : "error"}
                     >
-                      {property.isActive ? "Active" : "Inactive"}
+                      {property.isActive
+                        ? t("common.active")
+                        : t("common.inactive")}
                     </Badge>
                   </div>
                   <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -93,7 +103,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
                     startIcon={<SquarePen className="h-4 w-4" aria-hidden />}
                     onClick={() => setIsEditing(true)}
                   >
-                    Edit
+                    {t("common.actions.edit")}
                   </Button>
                   <Button
                     type="button"
@@ -103,28 +113,31 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
                     startIcon={<Trash2 className="h-4 w-4" aria-hidden />}
                     onClick={() => setIsDeleting(true)}
                   >
-                    Delete
+                    {t("common.actions.delete")}
                   </Button>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-3">
                 <InfoItem
-                  label="Default billing day"
+                  label={t("billingSettings.defaultBillingDay")}
                   value={property.defaultBillingDay}
                 />
                 <InfoItem
-                  label="Late fee"
-                  value={formatPropertyLateFee(property)}
+                  label={t("billingSettings.lateFee")}
+                  value={formatPropertyLateFee(property, t)}
                 />
                 <InfoItem
-                  label="Created"
+                  label={t("properties.createdOn")}
                   value={formatDate(property.createdAt)}
                 />
               </div>
 
               {property.description && (
-                <InfoItem label="Description" value={property.description} />
+                <InfoItem
+                  label={t("common.fields.description")}
+                  value={property.description}
+                />
               )}
             </div>
           )}
@@ -132,7 +145,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
 
         <Card as="section">
           <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
-            Utility services
+            {t("properties.utilityServices")}
           </h4>
           <UtilityServicesPanel propertyId={propertyId} />
         </Card>

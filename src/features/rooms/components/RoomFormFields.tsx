@@ -1,15 +1,13 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useFormContext } from "react-hook-form";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import TextArea from "@/components/form/input/TextArea";
 import { Select } from "@/components/form/Select";
-import {
-  ROOM_CATEGORY_OPTIONS,
-  ROOM_STATUS_OPTIONS,
-} from "@/features/rooms/constants";
+import { ROOM_CATEGORIES, RoomStatus } from "@/features/rooms/constants";
 import type { UpdateRoomFormValues } from "@/features/rooms/schemas";
 
 interface RoomFormFieldsProps {
@@ -19,6 +17,7 @@ interface RoomFormFieldsProps {
 export const RoomFormFields: React.FC<RoomFormFieldsProps> = ({
   showStatus = false,
 }) => {
+  const t = useTranslations();
   const {
     register,
     control,
@@ -30,7 +29,7 @@ export const RoomFormFields: React.FC<RoomFormFieldsProps> = ({
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <Label htmlFor="roomNumber">
-            Room number <span className="text-red-500">*</span>
+            {t("rooms.number")} <span className="text-red-500">*</span>
           </Label>
           <Input
             id="roomNumber"
@@ -41,7 +40,7 @@ export const RoomFormFields: React.FC<RoomFormFieldsProps> = ({
           />
         </div>
         <div>
-          <Label htmlFor="floorNumber">Floor</Label>
+          <Label htmlFor="floorNumber">{t("rooms.floor")}</Label>
           <Input
             id="floorNumber"
             type="number"
@@ -55,14 +54,17 @@ export const RoomFormFields: React.FC<RoomFormFieldsProps> = ({
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <Label htmlFor="roomCategory">Category</Label>
+          <Label htmlFor="roomCategory">{t("rooms.categoryLabel")}</Label>
           <Controller
             name="roomCategory"
             control={control}
             render={({ field }) => (
               <Select
-                options={ROOM_CATEGORY_OPTIONS}
-                placeholder="Select a category"
+                options={ROOM_CATEGORIES.map((value) => ({
+                  value,
+                  label: t(`rooms.category.${value}`),
+                }))}
+                placeholder={t("rooms.form.selectCategory")}
                 value={field.value}
                 error={!!errors.roomCategory}
                 onChange={field.onChange}
@@ -77,14 +79,17 @@ export const RoomFormFields: React.FC<RoomFormFieldsProps> = ({
         </div>
         {showStatus && (
           <div>
-            <Label htmlFor="roomStatus">Status</Label>
+            <Label htmlFor="roomStatus">{t("common.fields.status")}</Label>
             <Controller
               name="roomStatus"
               control={control}
               render={({ field }) => (
                 <Select
-                  options={ROOM_STATUS_OPTIONS}
-                  placeholder="Select a status"
+                  options={Object.values(RoomStatus).map((value) => ({
+                    value,
+                    label: t(`rooms.status.${value}`),
+                  }))}
+                  placeholder={t("rooms.form.selectStatus")}
                   value={field.value}
                   error={!!errors.roomStatus}
                   onChange={field.onChange}
@@ -102,7 +107,7 @@ export const RoomFormFields: React.FC<RoomFormFieldsProps> = ({
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <Label htmlFor="area">Area (m²)</Label>
+          <Label htmlFor="area">{t("rooms.areaWithUnit")}</Label>
           <Input
             id="area"
             type="number"
@@ -113,7 +118,7 @@ export const RoomFormFields: React.FC<RoomFormFieldsProps> = ({
           />
         </div>
         <div>
-          <Label htmlFor="capacity">Capacity</Label>
+          <Label htmlFor="capacity">{t("rooms.capacity")}</Label>
           <Input
             id="capacity"
             type="number"
@@ -127,7 +132,7 @@ export const RoomFormFields: React.FC<RoomFormFieldsProps> = ({
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <Label htmlFor="monthlyRent">Monthly rent</Label>
+          <Label htmlFor="monthlyRent">{t("rooms.monthlyRent")}</Label>
           <Input
             id="monthlyRent"
             type="number"
@@ -138,7 +143,7 @@ export const RoomFormFields: React.FC<RoomFormFieldsProps> = ({
           />
         </div>
         <div>
-          <Label htmlFor="depositAmount">Deposit amount</Label>
+          <Label htmlFor="depositAmount">{t("rooms.depositAmount")}</Label>
           <Input
             id="depositAmount"
             type="number"
@@ -151,7 +156,7 @@ export const RoomFormFields: React.FC<RoomFormFieldsProps> = ({
       </div>
 
       <div>
-        <Label htmlFor="note">Note</Label>
+        <Label htmlFor="note">{t("common.fields.note")}</Label>
         <Controller
           name="note"
           control={control}

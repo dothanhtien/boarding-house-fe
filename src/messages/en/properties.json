@@ -1,0 +1,21 @@
+{
+  "created": "Property created successfully",
+  "add": "Add property",
+  "createHint": "Fill in the property's information to add it to the system.",
+  "create": "Create property",
+  "deleteDialog": {
+    "deleted": "Property deleted successfully",
+    "title": "Delete property",
+    "confirm": "Are you sure you want to delete <b>{name}</b>? This action cannot be undone."
+  },
+  "updated": "Property updated successfully",
+  "edit": "Edit property",
+  "editHint": "Update the property's information.",
+  "notFound": "No properties found.",
+  "viewDetails": "View details of {name}",
+  "createdOn": "Created",
+  "title": "Properties",
+  "searchPlaceholder": "Search by name",
+  "backToProperties": "Back to properties",
+  "utilityServices": "Utility services"
+}
