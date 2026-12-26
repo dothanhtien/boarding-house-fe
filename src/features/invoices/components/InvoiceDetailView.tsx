@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { CircleX, SquarePen } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import {
@@ -26,7 +27,7 @@ import { InvoicePaymentsCard } from "@/features/payments/components/InvoicePayme
 import { InvoicePaymentQrCard } from "@/features/vietqr/components/InvoicePaymentQrCard";
 import { useUserRole } from "@/hooks/useUserRole";
 import { ChevronLeftIcon } from "@/icons";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { CancelInvoiceModal } from "./CancelInvoiceModal";
 import { EditInvoiceModal } from "./EditInvoiceModal";
 import { InvoiceAmountSummary } from "./InvoiceAmountSummary";
@@ -75,6 +76,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
   invoiceId,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -151,10 +153,10 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
                 </p>
                 <p className="mt-1 text-xs text-gray-400">
                   {t("invoices.detail.created", {
-                    date: formatDate(invoice.createdAt, DateFormat.DateTime),
+                    date: formatDate(invoice.createdAt, DateStyle.DateTime),
                   })}
                   {invoice.updatedAt &&
-                    ` ${t("invoices.detail.updated", { date: formatDate(invoice.updatedAt, DateFormat.DateTime) })}`}
+                    ` ${t("invoices.detail.updated", { date: formatDate(invoice.updatedAt, DateStyle.DateTime) })}`}
                 </p>
               </div>
 

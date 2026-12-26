@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -12,7 +13,7 @@ import { LeaseTenantsSummary } from "@/features/leases/components/LeaseTenantsSu
 import type { Lease } from "@/features/leases/types";
 import type { PropertyLookupItem } from "@/features/properties/types";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 
 interface AwaitingDepositReturnsTableProps {
   leases: Lease[];
@@ -28,9 +29,6 @@ interface AwaitingDepositReturnsTableProps {
 
 const linkClassName = "text-brand-500 hover:text-brand-600 font-medium";
 
-const formatEndedOn = (lease: Lease) =>
-  formatDate(getLeaseEndedOn(lease), DateFormat.Date);
-
 interface AwaitingLeaseCardProps {
   lease: Lease;
   propertyName?: string;
@@ -41,6 +39,7 @@ const AwaitingLeaseCard: React.FC<AwaitingLeaseCardProps> = ({
   propertyName,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   return (
     <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
@@ -73,7 +72,7 @@ const AwaitingLeaseCard: React.FC<AwaitingLeaseCardProps> = ({
           <p className="text-theme-xs">{t("depositReturns.agreedDeposit")}</p>
         </div>
         <div className="text-right">
-          <p>{formatEndedOn(lease)}</p>
+          <p>{formatDate(getLeaseEndedOn(lease), DateStyle.Date)}</p>
           <p className="text-theme-xs">{t("depositReturns.awaiting.ended")}</p>
         </div>
       </div>
@@ -95,6 +94,7 @@ export const AwaitingDepositReturnsTable: React.FC<
   emptyMessage,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   const getPropertyName = (lease: Lease) =>
     properties.find((property) => property.id === lease.propertyId)?.name;
@@ -136,7 +136,7 @@ export const AwaitingDepositReturnsTable: React.FC<
     },
     {
       label: t("depositReturns.awaiting.endedOn"),
-      render: formatEndedOn,
+      render: (lease) => formatDate(getLeaseEndedOn(lease), DateStyle.Date),
     },
     {
       label: t("depositReturns.agreedDeposit"),

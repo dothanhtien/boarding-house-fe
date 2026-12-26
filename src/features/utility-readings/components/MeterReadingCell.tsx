@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import type { AppTranslator } from "@/i18n/translator";
 import Badge from "@/components/ui/badge/Badge";
 import {
@@ -18,7 +19,7 @@ import {
   parseMeterValue,
 } from "@/features/utility-readings/utils";
 import { fromBillingMonth } from "@/utils/month";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle, type FormatDate } from "@/utils/date";
 import { formatCurrency } from "@/utils/currency";
 
 export interface MeterReadingCellProps {
@@ -35,7 +36,11 @@ export interface MeterReadingCellProps {
 const isLockedState = (state: MeterCellState) =>
   state === MeterCellState.Superseded || state === MeterCellState.Blocked;
 
-function getLockedMessage({ meter, state }: MeterCell, t: AppTranslator) {
+function getLockedMessage(
+  { meter, state }: MeterCell,
+  t: AppTranslator,
+  formatDate: FormatDate,
+) {
   if (state === MeterCellState.Blocked) {
     return t("utilityReadings.cell.blocked");
   }
@@ -46,7 +51,7 @@ function getLockedMessage({ meter, state }: MeterCell, t: AppTranslator) {
     });
   }
   return t(`utilityReadings.laterReading.${latest.type}`, {
-    date: formatDate(latest.readOn, DateFormat.Date),
+    date: formatDate(latest.readOn, DateStyle.Date),
   });
 }
 
@@ -223,6 +228,7 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
   onDelete,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   const { meter, state } = cell;
   const usage = getUsage(cell, draft);
@@ -317,7 +323,7 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
 
       {isLockedState(state) && (
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
-          {getLockedMessage(cell, t)}
+          {getLockedMessage(cell, t, formatDate)}
         </p>
       )}
 

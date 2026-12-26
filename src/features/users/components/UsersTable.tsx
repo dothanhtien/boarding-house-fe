@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { SquarePen, Trash2 } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -11,7 +12,6 @@ import {
   mobileCardActionClassName,
 } from "@/components/ui/table/MobileCardActions";
 import type { User } from "@/features/users/types";
-import { formatDate } from "@/utils/date";
 
 interface UsersTableProps {
   users: User[];
@@ -57,6 +57,7 @@ const UserCard: React.FC<UserCardProps> = ({
   onDelete,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   const contacts = [user.email, user.phone].filter(Boolean);
   const roles = [
@@ -155,6 +156,7 @@ export function UsersTable({
   currentUserId,
 }: UsersTableProps) {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   const columns: SortableColumn<User>[] = [
     {

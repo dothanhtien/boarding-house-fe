@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -13,7 +14,7 @@ import {
   isInvoiceOverdue,
 } from "@/features/invoices/utils";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { InvoiceStatusBadge } from "./InvoiceStatusBadge";
 
 interface InvoicesTableProps {
@@ -42,6 +43,7 @@ const Amount: React.FC<{ invoice: Invoice; value: number }> = ({
 
 const InvoiceCard: React.FC<{ invoice: Invoice }> = ({ invoice }) => {
   const t = useTranslations("invoices");
+  const formatDate = useFormatDate();
 
   return (
     <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
@@ -82,7 +84,7 @@ const InvoiceCard: React.FC<{ invoice: Invoice }> = ({ invoice }) => {
               isInvoiceOverdue(invoice) ? "text-error-500 font-medium" : ""
             }
           >
-            {t("dueOn", { date: formatDate(invoice.dueDate, DateFormat.Date) })}
+            {t("dueOn", { date: formatDate(invoice.dueDate, DateStyle.Date) })}
           </p>
           <Link
             href={ROUTES.leaseDetail(invoice.leaseId)}
@@ -107,6 +109,7 @@ export function InvoicesTable({
   emptyMessage,
 }: InvoicesTableProps) {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   const columns: SortableColumn<Invoice>[] = [
     {
@@ -159,7 +162,7 @@ export function InvoicesTable({
             isInvoiceOverdue(invoice) ? "text-error-500 font-medium" : ""
           }
         >
-          {formatDate(invoice.dueDate, DateFormat.Date)}
+          {formatDate(invoice.dueDate, DateStyle.Date)}
         </span>
       ),
     },

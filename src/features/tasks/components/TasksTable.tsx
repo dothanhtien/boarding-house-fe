@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -29,8 +30,9 @@ interface TasksTableProps {
 
 const TaskTitle: React.FC<{ task: Task }> = ({ task }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
-  const { title, detail } = describeTask(task, t);
+  const { title, detail } = describeTask(task, t, formatDate);
 
   return (
     <div className="min-w-0">

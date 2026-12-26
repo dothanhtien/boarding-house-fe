@@ -12,6 +12,7 @@ import {
   SquarePen,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Select } from "@/components/form/Select";
@@ -45,7 +46,7 @@ import {
 } from "@/features/tasks/utils";
 import { ChevronLeftIcon } from "@/icons";
 import type { ApiError } from "@/lib/axios";
-import { DateFormat, formatDate, getUtcToday } from "@/utils/date";
+import { DateStyle, getUtcToday } from "@/utils/date";
 import { CancelTaskModal } from "./CancelTaskModal";
 import {
   TaskKindBadge,
@@ -102,6 +103,7 @@ const SnoozeCard: React.FC<{
   onSnooze: (until: string | null) => void;
 }> = ({ task, today, isBusy, onSnooze }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   return (
     <Card>
@@ -113,7 +115,7 @@ const SnoozeCard: React.FC<{
           <p className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
             <Moon className="h-4 w-4 text-gray-400" aria-hidden />
             {t("tasks.snooze.hiddenUntil", {
-              date: formatDate(task.snoozedUntil, DateFormat.Date),
+              date: formatDate(task.snoozedUntil, DateStyle.Date),
             })}
           </p>
           <Button
@@ -135,7 +137,7 @@ const SnoozeCard: React.FC<{
             placeholder={t("tasks.snooze.placeholder")}
             options={getSnoozeOptions(today, t).map((option) => ({
               value: option.until,
-              label: `${option.label} (${formatDate(option.until, DateFormat.Date)})`,
+              label: `${option.label} (${formatDate(option.until, DateStyle.Date)})`,
             }))}
             value=""
             disabled={isBusy}
@@ -149,6 +151,7 @@ const SnoozeCard: React.FC<{
 
 export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -174,7 +177,7 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
           toast.success(
             until
               ? t("tasks.snooze.done", {
-                  date: formatDate(until, DateFormat.Date),
+                  date: formatDate(until, DateStyle.Date),
                 })
               : t("tasks.snooze.undone"),
           ),
@@ -182,7 +185,7 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
       },
     );
 
-  const described = task ? describeTask(task, t) : null;
+  const described = task ? describeTask(task, t, formatDate) : null;
   const sourceLink = task ? getTaskSourceLink(task, t) : null;
   const isOpen = !!task && isTaskOpen(task);
 
@@ -243,14 +246,11 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
                 <p className="mt-1 text-xs text-gray-400">
                   {task.closedAt
                     ? t("tasks.detail.createdAndClosed", {
-                        created: formatDate(
-                          task.createdAt,
-                          DateFormat.DateTime,
-                        ),
-                        closed: formatDate(task.closedAt, DateFormat.DateTime),
+                        created: formatDate(task.createdAt, DateStyle.DateTime),
+                        closed: formatDate(task.closedAt, DateStyle.DateTime),
                       })
                     : t("tasks.detail.createdAt", {
-                        date: formatDate(task.createdAt, DateFormat.DateTime),
+                        date: formatDate(task.createdAt, DateStyle.DateTime),
                       })}
                 </p>
               </div>

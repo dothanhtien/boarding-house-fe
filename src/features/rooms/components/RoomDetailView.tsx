@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
@@ -19,7 +20,6 @@ import { parseRoomListQuery } from "@/features/rooms/utils";
 import { SquarePen, Trash2 } from "lucide-react";
 import { ChevronLeftIcon } from "@/icons";
 import { formatCurrency } from "@/utils/currency";
-import { formatDate } from "@/utils/date";
 import { DeleteRoomDialog } from "./DeleteRoomDialog";
 import { AmenityIcon } from "./AmenityIcon";
 import { RoomStatusIndicator } from "./RoomStatusIndicator";
@@ -33,6 +33,7 @@ interface RoomDetailViewProps {
 
 export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const listParams = parseRoomListQuery(useSearchParams());

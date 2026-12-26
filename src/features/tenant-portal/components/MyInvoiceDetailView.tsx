@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import Button from "@/components/ui/button/Button";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
@@ -20,7 +21,7 @@ import { isManualPaymentMethod } from "@/features/payments/utils";
 import { isQrAvailable } from "@/features/vietqr/utils";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import {
   useMyInvoice,
   useMyInvoiceOnlineGateways,
@@ -43,6 +44,7 @@ const PAYMENTS_PAGE_SIZE = 50;
 
 const AmountSummary: React.FC<{ invoice: MyInvoiceDetail }> = ({ invoice }) => {
   const t = useTranslations("tenantPortal.invoiceDetail");
+  const formatDate = useFormatDate();
   const unpaid = isInvoiceUnpaid(invoice);
   const isOverdue = isInvoiceOverdue(invoice) && unpaid;
 
@@ -65,7 +67,7 @@ const AmountSummary: React.FC<{ invoice: MyInvoiceDetail }> = ({ invoice }) => {
         </div>
         <InfoItem label={t("dueDate")}>
           <span className={isOverdue ? "text-error-500" : undefined}>
-            {formatDate(invoice.dueDate, DateFormat.Date)}
+            {formatDate(invoice.dueDate, DateStyle.Date)}
           </span>
         </InfoItem>
         <InfoItem label={t("room")}>

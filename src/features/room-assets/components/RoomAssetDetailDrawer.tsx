@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { HttpStatus } from "@/enums/httpStatus";
 import { useQueryClient } from "@tanstack/react-query";
@@ -19,7 +20,7 @@ import { roomKeys } from "@/features/rooms/queries";
 import { useRoomAssetConditionHistories } from "@/features/room-assets/queries";
 import type { RoomDetailsAsset } from "@/features/room-assets/types";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { AssetConditionBadge } from "./AssetConditionBadge";
 import { ConditionHistoryTimeline } from "./ConditionHistoryTimeline";
 import { CurrentConditionEditor } from "./CurrentConditionEditor";
@@ -38,6 +39,7 @@ export const RoomAssetDetailDrawer: React.FC<RoomAssetDetailDrawerProps> = ({
   onClose,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
@@ -102,7 +104,7 @@ export const RoomAssetDetailDrawer: React.FC<RoomAssetDetailDrawerProps> = ({
               />
               <InfoItem
                 label={t("roomAssets.purchaseDate")}
-                value={formatDate(asset.purchaseDate, DateFormat.Date)}
+                value={formatDate(asset.purchaseDate, DateStyle.Date)}
               />
               <InfoItem
                 label={t("roomAssets.addedAt")}

@@ -3,10 +3,11 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { Mail, MapPin, Phone, SquarePen } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useModal } from "@/hooks/useModal";
 import { Organization } from "../types";
 import Badge from "@/components/ui/badge/Badge";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { OrganizationInfoEditModal } from "./OrganizationInfoEditModal";
 
 interface OrganizationInfoCardProps {
@@ -66,6 +67,7 @@ export const OrganizationInfoCard: React.FC<OrganizationInfoCardProps> = ({
   canSearchAllUsers,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const { isOpen, openModal, closeModal } = useModal();
 
   return (
@@ -88,7 +90,7 @@ export const OrganizationInfoCard: React.FC<OrganizationInfoCardProps> = ({
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             {t.rich("organizations.taxCodeAndCreated", {
               taxCode: organization.taxCode ?? "—",
-              date: formatDate(organization.createdAt, DateFormat.Date),
+              date: formatDate(organization.createdAt, DateStyle.Date),
               b: (chunks) => (
                 <span className="font-medium text-gray-700 dark:text-gray-300">
                   {chunks}

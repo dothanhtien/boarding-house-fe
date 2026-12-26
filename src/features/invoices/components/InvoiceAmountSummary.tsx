@@ -1,7 +1,8 @@
 import React from "react";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { InvoiceStatus } from "../constants";
 import { isInvoiceOverdue } from "../utils";
 import { InvoiceDetail } from "../types";
@@ -25,6 +26,7 @@ export const InvoiceAmountSummary: React.FC<{ invoice: InvoiceDetail }> = ({
   invoice,
 }) => {
   const t = useTranslations("invoices");
+  const formatDate = useFormatDate();
 
   const isOverdue = isInvoiceOverdue(invoice);
   const overdueClassName = "text-error-500";
@@ -55,7 +57,7 @@ export const InvoiceAmountSummary: React.FC<{ invoice: InvoiceDetail }> = ({
         label={t("dueDate")}
         className={isOverdue ? overdueClassName : undefined}
       >
-        {formatDate(invoice.dueDate, DateFormat.Date)}
+        {formatDate(invoice.dueDate, DateStyle.Date)}
       </SummaryItem>
     </dl>
   );

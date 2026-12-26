@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -12,7 +13,7 @@ import {
   formatRunDuration,
 } from "@/features/invoices/utils";
 import { useActorName } from "@/hooks/useActorName";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { GenerationRunResult } from "./GenerationRunResult";
 
 interface GenerationRunsTableProps {
@@ -61,6 +62,7 @@ export const GenerationRunsTable: React.FC<GenerationRunsTableProps> = ({
   emptyMessage,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const actorName = useActorName();
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -79,7 +81,7 @@ export const GenerationRunsTable: React.FC<GenerationRunsTableProps> = ({
   const columns: SortableColumn<InvoiceGenerationRun>[] = [
     {
       label: t("invoices.runs.startedAt"),
-      render: (run) => formatDate(run.startedAt, DateFormat.DateTime),
+      render: (run) => formatDate(run.startedAt, DateStyle.DateTime),
     },
     {
       label: t("invoices.month"),
@@ -120,7 +122,7 @@ export const GenerationRunsTable: React.FC<GenerationRunsTableProps> = ({
             <p className="shrink-0">{formatBillingMonth(run.billingMonth)}</p>
           </div>
           <p className="text-theme-xs">
-            {formatDate(run.startedAt, DateFormat.DateTime)} ·{" "}
+            {formatDate(run.startedAt, DateStyle.DateTime)} ·{" "}
             {formatRunDuration(run.startedAt, run.finishedAt, t)} ·{" "}
             {describeRunTrigger(run, actorName, t)}
           </p>

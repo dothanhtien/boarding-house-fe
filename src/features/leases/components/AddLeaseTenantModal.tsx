@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Label from "@/components/form/Label";
@@ -30,6 +31,7 @@ export const AddLeaseTenantModal: React.FC<AddLeaseTenantModalProps> = ({
   onClose,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const [tenant, setTenant] = useState<SelectedTenant | null>(null);
   const [joinedDate, setJoinedDate] = useState(() => getLatestLeftDate(lease));
@@ -45,7 +47,7 @@ export const AddLeaseTenantModal: React.FC<AddLeaseTenantModalProps> = ({
 
   const handleSubmit = () => {
     if (!tenant) return;
-    const error = validateJoinedDate(joinedDate, lease, t);
+    const error = validateJoinedDate(joinedDate, lease, t, formatDate);
     setDateError(error);
     if (error) return;
     setGeneralError(null);
@@ -136,7 +138,9 @@ export const AddLeaseTenantModal: React.FC<AddLeaseTenantModalProps> = ({
               onChange={(_, dateStr) => {
                 setJoinedDate(dateStr);
                 if (dateError)
-                  setDateError(validateJoinedDate(dateStr, lease, t));
+                  setDateError(
+                    validateJoinedDate(dateStr, lease, t, formatDate),
+                  );
               }}
               disabled={isPending}
               error={!!dateError}

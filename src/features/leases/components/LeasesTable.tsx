@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { SquarePen, Trash2 } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import {
   MobileCardActions,
   mobileCardActionClassName,
@@ -14,7 +15,6 @@ import { ROUTES } from "@/config/routeDefinition";
 import type { Lease } from "@/features/leases/types";
 import { formatLeaseTerm, isLeaseEditable } from "@/features/leases/utils";
 import { formatCurrency } from "@/utils/currency";
-import { formatDate } from "@/utils/date";
 import { LeaseStatusBadge } from "./LeaseStatusBadge";
 import { LeaseTenantsSummary } from "./LeaseTenantsSummary";
 import { PropertyLookupItem } from "@/features/properties/types";
@@ -47,6 +47,7 @@ const LeaseCard: React.FC<LeaseCardProps> = ({
   onDelete,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   return (
     <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
@@ -77,7 +78,9 @@ const LeaseCard: React.FC<LeaseCardProps> = ({
           </span>
           <span className="text-theme-xs"> {t("leases.perMonth")}</span>
         </p>
-        <p className="text-theme-xs text-right">{formatLeaseTerm(lease, t)}</p>
+        <p className="text-theme-xs text-right">
+          {formatLeaseTerm(lease, t, formatDate)}
+        </p>
       </div>
 
       {isLeaseEditable(lease) && (
@@ -117,6 +120,7 @@ export function LeasesTable({
   onDelete,
 }: LeasesTableProps) {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   const getPropertyName = (lease: Lease) =>
     properties.find((p) => p.id === lease.propertyId)?.name;
@@ -158,7 +162,7 @@ export function LeasesTable({
     {
       label: t("leases.term"),
       field: "startDate",
-      render: (lease) => formatLeaseTerm(lease, t),
+      render: (lease) => formatLeaseTerm(lease, t, formatDate),
     },
     {
       label: t("leases.monthlyRent"),

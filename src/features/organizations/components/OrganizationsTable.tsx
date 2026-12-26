@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Eye, SquarePen, Trash2 } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -12,7 +13,6 @@ import {
   mobileCardActionClassName,
 } from "@/components/ui/table/MobileCardActions";
 import type { Organization } from "@/features/organizations/types";
-import { formatDate } from "@/utils/date";
 
 interface OrganizationsTableProps {
   organizations: Organization[];
@@ -116,6 +116,7 @@ export function OrganizationsTable({
   onDelete,
 }: OrganizationsTableProps) {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   const columns: SortableColumn<Organization>[] = [
     {

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { LogOut, UserPlus, UserStar } from "lucide-react";
 import { toast } from "sonner";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
@@ -20,7 +21,7 @@ import {
   getCurrentTenants,
   getMaxCurrentTenants,
 } from "@/features/leases/utils";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { AddLeaseTenantModal } from "./AddLeaseTenantModal";
 import { MoveOutLeaseTenantModal } from "./MoveOutLeaseTenantModal";
 
@@ -39,6 +40,7 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
   capacity,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const closeDialog = () => setDialog(null);
@@ -167,7 +169,7 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
                   label={t("leases.tenantsCard.joined")}
                   value={
                     tenant.joinedDate
-                      ? formatDate(tenant.joinedDate, DateFormat.Date)
+                      ? formatDate(tenant.joinedDate, DateStyle.Date)
                       : t("leases.startDate")
                   }
                 />
@@ -175,7 +177,7 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
                   label={t("leases.tenantsCard.left")}
                   value={
                     tenant.leftDate
-                      ? formatDate(tenant.leftDate, DateFormat.Date)
+                      ? formatDate(tenant.leftDate, DateStyle.Date)
                       : null
                   }
                 />

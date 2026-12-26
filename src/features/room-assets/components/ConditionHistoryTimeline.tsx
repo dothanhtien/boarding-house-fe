@@ -3,11 +3,12 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Images, Lock } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { Tooltip } from "@/components/ui/tooltip/Tooltip";
 import type { ImageViewerItem } from "@/components/ui/image-viewer/ImageViewer";
 import type { RoomAssetConditionHistory } from "@/features/room-assets/types";
 import { useActorName } from "@/hooks/useActorName";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { AssetConditionBadge } from "./AssetConditionBadge";
 
 interface ConditionHistoryTimelineProps {
@@ -20,6 +21,7 @@ export const ConditionHistoryTimeline: React.FC<
 > = ({ histories, onViewPhotos }) => {
   const t = useTranslations("roomAssets");
   const actorName = useActorName();
+  const formatDate = useFormatDate();
 
   return (
     <ol className="relative ml-2 border-l border-gray-200 dark:border-gray-800">
@@ -69,13 +71,13 @@ export const ConditionHistoryTimeline: React.FC<
             </div>
 
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              {formatDate(history.changedAt, DateFormat.DateTime)} ·{" "}
+              {formatDate(history.changedAt, DateStyle.DateTime)} ·{" "}
               {actorName(history.changedBy)}
               {history.updatedAt && (
                 <>
                   {" "}
                   {t("timeline.edited", {
-                    date: formatDate(history.updatedAt, DateFormat.DateTime),
+                    date: formatDate(history.updatedAt, DateStyle.DateTime),
                   })}
                 </>
               )}

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Button from "@/components/ui/button/Button";
@@ -104,6 +105,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
   onClose,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const {
     data: room,
@@ -141,6 +143,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
     readingMonth,
     today,
     t,
+    formatDate,
     latestReadOn,
   );
 
@@ -167,7 +170,10 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
   const handleBlur = (key: string) => {
     const cell = cells.find((c) => c.key === key);
     if (!cell || !isInputState(cell.state)) return;
-    setCellErrors(key, validateCell(cell.meter, drafts[key], readOn, t));
+    setCellErrors(
+      key,
+      validateCell(cell.meter, drafts[key], readOn, t, formatDate),
+    );
   };
 
   const handleReadOnChange = (nextReadOn: string) => {
@@ -181,6 +187,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
         drafts[cell.key],
         nextReadOn,
         t,
+        formatDate,
       );
     }
     mergeErrors(revalidated);
@@ -193,7 +200,13 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
     const clientErrors: Record<string, CellErrors> = {};
     for (const cell of cells) {
       if (!isInputState(cell.state)) continue;
-      const cellErrors = validateCell(cell.meter, drafts[cell.key], readOn, t);
+      const cellErrors = validateCell(
+        cell.meter,
+        drafts[cell.key],
+        readOn,
+        t,
+        formatDate,
+      );
       if (hasCellErrors(cellErrors)) clientErrors[cell.key] = cellErrors;
     }
     replaceErrors(clientErrors);

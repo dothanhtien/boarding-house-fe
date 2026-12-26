@@ -1,21 +1,23 @@
 import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatusBadge } from "@/features/leases/components/LeaseStatusBadge";
 import type { AppTranslator } from "@/i18n/translator";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle, type FormatDate } from "@/utils/date";
 import type { MyLease } from "../types";
 import { getMovedOutDate } from "../utils";
 
 export const formatLeasePeriod = (
   lease: Pick<MyLease, "startDate" | "endDate">,
   t: AppTranslator,
+  formatDate: FormatDate,
 ) =>
-  `${formatDate(lease.startDate, DateFormat.Date)} → ${
+  `${formatDate(lease.startDate, DateStyle.Date)} → ${
     lease.endDate
-      ? formatDate(lease.endDate, DateFormat.Date)
+      ? formatDate(lease.endDate, DateStyle.Date)
       : t("tenantPortal.leases.openEnded")
   }`;
 
@@ -25,6 +27,7 @@ interface MyLeaseCardProps {
 
 export const MyLeaseCard: React.FC<MyLeaseCardProps> = ({ lease }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const movedOutDate = getMovedOutDate(lease);
 
   return (
@@ -55,7 +58,7 @@ export const MyLeaseCard: React.FC<MyLeaseCardProps> = ({ lease }) => {
 
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
           <span className="text-gray-600 dark:text-gray-400">
-            {formatLeasePeriod(lease, t)}
+            {formatLeasePeriod(lease, t, formatDate)}
           </span>
           <span className="font-medium text-gray-800 tabular-nums dark:text-white/90">
             {t.rich("tenantPortal.leases.monthlyRent", {
@@ -70,7 +73,7 @@ export const MyLeaseCard: React.FC<MyLeaseCardProps> = ({ lease }) => {
         {movedOutDate && (
           <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
             {t("tenantPortal.leases.movedOut", {
-              date: formatDate(movedOutDate, DateFormat.Date),
+              date: formatDate(movedOutDate, DateStyle.Date),
             })}
           </p>
         )}

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
@@ -30,6 +31,7 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
   roomId,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const [page, setPage] = useState(1);
@@ -109,7 +111,7 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
                   </p>
                 </div>
                 <p className="col-span-2 text-sm text-gray-800 md:col-span-1 dark:text-white/90">
-                  {formatLeaseTerm(lease, t)}
+                  {formatLeaseTerm(lease, t, formatDate)}
                 </p>
                 <p className="text-sm text-gray-800 dark:text-white/90">
                   {formatCurrency(lease.monthlyRent)}

@@ -2,6 +2,7 @@ import React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import Badge from "@/components/ui/badge/Badge";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
@@ -10,7 +11,6 @@ import {
   formatPropertyAddress,
   formatPropertyLateFee,
 } from "@/features/properties/utils";
-import { formatDate } from "@/utils/date";
 import { PencilIcon, TrashBinIcon } from "@/icons";
 
 const SAMPLE_COVER_IMAGES = [
@@ -66,6 +66,7 @@ export function PropertiesGrid({
   onDelete,
 }: PropertiesGridProps) {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const locale = useLocale();
 
   if (isLoading && properties.length === 0) {

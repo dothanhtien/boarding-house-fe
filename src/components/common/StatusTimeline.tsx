@@ -1,9 +1,10 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 
 export interface StatusTimelineEntry {
   id: string;
@@ -42,6 +43,7 @@ export const StatusTimeline: React.FC<StatusTimelineProps> = ({
   emptyMessage,
 }) => {
   const t = useTranslations("ui.timeline");
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
 
   if (isLoading) {
@@ -102,7 +104,7 @@ export const StatusTimeline: React.FC<StatusTimelineProps> = ({
             {entry.to}
           </div>
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            {formatDate(entry.at, DateFormat.DateTime)} · {entry.actor}
+            {formatDate(entry.at, DateStyle.DateTime)} · {entry.actor}
           </p>
           {entry.reason && (
             <p className="mt-1 text-sm whitespace-pre-line text-gray-700 dark:text-gray-300">

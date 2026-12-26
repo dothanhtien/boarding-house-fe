@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AppTranslator } from "@/i18n/translator";
-import { getUtcToday } from "@/utils/date";
+import { DateStyle, type FormatDate, getUtcToday } from "@/utils/date";
 import { buildLeaseUtilityServiceSelectionSchema } from "@/features/lease-utility-services/schemas";
 import { money } from "@/utils/schemas";
 import {
@@ -160,6 +160,7 @@ export type LeaseTermsFormValues = Pick<
 export const buildTerminateLeaseSchema = (
   lease: Pick<Lease, "startDate" | "tenants">,
   t: AppTranslator,
+  formatDate: FormatDate,
   today: string = getUtcToday(),
 ) => {
   const startDate = lease.startDate.slice(0, 10);
@@ -194,10 +195,12 @@ export const buildTerminateLeaseSchema = (
           code: "custom",
           message:
             startDate === latestLeftDate
-              ? t("leases.errors.leftDateExact", { date: startDate })
+              ? t("leases.errors.leftDateExact", {
+                  date: formatDate(startDate, DateStyle.Date),
+                })
               : t("leases.errors.leftDateRange", {
-                  min: startDate,
-                  max: latestLeftDate,
+                  min: formatDate(startDate, DateStyle.Date),
+                  max: formatDate(latestLeftDate, DateStyle.Date),
                 }),
           path: ["leftDate"],
         });
@@ -215,7 +218,7 @@ export const buildTerminateLeaseSchema = (
           code: "custom",
           message: t("leases.errors.leftBeforeJoined", {
             name: joinedLater.fullName,
-            date: joinedLater.joinedDate ?? "",
+            date: formatDate(joinedLater.joinedDate, DateStyle.Date),
           }),
           path: ["leftDate"],
         });

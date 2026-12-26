@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatusBadge } from "@/features/invoices/components/InvoiceStatusBadge";
 import {
@@ -8,7 +9,7 @@ import {
   isInvoiceOverdue,
 } from "@/features/invoices/utils";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import type { MyInvoice } from "../types";
 import { isInvoiceUnpaid } from "../utils";
 
@@ -18,6 +19,7 @@ interface MyInvoiceCardProps {
 
 export const MyInvoiceCard: React.FC<MyInvoiceCardProps> = ({ invoice }) => {
   const t = useTranslations("tenantPortal");
+  const formatDate = useFormatDate();
   const unpaid = isInvoiceUnpaid(invoice);
   const isOverdue = isInvoiceOverdue(invoice);
 
@@ -55,7 +57,7 @@ export const MyInvoiceCard: React.FC<MyInvoiceCardProps> = ({ invoice }) => {
             }
           >
             {t("invoices.due", {
-              date: formatDate(invoice.dueDate, DateFormat.Date),
+              date: formatDate(invoice.dueDate, DateStyle.Date),
             })}
           </span>
           {unpaid ? (

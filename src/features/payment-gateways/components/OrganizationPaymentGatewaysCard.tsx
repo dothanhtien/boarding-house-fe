@@ -3,10 +3,10 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Settings2, SquarePen } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Badge from "@/components/ui/badge/Badge";
 import { SkeletonList } from "@/components/ui/skeleton";
-import { formatDate } from "@/utils/date";
 import {
   PAYMENT_GATEWAY_LABELS,
   PAYMENT_GATEWAYS,
@@ -58,6 +58,7 @@ const GatewayRow: React.FC<{
   onEdit?: () => void;
 }> = ({ gateway, account, onEdit }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   return (
     <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -86,7 +87,7 @@ const GatewayRow: React.FC<{
                 </>
               )}{" "}
               {t("paymentGateways.accountUpdated", {
-                date: formatDate(account.updatedAt ?? account.createdAt) ?? "",
+                date: formatDate(account.updatedAt ?? account.createdAt),
               })}
             </p>
           ) : (

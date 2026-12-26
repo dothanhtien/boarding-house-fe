@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizedSchema } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { HttpStatus } from "@/enums/httpStatus";
@@ -25,7 +26,7 @@ import type {
   UpdateRoomAssetConditionHistoryPayload,
 } from "@/features/room-assets/types";
 import { formatSavingLabel } from "@/features/room-assets/utils";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { AssetConditionBadge } from "./AssetConditionBadge";
 
 interface CurrentConditionEditorProps {
@@ -40,6 +41,7 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
   onViewPhotos,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const filesSchema = useLocalizedSchema(buildImageFilesSchema);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -144,7 +146,7 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
         <AssetConditionBadge condition={history.newCondition} />
         <span className="text-sm text-gray-500 dark:text-gray-400">
           {t("roomAssets.current.since", {
-            date: formatDate(history.changedAt, DateFormat.DateTime),
+            date: formatDate(history.changedAt, DateStyle.DateTime),
           })}
         </span>
       </div>

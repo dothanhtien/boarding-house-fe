@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Ban, CircleCheck, SquarePen } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Card } from "@/components/ui/card";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
@@ -32,7 +33,7 @@ import { useActorName } from "@/hooks/useActorName";
 import { useUserRole } from "@/hooks/useUserRole";
 import { PlusIcon } from "@/icons";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { CancelDepositReturnDialog } from "./CancelDepositReturnDialog";
 import { CompleteDepositReturnModal } from "./CompleteDepositReturnModal";
 import { DepositReturnFormModal } from "./DepositReturnFormModal";
@@ -118,12 +119,13 @@ const CompletedDetails: React.FC<{ depositReturn: DepositReturn }> = ({
   depositReturn,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const actorName = useActorName();
   return (
     <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-4">
       <InfoItem
         label={t("depositReturns.returnedOn")}
-        value={formatDate(depositReturn.returnedAt, DateFormat.Date)}
+        value={formatDate(depositReturn.returnedAt, DateStyle.Date)}
       />
       <InfoItem
         label={t("payments.methodLabel")}
@@ -149,6 +151,7 @@ const CancelledReturns: React.FC<{ depositReturns: DepositReturn[] }> = ({
   depositReturns,
 }) => {
   const t = useTranslations("depositReturns");
+  const formatDate = useFormatDate();
   const [isOpen, setIsOpen] = useState(false);
   if (depositReturns.length === 0) return null;
 
@@ -168,12 +171,12 @@ const CancelledReturns: React.FC<{ depositReturns: DepositReturn[] }> = ({
             <li key={item.id}>
               {item.deductionReason
                 ? t("cancelledItemReason", {
-                    date: formatDate(item.createdAt, DateFormat.Date),
+                    date: formatDate(item.createdAt, DateStyle.Date),
                     amount: formatCurrency(item.deductionAmount),
                     reason: item.deductionReason,
                   })
                 : t("cancelledItem", {
-                    date: formatDate(item.createdAt, DateFormat.Date),
+                    date: formatDate(item.createdAt, DateStyle.Date),
                     amount: formatCurrency(item.deductionAmount),
                   })}
             </li>
