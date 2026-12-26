@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type AppTranslator, englishTranslator } from "@/i18n/translator";
+import type { AppTranslator } from "@/i18n/translator";
 
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_LENGTH = 72;
@@ -26,7 +26,7 @@ function signMessage(
 export const money = (
   label: string,
   { required, allowZero, allowNegative = false }: MoneyOptions,
-  t: AppTranslator = englishTranslator,
+  t: AppTranslator,
 ) =>
   z
     .string()
@@ -50,13 +50,13 @@ export const money = (
 export const requiredChoice = <T extends z.ZodType<string>>(
   schema: T,
   label: string,
-  t: AppTranslator = englishTranslator,
+  t: AppTranslator,
 ) =>
   z.union([schema, z.literal("")]).refine((value) => value !== "", {
     message: t("validation.required", { label }),
   });
 
-export const password = (t: AppTranslator = englishTranslator) => {
+export const password = (t: AppTranslator) => {
   const label = t("common.fields.password");
 
   return z

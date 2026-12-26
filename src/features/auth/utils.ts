@@ -1,11 +1,8 @@
-import { type AppTranslator, englishTranslator } from "@/i18n/translator";
+import type { AppTranslator } from "@/i18n/translator";
 
 const SECONDS_PER_MINUTE = 60;
 
-export function formatRetryAfter(
-  seconds: number,
-  t: AppTranslator = englishTranslator,
-): string {
+export function formatRetryAfter(seconds: number, t: AppTranslator): string {
   const total = Math.max(0, Math.ceil(seconds));
   if (total <= SECONDS_PER_MINUTE) {
     return t("common.duration.seconds", { count: total });
