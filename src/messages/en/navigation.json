@@ -10,6 +10,7 @@
     "properties": "Properties",
     "rooms": "Rooms",
     "leases": "Leases",
+    "tenants": "Tenants",
     "utilityReadings": "Meter readings",
     "invoices": "Invoices",
     "tasks": "Tasks",

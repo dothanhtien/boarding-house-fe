@@ -1,12 +1,17 @@
 "use client";
 import { useState } from "react";
 
-export function useListPageState() {
+interface InitialSort {
+  sortBy: string;
+  sortOrder: "asc" | "desc";
+}
+
+export function useListPageState(initialSort?: InitialSort) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortBy, setSortBy] = useState<string | undefined>(initialSort?.sortBy);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc" | undefined>(
-    undefined,
+    initialSort?.sortOrder,
   );
 
   function handleSearchChange(value: string) {

@@ -1,4 +1,23 @@
 {
+  "title": "Khách thuê",
+  "searchPlaceholder": "Tìm theo tên, SĐT, email, số phòng",
+  "contact": "Liên hệ",
+  "joinedDate": "Ngày vào",
+  "neverMovedIn": "Chưa vào ở",
+  "locked": "Bị khoá",
+  "stayStatusLabel": "Tình trạng",
+  "stayStatus": {
+    "current": "Đang ở",
+    "upcoming": "Sắp vào",
+    "past": "Đã dọn đi"
+  },
+  "anyStatus": "Mọi tình trạng",
+  "noMatch": "Không tìm thấy khách thuê nào.",
+  "noneCurrent": "Không có ai đang ở.",
+  "none": "Chưa có khách thuê nào. Khách thuê xuất hiện ở đây khi được thêm vào hợp đồng.",
+  "searchAnyStatus": "Tìm trong mọi tình trạng",
+  "viewAnyStatus": "Xem mọi tình trạng",
+  "createLease": "Tạo hợp đồng",
   "created": "Đã tạo tài khoản khách thuê",
   "newTenant": "Khách thuê mới",
   "newTenantHint": "Tạo tài khoản cho khách thuê chưa có trong hệ thống. Nhập số điện thoại, email hoặc cả hai, rồi gửi mật khẩu ban đầu cho họ. Email phải được xác nhận qua liên kết chúng tôi gửi thì mới dùng để đăng nhập được.",

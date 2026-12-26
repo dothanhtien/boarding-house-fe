@@ -6,6 +6,7 @@ import {
   DocsIcon,
   DoorIcon,
   GridIcon,
+  GroupIcon,
   HandCoinsIcon,
   HomeIcon,
   ReceiptIcon,
@@ -66,6 +67,12 @@ export const leasesNavItem: NavItem = {
   path: ROUTES.leases(),
 };
 
+export const tenantsNavItem: NavItem = {
+  icon: GroupIcon,
+  labelKey: "tenants",
+  path: ROUTES.tenants(),
+};
+
 export const utilityReadingsNavItem: NavItem = {
   icon: BoltIcon,
   labelKey: "utilityReadings",
@@ -119,6 +126,7 @@ export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
     propertiesNavItem,
     roomsNavItem,
     leasesNavItem,
+    tenantsNavItem,
     utilityReadingsNavItem,
     invoicesNavItem,
     paymentsNavItem,
@@ -131,20 +139,13 @@ export const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
     propertiesNavItem,
     roomsNavItem,
     leasesNavItem,
+    tenantsNavItem,
     utilityReadingsNavItem,
     invoicesNavItem,
     paymentsNavItem,
     depositReturnsNavItem,
   ],
 };
-
-const HIDDEN_PATHS_BY_ROLE: Record<string, string[]> = {
-  [RoleSlugs.OrganizationAdmin]: [ROUTES.tenants],
-  [RoleSlugs.OrganizationStaff]: [ROUTES.tenants],
-};
-
-export const getHiddenPaths = (roleSlug: string | null): string[] =>
-  roleSlug ? (HIDDEN_PATHS_BY_ROLE[roleSlug] ?? []) : [];
 
 export const isPathAllowed = (
   pathname: string,

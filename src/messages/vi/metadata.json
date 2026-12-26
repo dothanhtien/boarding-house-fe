@@ -99,6 +99,10 @@
     "title": "Sửa phòng",
     "description": "Sửa phòng trong Boarding House"
   },
+  "tenants": {
+    "title": "Khách thuê",
+    "description": "Tìm khách thuê và xem ai đang ở phòng nào trong Boarding House"
+  },
   "tenantDetail": {
     "title": "Chi tiết khách thuê",
     "description": "Chi tiết khách thuê trong Boarding House"
