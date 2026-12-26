@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { RoomDetailView } from "@/features/rooms/components/RoomDetailView";
 
-export const metadata: Metadata = {
-  title: "Room Details | Boarding House",
-  description: "Room details page in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("roomDetail");
 
 export default async function RoomDetail({
   params,

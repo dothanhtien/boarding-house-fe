@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { RoomsView } from "@/features/rooms/components/RoomsView";
 
-export const metadata: Metadata = {
-  title: "Rooms | Boarding House",
-  description: "Room management page in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("rooms");
 
 export default function Rooms() {
   return <RoomsView />;

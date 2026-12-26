@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { DepositReturnsView } from "@/features/deposit-returns/components/DepositReturnsView";
 
-export const metadata: Metadata = {
-  title: "Deposit returns | Boarding House",
-  description: "Deposits returned to tenants when their leases end",
-};
+export const generateMetadata = () => pageMetadata("depositReturns");
 
 export default function DepositReturns() {
   return <DepositReturnsView />;

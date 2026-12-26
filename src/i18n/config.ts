@@ -2,9 +2,7 @@ export const LOCALES = ["en", "vi"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
-export const DEFAULT_LOCALE: Locale = "en";
-
-export const DETECT_BROWSER_LOCALE: boolean = false;
+export const DEFAULT_LOCALE: Locale = "vi";
 
 export const LOCALE_COOKIE = "locale";
 
@@ -50,8 +48,5 @@ export function resolveLocale({
   acceptLanguage,
 }: ResolveLocaleInput): Locale {
   if (isLocale(cookie)) return cookie;
-  if (DETECT_BROWSER_LOCALE) {
-    return matchBrowserLocale(acceptLanguage) ?? DEFAULT_LOCALE;
-  }
-  return DEFAULT_LOCALE;
+  return matchBrowserLocale(acceptLanguage) ?? DEFAULT_LOCALE;
 }

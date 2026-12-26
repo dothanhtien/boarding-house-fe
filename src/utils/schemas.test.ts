@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { testTranslator as t } from "@/test/translator";
 import { money, password } from "./schemas";
 
 const errorsOf = (schema: ReturnType<typeof money>, value: string) => {
@@ -8,11 +9,15 @@ const errorsOf = (schema: ReturnType<typeof money>, value: string) => {
 
 describe("money", () => {
   describe("negative amounts allowed", () => {
-    const schema = money("Unit price", {
-      required: true,
-      allowZero: false,
-      allowNegative: true,
-    });
+    const schema = money(
+      "Unit price",
+      {
+        required: true,
+        allowZero: false,
+        allowNegative: true,
+      },
+      t,
+    );
 
     it("accepts positive and negative amounts", () => {
       expect(errorsOf(schema, "50000")).toEqual([]);
@@ -32,7 +37,7 @@ describe("money", () => {
   });
 
   describe("required, zero not allowed", () => {
-    const schema = money("Rent", { required: true, allowZero: false });
+    const schema = money("Rent", { required: true, allowZero: false }, t);
 
     it("accepts positive amounts with up to 2 decimal places", () => {
       expect(errorsOf(schema, "1")).toEqual([]);
@@ -61,7 +66,7 @@ describe("money", () => {
   });
 
   describe("optional, zero allowed", () => {
-    const schema = money("Deposit", { required: false, allowZero: true });
+    const schema = money("Deposit", { required: false, allowZero: true }, t);
 
     it("accepts an empty value", () => {
       expect(errorsOf(schema, "")).toEqual([]);
@@ -79,7 +84,7 @@ describe("money", () => {
   });
 
   describe("non-numeric and non-finite input", () => {
-    const schema = money("Price", { required: false, allowZero: true });
+    const schema = money("Price", { required: false, allowZero: true }, t);
 
     it.each(["abc", "1,5", "1.", ".5", "1e3", " 1", "Infinity"])(
       "rejects %j",
@@ -100,7 +105,7 @@ describe("money", () => {
 
 describe("password", () => {
   const errorsOf = (value: string) => {
-    const result = password().safeParse(value);
+    const result = password(t).safeParse(value);
     return result.success ? [] : result.error.issues.map((i) => i.message);
   };
 
