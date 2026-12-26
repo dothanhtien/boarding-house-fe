@@ -1,10 +1,13 @@
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
-import { CreateUserFormValues, createUserSchema } from "../schemas";
+import { CreateUserFormValues, buildCreateUserSchema } from "../schemas";
 import { useCreateUser } from "../mutations";
 import { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
@@ -31,6 +34,9 @@ const DEFAULT_VALUES: CreateUserFormValues = {
 };
 
 export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildCreateUserSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const createUserMutation = useCreateUser();
   const { platformRoleSlug } = useUserRole();
@@ -53,7 +59,7 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
     reset,
     formState: { errors },
   } = useForm<CreateUserFormValues>({
-    resolver: zodResolver(createUserSchema),
+    resolver: zodResolver(schema),
     defaultValues: DEFAULT_VALUES,
     mode: "all",
   });
@@ -68,7 +74,7 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
   }
 
   function handleCreateSuccess() {
-    toast.success("User created successfully");
+    toast.success(t("users.created"));
     handleClose();
   }
 
@@ -92,7 +98,12 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
           ).filter(
             (field) => field !== "platformRoleId" || canAssignPlatformRole,
           );
-          applyApiFormErrors(error, renderedFields, setError, setGeneralError);
+          applyApiFormErrors(
+            localizeApiError(error),
+            renderedFields,
+            setError,
+            setGeneralError,
+          );
         },
       },
     );
@@ -107,11 +118,10 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
     >
       <div className="no-scrollbar relative w-full max-w-[500px] rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Add user
+          {t("users.add")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Fill in the user&apos;s information to add them to the system. An
-          email or a phone number is required.
+          {t("users.createHint")}
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
@@ -121,7 +131,8 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
 
           <div>
             <Label htmlFor="fullName">
-              Full name <span className="text-red-500">*</span>
+              {t("common.fields.fullName")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <Input
               id="fullName"
@@ -133,7 +144,7 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
           </div>
 
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("common.fields.email")}</Label>
             <Input
               id="email"
               type="email"
@@ -144,7 +155,7 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
           </div>
 
           <div>
-            <Label htmlFor="phone">Phone</Label>
+            <Label htmlFor="phone">{t("common.fields.phone")}</Label>
             <Input
               id="phone"
               type="text"
@@ -156,7 +167,8 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
 
           <div>
             <Label htmlFor="password">
-              Password <span className="text-red-500">*</span>
+              {t("common.fields.password")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <Input
               id="password"
@@ -169,7 +181,8 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
 
           <div>
             <Label htmlFor="passwordConfirmation">
-              Confirm password <span className="text-red-500">*</span>
+              {t("users.confirmPassword")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <Input
               id="passwordConfirmation"
@@ -182,7 +195,9 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
 
           {canAssignPlatformRole && (
             <div>
-              <Label htmlFor="platformRoleId">Platform role</Label>
+              <Label htmlFor="platformRoleId">
+                {t("users.platformRole.label")}
+              </Label>
               <Controller
                 name="platformRoleId"
                 control={control}
@@ -192,10 +207,10 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
                     options={platformRoleOptions}
                     placeholder={
                       isLoadingRoles
-                        ? "Loading roles..."
+                        ? t("users.platformRole.loading")
                         : hasRolesError
-                          ? "Couldn't load roles"
-                          : "No platform role"
+                          ? t("users.platformRole.loadFailedShort")
+                          : t("users.platformRole.none")
                     }
                     value={field.value}
                     onChange={field.onChange}
@@ -205,13 +220,13 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
               />
               {hasRolesError && !errors.platformRoleId ? (
                 <p className="text-error-500 mt-1.5 text-xs">
-                  Couldn&apos;t load platform roles.{" "}
+                  {t("users.platformRole.loadFailed")}{" "}
                   <button
                     type="button"
                     onClick={() => refetchRoles()}
                     className="cursor-pointer font-medium underline"
                   >
-                    Try again
+                    {t("common.actions.tryAgain")}
                   </button>
                 </p>
               ) : (
@@ -219,7 +234,7 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
                   className={`mt-1.5 text-xs ${errors.platformRoleId ? "text-error-500" : "text-gray-500"}`}
                 >
                   {errors.platformRoleId?.message ??
-                    "Leave empty for users who only work inside organizations or rent rooms."}
+                    t("users.platformRole.hint")}
                 </p>
               )}
             </div>
@@ -227,10 +242,12 @@ export function CreateUserModal({ isOpen, onClose }: CreateUserModalProps) {
 
           <div className="mt-2 flex items-center justify-end gap-3">
             <Button type="button" variant="outline" onClick={handleClose}>
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={createUserMutation.isPending}>
-              {createUserMutation.isPending ? "Creating..." : "Create user"}
+              {createUserMutation.isPending
+                ? t("common.actions.creating")
+                : t("users.create")}
             </Button>
           </div>
         </Form>

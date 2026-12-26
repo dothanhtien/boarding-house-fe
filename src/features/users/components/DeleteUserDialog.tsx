@@ -1,5 +1,7 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog/ConfirmDeleteDialog";
 import { useDeleteUser } from "../mutations";
 import type { User } from "../types";
@@ -15,6 +17,8 @@ export function DeleteUserDialog({
   onClose,
   onDeleted,
 }: DeleteUserDialogProps) {
+  const t = useTranslations("users");
+  const localizeApiError = useLocalizeApiError();
   const deleteUserMutation = useDeleteUser();
   const contact = user.email ?? user.phone;
 
@@ -26,7 +30,7 @@ export function DeleteUserDialog({
   function handleDeleteSuccess() {
     handleClose();
     onDeleted?.();
-    toast.success("User deleted successfully");
+    toast.success(t("deleted"));
   }
 
   function handleConfirm() {
@@ -35,18 +39,26 @@ export function DeleteUserDialog({
 
   return (
     <ConfirmDeleteDialog
-      title="Delete user"
+      title={t("delete")}
       description={
         <>
-          Are you sure you want to delete{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {user.fullName}
-          </span>{" "}
-          {contact && `(${contact})`}? This action cannot be undone.
+          {t.rich("deleteConfirm", {
+            name: user.fullName,
+            contact: contact ? ` (${contact})` : "",
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </>
       }
       isPending={deleteUserMutation.isPending}
-      errorMessage={deleteUserMutation.error?.message}
+      errorMessage={
+        deleteUserMutation.error
+          ? localizeApiError(deleteUserMutation.error).message
+          : undefined
+      }
       onClose={handleClose}
       onConfirm={handleConfirm}
     />

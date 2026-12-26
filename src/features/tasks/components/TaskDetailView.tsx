@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -11,6 +12,7 @@ import {
   SquarePen,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Select } from "@/components/form/Select";
 import Button from "@/components/ui/button/Button";
@@ -98,49 +100,56 @@ const SnoozeCard: React.FC<{
   today: string;
   isBusy: boolean;
   onSnooze: (until: string | null) => void;
-}> = ({ task, today, isBusy, onSnooze }) => (
-  <Card>
-    <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
-      Snooze
-    </h4>
-    {isTaskSnoozed(task, today) ? (
-      <div className="space-y-3">
-        <p className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-          <Moon className="h-4 w-4 text-gray-400" aria-hidden />
-          Hidden from the list until{" "}
-          {formatDate(task.snoozedUntil, DateFormat.Date)}
-        </p>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={isBusy}
-          onClick={() => onSnooze(null)}
-        >
-          Unsnooze
-        </Button>
-      </div>
-    ) : (
-      <div className="space-y-3">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          Not now? Hide it from the list and the menu badge for a while.
-        </p>
-        <Select
-          id="taskSnooze"
-          placeholder="Snooze until…"
-          options={getSnoozeOptions(today).map((option) => ({
-            value: option.until,
-            label: `${option.label} (${formatDate(option.until, DateFormat.Date)})`,
-          }))}
-          value=""
-          disabled={isBusy}
-          onChange={(until) => until && onSnooze(until)}
-        />
-      </div>
-    )}
-  </Card>
-);
+}> = ({ task, today, isBusy, onSnooze }) => {
+  const t = useTranslations();
+
+  return (
+    <Card>
+      <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
+        {t("tasks.snooze.title")}
+      </h4>
+      {isTaskSnoozed(task, today) ? (
+        <div className="space-y-3">
+          <p className="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <Moon className="h-4 w-4 text-gray-400" aria-hidden />
+            {t("tasks.snooze.hiddenUntil", {
+              date: formatDate(task.snoozedUntil, DateFormat.Date),
+            })}
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={isBusy}
+            onClick={() => onSnooze(null)}
+          >
+            {t("tasks.snooze.undo")}
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {t("tasks.snooze.hint")}
+          </p>
+          <Select
+            id="taskSnooze"
+            placeholder={t("tasks.snooze.placeholder")}
+            options={getSnoozeOptions(today, t).map((option) => ({
+              value: option.until,
+              label: `${option.label} (${formatDate(option.until, DateFormat.Date)})`,
+            }))}
+            value=""
+            disabled={isBusy}
+            onChange={(until) => until && onSnooze(until)}
+          />
+        </div>
+      )}
+    </Card>
+  );
+};
 
 export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const { data: task, isLoading, error } = useTask(taskId);
@@ -154,7 +163,8 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
   // The BE decides "overdue" in UTC: use the same day here
   const today = getUtcToday();
 
-  const onError = (error: ApiError) => toast.error(error.message);
+  const onError = (error: ApiError) =>
+    toast.error(localizeApiError(error).message);
 
   const snooze = (until: string | null) =>
     updateTaskMutation.mutate(
@@ -163,15 +173,17 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
         onSuccess: () =>
           toast.success(
             until
-              ? `Snoozed until ${formatDate(until, DateFormat.Date)}`
-              : "Task is back in the list",
+              ? t("tasks.snooze.done", {
+                  date: formatDate(until, DateFormat.Date),
+                })
+              : t("tasks.snooze.undone"),
           ),
         onError,
       },
     );
 
-  const described = task ? describeTask(task) : null;
-  const sourceLink = task ? getTaskSourceLink(task) : null;
+  const described = task ? describeTask(task, t) : null;
+  const sourceLink = task ? getTaskSourceLink(task, t) : null;
   const isOpen = !!task && isTaskOpen(task);
 
   if (task && !isOpen && (isEditing || isCancelling)) {
@@ -181,20 +193,22 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
 
   return (
     <div>
-      <PageTitle title="Task" />
+      <PageTitle title={t("tasks.single")} />
 
       <Link
         href={ROUTES.tasks}
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back to tasks
+        {t("tasks.back")}
       </Link>
 
       {isLoading && <TaskDetailSkeleton />}
 
       {error && !isLoading && (
-        <p className="text-error-500 text-sm">{error.message}</p>
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
       )}
 
       {task && described && (
@@ -227,9 +241,17 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
                   </Link>
                 )}
                 <p className="mt-1 text-xs text-gray-400">
-                  Created {formatDate(task.createdAt, DateFormat.DateTime)}
-                  {task.closedAt &&
-                    ` · closed ${formatDate(task.closedAt, DateFormat.DateTime)}`}
+                  {task.closedAt
+                    ? t("tasks.detail.createdAndClosed", {
+                        created: formatDate(
+                          task.createdAt,
+                          DateFormat.DateTime,
+                        ),
+                        closed: formatDate(task.closedAt, DateFormat.DateTime),
+                      })
+                    : t("tasks.detail.createdAt", {
+                        date: formatDate(task.createdAt, DateFormat.DateTime),
+                      })}
                 </p>
               </div>
 
@@ -241,14 +263,15 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
                       disabled={isBusy}
                       onClick={() =>
                         completeTaskMutation.mutate(task.id, {
-                          onSuccess: () => toast.success("Task done"),
+                          onSuccess: () =>
+                            toast.success(t("tasks.detail.done")),
                           onError,
                         })
                       }
                       className={primaryButtonClassName}
                     >
                       <CircleCheck className="h-4 w-4" aria-hidden />
-                      Mark as done
+                      {t("tasks.detail.markDone")}
                     </button>
                   )}
                   {canStartTask(task) && (
@@ -257,14 +280,15 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
                       disabled={isBusy}
                       onClick={() =>
                         startTaskMutation.mutate(task.id, {
-                          onSuccess: () => toast.success("Task started"),
+                          onSuccess: () =>
+                            toast.success(t("tasks.detail.started")),
                           onError,
                         })
                       }
                       className={outlineButtonClassName}
                     >
                       <Play className="h-4 w-4" aria-hidden />
-                      Start
+                      {t("tasks.detail.start")}
                     </button>
                   )}
                   <button
@@ -274,7 +298,7 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
                     className={outlineButtonClassName}
                   >
                     <SquarePen className="h-4 w-4" aria-hidden />
-                    Edit
+                    {t("common.actions.edit")}
                   </button>
                   {canCloseTask(task) && (
                     <button
@@ -284,7 +308,7 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
                       className={dangerButtonClassName}
                     >
                       <CircleX className="h-4 w-4" aria-hidden />
-                      Cancel task
+                      {t("tasks.cancel")}
                     </button>
                   )}
                 </div>
@@ -293,10 +317,11 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
 
             {isSystemTask(task) && isOpen && (
               <p className="border-brand-500/30 bg-brand-50 dark:bg-brand-500/10 mt-6 rounded-lg border px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                Created by the system. It closes by itself once the work is done
                 {sourceLink
-                  ? ` — ${sourceLink.label.toLowerCase()} to finish it.`
-                  : "."}
+                  ? t("tasks.detail.systemHintWithAction", {
+                      action: sourceLink.label,
+                    })
+                  : t("tasks.detail.systemHint")}
               </p>
             )}
           </Card>
@@ -305,34 +330,36 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
             <div className="flex flex-col gap-6 xl:col-start-2 xl:row-start-1">
               <Card>
                 <h4 className="mb-5 text-lg font-semibold text-gray-800 dark:text-white/90">
-                  Details
+                  {t("tasks.detail.details")}
                 </h4>
                 <div className="grid grid-cols-2 gap-4 lg:gap-7">
                   <InfoItem
-                    label="Due date"
+                    label={t("tasks.dueDate")}
                     value={<TaskDueDate task={task} today={today} />}
                   />
                   <InfoItem
-                    label="Assignee"
-                    value={task.assignee?.fullName ?? "Unassigned"}
+                    label={t("tasks.assignee")}
+                    value={task.assignee?.fullName ?? t("tasks.unassigned")}
                   />
                   <InfoItem
-                    label="Room"
+                    label={t("common.fields.room")}
                     value={
                       task.roomId ? (
                         <Link
                           href={ROUTES.roomDetail(task.roomId)}
                           className={linkClassName}
                         >
-                          Room {task.roomNumber}
+                          {t("common.roomNumber", {
+                            number: task.roomNumber ?? "",
+                          })}
                         </Link>
                       ) : task.propertyId ? (
-                        "Whole property"
+                        t("tasks.wholeProperty")
                       ) : undefined
                     }
                   />
                   <InfoItem
-                    label="Property"
+                    label={t("common.fields.property")}
                     value={
                       task.propertyId ? (
                         <Link
@@ -361,7 +388,7 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
               {task.description && (
                 <Card>
                   <h4 className="mb-2 text-lg font-semibold text-gray-800 dark:text-white/90">
-                    Description
+                    {t("common.fields.description")}
                   </h4>
                   <p className="text-sm whitespace-pre-line text-gray-700 dark:text-gray-300">
                     {task.description}
@@ -371,7 +398,7 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
 
               <Card>
                 <h4 className="mb-4 text-lg font-semibold text-gray-800 dark:text-white/90">
-                  Status history
+                  {t("common.statusHistory")}
                 </h4>
                 <TaskStatusTimeline histories={task.statusHistories} />
               </Card>

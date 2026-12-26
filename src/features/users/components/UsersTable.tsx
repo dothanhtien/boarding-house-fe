@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { SquarePen, Trash2 } from "lucide-react";
 import {
   SortableDataTable,
@@ -25,18 +26,22 @@ interface UsersTableProps {
   currentUserId?: string;
 }
 
-const StatusBadge: React.FC<{ user: User }> = ({ user }) => (
-  <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
-    <Badge size="sm" color={user.isActive ? "success" : "error"}>
-      {user.isActive ? "Active" : "Inactive"}
-    </Badge>
-    {user.awaitingEmailVerification && (
-      <Badge size="sm" color="warning">
-        Email not verified
+const StatusBadge: React.FC<{ user: User }> = ({ user }) => {
+  const t = useTranslations();
+
+  return (
+    <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
+      <Badge size="sm" color={user.isActive ? "success" : "error"}>
+        {user.isActive ? t("common.active") : t("common.inactive")}
       </Badge>
-    )}
-  </span>
-);
+      {user.awaitingEmailVerification && (
+        <Badge size="sm" color="warning">
+          {t("users.emailNotVerified")}
+        </Badge>
+      )}
+    </span>
+  );
+};
 
 interface UserCardProps {
   user: User;
@@ -51,6 +56,8 @@ const UserCard: React.FC<UserCardProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const t = useTranslations();
+
   const contacts = [user.email, user.phone].filter(Boolean);
   const roles = [
     ...(user.platformRole ? [user.platformRole.name] : []),
@@ -83,7 +90,7 @@ const UserCard: React.FC<UserCardProps> = ({
 
       {user.tenantOrganizations.length > 0 && (
         <div className="text-theme-xs space-y-1">
-          <p>Tenant of</p>
+          <p>{t("users.tenantOf")}</p>
           <ul className="flex flex-wrap gap-x-3 gap-y-1">
             {user.tenantOrganizations.map((tenancy) => (
               <li
@@ -95,7 +102,9 @@ const UserCard: React.FC<UserCardProps> = ({
                   size="sm"
                   color={tenancy.hasActiveLease ? "success" : "light"}
                 >
-                  {tenancy.hasActiveLease ? "Renting" : "Not renting"}
+                  {tenancy.hasActiveLease
+                    ? t("users.renting")
+                    : t("users.notRenting")}
                 </Badge>
               </li>
             ))}
@@ -104,28 +113,28 @@ const UserCard: React.FC<UserCardProps> = ({
       )}
 
       <p className="text-theme-xs">
-        Last login: {formatDate(user.lastLoginAt)}
+        {t("users.lastLoginValue", { date: formatDate(user.lastLoginAt) })}
       </p>
 
       {canManage && (
         <MobileCardActions>
           <button
             type="button"
-            aria-label={`Edit user ${user.fullName}`}
+            aria-label={t("users.editItem", { name: user.fullName })}
             onClick={() => onEdit(user)}
             className={mobileCardActionClassName("primary")}
           >
             <SquarePen className="h-4 w-4" aria-hidden />
-            Edit
+            {t("common.actions.edit")}
           </button>
           <button
             type="button"
-            aria-label={`Delete user ${user.fullName}`}
+            aria-label={t("users.deleteItem", { name: user.fullName })}
             onClick={() => onDelete(user)}
             className={mobileCardActionClassName("danger")}
           >
             <Trash2 className="h-4 w-4" aria-hidden />
-            Delete
+            {t("common.actions.delete")}
           </button>
         </MobileCardActions>
       )}
@@ -145,9 +154,11 @@ export function UsersTable({
   onDelete,
   currentUserId,
 }: UsersTableProps) {
+  const t = useTranslations();
+
   const columns: SortableColumn<User>[] = [
     {
-      label: "User",
+      label: t("users.user"),
       field: "fullName",
       render: (user) => {
         const contacts = [user.email, user.phone].filter(Boolean);
@@ -167,7 +178,7 @@ export function UsersTable({
       },
     },
     {
-      label: "Roles",
+      label: t("users.roles"),
       render: (user) =>
         !user.platformRole && user.organizations.length === 0 ? (
           "—"
@@ -183,7 +194,7 @@ export function UsersTable({
         ),
     },
     {
-      label: "Tenant of",
+      label: t("users.tenantOf"),
       render: (user) =>
         user.tenantOrganizations.length === 0 ? (
           "—"
@@ -197,7 +208,9 @@ export function UsersTable({
                     size="sm"
                     color={tenancy.hasActiveLease ? "success" : "light"}
                   >
-                    {tenancy.hasActiveLease ? "Renting" : "Not renting"}
+                    {tenancy.hasActiveLease
+                      ? t("users.renting")
+                      : t("users.notRenting")}
                   </Badge>
                 </span>
               </li>
@@ -206,21 +219,21 @@ export function UsersTable({
         ),
     },
     {
-      label: "Status",
+      label: t("common.fields.status"),
       render: (user) => <StatusBadge user={user} />,
     },
     {
-      label: "Last login",
+      label: t("users.lastLogin"),
       field: "lastLoginAt",
       render: (user) => formatDate(user.lastLoginAt),
     },
     {
-      label: "Created at",
+      label: t("common.fields.createdAt"),
       field: "createdAt",
       render: (user) => formatDate(user.createdAt),
     },
     {
-      label: "Actions",
+      label: t("common.fields.actions"),
       render: (user) => {
         const isCurrentUserLoaded = currentUserId !== undefined;
         const isSelf = user.id === currentUserId;
@@ -230,12 +243,12 @@ export function UsersTable({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-label="Edit user"
+              aria-label={t("users.edit")}
               title={
                 !isCurrentUserLoaded
-                  ? "Loading current user..."
+                  ? t("users.loadingSelf")
                   : isSelf
-                    ? "You cannot edit your own account"
+                    ? t("users.cannotEditSelf")
                     : undefined
               }
               disabled={isDisabled}
@@ -246,12 +259,12 @@ export function UsersTable({
             </button>
             <button
               type="button"
-              aria-label="Delete user"
+              aria-label={t("users.delete")}
               title={
                 !isCurrentUserLoaded
-                  ? "Loading current user..."
+                  ? t("users.loadingSelf")
                   : isSelf
-                    ? "You cannot delete your own account"
+                    ? t("users.cannotDeleteSelf")
                     : undefined
               }
               disabled={isDisabled}
@@ -277,7 +290,7 @@ export function UsersTable({
       sortBy={sortBy}
       sortOrder={sortOrder}
       onSortChange={onSortChange}
-      emptyMessage="No users found."
+      emptyMessage={t("users.none")}
       minWidthClassName="min-w-[1000px]"
       renderMobileCard={(user) => (
         <UserCard

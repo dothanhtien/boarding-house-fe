@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Pagination from "@/components/tables/Pagination";
 import { useOrganizations } from "@/features/organizations/queries";
@@ -19,6 +21,8 @@ import type { Organization } from "@/features/organizations/types";
 const PAGE_SIZE = 20;
 
 export function OrganizationsView() {
+  const t = useTranslations("organizations");
+  const localizeApiError = useLocalizeApiError();
   const {
     page,
     search,
@@ -48,23 +52,27 @@ export function OrganizationsView() {
 
   return (
     <div>
-      <PageTitle title="Organizations" />
+      <PageTitle title={t("title")} />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <SearchInput
-            placeholder="Search by name"
+            placeholder={t("searchPlaceholder")}
             onSearchChange={setSearch}
           />
 
           {canManage && (
             <Button size="sm" startIcon={<PlusIcon />} onClick={openModal}>
-              Add organization
+              {t("add")}
             </Button>
           )}
         </div>
 
-        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
 
         <OrganizationsTable
           organizations={data?.items ?? []}

@@ -25,13 +25,16 @@ export const RoomsCard: React.FC<RoomsCardProps> = ({
 
   return (
     <DashboardCard
-      title="Rooms & leases"
-      subtitle={`${rooms.total} room${rooms.total === 1 ? "" : "s"}`}
-      action={{ label: "View rooms", href: ROUTES.rooms({ propertyId }) }}
+      title={t("dashboard.rooms.title")}
+      subtitle={t("dashboard.rooms.count", { count: rooms.total })}
+      action={{
+        label: t("dashboard.rooms.view"),
+        href: ROUTES.rooms({ propertyId }),
+      }}
     >
       {rooms.total === 0 ? (
         <p className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-          No rooms yet.
+          {t("dashboard.rooms.none")}
         </p>
       ) : (
         <div className="space-y-4">
@@ -69,14 +72,14 @@ export const RoomsCard: React.FC<RoomsCardProps> = ({
 
       <div className="mt-5 grid grid-cols-2 gap-4 border-t border-gray-100 pt-5 dark:border-gray-800">
         <DashboardMetric
-          label="Active leases"
+          label={t("dashboard.rooms.activeLeases")}
           value={leases.active}
           href={ROUTES.leases({ propertyId, status: LeaseStatus.Active })}
         />
         <DashboardMetric
-          label="Draft leases"
+          label={t("dashboard.rooms.draftLeases")}
           value={leases.draft}
-          hint={leases.draft > 0 ? "Not activated yet" : undefined}
+          hint={leases.draft > 0 ? t("dashboard.rooms.draftHint") : undefined}
           href={ROUTES.leases({ propertyId, status: LeaseStatus.Draft })}
         />
       </div>

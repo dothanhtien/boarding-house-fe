@@ -1,0 +1,69 @@
+{
+  "revenue": {
+    "rangeShort": "{months} tháng",
+    "series": {
+      "invoicedAmount": "Đã lên hoá đơn",
+      "collectedAmount": "Đã thu",
+      "outstandingAmount": "Còn nợ"
+    },
+    "loading": "Đang tải biểu đồ...",
+    "refreshFailed": "Không tải lại được biểu đồ: {message}",
+    "title": "Doanh thu",
+    "hint": "{count} tháng gần nhất, đến {month}",
+    "explanation": "Đã lên hoá đơn và còn nợ tính theo tháng của hoá đơn; đã thu tính theo ngày thanh toán, nên một tháng có thể thu nhiều hơn số đã lên hoá đơn khi có người trả nợ cũ."
+  },
+  "loading": "Đang tải tổng quan...",
+  "occupancy": "Tỷ lệ lấp đầy",
+  "occupancyHint": "{occupied}/{total} phòng cho thuê được đang có người",
+  "vacantRooms": "Phòng trống",
+  "vacantRoomsHint": "{reserved} đã giữ chỗ · {maintenance} đang bảo trì",
+  "collectedThisMonth": "Đã thu trong tháng",
+  "confirmedPayments": "{count, plural, other {# khoản thanh toán đã xác nhận}}",
+  "overdue": "Quá hạn",
+  "overdueInvoices": "{count, plural, other {# hoá đơn quá hạn}}",
+  "title": "Tổng quan",
+  "selectOrganization": "Chọn tổ chức ở đầu trang để xem tổng quan.",
+  "month": "Tháng",
+  "expiring": {
+    "title": "Hợp đồng sắp kết thúc",
+    "hint": "{count, plural, other {# hợp đồng}} đang hiệu lực sẽ kết thúc trong {days} ngày tới hoặc đã qua ngày kết thúc",
+    "none": "Không có hợp đồng nào kết thúc trong {days} ngày tới.",
+    "locationWithName": "{property} · Phòng {room} · {name}",
+    "location": "{property} · Phòng {room}",
+    "more": "Và {count} hợp đồng khác. <link>Xem hợp đồng</link>",
+    "overdue": "{count, plural, other {Quá hạn # ngày}}",
+    "today": "Kết thúc hôm nay",
+    "left": "{count, plural, other {Còn # ngày}}"
+  },
+  "finance": {
+    "title": "Hoá đơn tháng {month}",
+    "hint": "Các hoá đơn của tháng này, không tính hoá đơn đã huỷ",
+    "viewInvoices": "Xem hoá đơn",
+    "none": "Tháng này chưa có hoá đơn nào.",
+    "invoiced": "Đã lên hoá đơn",
+    "paid": "Đã trả",
+    "fullyPaid": "{count} hoá đơn đã trả đủ",
+    "outstanding": "Còn nợ",
+    "notFullyPaid": "{count} hoá đơn chưa trả đủ",
+    "paidShare": "Tỷ lệ đã trả của tháng",
+    "paidPercent": "Đã trả {percent} hoá đơn tháng này",
+    "collectedHint": "Các khoản đã xác nhận có ngày trong tháng này, của mọi hoá đơn",
+    "awaiting": "Chờ xác nhận",
+    "awaitingHint": "{count, plural, other {# khoản tiền mặt hoặc chuyển khoản}}, mọi ngày"
+  },
+  "invoiceCount": "{count, plural, other {# hoá đơn}}",
+  "receivables": {
+    "title": "Công nợ",
+    "hint": "Mọi hoá đơn chưa trả tính đến hôm nay, bất kể tháng nào",
+    "unpaid": "Chưa trả"
+  },
+  "rooms": {
+    "title": "Phòng & hợp đồng",
+    "count": "{count, plural, other {# phòng}}",
+    "view": "Xem phòng",
+    "none": "Chưa có phòng nào.",
+    "activeLeases": "Hợp đồng đang hiệu lực",
+    "draftLeases": "Hợp đồng nháp",
+    "draftHint": "Chưa kích hoạt"
+  }
+}

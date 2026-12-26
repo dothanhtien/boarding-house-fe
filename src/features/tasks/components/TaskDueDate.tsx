@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { Moon } from "lucide-react";
 import type { Task } from "@/features/tasks/types";
@@ -15,6 +16,8 @@ interface TaskDueDateProps {
 }
 
 export const TaskDueDate: React.FC<TaskDueDateProps> = ({ task, today }) => {
+  const t = useTranslations("tasks");
+
   const isOpen = isTaskOpen(task);
   const isDueToday = isTaskDueToday(task, today);
   const daysLate =
@@ -33,22 +36,22 @@ export const TaskDueDate: React.FC<TaskDueDateProps> = ({ task, today }) => {
               : "text-gray-800 dark:text-white/90"
         }`}
       >
-        {formatDate(task.dueDate, DateFormat.Date, "No due date")}
+        {formatDate(task.dueDate, DateFormat.Date, t("noDueDate"))}
       </span>
       {isOpen && task.isOverdue && (
         <span className="text-theme-xs text-error-500 block font-normal">
-          {daysLate === 1 ? "1 day late" : `${daysLate} days late`}
+          {t("daysLate", { count: daysLate })}
         </span>
       )}
       {isDueToday && (
         <span className="text-theme-xs text-warning-500 block font-normal">
-          Today
+          {t("today")}
         </span>
       )}
       {isTaskSnoozed(task, today) && (
         <span className="text-theme-xs inline-flex items-center gap-1 font-normal text-gray-500 dark:text-gray-400">
           <Moon className="h-3 w-3" aria-hidden />
-          Until {formatDate(task.snoozedUntil, DateFormat.Date)}
+          {t("until", { date: formatDate(task.snoozedUntil, DateFormat.Date) })}
         </span>
       )}
     </span>

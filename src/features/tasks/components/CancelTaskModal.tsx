@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import TextArea from "@/components/form/input/TextArea";
 import Label from "@/components/form/Label";
@@ -11,7 +14,7 @@ import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { useCancelTask } from "@/features/tasks/mutations";
 import {
-  cancelTaskSchema,
+  buildCancelTaskSchema,
   type CancelTaskFormValues,
 } from "@/features/tasks/schemas";
 import type { TaskDetail } from "@/features/tasks/types";
@@ -29,6 +32,9 @@ export const CancelTaskModal: React.FC<CancelTaskModalProps> = ({
   task,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildCancelTaskSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const cancelTaskMutation = useCancelTask();
   const isPending = cancelTaskMutation.isPending;
@@ -38,7 +44,7 @@ export const CancelTaskModal: React.FC<CancelTaskModalProps> = ({
     setError,
     formState: { errors },
   } = useForm<CancelTaskFormValues>({
-    resolver: zodResolver(cancelTaskSchema),
+    resolver: zodResolver(schema),
     defaultValues: { reason: "" },
     mode: "all",
   });
@@ -54,11 +60,16 @@ export const CancelTaskModal: React.FC<CancelTaskModalProps> = ({
       { id: task.id, payload: { reason: values.reason.trim() } },
       {
         onSuccess: () => {
-          toast.success("Task cancelled");
+          toast.success(t("tasks.cancelled"));
           onClose();
         },
         onError: (error: ApiError) =>
-          applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError),
+          applyApiFormErrors(
+            localizeApiError(error),
+            FORM_FIELDS,
+            setError,
+            setGeneralError,
+          ),
       },
     );
   };
@@ -76,13 +87,17 @@ export const CancelTaskModal: React.FC<CancelTaskModalProps> = ({
           id="cancelTaskTitle"
           className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90"
         >
-          Cancel task
+          {t("tasks.cancel")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {task.title}
-          </span>{" "}
-          will be closed without being done.
+          {t.rich("tasks.cancelHint", {
+            title: task.title,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="mt-6">
@@ -94,7 +109,8 @@ export const CancelTaskModal: React.FC<CancelTaskModalProps> = ({
             )}
             <div>
               <Label htmlFor="cancelTaskReason">
-                Reason <span className="text-red-500">*</span>
+                {t("common.fields.reason")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Controller
                 name="reason"
@@ -120,10 +136,10 @@ export const CancelTaskModal: React.FC<CancelTaskModalProps> = ({
               disabled={isPending}
               onClick={handleClose}
             >
-              Keep task
+              {t("tasks.keep")}
             </Button>
             <Button variant="danger" disabled={isPending}>
-              {isPending ? "Cancelling..." : "Cancel task"}
+              {isPending ? t("common.actions.cancelling") : t("tasks.cancel")}
             </Button>
           </div>
         </Form>

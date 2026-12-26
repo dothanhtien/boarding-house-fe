@@ -3,6 +3,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { Landmark, ReceiptText, SquarePen, TriangleAlert } from "lucide-react";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import type { AppTranslator } from "@/i18n/translator";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useModal } from "@/hooks/useModal";
@@ -99,26 +100,34 @@ const BillingSection: React.FC<{ settings: OrganizationSettings }> = ({
   return (
     <SettingsSection
       icon={<ReceiptText className="h-4 w-4" aria-hidden />}
-      title="Billing"
+      title={t("organizations.settings.billing")}
     >
       <dl className="divide-y divide-gray-100 dark:divide-gray-800">
-        <DetailRow label="Currency">{settings.currency}</DetailRow>
-        <DetailRow label="Default billing day">
+        <DetailRow label={t("organizations.settings.currency")}>
+          {settings.currency}
+        </DetailRow>
+        <DetailRow label={t("billingSettings.defaultBillingDay")}>
           {settings.defaultBillingDay !== null
-            ? `Day ${settings.defaultBillingDay}`
+            ? t("organizations.settings.billingDayValue", {
+                day: settings.defaultBillingDay,
+              })
             : null}
         </DetailRow>
-        <DetailRow label="Late fee">{formatLateFee(settings, t)}</DetailRow>
-        <DetailRow label="Late fee grace period">
+        <DetailRow label={t("billingSettings.lateFee")}>
+          {formatLateFee(settings, t)}
+        </DetailRow>
+        <DetailRow label={t("organizations.settings.gracePeriod")}>
           {settings.lateFeeGraceDays !== null
-            ? `${settings.lateFeeGraceDays} day${settings.lateFeeGraceDays === 1 ? "" : "s"}`
+            ? t("organizations.settings.graceDaysValue", {
+                count: settings.lateFeeGraceDays,
+              })
             : null}
         </DetailRow>
-        <DetailRow label="VAT rate">
+        <DetailRow label={t("organizations.settings.vatRate")}>
           {settings.vatRate !== null ? `${settings.vatRate}%` : null}
         </DetailRow>
-        <DetailRow label="Auto-generate invoices">
-          {settings.autoGenerateInvoices ? "On" : "Off"}
+        <DetailRow label={t("organizations.settings.autoGenerate")}>
+          {settings.autoGenerateInvoices ? t("common.on") : t("common.off")}
         </DetailRow>
       </dl>
     </SettingsSection>
@@ -128,6 +137,7 @@ const BillingSection: React.FC<{ settings: OrganizationSettings }> = ({
 const PaymentAccountSection: React.FC<{ settings: OrganizationSettings }> = ({
   settings,
 }) => {
+  const t = useTranslations("organizations");
   const { data: banks } = useVietQrBanks();
   const isConfigured = !!settings.bankBin && !!settings.bankAccountNumber;
   const bank = banks?.find((item) => item.bin === settings.bankBin);
@@ -135,22 +145,24 @@ const PaymentAccountSection: React.FC<{ settings: OrganizationSettings }> = ({
   return (
     <SettingsSection
       icon={<Landmark className="h-4 w-4" aria-hidden />}
-      title="Payment account"
+      title={t("settings.paymentAccount")}
     >
       {isConfigured ? (
         <dl className="divide-y divide-gray-100 dark:divide-gray-800">
-          <DetailRow label="Bank">
+          <DetailRow label={t("settings.bank")}>
             {bank ? formatBankOption(bank) : settings.bankBin}
           </DetailRow>
-          <DetailRow label="Account number">
+          <DetailRow label={t("settings.accountNumber")}>
             <span className="font-mono tracking-wide">
               {settings.bankAccountNumber}
             </span>
           </DetailRow>
-          <DetailRow label="Account holder">
+          <DetailRow label={t("settings.accountHolder")}>
             {settings.bankAccountName}
           </DetailRow>
-          <DetailRow label="Bank name / branch">{settings.bankName}</DetailRow>
+          <DetailRow label={t("settings.bankNameBranch")}>
+            {settings.bankName}
+          </DetailRow>
         </dl>
       ) : (
         <div className="border-warning-500/30 bg-warning-50 dark:bg-warning-500/10 my-3 flex items-start gap-3 rounded-lg border px-4 py-3">
@@ -160,11 +172,10 @@ const PaymentAccountSection: React.FC<{ settings: OrganizationSettings }> = ({
           />
           <div>
             <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-              Not configured
+              {t("settings.notConfigured")}
             </p>
             <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">
-              Invoices can&apos;t show a payment QR until a bank account is
-              added.
+              {t("settings.notConfiguredHint")}
             </p>
           </div>
         </div>
@@ -176,6 +187,8 @@ const PaymentAccountSection: React.FC<{ settings: OrganizationSettings }> = ({
 export const OrganizationSettingsCard: React.FC<
   OrganizationSettingsCardProps
 > = ({ organizationId, canEdit }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const {
     data: settings,
     isLoading,
@@ -188,12 +201,13 @@ export const OrganizationSettingsCard: React.FC<
       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Settings
+            {t("organizations.settings.title")}
           </h4>
           {settings && (
             <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-              Defaults applied to properties, leases and invoices · Last updated{" "}
-              {formatDate(settings.updatedAt)}
+              {t("organizations.settings.hint", {
+                date: formatDate(settings.updatedAt),
+              })}
             </p>
           )}
         </div>
@@ -205,7 +219,7 @@ export const OrganizationSettingsCard: React.FC<
             className="shadow-theme-xs inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
           >
             <SquarePen className="h-4 w-4" aria-hidden />
-            Edit
+            {t("common.actions.edit")}
           </button>
         )}
       </div>
@@ -213,7 +227,9 @@ export const OrganizationSettingsCard: React.FC<
       {isLoading && <SettingsSkeleton />}
 
       {error && !isLoading && (
-        <p className="text-error-500 text-sm">{error.message}</p>
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
       )}
 
       {settings && (

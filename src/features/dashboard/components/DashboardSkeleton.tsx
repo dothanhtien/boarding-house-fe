@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { DashboardStatTilesSkeleton } from "./DashboardStatTiles";
@@ -48,34 +49,35 @@ const ProgressSkeleton: React.FC = () => (
   </div>
 );
 
-export const DashboardSkeleton: React.FC = () => (
-  <SkeletonRegion
-    label="Loading dashboard..."
-    className="space-y-4 md:space-y-6"
-  >
-    <DashboardStatTilesSkeleton />
+export const DashboardSkeleton: React.FC = () => {
+  const t = useTranslations("dashboard");
 
-    <CardSkeleton>
-      <RevenueChartSkeleton />
-    </CardSkeleton>
+  return (
+    <SkeletonRegion label={t("loading")} className="space-y-4 md:space-y-6">
+      <DashboardStatTilesSkeleton />
 
-    <div className="grid grid-cols-12 gap-4 md:gap-6">
-      <div className="col-span-12 space-y-4 md:space-y-6 xl:col-span-7">
-        <CardSkeleton>
-          <ProgressSkeleton />
-        </CardSkeleton>
-        <CardSkeleton>
-          <RowsSkeleton rows={3} />
-        </CardSkeleton>
+      <CardSkeleton>
+        <RevenueChartSkeleton />
+      </CardSkeleton>
+
+      <div className="grid grid-cols-12 gap-4 md:gap-6">
+        <div className="col-span-12 space-y-4 md:space-y-6 xl:col-span-7">
+          <CardSkeleton>
+            <ProgressSkeleton />
+          </CardSkeleton>
+          <CardSkeleton>
+            <RowsSkeleton rows={3} />
+          </CardSkeleton>
+        </div>
+        <div className="col-span-12 space-y-4 md:space-y-6 xl:col-span-5">
+          <CardSkeleton>
+            <RowsSkeleton rows={3} />
+          </CardSkeleton>
+          <CardSkeleton>
+            <ProgressSkeleton />
+          </CardSkeleton>
+        </div>
       </div>
-      <div className="col-span-12 space-y-4 md:space-y-6 xl:col-span-5">
-        <CardSkeleton>
-          <RowsSkeleton rows={3} />
-        </CardSkeleton>
-        <CardSkeleton>
-          <ProgressSkeleton />
-        </CardSkeleton>
-      </div>
-    </div>
-  </SkeletonRegion>
-);
+    </SkeletonRegion>
+  );
+};

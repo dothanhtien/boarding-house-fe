@@ -42,45 +42,13 @@ export const TaskEntityType = {
 export type TaskEntityType =
   (typeof TaskEntityType)[keyof typeof TaskEntityType];
 
-export const TASK_KIND_LABELS: Record<TaskKind, string> = {
-  [TaskKind.Manual]: "Manual",
-  [TaskKind.MissingUtilityReading]: "Meter reading",
-  [TaskKind.OverdueInvoice]: "Overdue invoice",
-  [TaskKind.ExpiringLease]: "Expiring lease",
-};
-
-export const TASK_KIND_OPTIONS = Object.values(TaskKind).map((value) => ({
-  value,
-  label: TASK_KIND_LABELS[value],
-}));
-
-export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
-  [TaskStatus.Open]: "Open",
-  [TaskStatus.InProgress]: "In progress",
-  [TaskStatus.Done]: "Done",
-  [TaskStatus.Resolved]: "Resolved",
-  [TaskStatus.Cancelled]: "Cancelled",
-};
-
-export const TASK_STATUS_OPTIONS = Object.values(TaskStatus).map((value) => ({
-  value,
-  label: TASK_STATUS_LABELS[value],
-}));
-
-export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
-  [TaskPriority.Low]: "Low",
-  [TaskPriority.Normal]: "Normal",
-  [TaskPriority.High]: "High",
-  [TaskPriority.Urgent]: "Urgent",
-};
-
 // Most urgent first, as the priority sort on the BE
-export const TASK_PRIORITY_OPTIONS = [
+export const TASK_PRIORITIES: TaskPriority[] = [
   TaskPriority.Urgent,
   TaskPriority.High,
   TaskPriority.Normal,
   TaskPriority.Low,
-].map((value) => ({ value, label: TASK_PRIORITY_LABELS[value] }));
+];
 
 export const OPEN_TASK_STATUSES: TaskStatus[] = [
   TaskStatus.Open,

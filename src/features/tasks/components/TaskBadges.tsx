@@ -1,11 +1,7 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Badge from "@/components/ui/badge/Badge";
-import {
-  TASK_PRIORITY_LABELS,
-  TASK_STATUS_LABELS,
-  TaskPriority,
-  TaskStatus,
-} from "@/features/tasks/constants";
+import { TaskPriority, TaskStatus } from "@/features/tasks/constants";
 import { getTaskKindLabel } from "@/features/tasks/utils";
 
 type BadgeColor = React.ComponentProps<typeof Badge>["color"];
@@ -27,22 +23,34 @@ const PRIORITY_COLORS: Record<TaskPriority, BadgeColor> = {
 
 export const TaskStatusBadge: React.FC<{ status: TaskStatus }> = ({
   status,
-}) => (
-  <Badge size="sm" color={STATUS_COLORS[status]}>
-    {TASK_STATUS_LABELS[status]}
-  </Badge>
-);
+}) => {
+  const t = useTranslations("tasks");
+
+  return (
+    <Badge size="sm" color={STATUS_COLORS[status]}>
+      {t(`status.${status}`)}
+    </Badge>
+  );
+};
 
 export const TaskPriorityBadge: React.FC<{ priority: TaskPriority }> = ({
   priority,
-}) => (
-  <Badge size="sm" color={PRIORITY_COLORS[priority]}>
-    {TASK_PRIORITY_LABELS[priority]}
-  </Badge>
-);
+}) => {
+  const t = useTranslations("tasks");
 
-export const TaskKindBadge: React.FC<{ kind: string }> = ({ kind }) => (
-  <Badge size="sm" color="dark" variant="light">
-    {getTaskKindLabel(kind)}
-  </Badge>
-);
+  return (
+    <Badge size="sm" color={PRIORITY_COLORS[priority]}>
+      {t(`priority.${priority}`)}
+    </Badge>
+  );
+};
+
+export const TaskKindBadge: React.FC<{ kind: string }> = ({ kind }) => {
+  const t = useTranslations();
+
+  return (
+    <Badge size="sm" color="dark" variant="light">
+      {getTaskKindLabel(kind, t)}
+    </Badge>
+  );
+};

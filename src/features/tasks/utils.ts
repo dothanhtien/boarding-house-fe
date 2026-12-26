@@ -1,11 +1,11 @@
 import dayjs from "dayjs";
+import type { AppTranslator } from "@/i18n/translator";
 import { ROUTES } from "@/config/routeDefinition";
 import { formatCurrency } from "@/utils/currency";
 import { DateFormat, formatDate } from "@/utils/date";
 import { formatMonth, fromBillingMonth } from "@/utils/month";
 import {
   OPEN_TASK_STATUSES,
-  TASK_KIND_LABELS,
   TaskEntityType,
   TaskKind,
   TaskSource,
@@ -22,8 +22,8 @@ import type {
 export const isKnownTaskKind = (kind: string): kind is TaskKind =>
   Object.values<string>(TaskKind).includes(kind);
 
-export const getTaskKindLabel = (kind: string) =>
-  isKnownTaskKind(kind) ? TASK_KIND_LABELS[kind] : kind;
+export const getTaskKindLabel = (kind: string, t: AppTranslator) =>
+  isKnownTaskKind(kind) ? t(`tasks.kind.${kind}`) : kind;
 
 export const isTaskOpen = (task: Pick<Task, "status">) =>
   OPEN_TASK_STATUSES.includes(task.status);
@@ -56,7 +56,10 @@ const formatAmount = (value: string | undefined) => {
   return value && Number.isFinite(amount) ? formatCurrency(amount) : "—";
 };
 
-export function describeTask(task: Pick<Task, "kind" | "title" | "metadata">): {
+export function describeTask(
+  task: Pick<Task, "kind" | "title" | "metadata">,
+  t: AppTranslator,
+): {
   title: string;
   detail: string | null;
 } {
@@ -69,11 +72,13 @@ export function describeTask(task: Pick<Task, "kind" | "title" | "metadata">): {
         : null;
       return {
         title: month
-          ? `Record meter readings for ${month}`
-          : "Record meter readings",
+          ? t("tasks.describe.readingsFor", { month })
+          : t("tasks.describe.readings"),
         detail: [
-          metadata.services && `Missing: ${metadata.services}`,
-          metadata.leaseCode && `Lease ${metadata.leaseCode}`,
+          metadata.services &&
+            t("tasks.describe.missing", { services: metadata.services }),
+          metadata.leaseCode &&
+            t("tasks.describe.lease", { code: metadata.leaseCode }),
         ]
           .filter(Boolean)
           .join(" · "),
@@ -82,16 +87,22 @@ export function describeTask(task: Pick<Task, "kind" | "title" | "metadata">): {
     case TaskKind.OverdueInvoice:
       return {
         title: metadata.invoiceNumber
-          ? `Collect overdue invoice ${metadata.invoiceNumber}`
-          : "Collect overdue invoice",
-        detail: `Outstanding ${formatAmount(metadata.outstandingAmount)}`,
+          ? t("tasks.describe.overdueInvoice", {
+              number: metadata.invoiceNumber,
+            })
+          : t("tasks.describe.overdueInvoiceShort"),
+        detail: t("tasks.describe.outstanding", {
+          amount: formatAmount(metadata.outstandingAmount),
+        }),
       };
     case TaskKind.ExpiringLease:
       return {
         title: metadata.leaseCode
-          ? `Renew or end lease ${metadata.leaseCode}`
-          : "Renew or end lease",
-        detail: `Ends on ${formatDay(metadata.endDate)}`,
+          ? t("tasks.describe.expiringLease", { code: metadata.leaseCode })
+          : t("tasks.describe.expiringLeaseShort"),
+        detail: t("tasks.describe.endsOn", {
+          date: formatDay(metadata.endDate),
+        }),
       };
     default:
       return { title: task.title, detail: null };
@@ -103,6 +114,7 @@ export function getTaskSourceLink(
     Task,
     "kind" | "entityType" | "entityId" | "propertyId" | "metadata"
   >,
+  t: AppTranslator,
 ): { href: string; label: string } | null {
   if (task.kind === TaskKind.MissingUtilityReading && task.propertyId) {
     return {
@@ -112,7 +124,7 @@ export function getTaskSourceLink(
           ? fromBillingMonth(task.metadata.readingMonth)
           : undefined,
       }),
-      label: "Record readings",
+      label: t("tasks.source.readings"),
     };
   }
 
@@ -122,12 +134,18 @@ export function getTaskSourceLink(
     case TaskEntityType.Invoice:
       return {
         href: ROUTES.invoiceDetail(task.entityId),
-        label: "Open invoice",
+        label: t("tasks.source.invoice"),
       };
     case TaskEntityType.Lease:
-      return { href: ROUTES.leaseDetail(task.entityId), label: "Open lease" };
+      return {
+        href: ROUTES.leaseDetail(task.entityId),
+        label: t("tasks.source.lease"),
+      };
     case TaskEntityType.Room:
-      return { href: ROUTES.roomDetail(task.entityId), label: "Open room" };
+      return {
+        href: ROUTES.roomDetail(task.entityId),
+        label: t("tasks.source.room"),
+      };
     default:
       return null;
   }
@@ -135,8 +153,12 @@ export function getTaskSourceLink(
 
 export const getTaskLocation = (
   task: Pick<Task, "propertyName" | "roomNumber">,
+  t: AppTranslator,
 ) =>
-  [task.roomNumber && `Room ${task.roomNumber}`, task.propertyName]
+  [
+    task.roomNumber && t("common.roomNumber", { number: task.roomNumber }),
+    task.propertyName,
+  ]
     .filter(Boolean)
     .join(" · ") || null;
 
@@ -192,20 +214,32 @@ export function toUpdateTaskPayload(
 
 export type SnoozeOption = { label: string; until: string };
 
-export function getSnoozeOptions(today: string): SnoozeOption[] {
+export function getSnoozeOptions(
+  today: string,
+  t: AppTranslator,
+): SnoozeOption[] {
   const day = dayjs(today);
   const nextMonday = day
     .add((8 - day.day()) % 7 || 7, "day")
     .format(DateFormat.Date);
   const relative: SnoozeOption[] = [
-    { label: "Tomorrow", until: day.add(1, "day").format(DateFormat.Date) },
-    { label: "In 3 days", until: day.add(3, "day").format(DateFormat.Date) },
-    { label: "In a week", until: day.add(7, "day").format(DateFormat.Date) },
+    {
+      label: t("tasks.snooze.tomorrow"),
+      until: day.add(1, "day").format(DateFormat.Date),
+    },
+    {
+      label: t("tasks.snooze.in3Days"),
+      until: day.add(3, "day").format(DateFormat.Date),
+    },
+    {
+      label: t("tasks.snooze.inAWeek"),
+      until: day.add(7, "day").format(DateFormat.Date),
+    },
   ];
   // "Next Monday" lands on one of the relative days on Sunday, Friday and
   // Monday: keep the named option and drop the duplicate
   return [
     ...relative.filter((option) => option.until !== nextMonday),
-    { label: "Next Monday", until: nextMonday },
+    { label: t("tasks.snooze.nextMonday"), until: nextMonday },
   ].sort((a, b) => a.until.localeCompare(b.until));
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Control, Controller, FieldValues, Path } from "react-hook-form";
 import Label from "@/components/form/Label";
 import { SearchableSelect } from "@/components/form/SearchableSelect";
@@ -19,6 +20,7 @@ export const OwnerSelectField = <TFieldValues extends FieldValues>({
   error,
   valueLabel,
 }: OwnerSelectFieldProps<TFieldValues>) => {
+  const t = useTranslations("organizations");
   const [ownerSearch, setOwnerSearch] = useState("");
   const { data: usersData, isLoading: isLoadingUsers } = useUsers({
     isActive: true,
@@ -33,7 +35,7 @@ export const OwnerSelectField = <TFieldValues extends FieldValues>({
   return (
     <div>
       <Label htmlFor={name}>
-        Owner <span className="text-red-500">*</span>
+        {t("owner")} <span className="text-red-500">*</span>
       </Label>
       <Controller
         name={name}
@@ -43,10 +45,10 @@ export const OwnerSelectField = <TFieldValues extends FieldValues>({
             id={name}
             options={userOptions}
             placeholder={
-              isLoadingUsers ? "Loading users..." : "Select an owner"
+              isLoadingUsers ? t("userSelect.loading") : t("ownerField.select")
             }
-            searchPlaceholder="Search by name, email or phone..."
-            emptyMessage="No users found."
+            searchPlaceholder={t("userSelect.searchPlaceholder")}
+            emptyMessage={t("userSelect.none")}
             isLoading={isLoadingUsers}
             value={field.value as string}
             valueLabel={valueLabel}

@@ -1,5 +1,7 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog/ConfirmDeleteDialog";
 import { useRemoveOrganizationMember } from "../mutations";
 import type { Organization, OrganizationMember } from "../types";
@@ -15,6 +17,8 @@ export function RemoveOrganizationMemberDialog({
   member,
   onClose,
 }: RemoveOrganizationMemberDialogProps) {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const removeMemberMutation = useRemoveOrganizationMember();
 
   function handleClose() {
@@ -29,7 +33,10 @@ export function RemoveOrganizationMemberDialog({
         onSuccess: () => {
           handleClose();
           toast.success(
-            `${member.userFullName} removed from ${organization.name}`,
+            t("organizations.members.removed", {
+              name: member.userFullName,
+              organization: organization.name,
+            }),
           );
         },
       },
@@ -38,24 +45,33 @@ export function RemoveOrganizationMemberDialog({
 
   return (
     <ConfirmDeleteDialog
-      title="Remove member"
+      title={t("organizations.members.remove")}
       description={
         <>
-          Remove{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {member.userFullName}
-          </span>{" "}
-          from{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {organization.name}
-          </span>
-          ? They lose access to this organization right away.
+          {t.rich("organizations.members.removeConfirm", {
+            name: member.userFullName,
+            organization: organization.name,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+            b2: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </>
       }
       isPending={removeMemberMutation.isPending}
-      errorMessage={removeMemberMutation.error?.message}
-      confirmLabel="Remove"
-      pendingLabel="Removing..."
+      errorMessage={
+        removeMemberMutation.error
+          ? localizeApiError(removeMemberMutation.error).message
+          : undefined
+      }
+      confirmLabel={t("common.actions.remove")}
+      pendingLabel={t("organizations.members.removing")}
       onClose={handleClose}
       onConfirm={handleConfirm}
     />

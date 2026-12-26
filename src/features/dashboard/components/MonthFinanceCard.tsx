@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { ROUTES } from "@/config/routeDefinition";
 import { formatCurrency } from "@/utils/currency";
 import { PaymentStatus } from "@/features/payments/constants";
@@ -20,48 +21,50 @@ export const MonthFinanceCard: React.FC<MonthFinanceCardProps> = ({
   collections,
   propertyId,
 }) => {
+  const t = useTranslations("dashboard");
+
   const paidRatio = getRatio(billing.paidAmount, billing.invoicedAmount);
 
   return (
     <DashboardCard
-      title={`Billing for ${formatMonth(month)}`}
-      subtitle="Invoices of this billing month, cancelled ones left out"
+      title={t("finance.title", { month: formatMonth(month) })}
+      subtitle={t("finance.hint")}
       action={{
-        label: "View invoices",
+        label: t("finance.viewInvoices"),
         href: ROUTES.invoices({ propertyId, month: fromBillingMonth(month) }),
       }}
     >
       {billing.invoiceCount === 0 ? (
         <p className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-          No invoices for this month yet.
+          {t("finance.none")}
         </p>
       ) : (
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <DashboardMetric
-              label="Invoiced"
+              label={t("finance.invoiced")}
               value={formatCurrency(billing.invoicedAmount)}
-              hint={`${billing.invoiceCount} invoice${
-                billing.invoiceCount === 1 ? "" : "s"
-              }`}
+              hint={t("invoiceCount", { count: billing.invoiceCount })}
             />
             <DashboardMetric
-              label="Paid"
+              label={t("finance.paid")}
               value={formatCurrency(billing.paidAmount)}
-              hint={`${billing.paidInvoiceCount} fully paid`}
+              hint={t("finance.fullyPaid", { count: billing.paidInvoiceCount })}
               tone="success"
             />
             <DashboardMetric
-              label="Outstanding"
+              label={t("finance.outstanding")}
               value={formatCurrency(billing.outstandingAmount)}
-              hint={`${billing.invoiceCount - billing.paidInvoiceCount} not fully paid`}
+              hint={t("finance.notFullyPaid", {
+                count: billing.invoiceCount - billing.paidInvoiceCount,
+              })}
               tone={billing.outstandingAmount > 0 ? "warning" : "default"}
             />
           </div>
           <div className="space-y-1.5">
-            <ProgressBar value={paidRatio} label="Share of the month paid" />
+            <ProgressBar value={paidRatio} label={t("finance.paidShare")} />
             <p className="text-theme-xs text-gray-500 dark:text-gray-400">
-              {formatPercent(paidRatio)} of this month&apos;s invoices paid
+              {t("finance.paidPercent", { percent: formatPercent(paidRatio) })}
             </p>
           </div>
         </div>
@@ -69,16 +72,16 @@ export const MonthFinanceCard: React.FC<MonthFinanceCardProps> = ({
 
       <div className="mt-5 grid grid-cols-1 gap-4 border-t border-gray-100 pt-5 sm:grid-cols-2 dark:border-gray-800">
         <DashboardMetric
-          label="Collected this month"
+          label={t("collectedThisMonth")}
           value={formatCurrency(collections.collectedAmount)}
-          hint="Confirmed payments dated this month, for any invoice"
+          hint={t("finance.collectedHint")}
         />
         <DashboardMetric
-          label="Awaiting confirmation"
+          label={t("finance.awaiting")}
           value={formatCurrency(collections.awaitingConfirmationAmount)}
-          hint={`${collections.awaitingConfirmationCount} cash or bank transfer payment${
-            collections.awaitingConfirmationCount === 1 ? "" : "s"
-          }, any date`}
+          hint={t("finance.awaitingHint", {
+            count: collections.awaitingConfirmationCount,
+          })}
           tone={
             collections.awaitingConfirmationCount > 0 ? "warning" : "default"
           }
