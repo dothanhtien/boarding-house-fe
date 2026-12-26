@@ -8,7 +8,7 @@
   },
   "totals": {
     "subtotal": "Subtotal",
-    "vat": "VAT ({rate}%)",
+    "vat": "VAT ({rate})",
     "lateFee": "Late fee",
     "discount": "Discount",
     "total": "Total"
@@ -52,7 +52,12 @@
     "automaticHidden": "Automatic daily runs cover all properties, so they are hidden while a property is selected.",
     "noMatch": "No generation runs match these filters.",
     "noneYet": "No invoices have been generated in bulk yet.",
-    "automatic": "Auto (daily job)"
+    "automatic": "Auto (daily job)",
+    "runTime": {
+      "underOneSecond": "< 1s",
+      "seconds": "{seconds}s",
+      "minutes": "{minutes}m {seconds}s"
+    }
   },
   "viewInvoices": "View invoices",
   "month": "Month",

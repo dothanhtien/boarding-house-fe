@@ -1,11 +1,12 @@
 import React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ROUTES } from "@/config/routeDefinition";
 import { formatCurrency } from "@/utils/currency";
 import { PaymentStatus } from "@/features/payments/constants";
 import { formatMonth, fromBillingMonth } from "@/utils/month";
+import { formatPercent } from "@/utils/number";
 import type { DashboardBilling, DashboardCollections } from "../types";
-import { formatPercent, getRatio } from "../utils";
+import { getRatio } from "../utils";
 import { DashboardCard, DashboardMetric, ProgressBar } from "./DashboardCard";
 
 interface MonthFinanceCardProps {
@@ -22,6 +23,7 @@ export const MonthFinanceCard: React.FC<MonthFinanceCardProps> = ({
   propertyId,
 }) => {
   const t = useTranslations("dashboard");
+  const locale = useLocale();
 
   const paidRatio = getRatio(billing.paidAmount, billing.invoicedAmount);
 
@@ -64,7 +66,9 @@ export const MonthFinanceCard: React.FC<MonthFinanceCardProps> = ({
           <div className="space-y-1.5">
             <ProgressBar value={paidRatio} label={t("finance.paidShare")} />
             <p className="text-theme-xs text-gray-500 dark:text-gray-400">
-              {t("finance.paidPercent", { percent: formatPercent(paidRatio) })}
+              {t("finance.paidPercent", {
+                percent: formatPercent(paidRatio, locale),
+              })}
             </p>
           </div>
         </div>

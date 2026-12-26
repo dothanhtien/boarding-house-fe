@@ -225,12 +225,18 @@ export const getSkipReasonAction = (
       }
     : null;
 
-export const formatRunDuration = (startedAt: string, finishedAt: string) => {
+export const formatRunDuration = (
+  startedAt: string,
+  finishedAt: string,
+  t: AppTranslator,
+) => {
   const milliseconds = dayjs(finishedAt).diff(startedAt);
-  if (milliseconds < 1000) return "< 1s";
+  if (milliseconds < 1000) return t("invoices.runs.runTime.underOneSecond");
   const seconds = Math.floor(milliseconds / 1000);
   const minutes = Math.floor(seconds / 60);
-  return minutes > 0 ? `${minutes}m ${seconds % 60}s` : `${seconds}s`;
+  return minutes > 0
+    ? t("invoices.runs.runTime.minutes", { minutes, seconds: seconds % 60 })
+    : t("invoices.runs.runTime.seconds", { seconds });
 };
 
 export const describeRunTrigger = (

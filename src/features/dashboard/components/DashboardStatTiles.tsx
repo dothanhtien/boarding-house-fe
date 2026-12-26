@@ -1,13 +1,13 @@
 import React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatus } from "@/features/invoices/constants";
 import { RoomStatus } from "@/features/rooms/constants";
 import { formatCurrency } from "@/utils/currency";
+import { formatPercent } from "@/utils/number";
 import type { DashboardSummary } from "../types";
-import { formatPercent } from "../utils";
 
 interface StatTileProps {
   label: string;
@@ -79,6 +79,7 @@ export const DashboardStatTiles: React.FC<DashboardStatTilesProps> = ({
   propertyId,
 }) => {
   const t = useTranslations("dashboard");
+  const locale = useLocale();
 
   const { rooms, collections, receivables } = summary;
   const lettableRooms = rooms.total - rooms.maintenance;
@@ -87,7 +88,9 @@ export const DashboardStatTiles: React.FC<DashboardStatTilesProps> = ({
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
       <StatTile
         label={t("occupancy")}
-        value={lettableRooms > 0 ? formatPercent(rooms.occupancyRate) : "—"}
+        value={
+          lettableRooms > 0 ? formatPercent(rooms.occupancyRate, locale) : "—"
+        }
         hint={t("occupancyHint", {
           occupied: rooms.occupied,
           total: lettableRooms,

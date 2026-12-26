@@ -2,6 +2,12 @@ export const LOCALES = ["en", "vi"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
+/** Tags for `Intl` formatters. */
+export const INTL_LOCALES: Record<Locale, string> = {
+  en: "en-US",
+  vi: "vi-VN",
+};
+
 export const DEFAULT_LOCALE: Locale = "vi";
 
 export const LOCALE_COOKIE = "locale";

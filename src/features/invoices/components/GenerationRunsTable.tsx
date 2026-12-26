@@ -97,7 +97,7 @@ export const GenerationRunsTable: React.FC<GenerationRunsTableProps> = ({
     { label: t("invoices.runs.skipped"), render: renderToggle },
     {
       label: t("invoices.runs.duration"),
-      render: (run) => formatRunDuration(run.startedAt, run.finishedAt),
+      render: (run) => formatRunDuration(run.startedAt, run.finishedAt, t),
     },
   ];
 
@@ -121,7 +121,7 @@ export const GenerationRunsTable: React.FC<GenerationRunsTableProps> = ({
           </div>
           <p className="text-theme-xs">
             {formatDate(run.startedAt, DateFormat.DateTime)} ·{" "}
-            {formatRunDuration(run.startedAt, run.finishedAt)} ·{" "}
+            {formatRunDuration(run.startedAt, run.finishedAt, t)} ·{" "}
             {describeRunTrigger(run, actorName, t)}
           </p>
           <div className="flex items-center gap-4">

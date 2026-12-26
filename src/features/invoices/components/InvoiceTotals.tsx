@@ -1,6 +1,7 @@
 import React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { formatCurrency } from "@/utils/currency";
+import { formatPercent } from "@/utils/number";
 
 interface InvoiceTotalsProps {
   subtotal: number;
@@ -45,13 +46,14 @@ export const InvoiceTotals: React.FC<InvoiceTotalsProps> = ({
   children,
 }) => {
   const t = useTranslations("invoices.totals");
+  const locale = useLocale();
 
   return (
     <dl className="flex flex-col gap-2">
       <InvoiceTotalRow label={t("subtotal")} value={subtotal} />
       {(vatRate > 0 || vatAmount > 0) && (
         <InvoiceTotalRow
-          label={t("vat", { rate: String(vatRate) })}
+          label={t("vat", { rate: formatPercent(vatRate / 100, locale, 2) })}
           value={vatAmount}
         />
       )}

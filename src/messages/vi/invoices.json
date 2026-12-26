@@ -8,7 +8,7 @@
   },
   "totals": {
     "subtotal": "Tạm tính",
-    "vat": "VAT ({rate}%)",
+    "vat": "VAT ({rate})",
     "lateFee": "Phí trễ hạn",
     "discount": "Giảm giá",
     "total": "Tổng cộng"
@@ -52,7 +52,12 @@
     "automaticHidden": "Lượt chạy tự động hằng ngày áp dụng cho tất cả khu trọ nên bị ẩn khi bạn chọn một khu trọ.",
     "noMatch": "Không có lượt tạo nào khớp bộ lọc.",
     "noneYet": "Chưa có lượt tạo hoá đơn hàng loạt nào.",
-    "automatic": "Tự động (hằng ngày)"
+    "automatic": "Tự động (hằng ngày)",
+    "runTime": {
+      "underOneSecond": "< 1 giây",
+      "seconds": "{seconds} giây",
+      "minutes": "{minutes} phút {seconds} giây"
+    }
   },
   "viewInvoices": "Xem hoá đơn",
   "month": "Tháng",
