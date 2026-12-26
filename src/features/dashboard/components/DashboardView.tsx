@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -33,15 +35,14 @@ const Message: React.FC<{ children: React.ReactNode; tone?: "error" }> = ({
 );
 
 export const DashboardView: React.FC = () => {
+  const t = useTranslations("dashboard");
   const { selectedOrganizationId } = useUserRole();
 
   if (!selectedOrganizationId) {
     return (
       <div>
-        <PageTitle title="Dashboard" />
-        <Message>
-          Select an organization in the header to see its overview.
-        </Message>
+        <PageTitle title={t("title")} />
+        <Message>{t("selectOrganization")}</Message>
       </div>
     );
   }
@@ -50,6 +51,8 @@ export const DashboardView: React.FC = () => {
 };
 
 const OrganizationDashboard: React.FC = () => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [propertyId, setPropertyId] = useState("");
   const [month, setMonth] = useState(getCurrentUtcMonth);
 
@@ -67,7 +70,7 @@ const OrganizationDashboard: React.FC = () => {
 
   const renderContent = () => {
     if (error && !summary)
-      return <Message tone="error">{error.message}</Message>;
+      return <Message tone="error">{localizeApiError(error).message}</Message>;
     if (isLoading || !summary) return <DashboardSkeleton />;
 
     return (
@@ -76,7 +79,11 @@ const OrganizationDashboard: React.FC = () => {
           isFetching ? "opacity-60" : ""
         }`}
       >
-        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
 
         <DashboardStatTiles summary={summary} propertyId={selectedPropertyId} />
 
@@ -114,11 +121,11 @@ const OrganizationDashboard: React.FC = () => {
 
   return (
     <div>
-      <PageTitle title="Dashboard" />
+      <PageTitle title={t("dashboard.title")} />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center md:mb-6">
         <Label htmlFor="dashboardPropertyFilter" className="sr-only">
-          Property
+          {t("common.fields.property")}
         </Label>
         <Select
           id="dashboardPropertyFilter"
@@ -127,12 +134,12 @@ const OrganizationDashboard: React.FC = () => {
             value: property.id,
             label: property.name,
           }))}
-          placeholder="All properties"
+          placeholder={t("common.allProperties")}
           value={propertyId}
           onChange={setPropertyId}
         />
         <Label htmlFor="dashboardMonthFilter" className="sr-only">
-          Month
+          {t("dashboard.month")}
         </Label>
         <InvoiceMonthSelect
           id="dashboardMonthFilter"

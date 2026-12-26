@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import type { AppTranslator } from "@/i18n/translator";
 import { DateFormat } from "@/utils/date";
 import { toBillingMonth } from "@/utils/month";
 
@@ -17,10 +18,10 @@ export function getDaysUntil(endDate: string, today: string) {
   return dayjs.utc(endDate).diff(dayjs.utc(today), "day");
 }
 
-export function formatDaysLeft(days: number) {
-  if (days < 0) return `${-days} day${days === -1 ? "" : "s"} overdue`;
-  if (days === 0) return "Ends today";
-  return `${days} day${days === 1 ? "" : "s"} left`;
+export function formatDaysLeft(days: number, t: AppTranslator) {
+  if (days < 0) return t("dashboard.expiring.overdue", { count: -days });
+  if (days === 0) return t("dashboard.expiring.today");
+  return t("dashboard.expiring.left", { count: days });
 }
 
 export function getRevenueRange(month: string, months: number) {

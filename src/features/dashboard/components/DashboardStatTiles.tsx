@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
@@ -77,35 +78,39 @@ export const DashboardStatTiles: React.FC<DashboardStatTilesProps> = ({
   summary,
   propertyId,
 }) => {
+  const t = useTranslations("dashboard");
+
   const { rooms, collections, receivables } = summary;
   const lettableRooms = rooms.total - rooms.maintenance;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
       <StatTile
-        label="Occupancy"
+        label={t("occupancy")}
         value={lettableRooms > 0 ? formatPercent(rooms.occupancyRate) : "—"}
-        hint={`${rooms.occupied} of ${lettableRooms} lettable rooms occupied`}
+        hint={t("occupancyHint", {
+          occupied: rooms.occupied,
+          total: lettableRooms,
+        })}
       />
       <StatTile
-        label="Vacant rooms"
+        label={t("vacantRooms")}
         value={rooms.available}
-        hint={`${rooms.reserved} reserved · ${rooms.maintenance} in maintenance`}
+        hint={t("vacantRoomsHint", {
+          reserved: rooms.reserved,
+          maintenance: rooms.maintenance,
+        })}
         href={ROUTES.rooms({ propertyId, status: RoomStatus.Available })}
       />
       <StatTile
-        label="Collected this month"
+        label={t("collectedThisMonth")}
         value={formatCurrency(collections.collectedAmount)}
-        hint={`${collections.confirmedCount} confirmed payment${
-          collections.confirmedCount === 1 ? "" : "s"
-        }`}
+        hint={t("confirmedPayments", { count: collections.confirmedCount })}
       />
       <StatTile
-        label="Overdue"
+        label={t("overdue")}
         value={formatCurrency(receivables.overdueAmount)}
-        hint={`${receivables.overdueInvoiceCount} overdue invoice${
-          receivables.overdueInvoiceCount === 1 ? "" : "s"
-        }`}
+        hint={t("overdueInvoices", { count: receivables.overdueInvoiceCount })}
         href={ROUTES.invoices({ propertyId, status: InvoiceStatus.Overdue })}
         highlight={receivables.overdueInvoiceCount > 0}
       />

@@ -3,6 +3,7 @@ import apiErrors from "./apiErrors.json";
 import auth from "./auth.json";
 import billingSettings from "./billingSettings.json";
 import common from "./common.json";
+import dashboard from "./dashboard.json";
 import depositReturns from "./depositReturns.json";
 import errorPages from "./errorPages.json";
 import invoices from "./invoices.json";
@@ -33,6 +34,7 @@ const messages = {
   auth,
   billingSettings,
   common,
+  dashboard,
   depositReturns,
   errorPages,
   invoices,
