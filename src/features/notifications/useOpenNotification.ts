@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import { authApi } from "@/features/auth/api";
 import { authKeys } from "@/features/auth/queries";
 import type { AuthUser } from "@/features/auth/types";
+import { isTenant } from "@/features/auth/workspace";
 import { removeOrganizationScopedQueries } from "@/features/organizations/organizationScopedCache";
+import { tenancyQueryOptions } from "@/features/tenant-portal/queries";
 import { useOrganizationStore } from "@/store/organizationStore";
 import { NotificationAudience } from "./constants";
 import { useMarkNotificationRead } from "./mutations";
@@ -24,24 +26,16 @@ async function getLatestUser(queryClient: QueryClient) {
   }
 }
 
-async function selectOrganization(
-  queryClient: QueryClient,
-  organizationId: string,
-) {
-  const { selectedOrganizationId, setSelectedOrganizationId } =
-    useOrganizationStore.getState();
-  if (organizationId === selectedOrganizationId) return true;
+async function refreshTenancyIfNotTenant(queryClient: QueryClient) {
+  const tenancy = queryClient.getQueryData(tenancyQueryOptions.queryKey);
+  if (!tenancy || isTenant(tenancy)) return;
 
-  const user = await getLatestUser(queryClient);
-  const isMember = user?.organizations.some(
-    (organization) => organization.organizationId === organizationId,
-  );
-  if (!isMember) return false;
-
-  setSelectedOrganizationId(organizationId);
-  removeOrganizationScopedQueries(queryClient);
-  return true;
+  await queryClient
+    .fetchQuery({ ...tenancyQueryOptions, staleTime: 0 })
+    .catch(() => undefined);
 }
+
+let lastOpenId = 0;
 
 export function useOpenNotification() {
   const t = useTranslations("notifications");
@@ -52,17 +46,34 @@ export function useOpenNotification() {
   return async (notification: Notification) => {
     if (!notification.isRead) markRead(notification.id);
 
+    const openId = ++lastOpenId;
     const href = getNotificationHref(notification);
     if (!href) return;
 
+    const startUrl = window.location.href;
+    const isOutdated = () =>
+      openId !== lastOpenId || window.location.href !== startUrl;
+
     const { audience, organizationId } = notification;
-    if (
-      audience === NotificationAudience.Manage &&
-      organizationId &&
-      !(await selectOrganization(queryClient, organizationId))
-    ) {
-      toast.error(t("organizationAccessLost"));
-      return;
+    const { selectedOrganizationId, setSelectedOrganizationId } =
+      useOrganizationStore.getState();
+
+    if (audience === NotificationAudience.Tenant) {
+      await refreshTenancyIfNotTenant(queryClient);
+      if (isOutdated()) return;
+    } else if (organizationId && organizationId !== selectedOrganizationId) {
+      const user = await getLatestUser(queryClient);
+      if (isOutdated()) return;
+
+      const isMember = user?.organizations.some(
+        (organization) => organization.organizationId === organizationId,
+      );
+      if (!isMember) {
+        toast.error(t("organizationAccessLost"));
+        return;
+      }
+      setSelectedOrganizationId(organizationId);
+      removeOrganizationScopedQueries(queryClient);
     }
 
     router.push(href);
