@@ -158,5 +158,13 @@
   "taskDetail": {
     "title": "Chi tiết công việc",
     "description": "Chi tiết công việc trong Boarding House"
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "description": "Thông báo của bạn trong Boarding House"
+  },
+  "tenantPortalNotifications": {
+    "title": "Thông báo",
+    "description": "Thông báo của bạn trong cổng khách thuê Boarding House"
   }
 }

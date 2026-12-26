@@ -6,6 +6,11 @@ type RoomListParams = {
   category?: string;
 };
 
+type NotificationListParams = {
+  unreadOnly?: boolean;
+  page?: number;
+};
+
 const toQueryString = (params: QueryParams) => {
   const search = new URLSearchParams(
     Object.entries(params)
@@ -14,6 +19,15 @@ const toQueryString = (params: QueryParams) => {
   ).toString();
   return search ? `?${search}` : "";
 };
+
+const toNotificationListQuery = ({
+  unreadOnly,
+  page = 1,
+}: NotificationListParams) =>
+  toQueryString({
+    unreadOnly: unreadOnly ? 1 : undefined,
+    page: page > 1 ? page : undefined,
+  });
 
 export const ROUTES = {
   signIn: "/signin",
@@ -41,6 +55,8 @@ export const ROUTES = {
   resetPassword: "/reset-password",
   dashboard: "/",
   profile: "/profile",
+  notifications: (params: NotificationListParams = {}) =>
+    `/notifications${toNotificationListQuery(params)}`,
   users: "/users",
   organizations: "/organizations",
   organizationDetail: (id: string) => `/organizations/${id}`,
@@ -96,5 +112,7 @@ export const ROUTES = {
   tenantPortalPayments: "/tenant-portal/payments",
   tenantPortalVnPayReturn: "/tenant-portal/payments/vnpay-return",
   tenantPortalMoMoReturn: "/tenant-portal/payments/momo-return",
+  tenantPortalNotifications: (params: NotificationListParams = {}) =>
+    `/tenant-portal/notifications${toNotificationListQuery(params)}`,
   tenantPortalProfile: "/tenant-portal/profile",
 };
