@@ -34,14 +34,14 @@ export const ROOM_STATUS_INDICATOR_CLASSES: Record<
     text: "text-success-500",
   },
   reserved: {
-    ring: "ring-blue-light-500",
-    dot: "bg-blue-light-500",
-    text: "text-blue-light-500",
-  },
-  occupied: {
     ring: "ring-warning-500",
     dot: "bg-warning-500",
     text: "text-warning-500",
+  },
+  occupied: {
+    ring: "ring-brand-500",
+    dot: "bg-brand-500",
+    text: "text-brand-500",
   },
   maintenance: {
     ring: "ring-error-500",

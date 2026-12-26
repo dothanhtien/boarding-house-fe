@@ -17,7 +17,6 @@ import { DashboardSkeleton } from "./DashboardSkeleton";
 import { DashboardStatTiles } from "./DashboardStatTiles";
 import { ExpiringLeasesCard } from "./ExpiringLeasesCard";
 import { MonthFinanceCard } from "./MonthFinanceCard";
-import { ReceivablesCard } from "./ReceivablesCard";
 import { RevenueChartCard } from "./RevenueChartCard";
 import { RoomsCard } from "./RoomsCard";
 
@@ -89,32 +88,16 @@ const OrganizationDashboard: React.FC = () => {
 
         <RevenueChartCard month={month} propertyId={selectedPropertyId} />
 
-        <div className="grid grid-cols-12 gap-4 md:gap-6">
-          <div className="col-span-12 space-y-4 md:space-y-6 xl:col-span-7">
-            <MonthFinanceCard
-              month={summary.month}
-              billing={summary.billing}
-              collections={summary.collections}
-              propertyId={selectedPropertyId}
-            />
-            <ExpiringLeasesCard
-              leases={summary.leases}
-              today={getUtcToday()}
-              propertyId={selectedPropertyId}
-            />
-          </div>
-          <div className="col-span-12 space-y-4 md:space-y-6 xl:col-span-5">
-            <ReceivablesCard
-              receivables={summary.receivables}
-              propertyId={selectedPropertyId}
-            />
-            <RoomsCard
-              rooms={summary.rooms}
-              leases={summary.leases}
-              propertyId={selectedPropertyId}
-            />
-          </div>
+        <div className="grid grid-cols-1 gap-4 md:gap-6 xl:grid-cols-[7fr_5fr]">
+          <MonthFinanceCard
+            month={summary.month}
+            billing={summary.billing}
+            propertyId={selectedPropertyId}
+          />
+          <RoomsCard rooms={summary.rooms} propertyId={selectedPropertyId} />
         </div>
+
+        <ExpiringLeasesCard leases={summary.leases} today={getUtcToday()} />
       </div>
     );
   };

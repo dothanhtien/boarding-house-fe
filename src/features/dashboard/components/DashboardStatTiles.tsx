@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatus } from "@/features/invoices/constants";
-import { RoomStatus } from "@/features/rooms/constants";
+import { PaymentStatus } from "@/features/payments/constants";
 import { formatCurrency } from "@/utils/currency";
 import { formatPercent } from "@/utils/number";
 import type { DashboardSummary } from "../types";
@@ -97,23 +97,25 @@ export const DashboardStatTiles: React.FC<DashboardStatTilesProps> = ({
         })}
       />
       <StatTile
-        label={t("vacantRooms")}
-        value={rooms.available}
-        hint={t("vacantRoomsHint", {
-          reserved: rooms.reserved,
-          maintenance: rooms.maintenance,
-        })}
-        href={ROUTES.rooms({ propertyId, status: RoomStatus.Available })}
-      />
-      <StatTile
         label={t("collectedThisMonth")}
         value={formatCurrency(collections.collectedAmount)}
         hint={t("confirmedPayments", { count: collections.confirmedCount })}
       />
       <StatTile
+        label={t("finance.awaiting")}
+        value={formatCurrency(collections.awaitingConfirmationAmount)}
+        hint={t("finance.awaitingHint", {
+          count: collections.awaitingConfirmationCount,
+        })}
+        href={ROUTES.payments({ propertyId, status: PaymentStatus.Pending })}
+      />
+      <StatTile
         label={t("overdue")}
         value={formatCurrency(receivables.overdueAmount)}
-        hint={t("overdueInvoices", { count: receivables.overdueInvoiceCount })}
+        hint={t("overdueHint", {
+          count: receivables.overdueInvoiceCount,
+          unpaid: formatCurrency(receivables.outstandingAmount),
+        })}
         href={ROUTES.invoices({ propertyId, status: InvoiceStatus.Overdue })}
         highlight={receivables.overdueInvoiceCount > 0}
       />

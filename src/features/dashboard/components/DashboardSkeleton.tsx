@@ -60,24 +60,18 @@ export const DashboardSkeleton: React.FC = () => {
         <RevenueChartSkeleton />
       </CardSkeleton>
 
-      <div className="grid grid-cols-12 gap-4 md:gap-6">
-        <div className="col-span-12 space-y-4 md:space-y-6 xl:col-span-7">
-          <CardSkeleton>
-            <ProgressSkeleton />
-          </CardSkeleton>
-          <CardSkeleton>
-            <RowsSkeleton rows={3} />
-          </CardSkeleton>
-        </div>
-        <div className="col-span-12 space-y-4 md:space-y-6 xl:col-span-5">
-          <CardSkeleton>
-            <RowsSkeleton rows={3} />
-          </CardSkeleton>
-          <CardSkeleton>
-            <ProgressSkeleton />
-          </CardSkeleton>
-        </div>
+      <div className="grid grid-cols-1 gap-4 md:gap-6 xl:grid-cols-[7fr_5fr]">
+        <CardSkeleton>
+          <ProgressSkeleton />
+        </CardSkeleton>
+        <CardSkeleton>
+          <ProgressSkeleton />
+        </CardSkeleton>
       </div>
+
+      <CardSkeleton>
+        <RowsSkeleton rows={3} />
+      </CardSkeleton>
     </SkeletonRegion>
   );
 };
