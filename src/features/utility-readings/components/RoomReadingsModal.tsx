@@ -25,6 +25,7 @@ import {
 } from "@/features/utility-readings/useReadingDrafts";
 import {
   type CellErrors,
+  type MeterCell,
   buildMeterCells,
   buildRoomItems,
   formatInvoiceMonth,
@@ -39,6 +40,7 @@ import {
 import { fromBillingMonth } from "@/utils/month";
 import { getUtcToday } from "@/utils/date";
 import { DeleteUtilityReadingDialog } from "./DeleteUtilityReadingDialog";
+import { MeterPhotoModal } from "./MeterPhotoModal";
 import { MeterReadingCell } from "./MeterReadingCell";
 import { MoveReadingsModal } from "./MoveReadingsModal";
 import { RoomReadingsSummary } from "./RoomReadingsSummary";
@@ -118,6 +120,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
   );
   const [banner, setBanner] = useState<Banner | null>(null);
   const [deleting, setDeleting] = useState<UtilityReading | null>(null);
+  const [scanning, setScanning] = useState<MeterCell | null>(null);
   const [moveOutLease, setMoveOutLease] =
     useState<UtilityReadingRoomLease | null>(null);
   const {
@@ -307,6 +310,7 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
         onChange={(field, value) => changeCell(cell.key, field, value)}
         onBlur={() => handleBlur(cell.key)}
         onDelete={() => setDeleting(cell.meter.reading)}
+        onScan={() => setScanning(cell)}
       />
     ));
   };
@@ -420,6 +424,15 @@ export const RoomReadingsModal: React.FC<RoomReadingsModalProps> = ({
             leaseCode: moveOutLease.leaseCode,
           }}
           onClose={() => setMoveOutLease(null)}
+        />
+      )}
+
+      {scanning && (
+        <MeterPhotoModal
+          roomId={roomId}
+          meter={scanning.meter}
+          onApply={(value) => changeCell(scanning.key, "currentValue", value)}
+          onClose={() => setScanning(null)}
         />
       )}
 

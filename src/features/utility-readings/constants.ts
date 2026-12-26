@@ -32,3 +32,20 @@ export const MeterCellState = {
 
 export type MeterCellState =
   (typeof MeterCellState)[keyof typeof MeterCellState];
+
+export const MeterReadingConfidence = {
+  High: "high",
+  Low: "low",
+} as const;
+
+export type MeterReadingConfidence =
+  (typeof MeterReadingConfidence)[keyof typeof MeterReadingConfidence];
+
+export const MeterReadingSuggestionIssue = {
+  Unreadable: "unreadable",
+  LowerThanPrevious: "lowerThanPrevious",
+  MuchHigherThanPrevious: "muchHigherThanPrevious",
+} as const;
+
+export type MeterReadingSuggestionIssue =
+  (typeof MeterReadingSuggestionIssue)[keyof typeof MeterReadingSuggestionIssue];
