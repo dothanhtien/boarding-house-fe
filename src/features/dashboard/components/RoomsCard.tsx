@@ -1,26 +1,21 @@
 import React from "react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { ROUTES } from "@/config/routeDefinition";
-import { LeaseStatus } from "@/features/leases/constants";
 import {
   ROOM_STATUS_INDICATOR_CLASSES,
   RoomStatus,
 } from "@/features/rooms/constants";
-import type { DashboardLeases, DashboardRooms } from "../types";
+import type { DashboardRooms } from "../types";
 import { getRatio } from "../utils";
-import { DashboardCard, DashboardMetric } from "./DashboardCard";
+import { DashboardCard } from "./DashboardCard";
 
 interface RoomsCardProps {
   rooms: DashboardRooms;
-  leases: DashboardLeases;
   propertyId?: string;
 }
 
-export const RoomsCard: React.FC<RoomsCardProps> = ({
-  rooms,
-  leases,
-  propertyId,
-}) => {
+export const RoomsCard: React.FC<RoomsCardProps> = ({ rooms, propertyId }) => {
   const t = useTranslations();
 
   return (
@@ -52,37 +47,28 @@ export const RoomsCard: React.FC<RoomsCardProps> = ({
               />
             ))}
           </div>
-          <ul className="grid grid-cols-2 gap-3">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
             {Object.values(RoomStatus).map((value) => (
-              <li key={value} className="flex items-center gap-2 text-sm">
-                <span
-                  className={`size-2.5 shrink-0 rounded-full ${ROOM_STATUS_INDICATOR_CLASSES[value].dot}`}
-                />
-                <span className="text-gray-500 dark:text-gray-400">
-                  {t(`rooms.status.${value}`)}
-                </span>
-                <span className="ml-auto font-medium text-gray-800 dark:text-white/90">
-                  {rooms[value]}
-                </span>
+              <li key={value}>
+                <Link
+                  href={ROUTES.rooms({ propertyId, status: value })}
+                  className="-mx-2 flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition hover:bg-gray-50 dark:hover:bg-white/5"
+                >
+                  <span
+                    className={`size-2.5 shrink-0 rounded-full ${ROOM_STATUS_INDICATOR_CLASSES[value].dot}`}
+                  />
+                  <span className="text-gray-500 dark:text-gray-400">
+                    {t(`rooms.status.${value}`)}
+                  </span>
+                  <span className="ml-auto font-medium text-gray-800 dark:text-white/90">
+                    {rooms[value]}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
         </div>
       )}
-
-      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-gray-100 pt-5 dark:border-gray-800">
-        <DashboardMetric
-          label={t("dashboard.rooms.activeLeases")}
-          value={leases.active}
-          href={ROUTES.leases({ propertyId, status: LeaseStatus.Active })}
-        />
-        <DashboardMetric
-          label={t("dashboard.rooms.draftLeases")}
-          value={leases.draft}
-          hint={leases.draft > 0 ? t("dashboard.rooms.draftHint") : undefined}
-          href={ROUTES.leases({ propertyId, status: LeaseStatus.Draft })}
-        />
-      </div>
     </DashboardCard>
   );
 };

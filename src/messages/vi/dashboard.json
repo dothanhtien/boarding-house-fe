@@ -14,13 +14,11 @@
   },
   "loading": "Đang tải tổng quan...",
   "occupancy": "Tỷ lệ lấp đầy",
-  "occupancyHint": "{occupied}/{total} phòng cho thuê được đang có người",
-  "vacantRooms": "Phòng trống",
-  "vacantRoomsHint": "{reserved} đã giữ chỗ · {maintenance} đang bảo trì",
+  "occupancyHint": "{occupied}/{total} phòng đang có người thuê",
   "collectedThisMonth": "Đã thu trong tháng",
   "confirmedPayments": "{count, plural, other {# khoản thanh toán đã xác nhận}}",
   "overdue": "Quá hạn",
-  "overdueInvoices": "{count, plural, other {# hoá đơn quá hạn}}",
+  "overdueHint": "{count, plural, other {# hoá đơn}} · tổng chưa trả {unpaid}",
   "title": "Tổng quan",
   "selectOrganization": "Chọn tổ chức ở đầu trang để xem tổng quan.",
   "month": "Tháng",
@@ -30,14 +28,13 @@
     "none": "Không có hợp đồng nào kết thúc trong {days} ngày tới.",
     "locationWithName": "{property} · Phòng {room} · {name}",
     "location": "{property} · Phòng {room}",
-    "more": "Và {count} hợp đồng khác. <link>Xem hợp đồng</link>",
+    "more": "Và {count} hợp đồng khác.",
     "overdue": "{count, plural, other {Quá hạn # ngày}}",
     "today": "Kết thúc hôm nay",
     "left": "{count, plural, other {Còn # ngày}}"
   },
   "finance": {
     "title": "Hoá đơn tháng {month}",
-    "hint": "Các hoá đơn của tháng này, không tính hoá đơn đã huỷ",
     "viewInvoices": "Xem hoá đơn",
     "none": "Tháng này chưa có hoá đơn nào.",
     "invoiced": "Đã lên hoá đơn",
@@ -47,23 +44,14 @@
     "notFullyPaid": "{count} hoá đơn chưa trả đủ",
     "paidShare": "Tỷ lệ đã trả của tháng",
     "paidPercent": "Đã trả {percent} hoá đơn tháng này",
-    "collectedHint": "Các khoản đã xác nhận có ngày trong tháng này, của mọi hoá đơn",
     "awaiting": "Chờ xác nhận",
     "awaitingHint": "{count, plural, other {# khoản tiền mặt hoặc chuyển khoản}}, mọi ngày"
   },
   "invoiceCount": "{count, plural, other {# hoá đơn}}",
-  "receivables": {
-    "title": "Công nợ",
-    "hint": "Mọi hoá đơn chưa trả tính đến hôm nay, bất kể tháng nào",
-    "unpaid": "Chưa trả"
-  },
   "rooms": {
-    "title": "Phòng & hợp đồng",
+    "title": "Phòng",
     "count": "{count, plural, other {# phòng}}",
     "view": "Xem phòng",
-    "none": "Chưa có phòng nào.",
-    "activeLeases": "Hợp đồng đang hiệu lực",
-    "draftLeases": "Hợp đồng nháp",
-    "draftHint": "Chưa kích hoạt"
+    "none": "Chưa có phòng nào."
   }
 }

@@ -2,24 +2,21 @@ import React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ROUTES } from "@/config/routeDefinition";
 import { formatCurrency } from "@/utils/currency";
-import { PaymentStatus } from "@/features/payments/constants";
 import { formatMonth, fromBillingMonth } from "@/utils/month";
 import { formatPercent } from "@/utils/number";
-import type { DashboardBilling, DashboardCollections } from "../types";
+import type { DashboardBilling } from "../types";
 import { getRatio } from "../utils";
 import { DashboardCard, DashboardMetric, ProgressBar } from "./DashboardCard";
 
 interface MonthFinanceCardProps {
   month: string;
   billing: DashboardBilling;
-  collections: DashboardCollections;
   propertyId?: string;
 }
 
 export const MonthFinanceCard: React.FC<MonthFinanceCardProps> = ({
   month,
   billing,
-  collections,
   propertyId,
 }) => {
   const t = useTranslations("dashboard");
@@ -30,7 +27,6 @@ export const MonthFinanceCard: React.FC<MonthFinanceCardProps> = ({
   return (
     <DashboardCard
       title={t("finance.title", { month: formatMonth(month) })}
-      subtitle={t("finance.hint")}
       action={{
         label: t("finance.viewInvoices"),
         href: ROUTES.invoices({ propertyId, month: fromBillingMonth(month) }),
@@ -42,7 +38,7 @@ export const MonthFinanceCard: React.FC<MonthFinanceCardProps> = ({
         </p>
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="flex flex-wrap gap-4 *:grow">
             <DashboardMetric
               label={t("finance.invoiced")}
               value={formatCurrency(billing.invoicedAmount)}
@@ -73,25 +69,6 @@ export const MonthFinanceCard: React.FC<MonthFinanceCardProps> = ({
           </div>
         </div>
       )}
-
-      <div className="mt-5 grid grid-cols-1 gap-4 border-t border-gray-100 pt-5 sm:grid-cols-2 dark:border-gray-800">
-        <DashboardMetric
-          label={t("collectedThisMonth")}
-          value={formatCurrency(collections.collectedAmount)}
-          hint={t("finance.collectedHint")}
-        />
-        <DashboardMetric
-          label={t("finance.awaiting")}
-          value={formatCurrency(collections.awaitingConfirmationAmount)}
-          hint={t("finance.awaitingHint", {
-            count: collections.awaitingConfirmationCount,
-          })}
-          tone={
-            collections.awaitingConfirmationCount > 0 ? "warning" : "default"
-          }
-          href={ROUTES.payments({ propertyId, status: PaymentStatus.Pending })}
-        />
-      </div>
     </DashboardCard>
   );
 };

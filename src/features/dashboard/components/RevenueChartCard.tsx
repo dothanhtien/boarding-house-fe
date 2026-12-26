@@ -10,7 +10,11 @@ import { useTheme } from "@/context/ThemeContext";
 import { formatCurrency } from "@/utils/currency";
 import { formatMonth } from "@/utils/month";
 import { formatCompactAmount } from "@/utils/number";
-import { REVENUE_RANGE_OPTIONS, type RevenueRange } from "../constants";
+import {
+  DEFAULT_REVENUE_RANGE,
+  REVENUE_RANGE_OPTIONS,
+  type RevenueRange,
+} from "../constants";
 import { useDashboardRevenue } from "../queries";
 import { getRevenueRange } from "../utils";
 import { DashboardCard } from "./DashboardCard";
@@ -25,7 +29,11 @@ export const RevenueChartSkeleton: React.FC = () => (
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), {
   ssr: false,
-  loading: () => <RevenueChartSkeleton />,
+  loading: () => (
+    <div className="px-3">
+      <RevenueChartSkeleton />
+    </div>
+  ),
 });
 
 const SERIES = [
@@ -48,7 +56,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
   const localizeApiError = useLocalizeApiError();
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const [range, setRange] = useState<RevenueRange>(REVENUE_RANGE_OPTIONS[0]);
+  const [range, setRange] = useState<RevenueRange>(DEFAULT_REVENUE_RANGE);
 
   const { data, isLoading, isFetching, error } = useDashboardRevenue({
     propertyId,
@@ -69,7 +77,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
     colors: SERIES.map((series) => series.color),
     plotOptions: {
       bar: {
-        columnWidth: range > 12 ? "70%" : "55%",
+        columnWidth: range <= 3 ? "35%" : "55%",
         borderRadius: 4,
         borderRadiusApplication: "end",
       },
@@ -98,6 +106,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
     grid: {
       borderColor: isDark ? "#1d2939" : "#f2f4f7",
       yaxis: { lines: { show: true } },
+      padding: { right: -11 },
     },
     fill: { opacity: 1 },
     states: { hover: { filter: { type: "darken" } } },
@@ -139,11 +148,11 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
           </p>
         )}
         <div
-          className={`custom-scrollbar -ml-3 max-w-full overflow-x-auto transition-opacity ${
+          className={`custom-scrollbar -mx-3 overflow-x-auto transition-opacity ${
             isFetching || error ? "opacity-60" : ""
           }`}
         >
-          <div className={range > 12 ? "min-w-[900px]" : "min-w-[560px]"}>
+          <div className={range <= 3 ? undefined : "min-w-[560px]"}>
             <ReactApexChart
               key={theme}
               options={options}
