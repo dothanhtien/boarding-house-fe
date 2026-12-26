@@ -4,10 +4,33 @@ import { Vietnamese } from "flatpickr/dist/l10n/vn";
 import "flatpickr/dist/flatpickr.css";
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/config";
 import Label from "./Label";
 import { CalenderIcon } from "../../icons";
 import Hook = flatpickr.Options.Hook;
 import DateOption = flatpickr.Options.DateOption;
+
+const VALUE_FORMAT = "Y-m-d";
+
+const DISPLAY_FORMATS: Record<Locale, string> = {
+  en: "Y-m-d",
+  vi: "d/m/Y",
+};
+
+const FLATPICKR_LOCALES = { en: "default", vi: Vietnamese } as const;
+
+/**
+ * flatpickr reads strings (value, minDate, maxDate) with `dateFormat`, which is
+ * the display format here. Callers always pass VALUE_FORMAT.
+ */
+const parseValue = (text: string, format: string) =>
+  flatpickr.parseDate(
+    text,
+    Object.values(DISPLAY_FORMATS).includes(format) ? VALUE_FORMAT : format,
+  ) as Date;
+
+const toValue = (dates: Date[]) =>
+  dates.map((date) => flatpickr.formatDate(date, VALUE_FORMAT)).join(", ");
 
 function syncMobileBound(
   instance: flatpickr.Instance,
@@ -62,6 +85,7 @@ export default function DatePicker({
   const instanceRef = useRef<flatpickr.Instance | null>(null);
   const onChangeRef = useRef(onChange);
   const onBlurRef = useRef(onBlur);
+  const localeRef = useRef(locale);
   const boundsRef = useRef({ minDate, maxDate });
   const initialDateRef = useRef(value ?? defaultDate);
   const [hasValue, setHasValue] = useState(() => !!(value ?? defaultDate));
@@ -77,6 +101,7 @@ export default function DatePicker({
     onChangeRef.current = onChange;
     onBlurRef.current = onBlur;
     boundsRef.current = { minDate, maxDate };
+    localeRef.current = locale;
   });
 
   useEffect(() => {
@@ -87,16 +112,18 @@ export default function DatePicker({
     const instance = flatpickr(inputRef.current, {
       mode: mode || "single",
       monthSelectorType: "static",
-      dateFormat: "Y-m-d",
+      dateFormat: DISPLAY_FORMATS[localeRef.current],
+      parseDate: parseValue,
       defaultDate: initialDateRef.current || undefined,
       minDate: boundsRef.current.minDate,
       maxDate: boundsRef.current.maxDate,
-      onChange: (selectedDates, ...rest) => {
+      onChange: (selectedDates, _displayed, ...rest) => {
         setHasValue(selectedDates.length > 0);
+        const value = toValue(selectedDates);
         const handler = onChangeRef.current;
         if (Array.isArray(handler))
-          handler.forEach((h) => h(selectedDates, ...rest));
-        else handler?.(selectedDates, ...rest);
+          handler.forEach((h) => h(selectedDates, value, ...rest));
+        else handler?.(selectedDates, value, ...rest);
       },
       onOpen: () => {
         document.addEventListener("scroll", reposition, true);
@@ -120,10 +147,10 @@ export default function DatePicker({
 
   // Set on the instance: recreating it would lose the chosen date.
   useEffect(() => {
-    instanceRef.current?.set(
-      "locale",
-      locale === "vi" ? Vietnamese : "default",
-    );
+    const instance = instanceRef.current;
+    if (!instance) return;
+    instance.set("locale", FLATPICKR_LOCALES[locale]);
+    instance.set("dateFormat", DISPLAY_FORMATS[locale]);
   }, [locale, mode]);
 
   useEffect(() => {
@@ -147,7 +174,7 @@ export default function DatePicker({
   useEffect(() => {
     const instance = instanceRef.current;
     if (!instance || value === undefined) return;
-    if (value === instance.input.value) return;
+    if (value === toValue(instance.selectedDates)) return;
 
     if (value) instance.setDate(value, false);
     else instance.clear(false);
