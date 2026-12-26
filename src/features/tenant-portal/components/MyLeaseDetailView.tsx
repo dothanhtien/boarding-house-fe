@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import Badge from "@/components/ui/badge/Badge";
 import Pagination from "@/components/tables/Pagination";
 import { SkeletonList } from "@/components/ui/skeleton";
@@ -15,7 +16,7 @@ import {
 import { formatReadingPeriod } from "@/features/utility-readings/utils";
 import type { AppTranslator } from "@/i18n/translator";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle, type FormatDate } from "@/utils/date";
 import {
   useMyInvoices,
   useMyLease,
@@ -38,15 +39,16 @@ const READINGS_PAGE_SIZE = 10;
 const linkClassName =
   "text-brand-500 hover:text-brand-600 text-sm font-medium hover:underline";
 
-const formatStay = (stay: MyStay, t: AppTranslator) =>
-  `${formatDate(stay.joinedDate, DateFormat.Date)} → ${
+const formatStay = (stay: MyStay, t: AppTranslator, formatDate: FormatDate) =>
+  `${formatDate(stay.joinedDate, DateStyle.Date)} → ${
     stay.leftDate
-      ? formatDate(stay.leftDate, DateFormat.Date)
+      ? formatDate(stay.leftDate, DateStyle.Date)
       : t("tenantPortal.leaseDetail.now")
   }`;
 
 const LeaseSummary: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   return (
     <PortalSection>
@@ -63,7 +65,7 @@ const LeaseSummary: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
           </InfoItem>
         )}
         <InfoItem label={t("tenantPortal.leaseDetail.period")}>
-          {formatLeasePeriod(lease, t)}
+          {formatLeasePeriod(lease, t, formatDate)}
         </InfoItem>
         <InfoItem label={t("tenantPortal.leaseDetail.monthlyRent")}>
           {formatCurrency(lease.monthlyRent)}
@@ -80,12 +82,12 @@ const LeaseSummary: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
         )}
         {lease.signedAt && (
           <InfoItem label={t("tenantPortal.leaseDetail.signed")}>
-            {formatDate(lease.signedAt, DateFormat.Date)}
+            {formatDate(lease.signedAt, DateStyle.Date)}
           </InfoItem>
         )}
         {lease.terminatedAt && (
           <InfoItem label={t("tenantPortal.leaseDetail.terminated")}>
-            {formatDate(lease.terminatedAt, DateFormat.Date)}
+            {formatDate(lease.terminatedAt, DateStyle.Date)}
           </InfoItem>
         )}
       </dl>
@@ -95,13 +97,14 @@ const LeaseSummary: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
 
 const StaysSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   return (
     <PortalSection title={t("tenantPortal.leaseDetail.yourStay")}>
       <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
         {lease.myStays.map((stay) => (
           <li key={stay.joinedDate} className="tabular-nums">
-            {formatStay(stay, t)}
+            {formatStay(stay, t, formatDate)}
           </li>
         ))}
       </ul>
@@ -116,6 +119,7 @@ const StaysSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
 
 const RoommatesSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   return (
     <PortalSection title={t("tenantPortal.leaseDetail.people")}>
@@ -137,7 +141,7 @@ const RoommatesSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
               )}
             </span>
             <span className="text-xs text-gray-500 tabular-nums dark:text-gray-400">
-              {formatStay(tenant, t)}
+              {formatStay(tenant, t, formatDate)}
             </span>
           </li>
         ))}
@@ -198,6 +202,7 @@ const ServicesSection: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
 
 const ReadingsSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const [page, setPage] = useState(1);
   const { data, isLoading, error } = useMyLeaseUtilityReadings(leaseId, {
     page,
@@ -223,11 +228,12 @@ const ReadingsSection: React.FC<{ leaseId: string }> = ({ leaseId }) => {
             >
               <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  {reading.serviceName} · {formatReadingPeriod(reading, t)}
+                  {reading.serviceName} ·{" "}
+                  {formatReadingPeriod(reading, t, formatDate)}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   {t("tenantPortal.leaseDetail.readOn", {
-                    date: formatDate(reading.readOn, DateFormat.Date),
+                    date: formatDate(reading.readOn, DateStyle.Date),
                   })}
                   {reading.invoiceNumber && ` · ${reading.invoiceNumber}`}
                   {reading.imageUrl && (

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { SquarePen } from "lucide-react";
 import { toast } from "sonner";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import AvatarText from "@/components/ui/avatar/AvatarText";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
@@ -16,7 +17,7 @@ import {
 import type { AuthUser } from "@/features/auth/types";
 import { InfoItem } from "@/features/tenant-portal/components/ui/InfoItem";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import type { AccountVariant } from "../constants";
 import { getAvatarFileError } from "../utils";
 import { AccountSection } from "./AccountSection";
@@ -29,6 +30,7 @@ interface AccountCardProps {
 
 export const AccountCard: React.FC<AccountCardProps> = ({ user, variant }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isEditingName, setIsEditingName] = useState(false);
@@ -152,7 +154,7 @@ export const AccountCard: React.FC<AccountCardProps> = ({ user, variant }) => {
           {user.phone ?? "—"}
         </InfoItem>
         <InfoItem label={t("account.details.lastSignIn")}>
-          {formatDate(user.lastLoginAt, DateFormat.DateTime)}
+          {formatDate(user.lastLoginAt, DateStyle.DateTime)}
         </InfoItem>
       </dl>
       <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">

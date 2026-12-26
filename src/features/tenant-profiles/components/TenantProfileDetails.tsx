@@ -1,8 +1,9 @@
 import React from "react";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { InfoItem } from "@/features/tenant-portal/components/ui/InfoItem";
 import type { TenantProfile } from "@/features/tenant-profiles/types";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 
 interface TenantProfileDetailsProps {
   profile: TenantProfile;
@@ -12,7 +13,8 @@ export const TenantProfileDetails: React.FC<TenantProfileDetailsProps> = ({
   profile,
 }) => {
   const t = useTranslations("tenantProfiles");
-  const date = (value: string | null) => formatDate(value, DateFormat.Date);
+  const formatDate = useFormatDate();
+  const date = (value: string | null) => formatDate(value, DateStyle.Date);
 
   return (
     <div className="space-y-5">

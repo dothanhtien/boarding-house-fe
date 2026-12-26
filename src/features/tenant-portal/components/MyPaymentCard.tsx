@@ -1,11 +1,12 @@
 import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { ROUTES } from "@/config/routeDefinition";
 import { PaymentMethodIcon } from "@/features/payments/components/PaymentMethodIcon";
 import { PaymentStatusBadge } from "@/features/payments/components/PaymentStatusBadge";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import type { MyPayment } from "../types";
 
 interface MyPaymentCardProps {
@@ -18,6 +19,7 @@ export const MyPaymentCard: React.FC<MyPaymentCardProps> = ({
   showInvoice = true,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   return (
     <li className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-white/3">
@@ -30,7 +32,7 @@ export const MyPaymentCard: React.FC<MyPaymentCardProps> = ({
             <PaymentMethodIcon method={payment.method} size="sm" />
             <span>
               {t(`payments.method.${payment.method}`)} ·{" "}
-              {formatDate(payment.paymentDate, DateFormat.DateTime)}
+              {formatDate(payment.paymentDate, DateStyle.DateTime)}
             </span>
           </p>
         </div>
