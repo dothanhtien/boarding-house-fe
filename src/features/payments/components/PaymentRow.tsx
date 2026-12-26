@@ -3,12 +3,13 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { PaymentStatus } from "@/features/payments/constants";
 import type { Payment } from "@/features/payments/types";
 import { canConfirmPayment } from "@/features/payments/utils";
 import { useActorName } from "@/hooks/useActorName";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { PaymentMethodIcon } from "./PaymentMethodIcon";
 import { PaymentStatusBadge } from "./PaymentStatusBadge";
 
@@ -26,6 +27,7 @@ export const PaymentRow: React.FC<PaymentRowProps> = ({
   onVoid,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const [isExpanded, setIsExpanded] = useState(false);
   const actorName = useActorName();
   const isVoided = payment.status === PaymentStatus.Voided;
@@ -56,7 +58,7 @@ export const PaymentRow: React.FC<PaymentRowProps> = ({
             <PaymentMethodIcon method={payment.method} size="sm" />
             <span className="min-w-0 pt-0.5">
               {t(`payments.method.${payment.method}`)} ·{" "}
-              {formatDate(payment.paymentDate, DateFormat.Date)}
+              {formatDate(payment.paymentDate, DateStyle.Date)}
               {payment.payerName && ` · ${payment.payerName}`}
               {payment.transactionReference &&
                 ` ${t("payments.row.reference", { reference: payment.transactionReference })}`}
@@ -79,14 +81,14 @@ export const PaymentRow: React.FC<PaymentRowProps> = ({
         <div className="mt-2 space-y-1 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-white/5 dark:text-gray-400">
           <p>
             {t("payments.row.recorded", {
-              date: formatDate(payment.createdAt, DateFormat.DateTime),
+              date: formatDate(payment.createdAt, DateStyle.DateTime),
               name: actorName(payment.createdBy),
             })}
           </p>
           {payment.confirmedAt && (
             <p>
               {t("payments.row.confirmed", {
-                date: formatDate(payment.confirmedAt, DateFormat.DateTime),
+                date: formatDate(payment.confirmedAt, DateStyle.DateTime),
                 name: actorName(payment.confirmedBy),
               })}
             </p>
@@ -94,7 +96,7 @@ export const PaymentRow: React.FC<PaymentRowProps> = ({
           {payment.voidedAt && (
             <p>
               {t("payments.row.voided", {
-                date: formatDate(payment.voidedAt, DateFormat.DateTime),
+                date: formatDate(payment.voidedAt, DateStyle.DateTime),
                 name: actorName(payment.voidedBy),
               })}
             </p>

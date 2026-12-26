@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Form from "@/components/form/Form";
@@ -36,12 +37,16 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
   onRecordReadings,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isTerminated, setIsTerminated] = useState(false);
   const terminateLeaseMutation = useTerminateLease();
   const isPending = terminateLeaseMutation.isPending;
-  const schema = useMemo(() => buildTerminateLeaseSchema(lease, t), [lease, t]);
+  const schema = useMemo(
+    () => buildTerminateLeaseSchema(lease, t, formatDate),
+    [lease, t, formatDate],
+  );
   const {
     handleSubmit,
     control,

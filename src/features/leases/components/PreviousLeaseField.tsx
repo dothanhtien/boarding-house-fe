@@ -3,6 +3,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import {
@@ -23,6 +24,7 @@ export const PreviousLeaseField: React.FC<PreviousLeaseFieldProps> = ({
   excludeLeaseId,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const {
     control,
     formState: { errors },
@@ -48,7 +50,7 @@ export const PreviousLeaseField: React.FC<PreviousLeaseFieldProps> = ({
 
   const options = leases.map((lease) => ({
     value: lease.id,
-    label: `${lease.leaseCode} · ${formatLeaseTerm(lease, t)} · ${t(`leases.status.${lease.status}`)}`,
+    label: `${lease.leaseCode} · ${formatLeaseTerm(lease, t, formatDate)} · ${t(`leases.status.${lease.status}`)}`,
   }));
 
   const placeholder = !roomId

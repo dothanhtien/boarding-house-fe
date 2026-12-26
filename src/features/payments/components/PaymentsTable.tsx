@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -9,7 +10,7 @@ import { ROUTES } from "@/config/routeDefinition";
 import { PaymentStatus } from "@/features/payments/constants";
 import type { Payment } from "@/features/payments/types";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { PaymentMethodIcon } from "./PaymentMethodIcon";
 import { PaymentStatusBadge } from "./PaymentStatusBadge";
 
@@ -38,6 +39,7 @@ const PaymentAmount: React.FC<{ payment: Payment }> = ({ payment }) => (
 
 const PaymentCard: React.FC<{ payment: Payment }> = ({ payment }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   return (
     <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
@@ -77,7 +79,7 @@ const PaymentCard: React.FC<{ payment: Payment }> = ({ payment }) => {
           )}
         </div>
         <div className="shrink-0 text-right">
-          <p>{formatDate(payment.paymentDate, DateFormat.Date)}</p>
+          <p>{formatDate(payment.paymentDate, DateStyle.Date)}</p>
           {payment.payerName && (
             <p className="text-theme-xs">{payment.payerName}</p>
           )}
@@ -98,12 +100,13 @@ export const PaymentsTable: React.FC<PaymentsTableProps> = ({
   emptyMessage,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   const columns: SortableColumn<Payment>[] = [
     {
       label: t("payments.receivedOn"),
       field: "paymentDate",
-      render: (payment) => formatDate(payment.paymentDate, DateFormat.Date),
+      render: (payment) => formatDate(payment.paymentDate, DateStyle.Date),
     },
     {
       label: t("invoices.invoiceNumber"),

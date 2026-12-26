@@ -1,6 +1,6 @@
 import type { AppTranslator } from "@/i18n/translator";
 import type { Room } from "@/features/rooms/types";
-import { DateFormat, formatDate, getUtcToday } from "@/utils/date";
+import { DateStyle, type FormatDate, getUtcToday } from "@/utils/date";
 import { LeaseOrigin, LeaseStatus, MAX_LEASE_TENANTS } from "./constants";
 import type { LeaseTenantFormValue } from "./schemas";
 import type { Lease, LeaseTenant, UpdateLeaseTenantPayload } from "./types";
@@ -8,10 +8,11 @@ import type { Lease, LeaseTenant, UpdateLeaseTenantPayload } from "./types";
 export function formatLeaseTerm(
   lease: Pick<Lease, "startDate" | "endDate">,
   t: AppTranslator,
+  formatDate: FormatDate,
 ) {
-  const start = formatDate(lease.startDate, DateFormat.Date);
+  const start = formatDate(lease.startDate, DateStyle.Date);
   return lease.endDate
-    ? `${start} → ${formatDate(lease.endDate, DateFormat.Date)}`
+    ? `${start} → ${formatDate(lease.endDate, DateStyle.Date)}`
     : t("leases.openEnded", { start });
 }
 
@@ -167,13 +168,19 @@ export const validateMoveOutDate = (
   leftDate: string,
   range: { min: string; max: string },
   t: AppTranslator,
+  formatDate: FormatDate,
 ) => {
   if (!leftDate)
     return t("validation.required", { label: t("leases.moveOut.date") });
   if (leftDate < range.min || leftDate > range.max)
     return range.min === range.max
-      ? t("leases.errors.moveOutDateExact", { date: range.min })
-      : t("leases.errors.moveOutDateRange", { min: range.min, max: range.max });
+      ? t("leases.errors.moveOutDateExact", {
+          date: formatDate(range.min, DateStyle.Date),
+        })
+      : t("leases.errors.moveOutDateRange", {
+          min: formatDate(range.min, DateStyle.Date),
+          max: formatDate(range.max, DateStyle.Date),
+        });
   return null;
 };
 
@@ -181,6 +188,7 @@ export const validateJoinedDate = (
   joinedDate: string,
   lease: Pick<Lease, "startDate" | "endDate">,
   t: AppTranslator,
+  formatDate: FormatDate,
 ) => {
   if (!joinedDate)
     return t("validation.required", {
@@ -189,9 +197,13 @@ export const validateJoinedDate = (
   const startDate = lease.startDate.slice(0, 10);
   const endDate = lease.endDate?.slice(0, 10);
   if (joinedDate < startDate)
-    return t("leases.errors.moveInTooEarly", { date: startDate });
+    return t("leases.errors.moveInTooEarly", {
+      date: formatDate(startDate, DateStyle.Date),
+    });
   if (endDate && joinedDate >= endDate)
-    return t("leases.errors.moveInTooLate", { date: endDate });
+    return t("leases.errors.moveInTooLate", {
+      date: formatDate(endDate, DateStyle.Date),
+    });
   return null;
 };
 

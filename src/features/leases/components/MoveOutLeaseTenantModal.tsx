@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Label from "@/components/form/Label";
@@ -28,6 +29,7 @@ export const MoveOutLeaseTenantModal: React.FC<
   MoveOutLeaseTenantModalProps
 > = ({ lease, tenant, onClose }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const range = useMemo(
     () => getMoveOutDateRange(lease, tenant),
@@ -59,7 +61,7 @@ export const MoveOutLeaseTenantModal: React.FC<
   };
 
   const handleSubmit = () => {
-    const nextDateError = validateMoveOutDate(leftDate, range, t);
+    const nextDateError = validateMoveOutDate(leftDate, range, t, formatDate);
     const nextRepresentativeError =
       tenant.isRepresentative && !newRepresentativeId
         ? t("leases.moveOut.chooseRepresentative")
@@ -127,7 +129,9 @@ export const MoveOutLeaseTenantModal: React.FC<
               onChange={(_, dateStr) => {
                 setLeftDate(dateStr);
                 if (dateError)
-                  setDateError(validateMoveOutDate(dateStr, range, t));
+                  setDateError(
+                    validateMoveOutDate(dateStr, range, t, formatDate),
+                  );
               }}
               disabled={isPending}
               error={!!dateError}

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { toast } from "sonner";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Button from "@/components/ui/button/Button";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
@@ -10,7 +11,7 @@ import { useActivateLease } from "@/features/leases/mutations";
 import type { Lease } from "@/features/leases/types";
 import { formatLeaseTerm } from "@/features/leases/utils";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateFormat, DateStyle } from "@/utils/date";
 
 interface ActivateLeaseDialogProps {
   lease: Lease;
@@ -24,6 +25,7 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
   onRecordReadings,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const [isActivated, setIsActivated] = useState(false);
   const activateLeaseMutation = useActivateLease();
@@ -113,7 +115,7 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
           <div className="col-span-2">
             <InfoItem
               label={t("leases.term")}
-              value={formatLeaseTerm(lease, t)}
+              value={formatLeaseTerm(lease, t, formatDate)}
             />
           </div>
           <InfoItem
@@ -142,7 +144,7 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
           {startsInFuture && (
             <li>
               {t("leases.activateDialog.startsOn", {
-                date: formatDate(lease.startDate, DateFormat.Date),
+                date: formatDate(lease.startDate, DateStyle.Date),
               })}
             </li>
           )}

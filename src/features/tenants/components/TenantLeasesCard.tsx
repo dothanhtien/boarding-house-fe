@@ -3,6 +3,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatusBadge } from "@/features/leases/components/LeaseStatusBadge";
@@ -20,6 +21,7 @@ export const TenantLeasesCard: React.FC<TenantLeasesCardProps> = ({
   leases,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const selectedOrganizationId = useOrganizationStore(
     (state) => state.selectedOrganizationId,
   );
@@ -80,7 +82,7 @@ export const TenantLeasesCard: React.FC<TenantLeasesCardProps> = ({
                   {t("common.roomNumber", { number: lease.roomNumber })}
                 </p>
                 <p className="text-sm text-gray-800 dark:text-white/90">
-                  {formatLeaseTerm(lease, t)}
+                  {formatLeaseTerm(lease, t, formatDate)}
                 </p>
                 <div>
                   <LeaseStatusBadge status={lease.status} />

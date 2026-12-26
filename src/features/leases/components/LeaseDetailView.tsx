@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleCheck, CircleX, SquarePen, Trash2 } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import type { AppTranslator } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -34,7 +35,7 @@ import {
 } from "@/features/utility-readings/utils";
 import { ChevronLeftIcon } from "@/icons";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { ActivateLeaseDialog } from "./ActivateLeaseDialog";
 import { DeleteLeaseDialog } from "./DeleteLeaseDialog";
 import { LeaseStatusBadge } from "./LeaseStatusBadge";
@@ -59,6 +60,7 @@ const formatBillingDay = (lease: Lease, t: AppTranslator) =>
 
 export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const [isDeleting, setIsDeleting] = useState(false);
@@ -144,7 +146,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
                   </Link>
                   {property && ` · ${property.name}`}
                   {" · "}
-                  {formatLeaseTerm(lease, t)}
+                  {formatLeaseTerm(lease, t, formatDate)}
                 </p>
 
                 <p className="mt-5 mb-1 text-3xl font-medium text-gray-800 dark:text-white/90">
@@ -246,13 +248,13 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
               />
               <InfoItem
                 label={t("leases.startDate")}
-                value={formatDate(lease.startDate, DateFormat.Date)}
+                value={formatDate(lease.startDate, DateStyle.Date)}
               />
               <InfoItem
                 label={t("leases.endDate")}
                 value={
                   lease.endDate
-                    ? formatDate(lease.endDate, DateFormat.Date)
+                    ? formatDate(lease.endDate, DateStyle.Date)
                     : t("leases.noEndDate")
                 }
               />

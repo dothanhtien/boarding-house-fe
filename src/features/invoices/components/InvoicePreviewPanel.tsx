@@ -2,8 +2,9 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import type { InvoicePreview } from "@/features/invoices/types";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { fromBillingMonth } from "@/utils/month";
 import { InvoiceIssuesList } from "./InvoiceIssuesList";
 import { InvoiceLinesTable } from "./InvoiceLinesTable";
@@ -23,6 +24,7 @@ export const InvoicePreviewPanel: React.FC<InvoicePreviewPanelProps> = ({
   isWaitingForInput,
 }) => {
   const t = useTranslations("invoices");
+  const formatDate = useFormatDate();
 
   return (
     <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
@@ -78,7 +80,7 @@ export const InvoicePreviewPanel: React.FC<InvoicePreviewPanelProps> = ({
 
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {t.rich("preview.dueDate", {
-              date: formatDate(preview.dueDate, DateFormat.Date),
+              date: formatDate(preview.dueDate, DateStyle.Date),
               b: (chunks) => (
                 <span className="font-medium text-gray-800 dark:text-white/90">
                   {chunks}

@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -10,7 +11,7 @@ import { DepositReturnStatus } from "@/features/deposit-returns/constants";
 import type { DepositReturn } from "@/features/deposit-returns/types";
 import { getAmountToReturn } from "@/features/deposit-returns/utils";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { DepositReturnStatusBadge } from "./DepositReturnStatusBadge";
 
 interface DepositReturnsTableProps {
@@ -49,6 +50,7 @@ const DepositReturnCard: React.FC<{ depositReturn: DepositReturn }> = ({
   depositReturn,
 }) => {
   const t = useTranslations("depositReturns");
+  const formatDate = useFormatDate();
 
   return (
     <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
@@ -89,8 +91,8 @@ const DepositReturnCard: React.FC<{ depositReturn: DepositReturn }> = ({
         <div className="shrink-0 text-right">
           <p>
             {depositReturn.returnedAt
-              ? formatDate(depositReturn.returnedAt, DateFormat.Date)
-              : formatDate(depositReturn.createdAt, DateFormat.Date)}
+              ? formatDate(depositReturn.returnedAt, DateStyle.Date)
+              : formatDate(depositReturn.createdAt, DateStyle.Date)}
           </p>
           <p className="text-theme-xs">
             {depositReturn.returnedAt ? t("returned") : t("created")}
@@ -112,6 +114,7 @@ export const DepositReturnsTable: React.FC<DepositReturnsTableProps> = ({
   emptyMessage,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   const columns: SortableColumn<DepositReturn>[] = [
     {
@@ -176,13 +179,13 @@ export const DepositReturnsTable: React.FC<DepositReturnsTableProps> = ({
       label: t("depositReturns.returnedAt"),
       field: "returnedAt",
       render: (depositReturn) =>
-        formatDate(depositReturn.returnedAt, DateFormat.Date),
+        formatDate(depositReturn.returnedAt, DateStyle.Date),
     },
     {
       label: t("common.fields.createdAt"),
       field: "createdAt",
       render: (depositReturn) =>
-        formatDate(depositReturn.createdAt, DateFormat.Date),
+        formatDate(depositReturn.createdAt, DateStyle.Date),
     },
   ];
 
