@@ -1,10 +1,11 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import Badge from "@/components/ui/badge/Badge";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatus } from "@/features/leases/constants";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import {
   EXPIRING_LEASE_WARNING_DAYS,
   EXPIRING_LEASE_WINDOW_DAYS,
@@ -31,6 +32,7 @@ export const ExpiringLeasesCard: React.FC<ExpiringLeasesCardProps> = ({
   propertyId,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   const { expiringSoon, expiringLeases } = leases;
   const hiddenCount = expiringSoon - expiringLeases.length;
@@ -79,7 +81,7 @@ export const ExpiringLeasesCard: React.FC<ExpiringLeasesCardProps> = ({
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
                     <span className="text-sm text-gray-500 dark:text-gray-400">
-                      {formatDate(lease.endDate, DateFormat.Date)}
+                      {formatDate(lease.endDate, DateStyle.Date)}
                     </span>
                     <Badge size="sm" color={daysLeftColor(days)}>
                       {formatDaysLeft(days, t)}

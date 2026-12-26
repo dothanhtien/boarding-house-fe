@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizedSchema } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
@@ -81,6 +82,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   onCreated,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const [initialTask] = useState(task);
   const isEdit = !!task;
@@ -182,7 +184,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
         {isSystem && (
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {t.rich("tasks.form.systemHint", {
-              title: describeTask(task, t).title,
+              title: describeTask(task, t, formatDate).title,
               b: (chunks) => (
                 <span className="font-medium text-gray-800 dark:text-white/90">
                   {chunks}

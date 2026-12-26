@@ -3,13 +3,13 @@
 import React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Landmark, ReceiptText, SquarePen, TriangleAlert } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import type { Locale } from "@/i18n/config";
 import type { AppTranslator } from "@/i18n/translator";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useModal } from "@/hooks/useModal";
 import { useOrganizationSettings } from "../queries";
-import { formatDate } from "@/utils/date";
 import { formatPercent } from "@/utils/number";
 import { formatCurrency } from "@/utils/currency";
 import { OrganizationSettingsEditModal } from "./OrganizationSettingsEditModal";
@@ -197,6 +197,7 @@ export const OrganizationSettingsCard: React.FC<
   OrganizationSettingsCardProps
 > = ({ organizationId, canEdit }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const {
     data: settings,

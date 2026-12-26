@@ -85,14 +85,19 @@ export function validateReadOn(
   readingMonth: string,
   today: string,
   t: AppTranslator,
+  formatDate: FormatDate,
   latestReadOn?: string,
 ): string | undefined {
   const { min, max } = getReadOnRange(readingMonth, today, latestReadOn);
   const date = readOn || today;
   if (date >= min && date <= max) return undefined;
+  const range = {
+    min: formatDate(min, DateStyle.Date),
+    max: formatDate(max, DateStyle.Date),
+  };
   return readOn
-    ? t("utilityReadings.errors.dateRange", { min, max })
-    : t("utilityReadings.errors.todayOutside", { min, max });
+    ? t("utilityReadings.errors.dateRange", range)
+    : t("utilityReadings.errors.todayOutside", range);
 }
 
 export function parseMeterValue(input: string): number | undefined {
@@ -234,6 +239,7 @@ export function validateCell(
   draft: CellDraft | undefined,
   readOn: string,
   t: AppTranslator,
+  formatDate: FormatDate,
 ): CellErrors {
   if (!draft) return {};
 
@@ -262,7 +268,7 @@ export function validateCell(
     }
     if (readOn && meter.latest.readOn > readOn) {
       errors.row = t("utilityReadings.errors.laterReading", {
-        date: meter.latest.readOn,
+        date: formatDate(meter.latest.readOn, DateStyle.Date),
       });
     }
   } else if (start.value !== undefined && start.value > current.value) {
@@ -362,11 +368,14 @@ export function validateMoveReadOn(
   min: string | undefined,
   today: string,
   t: AppTranslator,
+  formatDate: FormatDate,
 ): string | undefined {
   const date = readOn || today;
   if (date > today) return t("utilityReadings.errors.dateInFuture");
   if (min && date < min)
-    return t("utilityReadings.errors.laterReadingFrom", { min });
+    return t("utilityReadings.errors.laterReadingFrom", {
+      min: formatDate(min, DateStyle.Date),
+    });
   return undefined;
 }
 

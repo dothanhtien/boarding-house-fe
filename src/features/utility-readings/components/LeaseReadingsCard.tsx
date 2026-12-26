@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Gauge, Image as ImageIcon } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import type { AppTranslator } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Checkbox from "@/components/form/input/Checkbox";
@@ -32,7 +33,7 @@ import {
   formatMeterValue,
   needsMoveOut,
 } from "@/features/utility-readings/utils";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { formatMonth } from "@/utils/month";
 
 const PAGE_SIZE = 10;
@@ -56,6 +57,7 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
   onRecord,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
   const [serviceId, setServiceId] = useState(ALL_SERVICES);
   const [notInvoicedOnly, setNotInvoicedOnly] = useState(false);
@@ -221,7 +223,7 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
                 >
                   <td className="py-2.5 pr-3 text-gray-800 dark:text-white/90">
                     <span className="inline-flex items-center gap-1.5">
-                      {formatDate(reading.readOn, DateFormat.Date)}
+                      {formatDate(reading.readOn, DateStyle.Date)}
                       {reading.imageUrl && (
                         <button
                           type="button"
@@ -291,11 +293,11 @@ export const LeaseReadingsCard: React.FC<LeaseReadingsCardProps> = ({
               url: photo.imageUrl,
               alt: t("utilityReadings.photoAlt", {
                 service: photo.serviceName,
-                date: photo.readOn,
+                date: formatDate(photo.readOn, DateStyle.Date),
               }),
             },
           ]}
-          title={`${photo.serviceName} · ${formatDate(photo.readOn, DateFormat.Date)}`}
+          title={`${photo.serviceName} · ${formatDate(photo.readOn, DateStyle.Date)}`}
           onClose={() => setPhoto(null)}
         />
       )}

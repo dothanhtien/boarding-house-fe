@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SquarePen, Trash2 } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Badge from "@/components/ui/badge/Badge";
@@ -24,7 +25,6 @@ import {
 import { PropertyRoomsSection } from "@/features/rooms/components/PropertyRoomsSection";
 import { UtilityServicesPanel } from "@/features/utility-services/components/UtilityServicesPanel";
 import { ChevronLeftIcon } from "@/icons";
-import { formatDate } from "@/utils/date";
 import { DeletePropertyDialog } from "./DeletePropertyDialog";
 import { EditPropertyModal } from "./EditPropertyModal";
 import { Card } from "@/components/ui/card";
@@ -37,6 +37,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
   propertyId,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const locale = useLocale();
   const localizeApiError = useLocalizeApiError();
   const router = useRouter();

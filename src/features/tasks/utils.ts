@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import type { AppTranslator } from "@/i18n/translator";
 import { ROUTES } from "@/config/routeDefinition";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateFormat, DateStyle, type FormatDate } from "@/utils/date";
 import { formatMonth, fromBillingMonth } from "@/utils/month";
 import {
   OPEN_TASK_STATUSES,
@@ -48,9 +48,6 @@ export const isTaskDueToday = (
   today: string,
 ) => isTaskOpen(task) && task.dueDate === today;
 
-const formatDay = (value: string | undefined) =>
-  value ? formatDate(value, DateFormat.Date) : "—";
-
 const formatAmount = (value: string | undefined) => {
   const amount = Number(value);
   return value && Number.isFinite(amount) ? formatCurrency(amount) : "—";
@@ -59,6 +56,7 @@ const formatAmount = (value: string | undefined) => {
 export function describeTask(
   task: Pick<Task, "kind" | "title" | "metadata">,
   t: AppTranslator,
+  formatDate: FormatDate,
 ): {
   title: string;
   detail: string | null;
@@ -101,7 +99,7 @@ export function describeTask(
           ? t("tasks.describe.expiringLease", { code: metadata.leaseCode })
           : t("tasks.describe.expiringLeaseShort"),
         detail: t("tasks.describe.endsOn", {
-          date: formatDay(metadata.endDate),
+          date: formatDate(metadata.endDate, DateStyle.Date),
         }),
       };
     default:

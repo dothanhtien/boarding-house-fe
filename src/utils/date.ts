@@ -4,10 +4,9 @@ import type { Locale } from "@/i18n/config";
 
 dayjs.extend(utc);
 
+/** For API payloads and comparisons, never for display (see `DateStyle`). */
 export const DateFormat = {
   Date: "YYYY-MM-DD",
-  DateTime: "YYYY-MM-DD HH:mm",
-  DateTimeWithSeconds: "YYYY-MM-DD HH:mm:ss",
 } as const;
 
 const DEFAULT_PLACEHOLDER = "—";
@@ -48,13 +47,5 @@ export const createDateFormatter =
     placeholder = DEFAULT_PLACEHOLDER,
   ) =>
     value ? dayjs(value).format(DISPLAY_FORMATS[locale][style]) : placeholder;
-
-export function formatDate(
-  value: string | null,
-  format: string = DateFormat.DateTimeWithSeconds,
-  placeholder: string = DEFAULT_PLACEHOLDER,
-) {
-  return value ? dayjs(value).format(format) : placeholder;
-}
 
 export const getUtcToday = () => dayjs.utc().format(DateFormat.Date);

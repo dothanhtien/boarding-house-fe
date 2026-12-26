@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import {
   SortableDataTable,
   type SortableColumn,
@@ -16,7 +17,6 @@ import Button from "@/components/ui/button/Button";
 import { Card } from "@/components/ui/card";
 import { useModal } from "@/hooks/useModal";
 import { PlusIcon } from "@/icons";
-import { formatDate } from "@/utils/date";
 import type { Organization, OrganizationMember } from "../types";
 import { isOwnerMember } from "../utils";
 import { AddOrganizationMemberModal } from "./AddOrganizationMemberModal";
@@ -56,6 +56,7 @@ const MemberCard: React.FC<MemberCardProps> = ({
   onRemove,
 }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
 
   return (
     <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
@@ -97,6 +98,7 @@ export const OrganizationMembersCard: React.FC<
   OrganizationMembersCardProps
 > = ({ organization, canManage, canSearchAllUsers }) => {
   const t = useTranslations();
+  const formatDate = useFormatDate();
   const addModal = useModal();
   const [memberToRemove, setMemberToRemove] =
     useState<OrganizationMember | null>(null);
