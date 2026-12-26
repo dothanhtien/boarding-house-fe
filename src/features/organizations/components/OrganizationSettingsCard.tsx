@@ -1,14 +1,16 @@
 "use client";
 
 import React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Landmark, ReceiptText, SquarePen, TriangleAlert } from "lucide-react";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import type { Locale } from "@/i18n/config";
 import type { AppTranslator } from "@/i18n/translator";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useModal } from "@/hooks/useModal";
 import { useOrganizationSettings } from "../queries";
 import { formatDate } from "@/utils/date";
+import { formatPercent } from "@/utils/number";
 import { formatCurrency } from "@/utils/currency";
 import { OrganizationSettingsEditModal } from "./OrganizationSettingsEditModal";
 import { useVietQrBanks } from "@/features/vietqr/queries";
@@ -71,11 +73,15 @@ const SettingsSkeleton: React.FC = () => (
   </SkeletonRegion>
 );
 
-const formatLateFee = (settings: OrganizationSettings, t: AppTranslator) => {
+const formatLateFee = (
+  settings: OrganizationSettings,
+  t: AppTranslator,
+  locale: Locale,
+) => {
   if (settings.lateFeeValue === null) return null;
   const amount =
     settings.lateFeeType === "percent"
-      ? `${settings.lateFeeValue}%`
+      ? formatPercent(settings.lateFeeValue / 100, locale, 2)
       : formatCurrency(settings.lateFeeValue, { currency: settings.currency });
   const typeLabel = settings.lateFeeType
     ? t(`billingSettings.lateFeeType.${settings.lateFeeType}`)
@@ -96,6 +102,7 @@ const BillingSection: React.FC<{ settings: OrganizationSettings }> = ({
   settings,
 }) => {
   const t = useTranslations();
+  const locale = useLocale();
 
   return (
     <SettingsSection
@@ -114,7 +121,7 @@ const BillingSection: React.FC<{ settings: OrganizationSettings }> = ({
             : null}
         </DetailRow>
         <DetailRow label={t("billingSettings.lateFee")}>
-          {formatLateFee(settings, t)}
+          {formatLateFee(settings, t, locale)}
         </DetailRow>
         <DetailRow label={t("organizations.settings.gracePeriod")}>
           {settings.lateFeeGraceDays !== null
@@ -124,7 +131,9 @@ const BillingSection: React.FC<{ settings: OrganizationSettings }> = ({
             : null}
         </DetailRow>
         <DetailRow label={t("organizations.settings.vatRate")}>
-          {settings.vatRate !== null ? `${settings.vatRate}%` : null}
+          {settings.vatRate !== null
+            ? formatPercent(settings.vatRate / 100, locale, 2)
+            : null}
         </DetailRow>
         <DetailRow label={t("organizations.settings.autoGenerate")}>
           {settings.autoGenerateInvoices ? t("common.on") : t("common.off")}

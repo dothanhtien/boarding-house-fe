@@ -3,13 +3,6 @@ import type { AppTranslator } from "@/i18n/translator";
 import { DateFormat } from "@/utils/date";
 import { toBillingMonth } from "@/utils/month";
 
-export function formatPercent(rate: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "percent",
-    maximumFractionDigits: 1,
-  }).format(rate);
-}
-
 export function getRatio(part: number, whole: number) {
   return whole > 0 ? part / whole : 0;
 }
@@ -34,11 +27,3 @@ export function getRevenueRange(month: string, months: number) {
     to,
   };
 }
-
-const compactNumber = new Intl.NumberFormat("en-US", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
-
-export const formatCompactAmount = (amount: number) =>
-  compactNumber.format(amount);

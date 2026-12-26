@@ -1,5 +1,5 @@
 import React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import Badge from "@/components/ui/badge/Badge";
@@ -66,6 +66,7 @@ export function PropertiesGrid({
   onDelete,
 }: PropertiesGridProps) {
   const t = useTranslations();
+  const locale = useLocale();
 
   if (isLoading && properties.length === 0) {
     return (
@@ -172,7 +173,7 @@ export function PropertiesGrid({
                     {t("billingSettings.lateFee")}
                   </p>
                   <p className="text-gray-700 dark:text-gray-300">
-                    {formatPropertyLateFee(property, t)}
+                    {formatPropertyLateFee(property, t, locale)}
                   </p>
                 </div>
               </div>

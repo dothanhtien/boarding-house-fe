@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SquarePen, Trash2 } from "lucide-react";
@@ -37,6 +37,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
   propertyId,
 }) => {
   const t = useTranslations();
+  const locale = useLocale();
   const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
@@ -125,7 +126,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
                 />
                 <InfoItem
                   label={t("billingSettings.lateFee")}
-                  value={formatPropertyLateFee(property, t)}
+                  value={formatPropertyLateFee(property, t, locale)}
                 />
                 <InfoItem
                   label={t("properties.createdOn")}

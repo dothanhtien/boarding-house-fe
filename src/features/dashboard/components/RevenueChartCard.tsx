@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import type { ApexOptions } from "apexcharts";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
@@ -9,9 +9,10 @@ import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useTheme } from "@/context/ThemeContext";
 import { formatCurrency } from "@/utils/currency";
 import { formatMonth } from "@/utils/month";
+import { formatCompactAmount } from "@/utils/number";
 import { REVENUE_RANGE_OPTIONS, type RevenueRange } from "../constants";
 import { useDashboardRevenue } from "../queries";
-import { formatCompactAmount, getRevenueRange } from "../utils";
+import { getRevenueRange } from "../utils";
 import { DashboardCard } from "./DashboardCard";
 
 const CHART_HEIGHT = 300;
@@ -43,6 +44,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
   propertyId,
 }) => {
   const t = useTranslations("dashboard");
+  const locale = useLocale();
   const localizeApiError = useLocalizeApiError();
   const { theme } = useTheme();
   const isDark = theme === "dark";
@@ -89,7 +91,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
     },
     yaxis: {
       labels: {
-        formatter: formatCompactAmount,
+        formatter: (value: number) => formatCompactAmount(value, locale),
         style: { colors: [axisLabelColor] },
       },
     },
