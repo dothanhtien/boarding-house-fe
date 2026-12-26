@@ -5,12 +5,25 @@ import type {
 } from "@/features/tenant-profiles/types";
 import type {
   CreateTenantPayload,
+  GetTenantsParams,
+  GetTenantsResponse,
   LookupTenantParams,
   Tenant,
   TenantLookupResult,
 } from "./types";
 
 export const tenantsApi = {
+  async getTenants(
+    params: GetTenantsParams,
+    signal?: AbortSignal,
+  ): Promise<GetTenantsResponse> {
+    const res = await api.get<GetTenantsResponse>("/tenants", {
+      params,
+      signal,
+    });
+    return res.data;
+  },
+
   async lookupTenant(params: LookupTenantParams): Promise<TenantLookupResult> {
     const res = await api.get<TenantLookupResult>("/tenants/lookup", {
       params,

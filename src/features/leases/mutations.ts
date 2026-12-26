@@ -21,7 +21,7 @@ export function useCreateLease() {
     onSuccess(data) {
       queryClient.setQueryData(leaseKeys.detail(data.id), data);
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: tenantKeys.details() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.all });
     },
   });
 }
@@ -41,7 +41,7 @@ export function useUpdateLease() {
         queryKey: leaseKeys.statusHistories(id),
       });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: tenantKeys.details() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.all });
       invalidateSystemTasks(queryClient);
     },
     onError(error, { id }) {
@@ -66,7 +66,7 @@ export function useDeleteLease() {
         refetchType: "none",
       });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: tenantKeys.details() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.all });
       invalidateSystemTasks(queryClient);
     },
     onError(error, id) {
@@ -87,7 +87,7 @@ function useLeaseStatusChangeCache() {
         queryKey: leaseKeys.statusHistories(lease.id),
       });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: tenantKeys.details() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.all });
       queryClient.invalidateQueries({
         queryKey: roomKeys.detail(lease.roomId),
       });

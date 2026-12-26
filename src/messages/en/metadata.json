@@ -99,6 +99,10 @@
     "title": "Edit Room",
     "description": "Edit a room in the Boarding House system"
   },
+  "tenants": {
+    "title": "Tenants",
+    "description": "Find tenants and see who lives in which room in the Boarding House system"
+  },
   "tenantDetail": {
     "title": "Tenant Details",
     "description": "Tenant details page in the Boarding House system"
