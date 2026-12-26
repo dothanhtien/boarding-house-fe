@@ -10,6 +10,7 @@ import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { ROUTES } from "@/config/routeDefinition";
+import { HttpStatus } from "@/enums/httpStatus";
 import { usePropertyLookup } from "@/features/properties/queries";
 import {
   ANY_STAY_STATUS,
@@ -54,7 +55,12 @@ export const TenantsView: React.FC = () => {
   };
 
   const { data: properties = [] } = usePropertyLookup();
-  const { data, isLoading, isFetching, error } = useTenants({
+  const {
+    data: loadedData,
+    isLoading,
+    isFetching,
+    error,
+  } = useTenants({
     page,
     pageSize: PAGE_SIZE,
     search: search || undefined,
@@ -64,6 +70,8 @@ export const TenantsView: React.FC = () => {
     sortOrder,
   });
 
+  // A failed refetch keeps the rows loaded before it: hide them once access is refused
+  const data = error?.status === HttpStatus.Forbidden ? undefined : loadedData;
   const isEmpty = !!data && !error && data.items.length === 0;
   const hasNoTenants = !search && !propertyId && !status;
 
