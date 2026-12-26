@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { GenerationRunsView } from "@/features/invoices/components/GenerationRunsView";
 
-export const metadata: Metadata = {
-  title: "Invoice Generation History | Boarding House",
-  description: "Bulk invoice generation runs in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("invoiceGenerationRuns");
 
 export default function InvoiceGenerationRuns() {
   return <GenerationRunsView />;

@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { TenantDetailView } from "@/features/tenants/components/TenantDetailView";
 
-export const metadata: Metadata = {
-  title: "Tenant Details | Boarding House",
-  description: "Tenant details page in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("tenantDetail");
 
 export default async function TenantDetail({
   params,

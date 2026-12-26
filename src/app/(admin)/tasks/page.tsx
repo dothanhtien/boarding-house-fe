@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { TasksView } from "@/features/tasks/components/TasksView";
 
-export const metadata: Metadata = {
-  title: "Tasks | Boarding House",
-  description: "What the organization's staff still has to do",
-};
+export const generateMetadata = () => pageMetadata("tasks");
 
 export default function Tasks() {
   return <TasksView />;

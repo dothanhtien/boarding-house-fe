@@ -58,5 +58,101 @@
   "tenantPortalPaymentReturn": {
     "title": "Thanh toán online",
     "description": "Kết quả thanh toán online trong cổng khách thuê Boarding House"
+  },
+  "dashboard": {
+    "title": "Tổng quan",
+    "description": "Tổng quan tình hình khu trọ"
+  },
+  "organizations": {
+    "title": "Tổ chức",
+    "description": "Quản lý tổ chức trong Boarding House"
+  },
+  "organizationDetail": {
+    "title": "Tổ chức",
+    "description": "Thông tin, cài đặt và thành viên của tổ chức trong Boarding House"
+  },
+  "users": {
+    "title": "Người dùng",
+    "description": "Quản lý người dùng trong Boarding House"
+  },
+  "properties": {
+    "title": "Khu trọ",
+    "description": "Quản lý khu trọ trong Boarding House"
+  },
+  "propertyDetail": {
+    "title": "Khu trọ",
+    "description": "Chi tiết khu trọ và các phòng trong Boarding House"
+  },
+  "rooms": {
+    "title": "Phòng",
+    "description": "Quản lý phòng trong Boarding House"
+  },
+  "newRoom": {
+    "title": "Thêm phòng",
+    "description": "Thêm phòng mới vào khu trọ trong Boarding House"
+  },
+  "roomDetail": {
+    "title": "Thông tin phòng",
+    "description": "Thông tin phòng trong Boarding House"
+  },
+  "editRoom": {
+    "title": "Sửa phòng",
+    "description": "Sửa phòng trong Boarding House"
+  },
+  "tenantDetail": {
+    "title": "Chi tiết khách thuê",
+    "description": "Chi tiết khách thuê trong Boarding House"
+  },
+  "leases": {
+    "title": "Hợp đồng",
+    "description": "Quản lý hợp đồng trong Boarding House"
+  },
+  "newLease": {
+    "title": "Tạo hợp đồng",
+    "description": "Tạo hợp đồng mới trong Boarding House"
+  },
+  "leaseDetail": {
+    "title": "Chi tiết hợp đồng",
+    "description": "Chi tiết hợp đồng trong Boarding House"
+  },
+  "editLease": {
+    "title": "Sửa hợp đồng",
+    "description": "Sửa hợp đồng nháp trong Boarding House"
+  },
+  "utilityReadings": {
+    "title": "Chỉ số điện nước",
+    "description": "Ghi chỉ số điện nước hằng tháng của từng phòng trong Boarding House"
+  },
+  "invoices": {
+    "title": "Hoá đơn",
+    "description": "Hoá đơn của tổ chức trong Boarding House"
+  },
+  "newInvoice": {
+    "title": "Tạo hoá đơn",
+    "description": "Tạo hoá đơn cho hợp đồng trong Boarding House"
+  },
+  "invoiceDetail": {
+    "title": "Chi tiết hoá đơn",
+    "description": "Chi tiết hoá đơn trong Boarding House"
+  },
+  "invoiceGenerationRuns": {
+    "title": "Lịch sử tạo hoá đơn",
+    "description": "Các lần tạo hoá đơn hàng loạt trong Boarding House"
+  },
+  "payments": {
+    "title": "Thanh toán",
+    "description": "Các khoản thanh toán của hoá đơn trong tổ chức"
+  },
+  "depositReturns": {
+    "title": "Hoàn cọc",
+    "description": "Tiền cọc hoàn lại cho khách thuê khi hợp đồng kết thúc"
+  },
+  "tasks": {
+    "title": "Công việc",
+    "description": "Những việc nhân viên của tổ chức còn phải làm"
+  },
+  "taskDetail": {
+    "title": "Chi tiết công việc",
+    "description": "Chi tiết công việc trong Boarding House"
   }
 }

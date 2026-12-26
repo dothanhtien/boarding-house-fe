@@ -58,5 +58,101 @@
   "tenantPortalPaymentReturn": {
     "title": "Online payment",
     "description": "Online payment result in the Boarding House tenant portal"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "Overview dashboard for the Boarding House system"
+  },
+  "organizations": {
+    "title": "Organizations",
+    "description": "Organization management page in the Boarding House system"
+  },
+  "organizationDetail": {
+    "title": "Edit organization",
+    "description": "Edit organization details and settings in the Boarding House system"
+  },
+  "users": {
+    "title": "Users",
+    "description": "User management page in the Boarding House system"
+  },
+  "properties": {
+    "title": "Properties",
+    "description": "Property management page in the Boarding House system"
+  },
+  "propertyDetail": {
+    "title": "Property",
+    "description": "Rooms and utility services of a property in the Boarding House system"
+  },
+  "rooms": {
+    "title": "Rooms",
+    "description": "Room management page in the Boarding House system"
+  },
+  "newRoom": {
+    "title": "Add Room",
+    "description": "Add a new room to a property in the Boarding House system"
+  },
+  "roomDetail": {
+    "title": "Room Details",
+    "description": "Room details page in the Boarding House system"
+  },
+  "editRoom": {
+    "title": "Edit Room",
+    "description": "Edit a room in the Boarding House system"
+  },
+  "tenantDetail": {
+    "title": "Tenant Details",
+    "description": "Tenant details page in the Boarding House system"
+  },
+  "leases": {
+    "title": "Leases",
+    "description": "Lease management page in the Boarding House system"
+  },
+  "newLease": {
+    "title": "New Lease",
+    "description": "Create a new lease in the Boarding House system"
+  },
+  "leaseDetail": {
+    "title": "Lease Details",
+    "description": "Lease details page in the Boarding House system"
+  },
+  "editLease": {
+    "title": "Edit Lease",
+    "description": "Edit a draft lease in the Boarding House system"
+  },
+  "utilityReadings": {
+    "title": "Meter Readings",
+    "description": "Record monthly utility meter readings for every room of a property"
+  },
+  "invoices": {
+    "title": "Invoices",
+    "description": "Invoices of the organization in the Boarding House system"
+  },
+  "newInvoice": {
+    "title": "New Invoice",
+    "description": "Create an invoice for a lease in the Boarding House system"
+  },
+  "invoiceDetail": {
+    "title": "Invoice Details",
+    "description": "Invoice details page in the Boarding House system"
+  },
+  "invoiceGenerationRuns": {
+    "title": "Invoice Generation History",
+    "description": "Bulk invoice generation runs in the Boarding House system"
+  },
+  "payments": {
+    "title": "Payments",
+    "description": "Payments recorded for the organization's invoices"
+  },
+  "depositReturns": {
+    "title": "Deposit returns",
+    "description": "Deposits returned to tenants when their leases end"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "description": "What the organization's staff still has to do"
+  },
+  "taskDetail": {
+    "title": "Task Details",
+    "description": "Task details page in the Boarding House system"
   }
 }

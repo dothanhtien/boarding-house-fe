@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { CreateLeaseView } from "@/features/leases/components/CreateLeaseView";
 
-export const metadata: Metadata = {
-  title: "New Lease | Boarding House",
-  description: "Create a new lease in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("newLease");
 
 export default async function CreateLease({
   searchParams,
