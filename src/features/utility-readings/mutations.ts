@@ -7,6 +7,8 @@ import { utilityReadingsApi } from "./api";
 import { UtilityReadingType } from "./constants";
 import { utilityReadingKeys } from "./queries";
 import {
+  MeterReadingSuggestion,
+  RecognizeMeterReadingPayload,
   RecordRoomUtilityReadingsPayload,
   UtilityReadingRoomMeters,
 } from "./types";
@@ -73,6 +75,17 @@ export function useRecordRoomUtilityReadings() {
         });
       }
     },
+  });
+}
+
+export function useRecognizeMeterReading(roomId: string) {
+  return useMutation<
+    MeterReadingSuggestion,
+    ApiError,
+    RecognizeMeterReadingPayload
+  >({
+    mutationFn: (payload) =>
+      utilityReadingsApi.recognizeReading(roomId, payload),
   });
 }
 

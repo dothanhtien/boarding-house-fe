@@ -2,7 +2,13 @@ import type { ListQueryParams, PagedResult } from "@/types";
 import type { LeaseStatus } from "@/features/leases/constants";
 import type { RoomStatus } from "@/features/rooms/types";
 import type { UtilityBillingMethod } from "@/features/utility-services/constants";
-import type { UtilityReadingRoomStatus, UtilityReadingType } from "./constants";
+import type {
+  MeterReadingConfidence,
+  MeterReadingSuggestionIssue,
+  UtilityReadingRoomStatus,
+  UtilityReadingType,
+} from "./constants";
+import type { PixelFrame } from "./meterFrame";
 
 export type UtilityReading = {
   id: string;
@@ -119,3 +125,17 @@ export type GetLeaseUtilityReadingsParams = {
 };
 
 export type GetLeaseUtilityReadingsResponse = PagedResult<UtilityReading>;
+
+export type RecognizeMeterReadingPayload = {
+  serviceId: string;
+  photo: File;
+  frame: PixelFrame;
+};
+
+export type MeterReadingSuggestion = {
+  serviceId: string;
+  suggestedValue: number | null;
+  confidence: MeterReadingConfidence | null;
+  issue: MeterReadingSuggestionIssue | null;
+  previousValue: number | null;
+};

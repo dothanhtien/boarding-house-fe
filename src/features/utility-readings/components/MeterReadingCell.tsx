@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslations } from "next-intl";
-import { Trash2 } from "lucide-react";
+import { Camera, Trash2 } from "lucide-react";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import type { AppTranslator } from "@/i18n/translator";
 import Badge from "@/components/ui/badge/Badge";
@@ -16,6 +16,7 @@ import {
   computeAmount,
   computeUsage,
   formatMeterValue,
+  isInputState,
   parseMeterValue,
 } from "@/features/utility-readings/utils";
 import { fromBillingMonth } from "@/utils/month";
@@ -31,6 +32,7 @@ export interface MeterReadingCellProps {
   onChange: (field: keyof CellDraft, value: string) => void;
   onBlur: () => void;
   onDelete?: () => void;
+  onScan?: () => void;
 }
 
 const isLockedState = (state: MeterCellState) =>
@@ -226,6 +228,7 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
   onChange,
   onBlur,
   onDelete,
+  onScan,
 }) => {
   const t = useTranslations();
   const formatDate = useFormatDate();
@@ -304,10 +307,28 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
             onDelete={onDelete}
           />
         )}
-        {state === MeterCellState.First && (
-          <Badge size="sm" color="info">
-            {t("utilityReadings.cell.newMeter")}
-          </Badge>
+        {isInputState(state) && (
+          <div className="flex items-center gap-2">
+            {state === MeterCellState.First && (
+              <Badge size="sm" color="info">
+                {t("utilityReadings.cell.newMeter")}
+              </Badge>
+            )}
+            {onScan && (
+              <button
+                type="button"
+                aria-label={t("utilityReadings.photo.open", {
+                  service: meter.serviceName,
+                })}
+                disabled={disabled}
+                onClick={onScan}
+                className="text-brand-500 hover:text-brand-600 dark:text-brand-400 flex h-8 cursor-pointer items-center gap-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Camera className="h-4 w-4" aria-hidden />
+                {t("utilityReadings.photo.capture")}
+              </button>
+            )}
+          </div>
         )}
         {state === MeterCellState.Superseded && (
           <Badge size="sm" color="light">

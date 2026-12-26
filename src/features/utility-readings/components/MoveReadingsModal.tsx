@@ -19,6 +19,7 @@ import {
 } from "@/features/utility-readings/useReadingDrafts";
 import {
   type CellErrors,
+  type MeterCell,
   type MoveReadingType,
   buildMoveMeterCells,
   buildRoomItems,
@@ -30,6 +31,7 @@ import {
   validateMoveReadOn,
 } from "@/features/utility-readings/utils";
 import { getUtcToday } from "@/utils/date";
+import { MeterPhotoModal } from "./MeterPhotoModal";
 import { MeterReadingCell } from "./MeterReadingCell";
 
 export interface MoveReadingsModalProps {
@@ -62,6 +64,7 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
   const cells = useMemo(() => (room ? buildMoveMeterCells(room) : []), [room]);
   const [readOn, setReadOn] = useState(defaultReadOn ?? "");
   const [saveError, setSaveError] = useState<SaveError | null>(null);
+  const [scanning, setScanning] = useState<MeterCell | null>(null);
   const {
     drafts,
     errors,
@@ -205,81 +208,97 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
         showAmount={false}
         onChange={(field, value) => changeCell(cell.key, field, value)}
         onBlur={() => handleBlur(cell.key)}
+        onScan={() => setScanning(cell)}
       />
     ));
   };
 
   return (
-    <Modal
-      isOpen
-      onClose={handleClose}
-      className="m-4 max-w-[720px]"
-      closeOnBackdropClick={false}
-      labelledBy={TITLE_ID}
-    >
-      <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[720px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
-        <div className="mb-5 pr-12">
-          <h4
-            id={TITLE_ID}
-            className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90"
-          >
-            {t(`utilityReadings.moveTitle.${type}`)}
-          </h4>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            {room
-              ? `${t("common.roomNumber", { number: room.roomNumber })} · ${lease.leaseCode}`
-              : lease.leaseCode}
-          </p>
-          <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
-            {t(`utilityReadings.moveHint.${type}`)}
-          </p>
-        </div>
-
-        <div
-          data-readings-form
-          className="custom-scrollbar -mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1"
-        >
-          <div className="sm:max-w-60">
-            <DatePicker
-              id="moveReadOn"
-              label={t("utilityReadings.readOn")}
-              placeholder={t("utilityReadings.today")}
-              clearable
-              disabled={isPending}
-              value={readOn}
-              minDate={minReadOn}
-              maxDate={today}
-              error={!!readOnError}
-              hint={readOnError ?? t(`utilityReadings.moveReadOnHint.${type}`)}
-              onChange={(_, dateStr) => setReadOn(dateStr)}
-            />
+    <>
+      <Modal
+        isOpen
+        onClose={handleClose}
+        className="m-4 max-w-[720px]"
+        closeOnBackdropClick={false}
+        labelledBy={TITLE_ID}
+      >
+        <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[720px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
+          <div className="mb-5 pr-12">
+            <h4
+              id={TITLE_ID}
+              className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90"
+            >
+              {t(`utilityReadings.moveTitle.${type}`)}
+            </h4>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              {room
+                ? `${t("common.roomNumber", { number: room.roomNumber })} · ${lease.leaseCode}`
+                : lease.leaseCode}
+            </p>
+            <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+              {t(`utilityReadings.moveHint.${type}`)}
+            </p>
           </div>
 
-          {saveError && (
-            <Alert
-              variant="error"
-              title={saveError.title}
-              message={saveError.messages.join(" ")}
-            />
-          )}
-
-          {renderMeters()}
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={handleClose}
+          <div
+            data-readings-form
+            className="custom-scrollbar -mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1"
           >
-            {t("common.actions.close")}
-          </Button>
-          <Button type="button" disabled={!canSave} onClick={handleSave}>
-            {isPending ? t("common.actions.saving") : t("common.actions.save")}
-          </Button>
+            <div className="sm:max-w-60">
+              <DatePicker
+                id="moveReadOn"
+                label={t("utilityReadings.readOn")}
+                placeholder={t("utilityReadings.today")}
+                clearable
+                disabled={isPending}
+                value={readOn}
+                minDate={minReadOn}
+                maxDate={today}
+                error={!!readOnError}
+                hint={
+                  readOnError ?? t(`utilityReadings.moveReadOnHint.${type}`)
+                }
+                onChange={(_, dateStr) => setReadOn(dateStr)}
+              />
+            </div>
+
+            {saveError && (
+              <Alert
+                variant="error"
+                title={saveError.title}
+                message={saveError.messages.join(" ")}
+              />
+            )}
+
+            {renderMeters()}
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isPending}
+              onClick={handleClose}
+            >
+              {t("common.actions.close")}
+            </Button>
+            <Button type="button" disabled={!canSave} onClick={handleSave}>
+              {isPending
+                ? t("common.actions.saving")
+                : t("common.actions.save")}
+            </Button>
+          </div>
         </div>
-      </div>
-    </Modal>
+      </Modal>
+
+      {scanning && (
+        <MeterPhotoModal
+          roomId={roomId}
+          meter={scanning.meter}
+          onApply={(value) => changeCell(scanning.key, "currentValue", value)}
+          onClose={() => setScanning(null)}
+        />
+      )}
+    </>
   );
 };
