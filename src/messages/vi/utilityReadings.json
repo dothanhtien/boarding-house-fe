@@ -115,6 +115,8 @@
     "zoom": "Phóng to",
     "frameWidth": "Bề ngang dãy số",
     "adjustHint": "Kéo ảnh để dãy số nằm giữa khung, rồi bấm Đọc số.",
+    "position": "Vị trí ảnh, dùng phím mũi tên để di chuyển",
+    "earlierFrame": "Khung đã đổi, số bên dưới là của khung trước. Bấm Đọc số để đọc lại, hoặc tự so với ảnh.",
     "invalidFile": "Không mở được ảnh này. Hãy chọn ảnh khác.",
     "tooMany": "Bạn đọc ảnh quá nhanh. Đợi một phút rồi thử lại, hoặc nhập tay.",
     "value": "Chỉ số",

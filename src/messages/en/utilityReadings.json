@@ -115,6 +115,8 @@
     "zoom": "Zoom",
     "frameWidth": "Width of the digits",
     "adjustHint": "Drag the photo until the digits are in the frame, then press Read digits.",
+    "position": "Photo position, use the arrow keys to move it",
+    "earlierFrame": "The frame has changed and the reading below is from before. Press Read digits to read again, or compare it with the photo yourself.",
     "invalidFile": "This photo can't be opened. Choose another one.",
     "tooMany": "Too many photos in a short time. Wait a minute and try again, or type the reading.",
     "value": "Reading",

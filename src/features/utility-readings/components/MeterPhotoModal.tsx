@@ -49,6 +49,14 @@ interface MeterPhotoModalProps {
 const TITLE_ID = "meterPhotoTitle";
 const NO_FILES: File[] = [];
 
+const KEYBOARD_PAN_STEP = 0.02;
+const ARROW_DIRECTIONS: Partial<Record<string, [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
 const toPercent = (value: number) => `${value * 100}%`;
 
 function getPhotoStyle(size: PhotoSize | null, view: MeterView) {
@@ -160,6 +168,7 @@ export const MeterPhotoModal: React.FC<MeterPhotoModalProps> = ({
     setIsPreparing(true);
     try {
       const captured = await toMeterPhoto(video, camera.size);
+      if (!videoRef.current) return;
       showPhoto(captured);
       read(captured);
     } catch {
@@ -209,6 +218,16 @@ export const MeterPhotoModal: React.FC<MeterPhotoModalProps> = ({
     dragRef.current = null;
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const direction = ARROW_DIRECTIONS[event.key];
+    if (!photo || isBusy || !direction) return;
+    event.preventDefault();
+    const [x, y] = direction;
+    changeView(
+      panView(photo.size, view, x * KEYBOARD_PAN_STEP, y * KEYBOARD_PAN_STEP),
+    );
+  };
+
   const getResultMessage = ({
     issue,
     confidence,
@@ -245,11 +264,15 @@ export const MeterPhotoModal: React.FC<MeterPhotoModalProps> = ({
         </p>
 
         <div
-          className={`relative mx-auto aspect-square w-full max-w-[min(100%,48vh)] overflow-hidden rounded-xl bg-gray-900 select-none ${photo ? "cursor-move touch-none" : ""}`}
+          role="group"
+          aria-label={t("position")}
+          tabIndex={photo ? 0 : -1}
+          className={`focus-visible:ring-brand-500 relative mx-auto aspect-square w-full max-w-[min(100%,48vh)] overflow-hidden rounded-xl bg-gray-900 select-none focus-visible:ring-3 focus-visible:outline-hidden ${photo ? "cursor-move touch-none" : ""}`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
+          onKeyDown={handleKeyDown}
         >
           <video
             ref={videoRef}
@@ -317,6 +340,11 @@ export const MeterPhotoModal: React.FC<MeterPhotoModalProps> = ({
               }
             >
               {getResultMessage(suggestion)}
+            </p>
+          )}
+          {suggestion && isViewChanged && (
+            <p className="text-warning-700 mt-1 dark:text-orange-400">
+              {t("earlierFrame")}
             </p>
           )}
         </div>
