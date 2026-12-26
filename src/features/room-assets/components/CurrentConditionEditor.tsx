@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { HttpStatus } from "@/enums/httpStatus";
 import Image from "next/image";
 import { toast } from "sonner";
@@ -16,7 +19,7 @@ import {
 } from "@/config/media";
 import { MAX_PHOTOS_PER_CONDITION_ENTRY } from "@/features/room-assets/constants";
 import { useUpdateRoomAssetConditionHistory } from "@/features/room-assets/mutations";
-import { imageFilesSchema } from "@/features/room-assets/schemas";
+import { buildImageFilesSchema } from "@/features/room-assets/schemas";
 import type {
   RoomAssetConditionHistory,
   UpdateRoomAssetConditionHistoryPayload,
@@ -36,6 +39,9 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
   history,
   onViewPhotos,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const filesSchema = useLocalizedSchema(buildImageFilesSchema);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
   const [newFiles, setNewFiles] = useState<File[]>([]);
@@ -53,7 +59,7 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
   const canAdd = !isSaving && !isAtEntryLimit && !isAtRequestLimit;
   const noteChanged = note.trim() !== (history.note ?? "");
   const isDirty = removedIds.size > 0 || newFiles.length > 0 || noteChanged;
-  const fileValidation = imageFilesSchema.safeParse(newFiles);
+  const fileValidation = filesSchema.safeParse(newFiles);
   const fileError = fileValidation.success
     ? null
     : fileValidation.error.issues[0]?.message;
@@ -75,9 +81,7 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
       MEDIA_MAX_FILES_PER_REQUEST - newFiles.length,
     );
     if (picked.length > slots) {
-      toast.warning(
-        `Only ${slots} more photo${slots === 1 ? "" : "s"} can be added; extra files were skipped.`,
-      );
+      toast.warning(t("roomAssets.current.tooManyPicked", { count: slots }));
     }
     setNewFiles((current) => [...current, ...picked.slice(0, slots)]);
   }
@@ -107,12 +111,10 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
         onUploadProgress: newFiles.length > 0 ? setUploadProgress : undefined,
       },
       {
-        onSuccess: () => toast.success("Condition photos updated successfully"),
+        onSuccess: () => toast.success(t("roomAssets.current.updated")),
         onError: (error) => {
           if (error.status === HttpStatus.Conflict) {
-            toast.error(
-              "A newer condition was recorded in the meantime, so this entry can no longer be edited. The history has been refreshed.",
-            );
+            toast.error(t("roomAssets.current.conflict"));
           }
         },
       },
@@ -128,17 +130,22 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
     <section>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h5 className="text-base font-semibold text-gray-800 dark:text-white/90">
-          Current condition
+          {t("roomAssets.current.title")}
         </h5>
         <span className="text-xs text-gray-500 dark:text-gray-400">
-          {totalCount} / {MAX_PHOTOS_PER_CONDITION_ENTRY} photos
+          {t("roomAssets.current.photoCount", {
+            count: totalCount,
+            max: MAX_PHOTOS_PER_CONDITION_ENTRY,
+          })}
         </span>
       </div>
 
       <div className="mb-4 flex items-center gap-3">
         <AssetConditionBadge condition={history.newCondition} />
         <span className="text-sm text-gray-500 dark:text-gray-400">
-          since {formatDate(history.changedAt, DateFormat.DateTime)}
+          {t("roomAssets.current.since", {
+            date: formatDate(history.changedAt, DateFormat.DateTime),
+          })}
         </span>
       </div>
 
@@ -154,7 +161,9 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
                 type="button"
                 onClick={() => onViewPhotos(viewerImages, index)}
                 disabled={isRemoved}
-                aria-label={`View ${media.fileName}`}
+                aria-label={t("roomAssets.current.viewPhoto", {
+                  name: media.fileName,
+                })}
                 className="block h-full w-full cursor-zoom-in disabled:cursor-default"
               >
                 <Image
@@ -167,7 +176,7 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
               </button>
               {isRemoved && (
                 <span className="text-error-600 pointer-events-none absolute inset-x-0 bottom-1 text-center text-[11px] font-medium">
-                  Will be removed
+                  {t("roomAssets.current.willBeRemoved")}
                 </span>
               )}
               <button
@@ -176,10 +185,16 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
                 disabled={isSaving}
                 aria-label={
                   isRemoved
-                    ? `Undo removing ${media.fileName}`
-                    : `Remove ${media.fileName}`
+                    ? t("roomAssets.current.undoRemove", {
+                        name: media.fileName,
+                      })
+                    : t("common.actions.removeItem", { name: media.fileName })
                 }
-                title={isRemoved ? "Undo" : "Remove"}
+                title={
+                  isRemoved
+                    ? t("roomAssets.current.undo")
+                    : t("common.actions.remove")
+                }
                 className="absolute top-1 right-1 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-gray-900/60 text-white transition hover:bg-gray-900/80"
               >
                 {isRemoved ? (
@@ -204,7 +219,7 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
             className="border-brand-300 dark:border-brand-700 border-2 border-dashed"
             badge={
               <span className="bg-brand-500 pointer-events-none absolute bottom-1 left-1 rounded px-1 text-[10px] leading-4 text-white">
-                New
+                {t("roomAssets.current.new")}
               </span>
             }
           />
@@ -217,15 +232,19 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
             disabled={!canAdd}
             title={
               isAtEntryLimit
-                ? `An entry can have at most ${MAX_PHOTOS_PER_CONDITION_ENTRY} photos`
+                ? t("roomAssets.current.entryLimit", {
+                    max: MAX_PHOTOS_PER_CONDITION_ENTRY,
+                  })
                 : isAtRequestLimit
-                  ? `At most ${MEDIA_MAX_FILES_PER_REQUEST} new photos per save`
-                  : "Add photos"
+                  ? t("roomAssets.current.requestLimit", {
+                      max: MEDIA_MAX_FILES_PER_REQUEST,
+                    })
+                  : t("roomAssets.current.addPhotos")
             }
             className="hover:border-brand-500 flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-300 text-gray-500 transition disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-gray-300 dark:border-gray-700 dark:text-gray-400"
           >
             <ImagePlus className="h-5 w-5" aria-hidden />
-            <span className="text-xs">Add</span>
+            <span className="text-xs">{t("common.actions.add")}</span>
           </button>
           <input
             ref={fileInputRef}
@@ -242,21 +261,21 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
 
       <div className="mt-4">
         <p className="mb-1.5 text-sm font-medium text-gray-700 dark:text-gray-400">
-          Note
+          {t("common.fields.note")}
         </p>
         <TextArea
           value={note}
           onChange={setNote}
           disabled={isSaving}
           rows={2}
-          placeholder="Add a note about this condition"
+          placeholder={t("roomAssets.current.notePlaceholder")}
         />
       </div>
 
       {updateHistoryMutation.error &&
         updateHistoryMutation.error.status !== HttpStatus.Conflict && (
           <p className="text-error-500 mt-2 text-sm">
-            {updateHistoryMutation.error.message}
+            {localizeApiError(updateHistoryMutation.error).message}
           </p>
         )}
 
@@ -269,7 +288,7 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
             disabled={isSaving}
             onClick={discardChanges}
           >
-            Discard
+            {t("roomAssets.current.discard")}
           </Button>
           <Button
             type="button"
@@ -278,8 +297,8 @@ export const CurrentConditionEditor: React.FC<CurrentConditionEditorProps> = ({
             onClick={save}
           >
             {isSaving
-              ? formatSavingLabel("Saving", uploadProgress)
-              : "Save photo changes"}
+              ? formatSavingLabel(t("common.actions.saving"), uploadProgress, t)
+              : t("roomAssets.current.save")}
           </Button>
         </div>
       )}

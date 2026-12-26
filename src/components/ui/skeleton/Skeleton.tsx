@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 
 interface SkeletonProps {
   className?: string;
@@ -19,13 +20,15 @@ interface SkeletonStatusProps {
   label?: string;
 }
 
-export const SkeletonStatus: React.FC<SkeletonStatusProps> = ({
-  label = "Loading...",
-}) => (
-  <span role="status" className="sr-only">
-    {label}
-  </span>
-);
+export const SkeletonStatus: React.FC<SkeletonStatusProps> = ({ label }) => {
+  const t = useTranslations("common");
+
+  return (
+    <span role="status" className="sr-only">
+      {label ?? t("loading")}
+    </span>
+  );
+};
 
 interface SkeletonRegionProps {
   children: React.ReactNode;

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
@@ -20,6 +22,8 @@ interface TenantDetailViewProps {
 }
 
 const TenantDetail: React.FC<TenantDetailViewProps> = ({ userId }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const goBack = useGoBack();
   const [isEditing, setIsEditing] = useState(false);
   const { data, isLoading, error } = useTenant(userId);
@@ -30,7 +34,7 @@ const TenantDetail: React.FC<TenantDetailViewProps> = ({ userId }) => {
 
   return (
     <div>
-      <PageTitle title="Tenant" />
+      <PageTitle title={t("tenants.tenant")} />
 
       <button
         type="button"
@@ -38,13 +42,15 @@ const TenantDetail: React.FC<TenantDetailViewProps> = ({ userId }) => {
         className="mb-4 inline-flex cursor-pointer items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back
+        {t("common.actions.back")}
       </button>
 
       {isLoading && <SkeletonDetailPage infoCount={10} actions={0} />}
 
       {error && !isLoading && (
-        <p className="text-error-500 text-sm">{error.message}</p>
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
       )}
 
       {tenant && (
@@ -56,7 +62,7 @@ const TenantDetail: React.FC<TenantDetailViewProps> = ({ userId }) => {
               </h4>
               {!tenant.isActive && (
                 <Badge size="sm" color="error">
-                  Inactive
+                  {t("common.inactive")}
                 </Badge>
               )}
             </div>
@@ -74,7 +80,7 @@ const TenantDetail: React.FC<TenantDetailViewProps> = ({ userId }) => {
                   >
                     {tenant.email}
                   </a>
-                  {!tenant.emailVerified && " (unconfirmed)"}
+                  {!tenant.emailVerified && ` ${t("tenants.unconfirmed")}`}
                 </span>
               )}
             </div>
@@ -83,7 +89,7 @@ const TenantDetail: React.FC<TenantDetailViewProps> = ({ userId }) => {
           <Card>
             <div className="mb-5 flex items-center justify-between gap-3 lg:mb-6">
               <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                Personal information
+                {t("tenants.personalInformation")}
               </h4>
               <Button
                 type="button"
@@ -91,14 +97,16 @@ const TenantDetail: React.FC<TenantDetailViewProps> = ({ userId }) => {
                 variant="outline"
                 onClick={() => setIsEditing(true)}
               >
-                {tenant.profile ? "Edit" : "Add information"}
+                {tenant.profile
+                  ? t("common.actions.edit")
+                  : t("tenants.addInformation")}
               </Button>
             </div>
             {tenant.profile ? (
               <TenantProfileDetails profile={tenant.profile} />
             ) : (
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                No profile information yet.
+                {t("tenants.noProfileInformation")}
               </p>
             )}
           </Card>

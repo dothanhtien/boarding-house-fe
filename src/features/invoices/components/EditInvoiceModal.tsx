@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Form from "@/components/form/Form";
 import Input from "@/components/form/input/InputField";
@@ -15,7 +18,7 @@ import { Modal } from "@/components/ui/modal";
 import { InvoiceItemSourceType } from "@/features/invoices/constants";
 import { useUpdateInvoice } from "@/features/invoices/mutations";
 import {
-  editInvoiceSchema,
+  buildEditInvoiceSchema,
   type EditInvoiceFormValues,
 } from "@/features/invoices/schemas";
 import type { InvoiceDetail } from "@/features/invoices/types";
@@ -45,12 +48,15 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
   invoice,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildEditInvoiceSchema);
   const [initialInvoice] = useState(invoice);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const updateInvoiceMutation = useUpdateInvoice();
   const isPending = updateInvoiceMutation.isPending;
   const form = useForm<EditInvoiceFormValues>({
-    resolver: zodResolver(editInvoiceSchema),
+    resolver: zodResolver(schema),
     defaultValues: toEditInvoiceFormValues(initialInvoice),
     mode: "all",
   });
@@ -85,13 +91,20 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
       { id: invoice.id, payload },
       {
         onSuccess: () => {
-          toast.success(`Invoice ${invoice.invoiceNumber} updated`);
+          toast.success(
+            t("invoices.form.updated", { number: invoice.invoiceNumber }),
+          );
           onClose();
         },
         onError: (error: ApiError) => {
           // Custom item errors are indexed by change, not by form row, so
           // they fall through to the general message.
-          applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+          applyApiFormErrors(
+            localizeApiError(error),
+            FORM_FIELDS,
+            setError,
+            setGeneralError,
+          );
         },
       },
     );
@@ -106,13 +119,11 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
     >
       <div className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-3xl bg-white dark:bg-gray-900">
         <h4 className="shrink-0 px-6 pt-6 pr-16 pb-2 text-xl font-semibold text-gray-800 lg:px-8 lg:pt-8 lg:pr-20 dark:text-white/90">
-          Edit invoice {invoice.invoiceNumber}
+          {t("invoices.form.editTitle", { number: invoice.invoiceNumber })}
         </h4>
         <div className="overflow-y-auto px-6 pb-6 lg:px-8 lg:pb-8">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Rent, utilities and deposit lines are calculated from the lease and
-            can&apos;t be edited. Cancel the invoice and create it again to
-            recalculate them.
+            {t("invoices.form.editHint")}
           </p>
 
           <FormProvider {...form}>
@@ -132,7 +143,9 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="editDiscountAmount">Discount</Label>
+                    <Label htmlFor="editDiscountAmount">
+                      {t("invoices.totals.discount")}
+                    </Label>
                     <Input
                       id="editDiscountAmount"
                       inputMode="decimal"
@@ -144,7 +157,9 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
                     />
                   </div>
                   <div>
-                    <Label htmlFor="editDiscountReason">Discount reason</Label>
+                    <Label htmlFor="editDiscountReason">
+                      {t("invoices.form.discountReason")}
+                    </Label>
                     <Input
                       id="editDiscountReason"
                       disabled={isPending}
@@ -157,7 +172,8 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
 
                 <div>
                   <Label htmlFor="editDueDate">
-                    Due date <span className="text-red-500">*</span>
+                    {t("invoices.dueDate")}{" "}
+                    <span className="text-red-500">*</span>
                   </Label>
                   <Controller
                     name="dueDate"
@@ -165,7 +181,7 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
                     render={({ field }) => (
                       <DatePicker
                         id="editDueDate"
-                        placeholder="Select a date"
+                        placeholder={t("common.selectDate")}
                         value={field.value}
                         onChange={(_, dateStr) => field.onChange(dateStr)}
                         onBlur={field.onBlur}
@@ -174,7 +190,7 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
                         hint={
                           errors.dueDate?.message ??
                           (isDueDatePast
-                            ? "This date has passed: the invoice will become overdue right away."
+                            ? t("invoices.form.pastDueDate")
                             : undefined)
                         }
                       />
@@ -183,7 +199,7 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
                 </div>
 
                 <div>
-                  <Label htmlFor="editNotes">Notes</Label>
+                  <Label htmlFor="editNotes">{t("invoices.form.notes")}</Label>
                   <Controller
                     name="notes"
                     control={control}
@@ -209,10 +225,12 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
                   disabled={isPending}
                   onClick={handleClose}
                 >
-                  Cancel
+                  {t("common.actions.cancel")}
                 </Button>
                 <Button disabled={isPending}>
-                  {isPending ? "Saving..." : "Save changes"}
+                  {isPending
+                    ? t("common.actions.saving")
+                    : t("common.actions.saveChanges")}
                 </Button>
               </div>
             </Form>

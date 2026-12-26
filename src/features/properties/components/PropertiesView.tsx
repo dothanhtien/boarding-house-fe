@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Pagination from "@/components/tables/Pagination";
 import { useProperties } from "@/features/properties/queries";
@@ -18,6 +20,8 @@ import type { Property } from "@/features/properties/types";
 const PAGE_SIZE = 20;
 
 export function PropertiesView() {
+  const t = useTranslations("properties");
+  const localizeApiError = useLocalizeApiError();
   const { page, search, setSearch, handlePageChange, handleItemDeleted } =
     useListPageState();
   const { isOpen, openModal, closeModal } = useModal();
@@ -38,21 +42,25 @@ export function PropertiesView() {
 
   return (
     <div>
-      <PageTitle title="Properties" />
+      <PageTitle title={t("title")} />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <SearchInput
-            placeholder="Search by name"
+            placeholder={t("searchPlaceholder")}
             onSearchChange={setSearch}
           />
 
           <Button size="sm" startIcon={<PlusIcon />} onClick={openModal}>
-            Add property
+            {t("add")}
           </Button>
         </div>
 
-        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
 
         <PropertiesGrid
           properties={data?.items ?? []}

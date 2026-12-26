@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useOverlay } from "@/hooks/useOverlay";
 
@@ -23,6 +24,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
   title,
   onClose,
 }) => {
+  const t = useTranslations();
   const [index, setIndex] = useState(initialIndex);
   const count = images.length;
   const current = images[index];
@@ -54,7 +56,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={title ?? "Image viewer"}
+      aria-label={title ?? t("ui.imageViewer.title")}
       className="fixed inset-0 z-99999 flex flex-col bg-gray-950/90"
       onClick={onClose}
     >
@@ -70,7 +72,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t("common.actions.close")}
           className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
         >
           <X className="h-5 w-5" aria-hidden />
@@ -100,7 +102,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
                 event.stopPropagation();
                 showPrevious();
               }}
-              aria-label="Previous image"
+              aria-label={t("ui.imageViewer.previous")}
               className={`${navButtonClasses} left-2 sm:left-6`}
             >
               <ChevronLeft className="h-6 w-6" aria-hidden />
@@ -111,7 +113,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
                 event.stopPropagation();
                 showNext();
               }}
-              aria-label="Next image"
+              aria-label={t("ui.imageViewer.next")}
               className={`${navButtonClasses} right-2 sm:right-6`}
             >
               <ChevronRight className="h-6 w-6" aria-hidden />
@@ -130,7 +132,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
               <button
                 type="button"
                 onClick={() => setIndex(i)}
-                aria-label={`Show image ${i + 1}`}
+                aria-label={t("ui.imageViewer.show", { number: i + 1 })}
                 aria-current={i === index}
                 className={`relative block h-14 w-14 cursor-pointer overflow-hidden rounded-md transition ${
                   i === index

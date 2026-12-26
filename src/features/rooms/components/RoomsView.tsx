@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -10,12 +12,9 @@ import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { ROUTES } from "@/config/routeDefinition";
 import { usePropertyLookup } from "@/features/properties/queries";
-import {
-  ROOM_CATEGORY_OPTIONS,
-  ROOM_STATUS_OPTIONS,
-} from "@/features/rooms/constants";
+import { ROOM_CATEGORIES, RoomStatus } from "@/features/rooms/constants";
 import { useRooms } from "@/features/rooms/queries";
-import type { RoomCategory, RoomStatus } from "@/features/rooms/types";
+import type { RoomCategory } from "@/features/rooms/types";
 import { parseRoomListQuery } from "@/features/rooms/utils";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
@@ -25,6 +24,8 @@ import { RoomsGrid } from "./RoomsGrid";
 const PAGE_SIZE = 20;
 
 export const RoomsView = () => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const { page, search, setSearch, handlePageChange, resetPage } =
     useListPageState();
   const router = useRouter();
@@ -75,14 +76,14 @@ export const RoomsView = () => {
 
   return (
     <div>
-      <PageTitle title="Rooms" />
+      <PageTitle title={t("rooms.title")} />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <SearchInput
               key={searchResetKey}
-              placeholder="Search by room number"
+              placeholder={t("rooms.searchPlaceholder")}
               onSearchChange={setSearch}
             />
 
@@ -95,13 +96,13 @@ export const RoomsView = () => {
                 )
               }
             >
-              Add room
+              {t("rooms.add")}
             </Button>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Label htmlFor="propertyFilter" className="sr-only">
-              Property
+              {t("common.fields.property")}
             </Label>
             <Select
               id="propertyFilter"
@@ -110,7 +111,7 @@ export const RoomsView = () => {
                 value: property.id,
                 label: property.name,
               }))}
-              placeholder="All properties"
+              placeholder={t("common.allProperties")}
               value={propertyId}
               onChange={(value) => {
                 setPropertyId(value);
@@ -118,13 +119,16 @@ export const RoomsView = () => {
               }}
             />
             <Label htmlFor="statusFilter" className="sr-only">
-              Status
+              {t("common.fields.status")}
             </Label>
             <Select
               id="statusFilter"
               className="sm:w-40"
-              options={ROOM_STATUS_OPTIONS}
-              placeholder="All statuses"
+              options={Object.values(RoomStatus).map((value) => ({
+                value,
+                label: t(`rooms.status.${value}`),
+              }))}
+              placeholder={t("common.allStatuses")}
               value={status}
               onChange={(value) => {
                 setStatus(value as RoomStatus | "");
@@ -132,13 +136,16 @@ export const RoomsView = () => {
               }}
             />
             <Label htmlFor="categoryFilter" className="sr-only">
-              Category
+              {t("rooms.categoryLabel")}
             </Label>
             <Select
               id="categoryFilter"
               className="sm:w-40"
-              options={ROOM_CATEGORY_OPTIONS}
-              placeholder="All categories"
+              options={ROOM_CATEGORIES.map((value) => ({
+                value,
+                label: t(`rooms.category.${value}`),
+              }))}
+              placeholder={t("rooms.allCategories")}
               value={category}
               onChange={(value) => {
                 setCategory(value as RoomCategory | "");
@@ -148,7 +155,11 @@ export const RoomsView = () => {
           </div>
         </div>
 
-        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
 
         <RoomsGrid
           rooms={data?.items ?? []}

@@ -1,17 +1,15 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Alert from "@/components/ui/alert/Alert";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { HttpStatus } from "@/enums/httpStatus";
-import {
-  UTILITY_READING_TYPE_LABELS,
-  UtilityReadingType,
-} from "@/features/utility-readings/constants";
 import { useRecordRoomUtilityReadings } from "@/features/utility-readings/mutations";
 import { useUtilityReadingRoomMeters } from "@/features/utility-readings/queries";
 import {
@@ -43,9 +41,6 @@ export interface MoveReadingsModalProps {
 
 const TITLE_ID = "moveReadingsTitle";
 
-const DISCARD_CONFIRM_MESSAGE =
-  "You have unsaved readings. Discard them and close?";
-
 type SaveError = { title: string; messages: string[] };
 
 export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
@@ -55,6 +50,8 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
   defaultReadOn,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const {
     data: room,
     isLoading,
@@ -74,14 +71,13 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
   const recordMutation = useRecordRoomUtilityReadings();
   const isPending = recordMutation.isPending;
 
-  const label = UTILITY_READING_TYPE_LABELS[type];
   const today = getUtcToday();
   const minReadOn = getMoveReadOnMin(
     cells
       .filter((cell) => isDraftFilled(drafts[cell.key]))
       .map((cell) => cell.meter),
   );
-  const readOnError = validateMoveReadOn(readOn, minReadOn, today);
+  const readOnError = validateMoveReadOn(readOn, minReadOn, today, t);
   const { items, cellKeys } = buildRoomItems(cells, drafts);
   const hasUnsavedDrafts = cells.some((cell) =>
     isDraftFilled(drafts[cell.key]),
@@ -90,14 +86,15 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
 
   const handleClose = () => {
     if (isPending) return;
-    if (hasUnsavedDrafts && !window.confirm(DISCARD_CONFIRM_MESSAGE)) return;
+    if (hasUnsavedDrafts && !window.confirm(t("utilityReadings.discardClose")))
+      return;
     onClose();
   };
 
   const handleBlur = (key: string) => {
     const cell = cells.find((c) => c.key === key);
     if (!cell) return;
-    setCellErrors(key, validateCell(cell.meter, drafts[key], readOn));
+    setCellErrors(key, validateCell(cell.meter, drafts[key], readOn, t));
   };
 
   const handleSave = () => {
@@ -106,7 +103,7 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
 
     const clientErrors: Record<string, CellErrors> = {};
     for (const cell of cells) {
-      const cellErrors = validateCell(cell.meter, drafts[cell.key], readOn);
+      const cellErrors = validateCell(cell.meter, drafts[cell.key], readOn, t);
       if (hasCellErrors(cellErrors)) clientErrors[cell.key] = cellErrors;
     }
     replaceErrors(clientErrors);
@@ -123,7 +120,7 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
       },
       {
         onSuccess: () => {
-          toast.success(`${label} readings recorded`);
+          toast.success(t(`utilityReadings.moveRecorded.${type}`));
           onClose();
         },
         onError: (error) => {
@@ -135,7 +132,10 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
             mergeErrors(cellErrors);
             setSaveError(
               generalErrors.length > 0
-                ? { title: "Nothing was saved", messages: generalErrors }
+                ? {
+                    title: t("utilityReadings.nothingSaved"),
+                    messages: generalErrors,
+                  }
                 : null,
             );
             return;
@@ -143,11 +143,11 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
           setSaveError({
             title:
               error.status === null
-                ? "Couldn't confirm the save. The meters were reloaded: check the latest readings before saving again"
+                ? t("utilityReadings.saveUnconfirmed")
                 : error.status === HttpStatus.Conflict
-                  ? "The meters changed while you were typing. They were reloaded"
-                  : "Nothing was saved",
-            messages: [error.message],
+                  ? t("utilityReadings.metersChanged")
+                  : t("utilityReadings.nothingSaved"),
+            messages: [localizeApiError(error).message],
           });
         },
       },
@@ -156,7 +156,11 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
 
   const renderMeters = () => {
     if (loadError) {
-      return <p className="text-error-500 text-sm">{loadError.message}</p>;
+      return (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(loadError).message}
+        </p>
+      );
     }
     if (isLoading || !room) {
       return (
@@ -170,7 +174,7 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
     if (cells.length === 0) {
       return (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          This room has no meters to record.
+          {t("utilityReadings.noMetersInRoom")}
         </p>
       );
     }
@@ -202,17 +206,15 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
             id={TITLE_ID}
             className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90"
           >
-            {label} readings
+            {t(`utilityReadings.moveTitle.${type}`)}
           </h4>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            {room ? `Room ${room.roomNumber} · ` : ""}
-            {lease.leaseCode}
+            {room
+              ? `${t("common.roomNumber", { number: room.roomNumber })} · ${lease.leaseCode}`
+              : lease.leaseCode}
           </p>
           <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
-            {type === UtilityReadingType.MoveOut
-              ? "Usage up to this reading is billed on the lease's final invoice."
-              : "Usage before this reading isn't billed to the new lease."}{" "}
-            Fill in the meters you read; the others can stay empty.
+            {t(`utilityReadings.moveHint.${type}`)}
           </p>
         </div>
 
@@ -223,20 +225,15 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
           <div className="sm:max-w-60">
             <DatePicker
               id="moveReadOn"
-              label="Read on"
-              placeholder="Today"
+              label={t("utilityReadings.readOn")}
+              placeholder={t("utilityReadings.today")}
               clearable
               disabled={isPending}
               value={readOn}
               minDate={minReadOn}
               maxDate={today}
               error={!!readOnError}
-              hint={
-                readOnError ??
-                (type === UtilityReadingType.MoveOut
-                  ? "The day the tenants moved out"
-                  : "The day the tenants moved in")
-              }
+              hint={readOnError ?? t(`utilityReadings.moveReadOnHint.${type}`)}
               onChange={(_, dateStr) => setReadOn(dateStr)}
             />
           </div>
@@ -259,10 +256,10 @@ export const MoveReadingsModal: React.FC<MoveReadingsModalProps> = ({
             disabled={isPending}
             onClick={handleClose}
           >
-            Close
+            {t("common.actions.close")}
           </Button>
           <Button type="button" disabled={!canSave} onClick={handleSave}>
-            {isPending ? "Saving..." : "Save"}
+            {isPending ? t("common.actions.saving") : t("common.actions.save")}
           </Button>
         </div>
       </div>

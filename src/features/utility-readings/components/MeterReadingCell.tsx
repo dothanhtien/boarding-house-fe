@@ -1,9 +1,10 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
+import type { AppTranslator } from "@/i18n/translator";
 import Badge from "@/components/ui/badge/Badge";
 import {
   MeterCellState,
-  UTILITY_READING_TYPE_LABELS,
   UtilityReadingType,
 } from "@/features/utility-readings/constants";
 import {
@@ -34,15 +35,19 @@ export interface MeterReadingCellProps {
 const isLockedState = (state: MeterCellState) =>
   state === MeterCellState.Superseded || state === MeterCellState.Blocked;
 
-function getLockedMessage({ meter, state }: MeterCell) {
+function getLockedMessage({ meter, state }: MeterCell, t: AppTranslator) {
   if (state === MeterCellState.Blocked) {
-    return "The previous lease has ended without a move-out reading. Record it before this month's reading.";
+    return t("utilityReadings.cell.blocked");
   }
   const latest = meter.latest!;
   if (latest.type === UtilityReadingType.Periodic && latest.readingMonth) {
-    return `A later month (${fromBillingMonth(latest.readingMonth)}) has already been recorded.`;
+    return t("utilityReadings.cell.laterMonth", {
+      month: fromBillingMonth(latest.readingMonth),
+    });
   }
-  return `A ${UTILITY_READING_TYPE_LABELS[latest.type].toLowerCase()} reading on ${formatDate(latest.readOn, DateFormat.Date)} is later than this month.`;
+  return t(`utilityReadings.laterReading.${latest.type}`, {
+    date: formatDate(latest.readOn, DateFormat.Date),
+  });
 }
 
 const isValidNumber = (value: number | undefined): value is number =>
@@ -147,47 +152,59 @@ const UsageValue: React.FC<{
   cell: MeterCell;
   usage: number | null;
   showAmount: boolean;
-}> = ({ cell: { meter }, usage, showAmount }) => (
-  <div className="text-end">
-    <ValueBox end>
-      <span className="font-semibold text-gray-800 dark:text-white/90">
-        {usage === null ? "—" : `${formatMeterValue(usage)} ${meter.unit}`}
-      </span>
-    </ValueBox>
-    {showAmount && (
-      <p className="text-xs text-gray-500 dark:text-gray-400">
-        {meter.effectiveUnitPrice === null
-          ? "Not billed"
-          : usage === null
-            ? ""
-            : `≈ ${formatCurrency(computeAmount(usage, meter.effectiveUnitPrice))} est.`}
-      </p>
-    )}
-  </div>
-);
+}> = ({ cell: { meter }, usage, showAmount }) => {
+  const t = useTranslations("utilityReadings");
+
+  return (
+    <div className="text-end">
+      <ValueBox end>
+        <span className="font-semibold text-gray-800 dark:text-white/90">
+          {usage === null ? "—" : `${formatMeterValue(usage)} ${meter.unit}`}
+        </span>
+      </ValueBox>
+      {showAmount && (
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          {meter.effectiveUnitPrice === null
+            ? t("cell.notBilled")
+            : usage === null
+              ? ""
+              : t("cell.estimate", {
+                  amount: formatCurrency(
+                    computeAmount(usage, meter.effectiveUnitPrice),
+                  ),
+                })}
+        </p>
+      )}
+    </div>
+  );
+};
 
 const RecordedActions: React.FC<{
   cell: MeterCell;
   disabled: boolean;
   onDelete?: () => void;
-}> = ({ cell, disabled, onDelete }) => (
-  <div className="flex items-center gap-0.5">
-    <Badge size="sm" color="success">
-      Recorded
-    </Badge>
-    {onDelete && canDeleteReading(cell.meter) && (
-      <button
-        type="button"
-        aria-label={`Delete ${cell.meter.serviceName} reading`}
-        disabled={disabled}
-        onClick={onDelete}
-        className="hover:text-error-500 dark:hover:text-error-500 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition disabled:cursor-not-allowed disabled:opacity-60 dark:text-gray-400"
-      >
-        <Trash2 className="h-4 w-4" aria-hidden />
-      </button>
-    )}
-  </div>
-);
+}> = ({ cell, disabled, onDelete }) => {
+  const t = useTranslations("utilityReadings");
+
+  return (
+    <div className="flex items-center gap-0.5">
+      <Badge size="sm" color="success">
+        {t("cell.recorded")}
+      </Badge>
+      {onDelete && canDeleteReading(cell.meter) && (
+        <button
+          type="button"
+          aria-label={t("cell.delete", { service: cell.meter.serviceName })}
+          disabled={disabled}
+          onClick={onDelete}
+          className="hover:text-error-500 dark:hover:text-error-500 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition disabled:cursor-not-allowed disabled:opacity-60 dark:text-gray-400"
+        >
+          <Trash2 className="h-4 w-4" aria-hidden />
+        </button>
+      )}
+    </div>
+  );
+};
 
 function getPreviousValue({ meter, state }: MeterCell) {
   if (state === MeterCellState.Recorded) return meter.reading!.previousValue;
@@ -205,6 +222,8 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
   onBlur,
   onDelete,
 }) => {
+  const t = useTranslations();
+
   const { meter, state } = cell;
   const usage = getUsage(cell, draft);
 
@@ -212,10 +231,12 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
     state === MeterCellState.First ? (
       <>
         <MeterInput
-          label={`${meter.serviceName} start value`}
+          label={t("utilityReadings.cell.startValueOf", {
+            service: meter.serviceName,
+          })}
           value={draft?.previousValue ?? ""}
           error={errors?.previousValue}
-          placeholder="Optional"
+          placeholder={t("utilityReadings.cell.optional")}
           disabled={disabled}
           onChange={(value) => onChange("previousValue", value)}
           onBlur={onBlur}
@@ -246,10 +267,12 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
     ) : (
       <>
         <MeterInput
-          label={`${meter.serviceName} current value`}
+          label={t("utilityReadings.cell.currentValueOf", {
+            service: meter.serviceName,
+          })}
           value={draft?.currentValue ?? ""}
           error={errors?.currentValue ?? errors?.row}
-          placeholder="Enter reading"
+          placeholder={t("utilityReadings.cell.enterReading")}
           disabled={disabled}
           onChange={(value) => onChange("currentValue", value)}
           onBlur={onBlur}
@@ -277,33 +300,35 @@ export const MeterReadingCell: React.FC<MeterReadingCellProps> = ({
         )}
         {state === MeterCellState.First && (
           <Badge size="sm" color="info">
-            New meter
+            {t("utilityReadings.cell.newMeter")}
           </Badge>
         )}
         {state === MeterCellState.Superseded && (
           <Badge size="sm" color="light">
-            Locked
+            {t("utilityReadings.cell.locked")}
           </Badge>
         )}
         {state === MeterCellState.Blocked && (
           <Badge size="sm" color="warning">
-            Move-out reading needed
+            {t("utilityReadings.moveOutNeeded")}
           </Badge>
         )}
       </div>
 
       {isLockedState(state) && (
         <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
-          {getLockedMessage(cell)}
+          {getLockedMessage(cell, t)}
         </p>
       )}
 
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-x-3 gap-y-1">
         <FieldLabel>
-          {state === MeterCellState.First ? "Start value" : "Previous"}
+          {state === MeterCellState.First
+            ? t("utilityReadings.cell.startValue")
+            : t("utilityReadings.cell.previous")}
         </FieldLabel>
-        <FieldLabel>Current</FieldLabel>
-        <FieldLabel end>Usage</FieldLabel>
+        <FieldLabel>{t("utilityReadings.cell.current")}</FieldLabel>
+        <FieldLabel end>{t("utilityReadings.usage")}</FieldLabel>
         <div>{previousValue}</div>
         <div>{currentValue}</div>
         <UsageValue cell={cell} usage={usage} showAmount={showAmount} />

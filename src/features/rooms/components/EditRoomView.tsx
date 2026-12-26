@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import { SkeletonForm } from "@/components/ui/skeleton";
 import Form from "@/components/form/Form";
@@ -18,7 +21,7 @@ import { useUpdateRoom } from "@/features/rooms/mutations";
 import { useRoom } from "@/features/rooms/queries";
 import { parseRoomListQuery } from "@/features/rooms/utils";
 import {
-  updateRoomSchema,
+  buildUpdateRoomSchema,
   type RoomAmenityFormValue,
   type UpdateRoomFormValues,
 } from "@/features/rooms/schemas";
@@ -104,13 +107,16 @@ function buildAmenityChanges(
 }
 
 function EditRoomForm({ room, onDone }: EditRoomFormProps) {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildUpdateRoomSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const updateRoomMutation = useUpdateRoom();
   const isSubmitting =
     updateRoomMutation.isPending || updateRoomMutation.isSuccess;
   const form = useForm<UpdateRoomFormValues>({
-    resolver: zodResolver(updateRoomSchema),
+    resolver: zodResolver(schema),
     defaultValues: buildDefaultValues(room),
     mode: "all",
   });
@@ -145,7 +151,7 @@ function EditRoomForm({ room, onDone }: EditRoomFormProps) {
     if (amenityChanges.length > 0) payload.amenities = amenityChanges;
 
     if (Object.keys(payload).length === 0) {
-      setWarning("You haven't changed anything yet.");
+      setWarning(t("common.nothingChanged"));
       return;
     }
 
@@ -153,12 +159,12 @@ function EditRoomForm({ room, onDone }: EditRoomFormProps) {
       { id: room.id, payload },
       {
         onSuccess: () => {
-          toast.success("Room updated successfully");
+          toast.success(t("rooms.updated"));
           onDone();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(
               buildDefaultValues(room),
             ) as (keyof UpdateRoomFormValues)[],
@@ -176,10 +182,10 @@ function EditRoomForm({ room, onDone }: EditRoomFormProps) {
         <div className="flex flex-col gap-5">
           <div>
             <h5 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-              Room information
+              {t("rooms.form.information")}
             </h5>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Update the room&apos;s information.
+              {t("rooms.form.editHint")}
             </p>
           </div>
 
@@ -203,10 +209,12 @@ function EditRoomForm({ room, onDone }: EditRoomFormProps) {
             disabled={isSubmitting}
             onClick={onDone}
           >
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save changes"}
+            {isSubmitting
+              ? t("common.actions.saving")
+              : t("common.actions.saveChanges")}
           </Button>
         </div>
       </Form>
@@ -215,6 +223,8 @@ function EditRoomForm({ room, onDone }: EditRoomFormProps) {
 }
 
 export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
+  const t = useTranslations("rooms");
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const listParams = parseRoomListQuery(useSearchParams());
   const { data: room, isLoading, error } = useRoom(roomId);
@@ -230,14 +240,16 @@ export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
 
   return (
     <div>
-      <PageTitle title="Edit room" />
+      <PageTitle title={t("edit")} />
 
       <Link
         href={roomPath}
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back to room {room && isRoomInProperty ? room.roomNumber : ""}
+        {t("backToRoom", {
+          number: room && isRoomInProperty ? room.roomNumber : "",
+        })}
         {property && ` · ${property.name}`}
       </Link>
 
@@ -245,13 +257,13 @@ export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
         {isLoading && <SkeletonForm fields={8} />}
 
         {error && !isLoading && (
-          <p className="text-error-500 text-sm">{error.message}</p>
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
         )}
 
         {room && !isRoomInProperty && (
-          <p className="text-error-500 text-sm">
-            This room does not belong to the selected property.
-          </p>
+          <p className="text-error-500 text-sm">{t("notInProperty")}</p>
         )}
 
         {room && isRoomInProperty && (

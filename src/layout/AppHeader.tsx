@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
 import { UserDropdown } from "@/components/header/UserDropdown";
 import { WorkspaceSwitcher } from "@/components/header/WorkspaceSwitcher";
@@ -14,6 +15,7 @@ import { Workspace, getWorkspaceFromPath } from "@/features/auth/workspace";
 import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath";
 
 const AppHeader: React.FC = () => {
+  const t = useTranslations();
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const { theme } = useTheme();
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
@@ -39,7 +41,7 @@ const AppHeader: React.FC = () => {
           <button
             className="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
             onClick={handleToggle}
-            aria-label="Toggle Sidebar"
+            aria-label={t("navigation.toggleSidebar")}
           >
             {isMobileOpen ? (
               <svg
@@ -87,7 +89,7 @@ const AppHeader: React.FC = () => {
                   ? "/images/logo/logo-dark.svg"
                   : "/images/logo/logo.svg"
               }
-              alt="Logo"
+              alt={t("common.logoAlt")}
               priority
             />
           </Link>

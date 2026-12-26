@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   SortableDataTable,
@@ -46,47 +47,59 @@ const formatDeduction = (depositReturn: DepositReturn) =>
 
 const DepositReturnCard: React.FC<{ depositReturn: DepositReturn }> = ({
   depositReturn,
-}) => (
-  <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <Link
-          href={ROUTES.leaseDetail(depositReturn.leaseId)}
-          className={linkClassName}
-        >
-          {depositReturn.leaseCode}
-        </Link>
-        <p className="text-theme-xs truncate">
-          Room {depositReturn.roomNumber} · {depositReturn.propertyName}
-        </p>
-      </div>
-      <DepositReturnStatusBadge status={depositReturn.status} />
-    </div>
+}) => {
+  const t = useTranslations("depositReturns");
 
-    <div className="flex items-end justify-between gap-3">
-      <div className="min-w-0">
-        <p>
-          <AmountToReturn depositReturn={depositReturn} />
-        </p>
-        <p className="text-theme-xs">
-          {formatCurrency(depositReturn.depositOriginal)} collected
-          {depositReturn.deductionAmount > 0 &&
-            ` · ${formatDeduction(depositReturn)}`}
-        </p>
+  return (
+    <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Link
+            href={ROUTES.leaseDetail(depositReturn.leaseId)}
+            className={linkClassName}
+          >
+            {depositReturn.leaseCode}
+          </Link>
+          <p className="text-theme-xs truncate">
+            {t("roomAtProperty", {
+              room: depositReturn.roomNumber,
+              property: depositReturn.propertyName,
+            })}
+          </p>
+        </div>
+        <DepositReturnStatusBadge status={depositReturn.status} />
       </div>
-      <div className="shrink-0 text-right">
-        <p>
-          {depositReturn.returnedAt
-            ? formatDate(depositReturn.returnedAt, DateFormat.Date)
-            : formatDate(depositReturn.createdAt, DateFormat.Date)}
-        </p>
-        <p className="text-theme-xs">
-          {depositReturn.returnedAt ? "Returned" : "Created"}
-        </p>
+
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p>
+            <AmountToReturn depositReturn={depositReturn} />
+          </p>
+          <p className="text-theme-xs">
+            {depositReturn.deductionAmount > 0
+              ? t("amountCollectedDeducted", {
+                  amount: formatCurrency(depositReturn.depositOriginal),
+                  deduction: formatDeduction(depositReturn),
+                })
+              : t("amountCollected", {
+                  amount: formatCurrency(depositReturn.depositOriginal),
+                })}
+          </p>
+        </div>
+        <div className="shrink-0 text-right">
+          <p>
+            {depositReturn.returnedAt
+              ? formatDate(depositReturn.returnedAt, DateFormat.Date)
+              : formatDate(depositReturn.createdAt, DateFormat.Date)}
+          </p>
+          <p className="text-theme-xs">
+            {depositReturn.returnedAt ? t("returned") : t("created")}
+          </p>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const DepositReturnsTable: React.FC<DepositReturnsTableProps> = ({
   depositReturns,
@@ -98,9 +111,11 @@ export const DepositReturnsTable: React.FC<DepositReturnsTableProps> = ({
   onSortChange,
   emptyMessage,
 }) => {
+  const t = useTranslations();
+
   const columns: SortableColumn<DepositReturn>[] = [
     {
-      label: "Lease",
+      label: t("common.fields.lease"),
       cellClassName:
         "text-theme-sm px-5 py-4 text-start font-medium text-gray-800 sm:px-6 dark:text-white/90",
       render: (depositReturn) => (
@@ -113,24 +128,24 @@ export const DepositReturnsTable: React.FC<DepositReturnsTableProps> = ({
       ),
     },
     {
-      label: "Room",
+      label: t("common.fields.room"),
       render: (depositReturn) => (
         <div>
           <p className="text-gray-800 dark:text-white/90">
-            Room {depositReturn.roomNumber}
+            {t("common.roomNumber", { number: depositReturn.roomNumber })}
           </p>
           <p className="text-theme-xs">{depositReturn.propertyName}</p>
         </div>
       ),
     },
     {
-      label: "Status",
+      label: t("common.fields.status"),
       render: (depositReturn) => (
         <DepositReturnStatusBadge status={depositReturn.status} />
       ),
     },
     {
-      label: "Deposit collected",
+      label: t("depositReturns.collected"),
       field: "depositOriginal",
       render: (depositReturn) => (
         <span className="tabular-nums">
@@ -139,7 +154,7 @@ export const DepositReturnsTable: React.FC<DepositReturnsTableProps> = ({
       ),
     },
     {
-      label: "Deduction",
+      label: t("depositReturns.deduction"),
       render: (depositReturn) => (
         <div className="max-w-[220px]">
           <p className="tabular-nums">{formatDeduction(depositReturn)}</p>
@@ -152,19 +167,19 @@ export const DepositReturnsTable: React.FC<DepositReturnsTableProps> = ({
       ),
     },
     {
-      label: "To return / Returned",
+      label: t("depositReturns.toReturnOrReturned"),
       render: (depositReturn) => (
         <AmountToReturn depositReturn={depositReturn} />
       ),
     },
     {
-      label: "Returned at",
+      label: t("depositReturns.returnedAt"),
       field: "returnedAt",
       render: (depositReturn) =>
         formatDate(depositReturn.returnedAt, DateFormat.Date),
     },
     {
-      label: "Created at",
+      label: t("common.fields.createdAt"),
       field: "createdAt",
       render: (depositReturn) =>
         formatDate(depositReturn.createdAt, DateFormat.Date),

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Checkbox from "@/components/form/input/Checkbox";
 import Label from "@/components/form/Label";
@@ -52,6 +54,8 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
   initialPropertyId,
   initialMonth,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [selectedPropertyId, setSelectedPropertyId] = useState(
     initialPropertyId ?? "",
   );
@@ -107,7 +111,9 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
     if (!hasProperties && propertiesError) {
       return (
         <div className="flex flex-col items-start gap-3">
-          <p className="text-error-500 text-sm">{propertiesError.message}</p>
+          <p className="text-error-500 text-sm">
+            {localizeApiError(propertiesError).message}
+          </p>
           <Button
             type="button"
             size="sm"
@@ -115,7 +121,9 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
             disabled={isFetchingProperties}
             onClick={() => refetchProperties()}
           >
-            {isFetchingProperties ? "Retrying..." : "Try again"}
+            {isFetchingProperties
+              ? t("common.actions.retrying")
+              : t("common.actions.tryAgain")}
           </Button>
         </div>
       );
@@ -125,21 +133,26 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
       return (
         <EmptyMessage>
           {properties.length === 0
-            ? "There are no properties yet."
-            : "Select a property to start recording meter readings."}
+            ? t("utilityReadings.noProperties")
+            : t("utilityReadings.selectPropertyHint")}
         </EmptyMessage>
       );
     }
-    if (error) return <p className="text-error-500 text-sm">{error.message}</p>;
+    if (error)
+      return (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      );
     if (isLoading || !data) return <RoomsSkeleton />;
     if (rooms.length === 0) {
       return (
         <EmptyMessage>
           {search
-            ? "No rooms match your search."
+            ? t("utilityReadings.noRoomsMatch")
             : onlyNotDone
-              ? "Every room is done for this month."
-              : "This property has no rooms yet."}
+              ? t("utilityReadings.allDone")
+              : t("utilityReadings.noRooms")}
         </EmptyMessage>
       );
     }
@@ -166,19 +179,21 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
 
   return (
     <div>
-      <PageTitle title="Meter readings" />
+      <PageTitle title={t("utilityReadings.title")} />
 
       <div className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
           <div>
-            <Label htmlFor="readingProperty">Property</Label>
+            <Label htmlFor="readingProperty">
+              {t("common.fields.property")}
+            </Label>
             <Select
               id="readingProperty"
               options={properties.map((property) => ({
                 value: property.id,
                 label: property.name,
               }))}
-              placeholder="Select property"
+              placeholder={t("utilityReadings.selectProperty")}
               value={propertyId}
               onChange={(value) => {
                 setSelectedPropertyId(value);
@@ -187,7 +202,9 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
             />
           </div>
           <div>
-            <Label htmlFor="readingMonth">Billing month</Label>
+            <Label htmlFor="readingMonth">
+              {t("utilityReadings.billingMonth")}
+            </Label>
             <ReadingMonthSelect
               id="readingMonth"
               value={month}
@@ -203,12 +220,12 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
         {propertyId && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
             <SearchInput
-              placeholder="Search by room number"
+              placeholder={t("utilityReadings.searchPlaceholder")}
               onSearchChange={setSearch}
             />
             <Checkbox
               id="onlyNotDone"
-              label="Only rooms not done yet"
+              label={t("utilityReadings.notDoneOnly")}
               checked={onlyNotDone}
               onChange={(checked) => {
                 setOnlyNotDone(checked);

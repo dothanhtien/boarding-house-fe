@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -33,11 +35,13 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
   onClose,
   onRecordReadings,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [isTerminated, setIsTerminated] = useState(false);
   const terminateLeaseMutation = useTerminateLease();
   const isPending = terminateLeaseMutation.isPending;
-  const schema = useMemo(() => buildTerminateLeaseSchema(lease), [lease]);
+  const schema = useMemo(() => buildTerminateLeaseSchema(lease, t), [lease, t]);
   const {
     handleSubmit,
     control,
@@ -61,12 +65,17 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
       { lease, payload: values },
       {
         onSuccess: () => {
-          toast.success("Lease terminated");
+          toast.success(t("leases.terminateDialog.terminated"));
           if (onRecordReadings) setIsTerminated(true);
           else onClose();
         },
         onError: (error: ApiError) => {
-          applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+          applyApiFormErrors(
+            localizeApiError(error),
+            FORM_FIELDS,
+            setError,
+            setGeneralError,
+          );
         },
       },
     );
@@ -85,19 +94,19 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
             id="recordMoveOutPromptTitle"
             className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90"
           >
-            Lease terminated
+            {t("leases.terminateDialog.terminated")}
           </h4>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Record the move-out meter readings of room {lease.roomNumber} now?
-            They close the lease&apos;s utility usage so the final invoice is
-            right. You can also do it later from this page.
+            {t("leases.terminateDialog.recordMoveOut", {
+              room: lease.roomNumber,
+            })}
           </p>
           <div className="mt-6 flex items-center justify-end gap-3">
             <Button type="button" variant="outline" onClick={onClose}>
-              Later
+              {t("leases.later")}
             </Button>
             <Button type="button" onClick={onRecordReadings}>
-              Record readings
+              {t("leases.recordReadings")}
             </Button>
           </div>
         </div>
@@ -114,22 +123,28 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
     >
       <div className="relative w-full rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90">
-          Terminate lease
+          {t("leases.terminateDialog.title")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          End lease{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {lease.leaseCode}
-          </span>{" "}
-          for room {lease.roomNumber} before its end date.
+          {t.rich("leases.terminateDialog.hint", {
+            code: lease.leaseCode,
+            room: lease.roomNumber,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-gray-500 dark:text-gray-400">
+          <li>{t("leases.terminateDialog.tenantsLeave")}</li>
           <li>
-            Tenants still on the lease will be marked as left on the left date.
+            {t("leases.terminateDialog.roomAvailable", {
+              room: lease.roomNumber,
+            })}
           </li>
-          <li>Room {lease.roomNumber} will be marked as available.</li>
-          <li>A terminated lease cannot be reactivated.</li>
+          <li>{t("leases.terminateDialog.notReversible")}</li>
         </ul>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="mt-6">
@@ -140,7 +155,8 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
 
             <div>
               <Label htmlFor="leftDate">
-                Left date <span className="text-red-500">*</span>
+                {t("leases.terminateDialog.leftDate")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Controller
                 name="leftDate"
@@ -148,7 +164,7 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
                 render={({ field }) => (
                   <DatePicker
                     id="leftDate"
-                    placeholder="Select a date"
+                    placeholder={t("common.selectDate")}
                     value={field.value}
                     onChange={(_, dateStr) => field.onChange(dateStr)}
                     onBlur={field.onBlur}
@@ -162,7 +178,8 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
 
             <div>
               <Label htmlFor="reason">
-                Reason <span className="text-red-500">*</span>
+                {t("common.fields.reason")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Controller
                 name="reason"
@@ -188,10 +205,12 @@ export const TerminateLeaseModal: React.FC<TerminateLeaseModalProps> = ({
               disabled={isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button variant="danger" disabled={isPending}>
-              {isPending ? "Terminating..." : "Terminate"}
+              {isPending
+                ? t("leases.terminateDialog.terminating")
+                : t("leases.terminate")}
             </Button>
           </div>
         </Form>

@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import AvatarText from "@/components/ui/avatar/AvatarText";
@@ -14,18 +15,12 @@ import {
 } from "@/features/auth/mutations";
 import type { AuthUser } from "@/features/auth/types";
 import { InfoItem } from "@/features/tenant-portal/components/ui/InfoItem";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { DateFormat, formatDate } from "@/utils/date";
-import { AccountVariant } from "../constants";
+import type { AccountVariant } from "../constants";
 import { getAvatarFileError } from "../utils";
 import { AccountSection } from "./AccountSection";
 import { UpdateProfileModal } from "./UpdateProfileModal";
-
-const CONTACT_NOTE: Record<AccountVariant, string> = {
-  [AccountVariant.Manage]:
-    "To change your email or phone, contact an administrator.",
-  [AccountVariant.Tenant]:
-    "To change your phone or email, contact your landlord.",
-};
 
 interface AccountCardProps {
   user: AuthUser;
@@ -33,6 +28,8 @@ interface AccountCardProps {
 }
 
 export const AccountCard: React.FC<AccountCardProps> = ({ user, variant }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isEditingName, setIsEditingName] = useState(false);
   const updateAvatar = useUpdateMyAvatar();
@@ -44,27 +41,27 @@ export const AccountCard: React.FC<AccountCardProps> = ({ user, variant }) => {
     event.target.value = "";
     if (!file) return;
 
-    const fileError = getAvatarFileError(file);
+    const fileError = getAvatarFileError(file, t);
     if (fileError) {
       toast.error(fileError);
       return;
     }
 
     updateAvatar.mutate(file, {
-      onSuccess: () => toast.success("Profile photo updated"),
-      onError: (error) => toast.error(error.message),
+      onSuccess: () => toast.success(t("account.photo.updated")),
+      onError: (error) => toast.error(localizeApiError(error).message),
     });
   };
 
   const handleRemove = () => {
     deleteAvatar.mutate(undefined, {
-      onSuccess: () => toast.success("Profile photo removed"),
-      onError: (error) => toast.error(error.message),
+      onSuccess: () => toast.success(t("account.photo.removed")),
+      onError: (error) => toast.error(localizeApiError(error).message),
     });
   };
 
   return (
-    <AccountSection variant={variant} title="Account">
+    <AccountSection variant={variant} title={t("account.details.title")}>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         {user.avatarUrl ? (
           <Image
@@ -98,10 +95,10 @@ export const AccountCard: React.FC<AccountCardProps> = ({ user, variant }) => {
             onClick={() => fileInputRef.current?.click()}
           >
             {updateAvatar.isPending
-              ? "Uploading..."
+              ? t("account.photo.uploading")
               : user.avatarUrl
-                ? "Change photo"
-                : "Upload photo"}
+                ? t("account.photo.change")
+                : t("account.photo.upload")}
           </Button>
           {user.avatarUrl && (
             <Button
@@ -111,20 +108,22 @@ export const AccountCard: React.FC<AccountCardProps> = ({ user, variant }) => {
               disabled={isBusy}
               onClick={handleRemove}
             >
-              {deleteAvatar.isPending ? "Removing..." : "Remove"}
+              {deleteAvatar.isPending
+                ? t("account.photo.removing")
+                : t("account.photo.remove")}
             </Button>
           )}
         </div>
       </div>
 
       <dl className="mt-5 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-        <InfoItem label="Full name">
+        <InfoItem label={t("common.fields.fullName")}>
           <span className="inline-flex items-center gap-1">
             {user.fullName}
             <button
               type="button"
-              aria-label="Edit name"
-              title="Edit name"
+              aria-label={t("account.details.editName")}
+              title={t("account.details.editName")}
               onClick={() => setIsEditingName(true)}
               className="hover:text-brand-500 cursor-pointer rounded p-1 text-gray-500 transition dark:text-gray-400"
             >
@@ -132,7 +131,7 @@ export const AccountCard: React.FC<AccountCardProps> = ({ user, variant }) => {
             </button>
           </span>
         </InfoItem>
-        <InfoItem label="Email">
+        <InfoItem label={t("common.fields.email")}>
           {user.email ? (
             <span className="inline-flex flex-wrap items-center gap-2">
               {user.email}
@@ -140,20 +139,24 @@ export const AccountCard: React.FC<AccountCardProps> = ({ user, variant }) => {
                 size="sm"
                 color={user.emailVerifiedAt ? "success" : "warning"}
               >
-                {user.emailVerifiedAt ? "Verified" : "Not verified"}
+                {user.emailVerifiedAt
+                  ? t("account.details.verified")
+                  : t("account.details.notVerified")}
               </Badge>
             </span>
           ) : (
             "—"
           )}
         </InfoItem>
-        <InfoItem label="Phone">{user.phone ?? "—"}</InfoItem>
-        <InfoItem label="Last sign-in">
+        <InfoItem label={t("common.fields.phone")}>
+          {user.phone ?? "—"}
+        </InfoItem>
+        <InfoItem label={t("account.details.lastSignIn")}>
           {formatDate(user.lastLoginAt, DateFormat.DateTime)}
         </InfoItem>
       </dl>
       <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-        {CONTACT_NOTE[variant]}
+        {t(`account.details.contactNote.${variant}`)}
       </p>
 
       {isEditingName && (

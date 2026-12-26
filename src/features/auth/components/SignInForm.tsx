@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import Input from "@/components/form/input/InputField";
 import { PasswordInput } from "@/components/form/input/PasswordInput";
 import Label from "@/components/form/Label";
@@ -12,6 +13,7 @@ import { ROUTES } from "@/config/routeDefinition";
 import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { useCountdown } from "@/hooks/useCountdown";
 import { tenancyQueryOptions } from "@/features/tenant-portal/queries";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import type { ApiError } from "@/lib/axios";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { normalizeEmail } from "@/utils/email";
@@ -30,6 +32,11 @@ interface SignInFormProps {
   justResetPassword?: boolean;
 }
 
+type SignInError =
+  | { kind: "identifierRequired" }
+  | { kind: "passwordRequired" }
+  | { kind: "api"; error: ApiError };
+
 const linkClassName = "text-brand-500 hover:text-brand-600 dark:text-brand-400";
 
 export default function SignInForm({
@@ -37,12 +44,14 @@ export default function SignInForm({
   justVerified = false,
   justResetPassword = false,
 }: SignInFormProps) {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const [loginData, setLoginData] = useState({
     identifier: initialIdentifier,
     password: "",
   });
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SignInError | null>(null);
   const { secondsLeft: rateLimitedFor, start: startRateLimit } = useCountdown();
   const loginMutation = useLogin();
   const queryClient = useQueryClient();
@@ -68,6 +77,17 @@ export default function SignInForm({
     }
   }
 
+  function getErrorMessage(error: SignInError) {
+    switch (error.kind) {
+      case "identifierRequired":
+        return t("validation.emailOrPhoneRequired");
+      case "passwordRequired":
+        return t("validation.required", { label: t("common.fields.password") });
+      case "api":
+        return localizeApiError(error.error).message;
+    }
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -76,12 +96,12 @@ export default function SignInForm({
     const password = loginData.password;
 
     if (!identifier) {
-      setError("Email or phone is required");
+      setError({ kind: "identifierRequired" });
       return;
     }
 
     if (!password) {
-      setError("Password is required");
+      setError({ kind: "passwordRequired" });
       return;
     }
 
@@ -112,7 +132,7 @@ export default function SignInForm({
             startRateLimit(error.retryAfterSeconds);
             return;
           }
-          setError(error.message ?? "An error occurred when signing in");
+          setError({ kind: "api", error });
         },
       },
     );
@@ -124,10 +144,10 @@ export default function SignInForm({
         <div>
           <div className="mb-5 sm:mb-8">
             <h1 className="text-title-sm sm:text-title-md mb-2 font-semibold text-gray-800 dark:text-white/90">
-              Sign In
+              {t("auth.signIn.title")}
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Enter your email and password to sign in!
+              {t("auth.signIn.description")}
             </p>
           </div>
           <div>
@@ -135,36 +155,41 @@ export default function SignInForm({
               <div className="space-y-6">
                 {justVerified && !error && rateLimitedFor === 0 && (
                   <p className="text-success-600 dark:text-success-500 text-sm">
-                    Your email is verified. Sign in to continue.
+                    {t("auth.signIn.emailVerified")}
                   </p>
                 )}
                 {justResetPassword && !error && rateLimitedFor === 0 && (
                   <p className="text-success-600 dark:text-success-500 text-sm">
-                    Your password has been reset. Sign in with your new
-                    password.
+                    {t("auth.signIn.passwordReset")}
                   </p>
                 )}
                 {error && (
                   <p className="text-error-500 text-sm" role="alert">
-                    {error}
+                    {getErrorMessage(error)}
                   </p>
                 )}
                 {rateLimitedFor > 0 && (
                   <p className="text-error-500 text-sm" role="alert">
-                    Too many failed sign-in attempts. Try again in{" "}
-                    {formatRetryAfter(rateLimitedFor)}.{" "}
-                    <Link href={forgotPasswordHref} className={linkClassName}>
-                      Reset your password
-                    </Link>
+                    {t.rich("auth.signIn.rateLimited", {
+                      duration: formatRetryAfter(rateLimitedFor, t),
+                      link: (chunks) => (
+                        <Link
+                          href={forgotPasswordHref}
+                          className={linkClassName}
+                        >
+                          {chunks}
+                        </Link>
+                      ),
+                    })}
                   </p>
                 )}
                 <div>
                   <Label>
-                    Email or phone{" "}
+                    {t("auth.signIn.identifier")}{" "}
                     <span className="text-error-500">*</span>{" "}
                   </Label>
                   <Input
-                    placeholder="Email or phone number"
+                    placeholder={t("auth.signIn.identifierPlaceholder")}
                     type="text"
                     autoComplete="username"
                     defaultValue={initialIdentifier}
@@ -178,10 +203,11 @@ export default function SignInForm({
                 </div>
                 <div>
                   <Label>
-                    Password <span className="text-error-500">*</span>{" "}
+                    {t("common.fields.password")}{" "}
+                    <span className="text-error-500">*</span>{" "}
                   </Label>
                   <PasswordInput
-                    placeholder="Enter your password"
+                    placeholder={t("auth.signIn.passwordPlaceholder")}
                     autoComplete="current-password"
                     onChange={(e) =>
                       setLoginData((prev) => ({
@@ -196,12 +222,14 @@ export default function SignInForm({
                     href={forgotPasswordHref}
                     className={`text-sm ${linkClassName}`}
                   >
-                    Forgot password?
+                    {t("auth.signIn.forgotPassword")}
                   </Link>
                 </div>
                 <div>
                   <Button className="w-full" size="sm" disabled={isSigningIn}>
-                    {isSigningIn ? "Signing in..." : "Sign in"}
+                    {isSigningIn
+                      ? t("auth.signIn.submitting")
+                      : t("auth.signIn.submit")}
                   </Button>
                 </div>
               </div>
@@ -209,13 +237,13 @@ export default function SignInForm({
 
             <div className="mt-5">
               <p className="text-center text-sm font-normal text-gray-700 sm:text-start dark:text-gray-400">
-                Don&apos;t have an account? {""}
-                <Link
-                  href={ROUTES.signUp}
-                  className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
-                >
-                  Sign Up
-                </Link>
+                {t.rich("auth.signIn.noAccount", {
+                  link: (chunks) => (
+                    <Link href={ROUTES.signUp} className={linkClassName}>
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             </div>
           </div>

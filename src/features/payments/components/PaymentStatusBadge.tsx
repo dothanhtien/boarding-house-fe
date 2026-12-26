@@ -1,9 +1,7 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Badge from "@/components/ui/badge/Badge";
-import {
-  PAYMENT_STATUS_LABELS,
-  PaymentStatus,
-} from "@/features/payments/constants";
+import { PaymentStatus } from "@/features/payments/constants";
 
 type BadgeColor = React.ComponentProps<typeof Badge>["color"];
 
@@ -19,8 +17,12 @@ interface PaymentStatusBadgeProps {
 
 export const PaymentStatusBadge: React.FC<PaymentStatusBadgeProps> = ({
   status,
-}) => (
-  <Badge size="sm" color={STATUS_COLORS[status]}>
-    {PAYMENT_STATUS_LABELS[status]}
-  </Badge>
-);
+}) => {
+  const t = useTranslations("payments");
+
+  return (
+    <Badge size="sm" color={STATUS_COLORS[status]}>
+      {t(`status.${status}`)}
+    </Badge>
+  );
+};

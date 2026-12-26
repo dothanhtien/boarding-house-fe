@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import Input from "@/components/form/input/InputField";
 
 interface SearchInputProps {
@@ -12,10 +13,11 @@ interface SearchInputProps {
 
 export const SearchInput: React.FC<SearchInputProps> = ({
   onSearchChange,
-  placeholder = "Search",
+  placeholder,
   debounceMs = 400,
   className = "w-full sm:max-w-xs",
 }) => {
+  const t = useTranslations("ui");
   const [searchInput, setSearchInput] = useState("");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -35,7 +37,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
     <div className={className}>
       <Input
         type="text"
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("searchPlaceholder")}
         onChange={(e) => setSearchInput(e.target.value)}
       />
     </div>

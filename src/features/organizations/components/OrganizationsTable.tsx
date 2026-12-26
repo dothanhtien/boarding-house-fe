@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Eye, SquarePen, Trash2 } from "lucide-react";
 import {
@@ -32,11 +33,15 @@ function formatAddress(org: Organization) {
   );
 }
 
-const StatusBadge: React.FC<{ org: Organization }> = ({ org }) => (
-  <Badge size="sm" color={org.isActive ? "success" : "error"}>
-    {org.isActive ? "Active" : "Inactive"}
-  </Badge>
-);
+const StatusBadge: React.FC<{ org: Organization }> = ({ org }) => {
+  const t = useTranslations("common");
+
+  return (
+    <Badge size="sm" color={org.isActive ? "success" : "error"}>
+      {org.isActive ? t("active") : t("inactive")}
+    </Badge>
+  );
+};
 
 interface OrganizationCardProps {
   org: Organization;
@@ -47,6 +52,8 @@ const OrganizationCard: React.FC<OrganizationCardProps> = ({
   org,
   onDelete,
 }) => {
+  const t = useTranslations();
+
   const contacts = [org.phone, org.email].filter(Boolean);
 
   return (
@@ -68,7 +75,11 @@ const OrganizationCard: React.FC<OrganizationCardProps> = ({
       <MobileCardActions>
         <Link
           href={`/organizations/${org.id}`}
-          aria-label={`${onDelete ? "Edit" : "View"} organization ${org.name}`}
+          aria-label={
+            onDelete
+              ? t("organizations.editItem", { name: org.name })
+              : t("organizations.viewItem", { name: org.name })
+          }
           className={mobileCardActionClassName("primary")}
         >
           {onDelete ? (
@@ -76,17 +87,17 @@ const OrganizationCard: React.FC<OrganizationCardProps> = ({
           ) : (
             <Eye className="h-4 w-4" aria-hidden />
           )}
-          {onDelete ? "Edit" : "View"}
+          {onDelete ? t("common.actions.edit") : t("common.actions.view")}
         </Link>
         {onDelete && (
           <button
             type="button"
-            aria-label={`Delete organization ${org.name}`}
+            aria-label={t("organizations.deleteItem", { name: org.name })}
             onClick={() => onDelete(org)}
             className={mobileCardActionClassName("danger")}
           >
             <Trash2 className="h-4 w-4" aria-hidden />
-            Delete
+            {t("common.actions.delete")}
           </button>
         )}
       </MobileCardActions>
@@ -104,37 +115,44 @@ export function OrganizationsTable({
   onSortChange,
   onDelete,
 }: OrganizationsTableProps) {
+  const t = useTranslations();
+
   const columns: SortableColumn<Organization>[] = [
     {
-      label: "Name",
+      label: t("common.fields.name"),
       field: "name",
       cellClassName:
         "text-theme-sm px-5 py-4 text-start font-medium text-gray-800 sm:px-6 dark:text-white/90",
       render: (org) => org.name,
     },
-    { label: "Phone", render: (org) => (org.phone ? org.phone : "—") },
     {
-      label: "Email",
+      label: t("common.fields.phone"),
+      render: (org) => (org.phone ? org.phone : "—"),
+    },
+    {
+      label: t("common.fields.email"),
       field: "email",
       render: (org) => (org.email ? org.email : "—"),
     },
-    { label: "Address", render: formatAddress },
+    { label: t("common.fields.address"), render: formatAddress },
     {
-      label: "Status",
+      label: t("common.fields.status"),
       render: (org) => <StatusBadge org={org} />,
     },
     {
-      label: "Created at",
+      label: t("common.fields.createdAt"),
       field: "createdAt",
       render: (org) => formatDate(org.createdAt),
     },
     {
-      label: "Actions",
+      label: t("common.fields.actions"),
       render: (org) => (
         <div className="flex items-center gap-3">
           <Link
             href={`/organizations/${org.id}`}
-            aria-label={onDelete ? "Edit organization" : "View organization"}
+            aria-label={
+              onDelete ? t("organizations.edit") : t("organizations.view")
+            }
             className="text-brand-500 hover:text-brand-600 cursor-pointer"
           >
             {onDelete ? (
@@ -146,7 +164,7 @@ export function OrganizationsTable({
           {onDelete && (
             <button
               type="button"
-              aria-label="Delete organization"
+              aria-label={t("organizations.delete")}
               onClick={() => onDelete(org)}
               className="text-error-500 hover:text-error-600 cursor-pointer"
             >
@@ -169,7 +187,7 @@ export function OrganizationsTable({
       sortBy={sortBy}
       sortOrder={sortOrder}
       onSortChange={onSortChange}
-      emptyMessage="No organizations found."
+      emptyMessage={t("organizations.notFound")}
       minWidthClassName="min-w-[1000px]"
       renderMobileCard={(org) => (
         <OrganizationCard org={org} onDelete={onDelete} />

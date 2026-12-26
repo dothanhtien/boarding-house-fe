@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import { SkeletonForm } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
@@ -19,6 +21,8 @@ interface EditLeaseViewProps {
 }
 
 export function EditLeaseView({ leaseId, origin }: EditLeaseViewProps) {
+  const t = useTranslations("leases");
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const { data: lease, isLoading, error } = useLease(leaseId);
   const { data: property } = useProperty(lease?.propertyId ?? "", {
@@ -29,14 +33,14 @@ export function EditLeaseView({ leaseId, origin }: EditLeaseViewProps) {
 
   return (
     <div>
-      <PageTitle title="Edit lease" />
+      <PageTitle title={t("edit")} />
 
       <Link
         href={leasePath}
         className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
       >
         <ChevronLeftIcon className="h-5 w-5" />
-        Back to lease {lease?.leaseCode ?? ""}
+        {t("backToLease", { code: lease?.leaseCode ?? "" })}
         {property && ` · ${property.name}`}
       </Link>
 
@@ -44,15 +48,23 @@ export function EditLeaseView({ leaseId, origin }: EditLeaseViewProps) {
         {isLoading && <SkeletonForm fields={8} />}
 
         {error && !isLoading && (
-          <p className="text-error-500 text-sm">{error.message}</p>
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
         )}
 
         {lease && !isLeaseEditable(lease) && (
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Only draft leases can be edited.{" "}
-            <Link href={leasePath} className="text-brand-500 hover:underline">
-              View lease
-            </Link>
+            {t.rich("form.notEditable", {
+              link: (chunks) => (
+                <Link
+                  href={leasePath}
+                  className="text-brand-500 hover:underline"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         )}
 

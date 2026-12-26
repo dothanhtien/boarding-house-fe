@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Mail, MapPin, Phone, SquarePen } from "lucide-react";
 import { useModal } from "@/hooks/useModal";
 import { Organization } from "../types";
@@ -64,6 +65,7 @@ export const OrganizationInfoCard: React.FC<OrganizationInfoCardProps> = ({
   canEdit,
   canSearchAllUsers,
 }) => {
+  const t = useTranslations();
   const { isOpen, openModal, closeModal } = useModal();
 
   return (
@@ -78,16 +80,21 @@ export const OrganizationInfoCard: React.FC<OrganizationInfoCardProps> = ({
               size="sm"
               color={organization.isActive ? "success" : "error"}
             >
-              {organization.isActive ? "Active" : "Inactive"}
+              {organization.isActive
+                ? t("common.active")
+                : t("common.inactive")}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Tax code{" "}
-            <span className="font-medium text-gray-700 dark:text-gray-300">
-              {organization.taxCode ?? "—"}
-            </span>
-            {" · "}
-            Created {formatDate(organization.createdAt, DateFormat.Date)}
+            {t.rich("organizations.taxCodeAndCreated", {
+              taxCode: organization.taxCode ?? "—",
+              date: formatDate(organization.createdAt, DateFormat.Date),
+              b: (chunks) => (
+                <span className="font-medium text-gray-700 dark:text-gray-300">
+                  {chunks}
+                </span>
+              ),
+            })}
           </p>
         </div>
 
@@ -98,7 +105,7 @@ export const OrganizationInfoCard: React.FC<OrganizationInfoCardProps> = ({
             className="shadow-theme-xs inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
           >
             <SquarePen className="h-4 w-4" aria-hidden />
-            Edit
+            {t("common.actions.edit")}
           </button>
         )}
       </div>
@@ -106,20 +113,20 @@ export const OrganizationInfoCard: React.FC<OrganizationInfoCardProps> = ({
       <div className="grid grid-cols-1 gap-5 border-t border-gray-100 p-5 sm:grid-cols-2 lg:p-6 xl:grid-cols-[1fr_1fr_2fr] dark:border-gray-800">
         <ContactItem
           icon={<Phone className="h-4 w-4" aria-hidden />}
-          label="Phone"
+          label={t("common.fields.phone")}
           value={organization.phone}
           href={organization.phone ? `tel:${organization.phone}` : undefined}
         />
         <ContactItem
           icon={<Mail className="h-4 w-4" aria-hidden />}
-          label="Email"
+          label={t("common.fields.email")}
           value={organization.email}
           href={organization.email ? `mailto:${organization.email}` : undefined}
         />
         <div className="sm:col-span-2 xl:col-span-1">
           <ContactItem
             icon={<MapPin className="h-4 w-4" aria-hidden />}
-            label="Address"
+            label={t("common.fields.address")}
             value={formatFullAddress(organization)}
           />
         </div>

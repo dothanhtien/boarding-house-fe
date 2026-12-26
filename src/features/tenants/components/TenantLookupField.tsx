@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { HttpStatus } from "@/enums/httpStatus";
 import { Search, UserPlus } from "lucide-react";
 import Input from "@/components/form/input/InputField";
@@ -39,6 +41,8 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
   disabled = false,
   onSelect,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const inputRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<LookupMode>("phone");
   const [inputError, setInputError] = useState<string | null>(null);
@@ -76,8 +80,8 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
     if (!isValid) {
       setInputError(
         mode === "phone"
-          ? "Enter a 10-digit phone number starting with 0 or +84"
-          : "Enter a valid email address",
+          ? t("tenants.lookup.invalidPhone")
+          : t("tenants.lookup.invalidEmail"),
       );
       return;
     }
@@ -101,7 +105,7 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
   if (disabled) {
     return (
       <p className="text-sm text-gray-500 dark:text-gray-400">
-        Tenant limit reached for this room.
+        {t("tenants.lookup.limitReached")}
       </p>
     );
   }
@@ -110,7 +114,7 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
   const canAdd = !!result && result.isActive;
   const lookupError =
     lookupMutation.error && lookupMutation.error.status !== HttpStatus.NotFound
-      ? lookupMutation.error.message
+      ? localizeApiError(lookupMutation.error).message
       : null;
 
   return (
@@ -121,14 +125,14 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
           className={modeButtonClassName(mode === "phone")}
           onClick={() => switchMode("phone")}
         >
-          Phone
+          {t("common.fields.phone")}
         </button>
         <button
           type="button"
           className={modeButtonClassName(mode === "email")}
           onClick={() => switchMode("email")}
         >
-          Email
+          {t("common.fields.email")}
         </button>
       </div>
 
@@ -141,8 +145,8 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
             type={mode === "phone" ? "tel" : "email"}
             placeholder={
               mode === "phone"
-                ? "Tenant's phone, e.g. 0912 345 678"
-                : "Tenant's email"
+                ? t("tenants.lookup.phonePlaceholder")
+                : t("tenants.lookup.emailPlaceholder")
             }
             error={!!inputError}
             hint={inputError ?? undefined}
@@ -165,7 +169,9 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
           disabled={lookupMutation.isPending}
           onClick={handleFind}
         >
-          {lookupMutation.isPending ? "Finding..." : "Find"}
+          {lookupMutation.isPending
+            ? t("common.actions.finding")
+            : t("common.actions.find")}
         </Button>
       </div>
 
@@ -180,12 +186,12 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
               </p>
               {!result.isActive && (
                 <Badge size="sm" color="error">
-                  Inactive
+                  {t("common.inactive")}
                 </Badge>
               )}
               {result.isActive && !result.hasTenantProfile && (
                 <Badge size="sm" color="warning">
-                  No tenant profile
+                  {t("tenants.lookup.noProfile")}
                 </Badge>
               )}
             </div>
@@ -196,12 +202,12 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
                   .join(" · ")}
               </span>
               {result.maskedEmail && !result.emailVerified && (
-                <span className="shrink-0">(unconfirmed)</span>
+                <span className="shrink-0">{t("tenants.unconfirmed")}</span>
               )}
             </p>
             {!result.isActive && (
               <p className="text-error-500 mt-1 text-xs">
-                This account is locked and can&apos;t be added to a lease.
+                {t("tenants.lookup.locked")}
               </p>
             )}
           </div>
@@ -218,7 +224,9 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
               })
             }
           >
-            {isAlreadyAdded ? "Already added" : "Add tenant"}
+            {isAlreadyAdded
+              ? t("tenants.lookup.alreadyAdded")
+              : t("tenants.lookup.addTenant")}
           </Button>
         </div>
       )}
@@ -226,11 +234,14 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
       {notFoundQuery && (
         <div className="flex flex-col gap-3 rounded-lg border border-dashed border-gray-300 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-gray-700">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            No tenant found with{" "}
-            <span className="font-medium text-gray-800 dark:text-white/90">
-              {notFoundQuery}
-            </span>
-            .
+            {t.rich("tenants.lookup.notFound", {
+              query: notFoundQuery,
+              b: (chunks) => (
+                <span className="font-medium text-gray-800 dark:text-white/90">
+                  {chunks}
+                </span>
+              ),
+            })}
           </p>
           <Button
             type="button"
@@ -239,7 +250,7 @@ export const TenantLookupField: React.FC<TenantLookupFieldProps> = ({
             startIcon={<UserPlus className="h-4 w-4" aria-hidden />}
             onClick={() => setIsCreating(true)}
           >
-            Create new tenant
+            {t("tenants.lookup.createNew")}
           </Button>
         </div>
       )}

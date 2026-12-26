@@ -1,0 +1,59 @@
+{
+  "title": "Thông tin cá nhân",
+  "empty": "Bạn chưa thêm thông tin cá nhân. Chủ trọ cần thông tin này để đăng ký tạm trú cho bạn.",
+  "add": "Thêm",
+  "edit": "Sửa",
+  "addTitle": "Thêm thông tin cá nhân",
+  "editTitle": "Sửa thông tin cá nhân",
+  "saved": "Đã lưu hồ sơ",
+  "tenantDescription": "Chủ trọ dùng thông tin này để đăng ký tạm trú cho bạn.",
+  "staffDescription": "{name} cũng xem và sửa được thông tin này trong cổng khách thuê.",
+  "nothingChanged": "Bạn chưa thay đổi gì.",
+  "nothingFilled": "Điền ít nhất một ô.",
+  "selectDate": "Chọn ngày",
+  "none": "Không có",
+  "notSpecified": "Không nêu",
+  "sections": {
+    "identity": "Giấy tờ tuỳ thân",
+    "personal": "Cá nhân",
+    "emergencyContact": "Liên hệ khẩn cấp"
+  },
+  "labels": {
+    "identityType": "Loại giấy tờ",
+    "identityNumber": "Số giấy tờ",
+    "identityIssuedDate": "Ngày cấp",
+    "identityIssuedPlace": "Nơi cấp",
+    "identityExpiryDate": "Ngày hết hạn",
+    "dateOfBirth": "Ngày sinh",
+    "gender": "Giới tính",
+    "permanentAddress": "Địa chỉ thường trú",
+    "emergencyContactName": "Họ tên",
+    "emergencyContactPhone": "Số điện thoại"
+  },
+  "identityType": {
+    "citizenIdentityCard": "Căn cước công dân",
+    "passport": "Hộ chiếu",
+    "other": "Khác"
+  },
+  "gender": {
+    "male": "Nam",
+    "female": "Nữ",
+    "other": "Khác"
+  },
+  "errors": {
+    "identityNumberLabel": "Số giấy tờ",
+    "identityTypeLabel": "Loại giấy tờ",
+    "emergencyContactNameLabel": "Tên người liên hệ khẩn cấp",
+    "emergencyContactPhoneLabel": "Số điện thoại khẩn cấp",
+    "phoneDigits": "Số điện thoại chỉ được có chữ số, có thể bắt đầu bằng +",
+    "identityNumber": {
+      "citizenIdentityCard": "Số căn cước công dân phải có đúng 12 chữ số",
+      "passport": "Số hộ chiếu phải có 6 đến 20 chữ cái hoặc chữ số",
+      "other": "Số giấy tờ phải có 4 đến 20 chữ cái hoặc chữ số"
+    },
+    "issuedInFuture": "Ngày cấp không được ở tương lai",
+    "expiryBeforeIssued": "Ngày hết hạn phải sau ngày cấp",
+    "bornInFuture": "Ngày sinh không được ở tương lai",
+    "tooOld": "Ngày sinh phải trong vòng {years} năm trở lại đây"
+  }
+}

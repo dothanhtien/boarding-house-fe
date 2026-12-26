@@ -2,6 +2,7 @@ import React from "react";
 import { HttpStatus } from "@/enums/httpStatus";
 import type { ApiError } from "@/lib/axios";
 import { PortalDetailSkeleton } from "./PortalDetailSkeleton";
+import { PortalErrorMessage } from "./PortalErrorMessage";
 import { PortalMessage } from "./PortalMessage";
 
 interface DetailStateProps {
@@ -22,5 +23,5 @@ export const DetailState: React.FC<DetailStateProps> = ({
   if (error.status === HttpStatus.NotFound) {
     return <PortalMessage>{notFoundMessage}</PortalMessage>;
   }
-  return <PortalMessage tone="error">{error.message}</PortalMessage>;
+  return <PortalErrorMessage error={error} />;
 };

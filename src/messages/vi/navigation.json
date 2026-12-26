@@ -1,0 +1,31 @@
+{
+  "menu": "Menu",
+  "toggleSidebar": "Đóng/mở thanh menu",
+  "needAttention": "{count, plural, other {# việc cần xử lý}}",
+  "items": {
+    "dashboard": "Tổng quan",
+    "organizations": "Tổ chức",
+    "organization": "Tổ chức",
+    "users": "Người dùng",
+    "properties": "Khu trọ",
+    "rooms": "Phòng",
+    "leases": "Hợp đồng",
+    "utilityReadings": "Chỉ số điện nước",
+    "invoices": "Hoá đơn",
+    "tasks": "Công việc",
+    "payments": "Thanh toán",
+    "depositReturns": "Hoàn cọc",
+    "overview": "Tổng quan"
+  },
+  "account": {
+    "menu": "Menu tài khoản",
+    "editProfile": "Sửa hồ sơ",
+    "signOutFailed": "Đăng xuất không thành công. Vui lòng thử lại."
+  },
+  "workspace": {
+    "manage": "Quản lý",
+    "platform": "Nền tảng",
+    "tenantPortal": "Cổng khách thuê",
+    "selectOrganization": "Chọn tổ chức"
+  }
+}

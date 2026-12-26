@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import { CheckLineIcon, ChevronDownIcon } from "@/icons";
 
 interface Option {
@@ -65,13 +66,15 @@ export const findTypeaheadMatch = (
 export const Select: React.FC<SelectProps> = ({
   id,
   options,
-  placeholder = "Select an option",
+  placeholder: placeholderProp,
   onChange,
   className = "",
   value = "",
   error = false,
   disabled = false,
 }) => {
+  const t = useTranslations("ui.select");
+  const placeholder = placeholderProp ?? t("placeholder");
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [position, setPosition] = useState<MenuPosition | null>(null);

@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { HttpStatus } from "@/enums/httpStatus";
 import { toast } from "sonner";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog/ConfirmDeleteDialog";
@@ -16,6 +18,8 @@ export const DeleteRoomAssetDialog: React.FC<DeleteRoomAssetDialogProps> = ({
   onClose,
   onDeleted,
 }) => {
+  const t = useTranslations("roomAssets");
+  const localizeApiError = useLocalizeApiError();
   const deleteRoomAssetMutation = useDeleteRoomAsset();
 
   const handleClose = () => {
@@ -30,11 +34,11 @@ export const DeleteRoomAssetDialog: React.FC<DeleteRoomAssetDialogProps> = ({
         onSuccess: () => {
           handleClose();
           onDeleted?.();
-          toast.success("Asset deleted successfully");
+          toast.success(t("deleteDialog.deleted"));
         },
         onError: (error) => {
           if (error.status === HttpStatus.NotFound) {
-            toast.error(error.message);
+            toast.error(localizeApiError(error).message);
             handleClose();
             onDeleted?.();
           }
@@ -45,19 +49,25 @@ export const DeleteRoomAssetDialog: React.FC<DeleteRoomAssetDialogProps> = ({
 
   return (
     <ConfirmDeleteDialog
-      title="Delete asset"
+      title={t("deleteDialog.title")}
       description={
         <>
-          Are you sure you want to delete{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {asset.name}
-          </span>
-          ? Its condition history and photos will be removed too. This action
-          cannot be undone.
+          {t.rich("deleteDialog.confirm", {
+            name: asset.name,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </>
       }
       isPending={deleteRoomAssetMutation.isPending}
-      errorMessage={deleteRoomAssetMutation.error?.message}
+      errorMessage={
+        deleteRoomAssetMutation.error
+          ? localizeApiError(deleteRoomAssetMutation.error).message
+          : undefined
+      }
       onClose={handleClose}
       onConfirm={handleConfirm}
     />

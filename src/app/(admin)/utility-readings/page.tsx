@@ -1,12 +1,8 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { UtilityReadingsView } from "@/features/utility-readings/components/UtilityReadingsView";
 import { isMonthValue } from "@/utils/month";
 
-export const metadata: Metadata = {
-  title: "Meter Readings | Boarding House",
-  description:
-    "Record monthly utility meter readings for every room of a property",
-};
+export const generateMetadata = () => pageMetadata("utilityReadings");
 
 export default async function UtilityReadings({
   searchParams,

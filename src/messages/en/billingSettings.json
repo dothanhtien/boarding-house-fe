@@ -1,0 +1,22 @@
+{
+  "lateFeeType": {
+    "percent": "Percent",
+    "fixed": "Fixed amount"
+  },
+  "defaultBillingDay": "Default billing day",
+  "lateFeeTypeLabel": "Late fee type",
+  "noLateFee": "No late fee",
+  "lateFeeValue": "Late fee value",
+  "graceDays": "Grace days",
+  "billingDay": "Billing day",
+  "lateFee": "Late fee",
+  "errors": {
+    "billingDayInteger": "Default billing day must be a whole number",
+    "billingDayRange": "Default billing day must be between 1 and 28",
+    "lateFeeNotNegative": "Late fee value must be a non-negative number",
+    "graceDaysInvalid": "Late fee grace days must be a non-negative whole number",
+    "lateFeeIncomplete": "Late fee type and late fee value must be set together",
+    "percentTooHigh": "Late fee value must not exceed 100 when type is percent"
+  },
+  "lateFeeWithGrace": "{fee} ({days, plural, one {# grace day} other {# grace days}})"
+}

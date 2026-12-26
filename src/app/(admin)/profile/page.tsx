@@ -1,17 +1,17 @@
 import React from "react";
-import { Metadata } from "next";
+import { useTranslations } from "next-intl";
 import { PageTitle } from "@/components/common/PageTitle";
 import { MyAccountView } from "@/features/account/components/MyAccountView";
+import { pageMetadata } from "@/i18n/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Profile | Boarding House",
-  description: "Your Boarding House account",
-};
+export const generateMetadata = () => pageMetadata("profile");
 
 export default function Profile() {
+  const t = useTranslations("account");
+
   return (
     <div>
-      <PageTitle title="Profile" />
+      <PageTitle title={t("title")} />
       <MyAccountView />
     </div>
   );

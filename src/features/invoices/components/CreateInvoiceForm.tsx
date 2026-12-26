@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import Input from "@/components/form/input/InputField";
 import TextArea from "@/components/form/input/TextArea";
@@ -20,7 +23,7 @@ import {
 import { useCreateInvoice } from "@/features/invoices/mutations";
 import { invoiceKeys, useInvoicePreview } from "@/features/invoices/queries";
 import {
-  createInvoiceSchema,
+  buildCreateInvoiceSchema,
   type CreateInvoiceFormValues,
 } from "@/features/invoices/schemas";
 import type {
@@ -80,6 +83,9 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
   stickyTopClassName = "lg:top-24",
   idPrefix = "invoice",
 }) => {
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildCreateInvoiceSchema);
+  const t = useTranslations();
   const queryClient = useQueryClient();
   const createInvoiceMutation = useCreateInvoice();
   const isPending = createInvoiceMutation.isPending;
@@ -88,7 +94,7 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
   );
 
   const form = useForm<CreateInvoiceFormValues>({
-    resolver: zodResolver(createInvoiceSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       leaseId: lease?.id ?? "",
       month: getDefaultInvoiceMonth(),
@@ -107,7 +113,7 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
   } = form;
 
   const values = useWatch({ control }) as CreateInvoiceFormValues;
-  const parsed = createInvoiceSchema.safeParse(values);
+  const parsed = schema.safeParse(values);
   const candidateKey = parsed.success
     ? JSON.stringify(toCreateInvoicePayload(parsed.data))
     : null;
@@ -161,7 +167,10 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
           setSubmitProblem({
             payloadKey,
             kind: "messages",
-            messages: messages.length > 0 ? messages : [error.message],
+            messages:
+              messages.length > 0
+                ? messages
+                : [localizeApiError(error).message],
           });
         }
         queryClient.invalidateQueries({ queryKey: invoiceKeys.previews() });
@@ -184,12 +193,13 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
                 <Label htmlFor={leaseFieldId}>
-                  Lease <span className="text-red-500">*</span>
+                  {t("common.fields.lease")}{" "}
+                  <span className="text-red-500">*</span>
                 </Label>
                 {lease ? (
                   <Input
                     id={leaseFieldId}
-                    defaultValue={formatLeaseOption(lease)}
+                    defaultValue={formatLeaseOption(lease, t)}
                     disabled
                   />
                 ) : (
@@ -214,7 +224,8 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
               </div>
               <div>
                 <Label htmlFor={monthFieldId}>
-                  Billing month <span className="text-red-500">*</span>
+                  {t("invoices.billingMonth")}{" "}
+                  <span className="text-red-500">*</span>
                 </Label>
                 <Controller
                   name="month"
@@ -235,7 +246,9 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <Label htmlFor={discountAmountId}>Discount</Label>
+                <Label htmlFor={discountAmountId}>
+                  {t("invoices.totals.discount")}
+                </Label>
                 <Input
                   id={discountAmountId}
                   inputMode="decimal"
@@ -247,7 +260,9 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
                 />
               </div>
               <div>
-                <Label htmlFor={discountReasonId}>Discount reason</Label>
+                <Label htmlFor={discountReasonId}>
+                  {t("invoices.form.discountReason")}
+                </Label>
                 <Input
                   id={discountReasonId}
                   disabled={isPending}
@@ -259,7 +274,7 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
             </div>
 
             <div>
-              <Label htmlFor={notesId}>Notes</Label>
+              <Label htmlFor={notesId}>{t("invoices.form.notes")}</Label>
               <Controller
                 name="notes"
                 control={control}
@@ -288,7 +303,11 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
                 (preview.isFetching || debouncedKey !== candidateKey)
               }
               error={
-                candidateKey !== null ? (preview.error?.message ?? null) : null
+                candidateKey !== null
+                  ? ((preview.error
+                      ? localizeApiError(preview.error).message
+                      : undefined) ?? null)
+                  : null
               }
               isWaitingForInput={candidateKey === null}
             />
@@ -298,13 +317,13 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
                 role="alert"
                 className="border-error-500/30 bg-error-50 dark:bg-error-500/15 rounded-lg border px-4 py-3 text-sm text-gray-700 dark:text-gray-300"
               >
-                This lease already has an invoice for this month.{" "}
+                {t("invoices.form.alreadyInvoiced")}{" "}
                 {shownProblem.existingInvoiceId && (
                   <Link
                     href={ROUTES.invoiceDetail(shownProblem.existingInvoiceId)}
                     className={linkClassName}
                   >
-                    View invoice
+                    {t("invoices.viewInvoice")}
                   </Link>
                 )}
               </div>
@@ -316,7 +335,7 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
                 className="border-error-500/30 bg-error-50 dark:bg-error-500/15 rounded-lg border px-4 py-3"
               >
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                  The invoice was not created:
+                  {t("invoices.form.notCreated")}
                 </p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-600 dark:text-gray-400">
                   {shownProblem.messages.map((message) => (
@@ -335,11 +354,13 @@ export const CreateInvoiceForm: React.FC<CreateInvoiceFormProps> = ({
                   onClick={onCancel}
                   className="flex-1"
                 >
-                  Cancel
+                  {t("common.actions.cancel")}
                 </Button>
               )}
               <Button type="submit" disabled={!canSubmit} className="flex-1">
-                {isPending ? "Creating..." : "Create invoice"}
+                {isPending
+                  ? t("common.actions.creating")
+                  : t("invoices.create")}
               </Button>
             </div>
           </div>

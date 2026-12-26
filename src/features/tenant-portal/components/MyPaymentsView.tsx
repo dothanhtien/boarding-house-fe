@@ -1,23 +1,23 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import { SkeletonList } from "@/components/ui/skeleton";
-import {
-  PAYMENT_STATUS_OPTIONS,
-  type PaymentStatus,
-} from "@/features/payments/constants";
+import { PaymentStatus } from "@/features/payments/constants";
 import { useMyPayments } from "../queries";
 import { MyPaymentCard } from "./MyPaymentCard";
 import { PortalList } from "./ui/PortalList";
+import { PortalErrorMessage } from "./ui/PortalErrorMessage";
 import { PortalMessage } from "./ui/PortalMessage";
 import { PortalPageHeader } from "./ui/PortalPageHeader";
 
 const PAGE_SIZE = 10;
 
 export const MyPaymentsView: React.FC = () => {
+  const t = useTranslations();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<PaymentStatus | "">("");
   const { data, isLoading, error } = useMyPayments({
@@ -30,16 +30,19 @@ export const MyPaymentsView: React.FC = () => {
   return (
     <div>
       <PortalPageHeader
-        title="Payments"
+        title={t("tenantPortal.payments.title")}
         aside={
           <div className="w-full sm:w-44">
             <Label htmlFor="myPaymentStatusFilter" className="sr-only">
-              Status
+              {t("tenantPortal.status")}
             </Label>
             <Select
               id="myPaymentStatusFilter"
-              options={PAYMENT_STATUS_OPTIONS}
-              placeholder="All statuses"
+              options={Object.values(PaymentStatus).map((value) => ({
+                value,
+                label: t(`payments.status.${value}`),
+              }))}
+              placeholder={t("tenantPortal.allStatuses")}
               value={status}
               onChange={(value) => {
                 setStatus(value as PaymentStatus | "");
@@ -51,12 +54,12 @@ export const MyPaymentsView: React.FC = () => {
       />
 
       {isLoading && <SkeletonList rows={4} variant="cards" />}
-      {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
+      {error && <PortalErrorMessage error={error} />}
       {data && payments.length === 0 && (
         <PortalMessage>
           {status
-            ? "No payments with this status."
-            : "You have no payments yet."}
+            ? t("tenantPortal.payments.emptyFiltered")
+            : t("tenantPortal.payments.empty")}
         </PortalMessage>
       )}
 

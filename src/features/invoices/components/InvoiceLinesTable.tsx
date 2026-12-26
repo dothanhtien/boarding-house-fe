@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import type { InvoiceLine } from "@/features/invoices/types";
 import { formatCurrency } from "@/utils/currency";
 
@@ -13,9 +14,13 @@ interface InvoiceLinesTableProps {
 export const InvoiceLinesTable: React.FC<InvoiceLinesTableProps> = ({
   lines,
 }) => {
+  const t = useTranslations();
+
   if (lines.length === 0) {
     return (
-      <p className="text-sm text-gray-500 dark:text-gray-400">No lines.</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400">
+        {t("invoices.lines.none")}
+      </p>
     );
   }
 
@@ -24,10 +29,18 @@ export const InvoiceLinesTable: React.FC<InvoiceLinesTableProps> = ({
       <table className="w-full min-w-[480px] text-sm">
         <thead>
           <tr className="text-theme-xs border-b border-gray-100 text-left text-gray-500 dark:border-white/5 dark:text-gray-400">
-            <th className="py-2 pr-3 font-medium">Description</th>
-            <th className="px-3 py-2 text-right font-medium">Qty</th>
-            <th className="px-3 py-2 text-right font-medium">Unit price</th>
-            <th className="py-2 pl-3 text-right font-medium">Amount</th>
+            <th className="py-2 pr-3 font-medium">
+              {t("common.fields.description")}
+            </th>
+            <th className="px-3 py-2 text-right font-medium">
+              {t("invoices.lines.quantity")}
+            </th>
+            <th className="px-3 py-2 text-right font-medium">
+              {t("invoices.lines.unitPrice")}
+            </th>
+            <th className="py-2 pl-3 text-right font-medium">
+              {t("invoices.lines.amount")}
+            </th>
           </tr>
         </thead>
         <tbody>

@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
+import type { AppTranslator } from "@/i18n/translator";
 import { SearchableSelect } from "@/components/form/SearchableSelect";
-import { LEASE_STATUS_LABELS, LeaseStatus } from "@/features/leases/constants";
+import { LeaseStatus } from "@/features/leases/constants";
 import { leasesApi } from "@/features/leases/api";
 import { leaseKeys, useLease } from "@/features/leases/queries";
 import type { GetLeasesParams, Lease } from "@/features/leases/types";
@@ -16,12 +18,17 @@ const BILLABLE_LEASE_STATUSES = [
 
 const LEASES_PER_STATUS = 20;
 
-export const formatLeaseOption = (lease: Lease) =>
-  `${lease.leaseCode} · Room ${lease.roomNumber}${
-    lease.status === LeaseStatus.Active
-      ? ""
-      : ` (${LEASE_STATUS_LABELS[lease.status].toLowerCase()})`
-  }`;
+export const formatLeaseOption = (lease: Lease, t: AppTranslator) =>
+  lease.status === LeaseStatus.Active
+    ? t("invoices.leaseOption", {
+        lease: lease.leaseCode,
+        room: lease.roomNumber,
+      })
+    : t("invoices.leaseOptionWithStatus", {
+        lease: lease.leaseCode,
+        room: lease.roomNumber,
+        status: t(`leases.status.${lease.status}`),
+      });
 
 interface InvoiceLeaseSelectProps {
   id?: string;
@@ -36,6 +43,7 @@ export const InvoiceLeaseSelect: React.FC<InvoiceLeaseSelectProps> = ({
   onChange,
   error,
 }) => {
+  const t = useTranslations();
   const [search, setSearch] = useState("");
   const results = useQueries({
     queries: BILLABLE_LEASE_STATUSES.map((status) => {
@@ -60,20 +68,22 @@ export const InvoiceLeaseSelect: React.FC<InvoiceLeaseSelectProps> = ({
   const options = results
     .flatMap((result) => result.data?.items ?? [])
     .sort((a, b) => b.startDate.localeCompare(a.startDate))
-    .map((lease) => ({ value: lease.id, label: formatLeaseOption(lease) }));
+    .map((lease) => ({ value: lease.id, label: formatLeaseOption(lease, t) }));
 
   return (
     <SearchableSelect
       id={id}
       options={options}
       value={value}
-      valueLabel={selectedLease ? formatLeaseOption(selectedLease) : undefined}
+      valueLabel={
+        selectedLease ? formatLeaseOption(selectedLease, t) : undefined
+      }
       onChange={onChange}
       onSearchChange={setSearch}
-      placeholder="Select a lease"
-      searchPlaceholder="Search by lease code"
+      placeholder={t("invoices.selectLease")}
+      searchPlaceholder={t("invoices.searchLease")}
       isLoading={isFetching}
-      emptyMessage="No billable leases found"
+      emptyMessage={t("invoices.noBillableLeases")}
       error={error}
     />
   );

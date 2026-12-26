@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
 import {
   SortableDataTable,
@@ -29,16 +30,19 @@ interface OrganizationMembersCardProps {
   canSearchAllUsers: boolean;
 }
 
-const RoleBadge: React.FC<{ member: OrganizationMember }> = ({ member }) =>
-  isOwnerMember(member) ? (
+const RoleBadge: React.FC<{ member: OrganizationMember }> = ({ member }) => {
+  const t = useTranslations("organizations");
+
+  return isOwnerMember(member) ? (
     <Badge size="sm" color="warning">
-      Owner
+      {t("owner")}
     </Badge>
   ) : (
     <Badge size="sm" color="primary">
       {member.roleName}
     </Badge>
   );
+};
 
 interface MemberCardProps {
   member: OrganizationMember;
@@ -50,38 +54,49 @@ const MemberCard: React.FC<MemberCardProps> = ({
   member,
   canManage,
   onRemove,
-}) => (
-  <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <p className="font-medium text-gray-800 dark:text-white/90">
-          {member.userFullName}
-        </p>
-        <p className="text-theme-xs break-all">{member.userEmail ?? "—"}</p>
-        <p className="text-theme-xs">Joined {formatDate(member.createdAt)}</p>
-      </div>
-      <RoleBadge member={member} />
-    </div>
+}) => {
+  const t = useTranslations();
 
-    {canManage && !isOwnerMember(member) && (
-      <MobileCardActions>
-        <button
-          type="button"
-          aria-label={`Remove ${member.userFullName}`}
-          onClick={() => onRemove(member)}
-          className={mobileCardActionClassName("danger")}
-        >
-          <Trash2 className="h-4 w-4" aria-hidden />
-          Remove
-        </button>
-      </MobileCardActions>
-    )}
-  </div>
-);
+  return (
+    <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium text-gray-800 dark:text-white/90">
+            {member.userFullName}
+          </p>
+          <p className="text-theme-xs break-all">{member.userEmail ?? "—"}</p>
+          <p className="text-theme-xs">
+            {t("organizations.members.joined", {
+              date: formatDate(member.createdAt),
+            })}
+          </p>
+        </div>
+        <RoleBadge member={member} />
+      </div>
+
+      {canManage && !isOwnerMember(member) && (
+        <MobileCardActions>
+          <button
+            type="button"
+            aria-label={t("common.actions.removeItem", {
+              name: member.userFullName,
+            })}
+            onClick={() => onRemove(member)}
+            className={mobileCardActionClassName("danger")}
+          >
+            <Trash2 className="h-4 w-4" aria-hidden />
+            {t("common.actions.remove")}
+          </button>
+        </MobileCardActions>
+      )}
+    </div>
+  );
+};
 
 export const OrganizationMembersCard: React.FC<
   OrganizationMembersCardProps
 > = ({ organization, canManage, canSearchAllUsers }) => {
+  const t = useTranslations();
   const addModal = useModal();
   const [memberToRemove, setMemberToRemove] =
     useState<OrganizationMember | null>(null);
@@ -94,34 +109,39 @@ export const OrganizationMembersCard: React.FC<
 
   const columns: SortableColumn<OrganizationMember>[] = [
     {
-      label: "Name",
+      label: t("common.fields.name"),
       cellClassName:
         "text-theme-sm px-5 py-4 text-start font-medium text-gray-800 sm:px-6 dark:text-white/90",
       render: (member) => member.userFullName,
     },
-    { label: "Email", render: (member) => member.userEmail ?? "—" },
     {
-      label: "Role",
+      label: t("common.fields.email"),
+      render: (member) => member.userEmail ?? "—",
+    },
+    {
+      label: t("organizations.members.role"),
       render: (member) => <RoleBadge member={member} />,
     },
     {
-      label: "Joined at",
+      label: t("organizations.members.joinedAt"),
       render: (member) => formatDate(member.createdAt),
     },
   ];
 
   if (canManage) {
     columns.push({
-      label: "Actions",
+      label: t("common.fields.actions"),
       render: (member) =>
         isOwnerMember(member) ? (
           <span className="text-theme-xs text-gray-400 dark:text-gray-500">
-            Change via Edit organization
+            {t("organizations.members.changeOwnerHint")}
           </span>
         ) : (
           <button
             type="button"
-            aria-label={`Remove ${member.userFullName}`}
+            aria-label={t("common.actions.removeItem", {
+              name: member.userFullName,
+            })}
             onClick={() => setMemberToRemove(member)}
             className="text-error-500 hover:text-error-600 cursor-pointer"
           >
@@ -136,7 +156,7 @@ export const OrganizationMembersCard: React.FC<
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Members
+            {t("organizations.members.title")}
           </h4>
           <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400">
             {organization.members?.length ?? 0}
@@ -150,7 +170,7 @@ export const OrganizationMembersCard: React.FC<
             startIcon={<PlusIcon />}
             onClick={addModal.openModal}
           >
-            Add member
+            {t("organizations.members.add")}
           </Button>
         )}
       </div>
@@ -161,7 +181,7 @@ export const OrganizationMembersCard: React.FC<
         rowKey={(member) => member.id}
         isLoading={false}
         onSortChange={() => {}}
-        emptyMessage="No members found."
+        emptyMessage={t("organizations.members.none")}
         minWidthClassName="min-w-[700px]"
         renderMobileCard={(member) => (
           <MemberCard

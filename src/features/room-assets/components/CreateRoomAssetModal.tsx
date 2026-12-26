@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -18,7 +21,7 @@ import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { useCreateRoomAsset } from "@/features/room-assets/mutations";
 import {
-  createRoomAssetSchema,
+  buildCreateRoomAssetSchema,
   type CreateRoomAssetFormValues,
 } from "@/features/room-assets/schemas";
 import { formatSavingLabel } from "@/features/room-assets/utils";
@@ -44,11 +47,14 @@ export const CreateRoomAssetModal: React.FC<CreateRoomAssetModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildCreateRoomAssetSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const createRoomAssetMutation = useCreateRoomAsset();
   const form = useForm<CreateRoomAssetFormValues>({
-    resolver: zodResolver(createRoomAssetSchema),
+    resolver: zodResolver(schema),
     defaultValues: DEFAULT_VALUES,
     mode: "all",
   });
@@ -93,12 +99,12 @@ export const CreateRoomAssetModal: React.FC<CreateRoomAssetModalProps> = ({
       },
       {
         onSuccess: () => {
-          toast.success("Asset added successfully");
+          toast.success(t("roomAssets.create.added"));
           handleClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(DEFAULT_VALUES) as (keyof CreateRoomAssetFormValues)[],
             setError,
             setGeneralError,
@@ -117,11 +123,10 @@ export const CreateRoomAssetModal: React.FC<CreateRoomAssetModalProps> = ({
     >
       <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[600px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Add asset
+          {t("roomAssets.add")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Record a piece of furniture or equipment in this room. New assets
-          start in good condition.
+          {t("roomAssets.create.hint")}
         </p>
 
         <FormProvider {...form}>
@@ -137,10 +142,9 @@ export const CreateRoomAssetModal: React.FC<CreateRoomAssetModalProps> = ({
               <RoomAssetFormFields />
 
               <div>
-                <Label htmlFor="files">Condition photos</Label>
+                <Label htmlFor="files">{t("roomAssets.create.photos")}</Label>
                 <p className="-mt-1 mb-2 text-xs text-gray-500 dark:text-gray-400">
-                  Baseline photos used to compare against when the tenant moves
-                  out.
+                  {t("roomAssets.create.photosHint")}
                 </p>
                 <Controller
                   name="files"
@@ -169,12 +173,16 @@ export const CreateRoomAssetModal: React.FC<CreateRoomAssetModalProps> = ({
                 disabled={createRoomAssetMutation.isPending}
                 onClick={handleClose}
               >
-                Cancel
+                {t("common.actions.cancel")}
               </Button>
               <Button disabled={createRoomAssetMutation.isPending}>
                 {createRoomAssetMutation.isPending
-                  ? formatSavingLabel("Adding", uploadProgress)
-                  : "Add asset"}
+                  ? formatSavingLabel(
+                      t("common.actions.adding"),
+                      uploadProgress,
+                      t,
+                    )
+                  : t("roomAssets.add")}
               </Button>
             </div>
           </Form>

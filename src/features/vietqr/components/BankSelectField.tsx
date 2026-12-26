@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { SearchableSelect } from "@/components/form/SearchableSelect";
 import { useVietQrBanks } from "@/features/vietqr/queries";
 import { formatBankOption } from "@/features/vietqr/utils";
-
-const NOT_SET = { value: "", label: "Not set" };
 
 interface BankSelectFieldProps {
   id?: string;
@@ -20,6 +19,7 @@ export const BankSelectField: React.FC<BankSelectFieldProps> = ({
   onChange,
   error,
 }) => {
+  const t = useTranslations("vietqr");
   const [search, setSearch] = useState("");
   const { data: banks = [], isLoading } = useVietQrBanks();
 
@@ -33,8 +33,8 @@ export const BankSelectField: React.FC<BankSelectFieldProps> = ({
           bank.code.toLowerCase().includes(term),
       )
       .map((bank) => ({ value: bank.bin, label: formatBankOption(bank) }));
-    return term ? matches : [NOT_SET, ...matches];
-  }, [banks, search]);
+    return term ? matches : [{ value: "", label: t("notSet") }, ...matches];
+  }, [banks, search, t]);
 
   const selected = banks.find((bank) => bank.bin === value);
 
@@ -49,10 +49,10 @@ export const BankSelectField: React.FC<BankSelectFieldProps> = ({
       onChange={onChange}
       onSearchChange={setSearch}
       debounceMs={0}
-      placeholder="Not set"
-      searchPlaceholder="Search by bank name or code"
+      placeholder={t("notSet")}
+      searchPlaceholder={t("searchBank")}
       isLoading={isLoading}
-      emptyMessage="No banks found"
+      emptyMessage={t("noBanks")}
       error={error}
     />
   );

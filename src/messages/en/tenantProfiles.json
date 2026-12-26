@@ -1,0 +1,59 @@
+{
+  "title": "Personal information",
+  "empty": "You haven't added your personal information yet. Your landlord needs it for your residence registration.",
+  "add": "Add",
+  "edit": "Edit",
+  "addTitle": "Add personal information",
+  "editTitle": "Edit personal information",
+  "saved": "Profile saved",
+  "tenantDescription": "Your landlord uses this for your residence registration.",
+  "staffDescription": "{name} can also see and edit this in their tenant portal.",
+  "nothingChanged": "You haven't changed anything yet.",
+  "nothingFilled": "Fill in at least one field.",
+  "selectDate": "Select a date",
+  "none": "None",
+  "notSpecified": "Not specified",
+  "sections": {
+    "identity": "Identity document",
+    "personal": "Personal",
+    "emergencyContact": "Emergency contact"
+  },
+  "labels": {
+    "identityType": "Type",
+    "identityNumber": "Number",
+    "identityIssuedDate": "Issued date",
+    "identityIssuedPlace": "Issued place",
+    "identityExpiryDate": "Expiry date",
+    "dateOfBirth": "Date of birth",
+    "gender": "Gender",
+    "permanentAddress": "Permanent address",
+    "emergencyContactName": "Name",
+    "emergencyContactPhone": "Phone"
+  },
+  "identityType": {
+    "citizenIdentityCard": "Citizen identity card",
+    "passport": "Passport",
+    "other": "Other"
+  },
+  "gender": {
+    "male": "Male",
+    "female": "Female",
+    "other": "Other"
+  },
+  "errors": {
+    "identityNumberLabel": "Identity number",
+    "identityTypeLabel": "Identity type",
+    "emergencyContactNameLabel": "Emergency contact name",
+    "emergencyContactPhoneLabel": "Emergency contact phone",
+    "phoneDigits": "Phone must contain only digits, optionally starting with +",
+    "identityNumber": {
+      "citizenIdentityCard": "Citizen identity card number must be exactly 12 digits",
+      "passport": "Passport number must be 6 to 20 letters or digits",
+      "other": "Identity number must be 4 to 20 letters or digits"
+    },
+    "issuedInFuture": "Issued date must not be in the future",
+    "expiryBeforeIssued": "Expiry date must be after the issued date",
+    "bornInFuture": "Date of birth must not be in the future",
+    "tooOld": "Date of birth must be within the last {years} years"
+  }
+}

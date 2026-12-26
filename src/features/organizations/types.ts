@@ -77,7 +77,9 @@ export type UpdateOrganizationPayload = Partial<{
   isActive: boolean;
 }>;
 
-export type LateFeeType = "percent" | "fixed";
+export const LATE_FEE_TYPES = ["percent", "fixed"] as const;
+
+export type LateFeeType = (typeof LATE_FEE_TYPES)[number];
 
 export type OrganizationSettings = {
   organizationId: string;

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDown, Plus } from "lucide-react";
 import { Dropdown } from "@/components/ui/dropdown/Dropdown";
 import { DropdownItem } from "@/components/ui/dropdown/DropdownItem";
@@ -19,6 +20,7 @@ interface AddLeaseServiceDropdownProps {
 export const AddLeaseServiceDropdown: React.FC<
   AddLeaseServiceDropdownProps
 > = ({ services, isLoading, disabled = false, onSelect }) => {
+  const t = useTranslations("leaseUtilityServices");
   const [isOpen, setIsOpen] = useState(false);
   const isEmpty = !isLoading && services.length === 0;
   const isDisabled = disabled || isLoading || isEmpty;
@@ -33,20 +35,14 @@ export const AddLeaseServiceDropdown: React.FC<
       className="dropdown-toggle inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-sm font-medium text-gray-700 ring-1 ring-gray-300 transition ring-inset hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700 dark:hover:bg-white/[0.03] dark:hover:text-gray-300"
     >
       <Plus className="h-4 w-4" aria-hidden />
-      Add service
+      {t("add")}
       <ChevronDown className="h-4 w-4" aria-hidden />
     </button>
   );
 
   return (
     <div className="relative">
-      {isEmpty ? (
-        <Tooltip content="All active services of this property are already on this lease">
-          {button}
-        </Tooltip>
-      ) : (
-        button
-      )}
+      {isEmpty ? <Tooltip content={t("allAdded")}>{button}</Tooltip> : button}
 
       <Dropdown
         isOpen={isOpen}

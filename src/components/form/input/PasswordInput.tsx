@@ -1,6 +1,7 @@
 "use client";
 
 import React, { forwardRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { EyeCloseIcon, EyeIcon } from "@/icons";
 import Input from "./InputField";
 
@@ -8,6 +9,7 @@ type PasswordInputProps = Omit<React.ComponentProps<typeof Input>, "type">;
 
 const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
   ({ className = "", disabled, ...props }, ref) => {
+    const t = useTranslations("common");
     const [isVisible, setIsVisible] = useState(false);
 
     return (
@@ -21,7 +23,7 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         />
         <button
           type="button"
-          aria-label={isVisible ? "Hide password" : "Show password"}
+          aria-label={isVisible ? t("hidePassword") : t("showPassword")}
           aria-pressed={isVisible}
           disabled={disabled}
           onClick={() => setIsVisible((value) => !value)}

@@ -1,0 +1,69 @@
+{
+  "revenue": {
+    "rangeShort": "{months}M",
+    "series": {
+      "invoicedAmount": "Invoiced",
+      "collectedAmount": "Collected",
+      "outstandingAmount": "Outstanding"
+    },
+    "loading": "Loading chart...",
+    "refreshFailed": "Couldn't refresh the chart: {message}",
+    "title": "Revenue",
+    "hint": "Last {count} months up to {month}",
+    "explanation": "Invoiced and outstanding follow each invoice's billing month; collected follows the payment date, so a month can collect more than it invoiced when older debts are paid."
+  },
+  "loading": "Loading dashboard...",
+  "occupancy": "Occupancy",
+  "occupancyHint": "{occupied} of {total} lettable rooms occupied",
+  "vacantRooms": "Vacant rooms",
+  "vacantRoomsHint": "{reserved} reserved · {maintenance} in maintenance",
+  "collectedThisMonth": "Collected this month",
+  "confirmedPayments": "{count, plural, one {# confirmed payment} other {# confirmed payments}}",
+  "overdue": "Overdue",
+  "overdueInvoices": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
+  "title": "Dashboard",
+  "selectOrganization": "Select an organization in the header to see its overview.",
+  "month": "Month",
+  "expiring": {
+    "title": "Leases ending soon",
+    "hint": "{count, plural, one {# active lease} other {# active leases}} ending within {days} days or already past the end date",
+    "none": "No leases ending in the next {days} days.",
+    "locationWithName": "{property} · Room {room} · {name}",
+    "location": "{property} · Room {room}",
+    "more": "And {count} more. <link>View leases</link>",
+    "overdue": "{count, plural, one {# day overdue} other {# days overdue}}",
+    "today": "Ends today",
+    "left": "{count, plural, one {# day left} other {# days left}}"
+  },
+  "finance": {
+    "title": "Billing for {month}",
+    "hint": "Invoices of this billing month, cancelled ones left out",
+    "viewInvoices": "View invoices",
+    "none": "No invoices for this month yet.",
+    "invoiced": "Invoiced",
+    "paid": "Paid",
+    "fullyPaid": "{count} fully paid",
+    "outstanding": "Outstanding",
+    "notFullyPaid": "{count} not fully paid",
+    "paidShare": "Share of the month paid",
+    "paidPercent": "{percent} of this month's invoices paid",
+    "collectedHint": "Confirmed payments dated this month, for any invoice",
+    "awaiting": "Awaiting confirmation",
+    "awaitingHint": "{count, plural, one {# cash or bank transfer payment} other {# cash or bank transfer payments}}, any date"
+  },
+  "invoiceCount": "{count, plural, one {# invoice} other {# invoices}}",
+  "receivables": {
+    "title": "Receivables",
+    "hint": "All unpaid invoices as of today, whatever the month",
+    "unpaid": "Unpaid"
+  },
+  "rooms": {
+    "title": "Rooms & leases",
+    "count": "{count, plural, one {# room} other {# rooms}}",
+    "view": "View rooms",
+    "none": "No rooms yet.",
+    "activeLeases": "Active leases",
+    "draftLeases": "Draft leases",
+    "draftHint": "Not activated yet"
+  }
+}

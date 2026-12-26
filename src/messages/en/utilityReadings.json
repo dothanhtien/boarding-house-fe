@@ -1,0 +1,117 @@
+{
+  "type": {
+    "periodic": "Monthly",
+    "moveIn": "Move-in",
+    "moveOut": "Move-out"
+  },
+  "roomStatus": {
+    "pending": "Not recorded",
+    "partial": "Partly recorded",
+    "recorded": "Recorded",
+    "noMeters": "No meters",
+    "blocked": "Move-out needed"
+  },
+  "record": {
+    "moveIn": "Record move-in readings",
+    "moveOut": "Record move-out readings"
+  },
+  "moveTitle": {
+    "moveIn": "Move-in readings",
+    "moveOut": "Move-out readings"
+  },
+  "moveRecorded": {
+    "moveIn": "Move-in readings recorded",
+    "moveOut": "Move-out readings recorded"
+  },
+  "moveHint": {
+    "moveIn": "Usage before this reading isn't billed to the new lease. Fill in the meters you read; the others can stay empty.",
+    "moveOut": "Usage up to this reading is billed on the lease's final invoice. Fill in the meters you read; the others can stay empty."
+  },
+  "moveReadOnHint": {
+    "moveIn": "The day the tenants moved in",
+    "moveOut": "The day the tenants moved out"
+  },
+  "laterReading": {
+    "periodic": "A monthly reading on {date} is later than this month.",
+    "moveIn": "A move-in reading on {date} is later than this month.",
+    "moveOut": "A move-out reading on {date} is later than this month."
+  },
+  "deleted": "Reading deleted",
+  "deleteTitle": "Delete reading",
+  "deleteConfirm": "Delete the <b>{service}</b> reading of room <room>{number}</room> ({value} {unit})? You can enter it again afterwards.",
+  "month": "Month {month}",
+  "allServices": "All services",
+  "title": "Meter readings",
+  "notInvoicedOnly": "Not invoiced only",
+  "noMatch": "No readings match these filters.",
+  "noneOnLease": "No meter readings billed to this lease yet.",
+  "date": "Date",
+  "service": "Service",
+  "previousToCurrent": "Previous → Current",
+  "usage": "Usage",
+  "invoice": "Invoice",
+  "viewPhoto": "View {service} meter photo",
+  "notInvoiced": "Not invoiced",
+  "photoAlt": "{service} meter on {date}",
+  "cell": {
+    "blocked": "The previous lease has ended without a move-out reading. Record it before this month's reading.",
+    "laterMonth": "A later month ({month}) has already been recorded.",
+    "notBilled": "Not billed",
+    "estimate": "≈ {amount} est.",
+    "recorded": "Recorded",
+    "delete": "Delete {service} reading",
+    "startValueOf": "{service} start value",
+    "optional": "Optional",
+    "currentValueOf": "{service} current value",
+    "enterReading": "Enter reading",
+    "newMeter": "New meter",
+    "locked": "Locked",
+    "startValue": "Start value",
+    "previous": "Previous",
+    "current": "Current"
+  },
+  "moveOutNeeded": "Move-out reading needed",
+  "discardClose": "You have unsaved readings. Discard them and close?",
+  "nothingSaved": "Nothing was saved",
+  "saveUnconfirmed": "Couldn't confirm the save. The meters were reloaded: check the latest readings before saving again",
+  "metersChanged": "The meters changed while you were typing. They were reloaded",
+  "noMetersInRoom": "This room has no meters to record.",
+  "readOn": "Read on",
+  "today": "Today",
+  "selectMonth": "Select month",
+  "vacant": "Vacant",
+  "done": "Done",
+  "discardContinue": "You have unsaved readings. Discard them and continue?",
+  "saved": "{count, plural, one {Room {number}: saved # reading} other {Room {number}: saved # readings}}",
+  "recordedByOther": "Someone else just recorded readings for this room. It was reloaded",
+  "entriesKept": "Your entries are kept. Check them and save again.",
+  "invoiceUsage": "Invoice {invoice} · usage {usage}",
+  "moveOutMissing": "Lease {code} has ended but its move-out reading was not recorded. Record it before this month's readings.",
+  "recordMoveOut": "Record move-out",
+  "openLease": "Open lease {code}",
+  "otherCharges": "Other monthly charges",
+  "otherChargesOf": "Other charges of room {number}",
+  "vacantOwnerPays": "Vacant · owner pays",
+  "noProperties": "There are no properties yet.",
+  "selectPropertyHint": "Select a property to start recording meter readings.",
+  "noRoomsMatch": "No rooms match your search.",
+  "allDone": "Every room is done for this month.",
+  "noRooms": "This property has no rooms yet.",
+  "selectProperty": "Select property",
+  "billingMonth": "Billing month",
+  "searchPlaceholder": "Search by room number",
+  "notDoneOnly": "Only rooms not done yet",
+  "errors": {
+    "dateRange": "Pick a date from {min} to {max}",
+    "todayOutside": "Today is outside this billing month, pick a date from {min} to {max}",
+    "invalidNumber": "Enter a valid number",
+    "decimals": "Use at most 2 decimal places",
+    "tooLarge": "The value is too large",
+    "currentRequired": "Enter the current value",
+    "atLeast": "Must be at least {min}",
+    "laterReading": "A later reading ({date}) already exists",
+    "startTooLarge": "Can't be greater than the current value",
+    "dateInFuture": "The date can't be in the future",
+    "laterReadingFrom": "A later reading ({min}) already exists, pick {min} or later"
+  }
+}

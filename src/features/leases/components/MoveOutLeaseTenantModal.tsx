@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -25,19 +27,21 @@ interface MoveOutLeaseTenantModalProps {
 export const MoveOutLeaseTenantModal: React.FC<
   MoveOutLeaseTenantModalProps
 > = ({ lease, tenant, onClose }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const range = useMemo(
     () => getMoveOutDateRange(lease, tenant),
     [lease, tenant],
   );
   const remainingTenants = getCurrentTenants(lease).filter(
-    (t) => t.id !== tenant.id,
+    (item) => item.id !== tenant.id,
   );
   const [leftDate, setLeftDate] = useState(range.max);
   const [selectedRepresentativeId, setNewRepresentativeId] = useState(
     remainingTenants.length === 1 ? remainingTenants[0].id : "",
   );
   const newRepresentativeId = remainingTenants.some(
-    (t) => t.id === selectedRepresentativeId,
+    (item) => item.id === selectedRepresentativeId,
   )
     ? selectedRepresentativeId
     : "";
@@ -55,10 +59,10 @@ export const MoveOutLeaseTenantModal: React.FC<
   };
 
   const handleSubmit = () => {
-    const nextDateError = validateMoveOutDate(leftDate, range);
+    const nextDateError = validateMoveOutDate(leftDate, range, t);
     const nextRepresentativeError =
       tenant.isRepresentative && !newRepresentativeId
-        ? "Choose who becomes the representative"
+        ? t("leases.moveOut.chooseRepresentative")
         : null;
     setDateError(nextDateError);
     setRepresentativeError(nextRepresentativeError);
@@ -74,10 +78,10 @@ export const MoveOutLeaseTenantModal: React.FC<
       },
       {
         onSuccess: () => {
-          toast.success(`${tenant.fullName} marked as moved out`);
+          toast.success(t("leases.moveOut.done", { name: tenant.fullName }));
           onClose();
         },
-        onError: (error) => setGeneralError(error.message),
+        onError: (error) => setGeneralError(localizeApiError(error).message),
       },
     );
   };
@@ -91,14 +95,18 @@ export const MoveOutLeaseTenantModal: React.FC<
     >
       <div className="relative w-full rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90">
-          Mark as moved out
+          {t("leases.tenantsCard.markMovedOut")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {tenant.fullName}
-          </span>{" "}
-          moves out of room {lease.roomNumber}. The lease stays active for the
-          other tenants.
+          {t.rich("leases.moveOut.hint", {
+            name: tenant.fullName,
+            room: lease.roomNumber,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         <div className="mt-6 flex flex-col gap-5">
@@ -108,18 +116,18 @@ export const MoveOutLeaseTenantModal: React.FC<
 
           <div>
             <Label htmlFor="leftDate">
-              Move-out date <span className="text-red-500">*</span>
+              {t("leases.moveOut.date")} <span className="text-red-500">*</span>
             </Label>
             <DatePicker
               id="leftDate"
-              placeholder="Select a date"
+              placeholder={t("common.selectDate")}
               value={leftDate}
               minDate={range.min}
               maxDate={range.max}
               onChange={(_, dateStr) => {
                 setLeftDate(dateStr);
                 if (dateError)
-                  setDateError(validateMoveOutDate(dateStr, range));
+                  setDateError(validateMoveOutDate(dateStr, range, t));
               }}
               disabled={isPending}
               error={!!dateError}
@@ -130,11 +138,12 @@ export const MoveOutLeaseTenantModal: React.FC<
           {tenant.isRepresentative && (
             <div>
               <Label htmlFor="newRepresentative">
-                New representative <span className="text-red-500">*</span>
+                {t("leases.moveOut.newRepresentative")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Select
                 id="newRepresentative"
-                placeholder="Select a tenant"
+                placeholder={t("leases.moveOut.selectTenant")}
                 options={remainingTenants.map((t) => ({
                   value: t.id,
                   label: t.fullName,
@@ -155,7 +164,9 @@ export const MoveOutLeaseTenantModal: React.FC<
                 }`}
               >
                 {representativeError ??
-                  `${tenant.fullName} is the representative, so someone else has to take over.`}
+                  t("leases.moveOut.representativeHint", {
+                    name: tenant.fullName,
+                  })}
               </p>
             </div>
           )}
@@ -168,10 +179,12 @@ export const MoveOutLeaseTenantModal: React.FC<
             disabled={isPending}
             onClick={handleClose}
           >
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button type="button" disabled={isPending} onClick={handleSubmit}>
-            {isPending ? "Saving..." : "Mark as moved out"}
+            {isPending
+              ? t("common.actions.saving")
+              : t("leases.tenantsCard.markMovedOut")}
           </Button>
         </div>
       </div>

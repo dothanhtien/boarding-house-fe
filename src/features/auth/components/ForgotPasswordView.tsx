@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { KeyRound, MailCheck } from "lucide-react";
@@ -12,6 +13,9 @@ import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { ApiErrorCode } from "@/enums/apiErrorCode";
 import { useCountdown } from "@/hooks/useCountdown";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { useRevalidateOnLocaleChange } from "@/i18n/useRevalidateOnLocaleChange";
 import type { ApiError } from "@/lib/axios";
 import { normalizeEmail } from "@/utils/email";
 import {
@@ -20,17 +24,13 @@ import {
 } from "../constants";
 import { useForgotPassword } from "../mutations";
 import {
-  forgotPasswordSchema,
+  buildForgotPasswordSchema,
   type ForgotPasswordFormValues,
 } from "../schemas";
 import { formatRetryAfter } from "../utils";
 import { AuthPanel } from "./AuthPanel";
 
 const linkClassName = "text-brand-500 hover:text-brand-600 dark:text-brand-400";
-
-const linkLifetime = formatRetryAfter(
-  PASSWORD_RESET_LINK_LIFETIME_MINUTES * 60,
-);
 
 interface ForgotPasswordViewProps {
   /** Prefills the email (`?email=`). */
@@ -40,18 +40,23 @@ interface ForgotPasswordViewProps {
 export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
   initialEmail = "",
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  const [generalError, setGeneralError] = useState<ApiError | null>(null);
   const { secondsLeft, start } = useCountdown();
   const forgotMutation = useForgotPassword();
+  const schema = useLocalizedSchema(buildForgotPasswordSchema);
   const {
     register,
     handleSubmit,
+    trigger,
     formState: { errors },
   } = useForm<ForgotPasswordFormValues>({
-    resolver: zodResolver(forgotPasswordSchema),
+    resolver: zodResolver(schema),
     defaultValues: { email: initialEmail },
   });
+  useRevalidateOnLocaleChange({ errors, trigger });
 
   const isCoolingDown = secondsLeft > 0;
   const isLongWait = secondsLeft > RESEND_COOLDOWN_SECONDS;
@@ -73,15 +78,17 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
             start(error.retryAfterSeconds);
             return;
           }
-          setGeneralError(error.message);
+          setGeneralError(error);
         },
       },
     );
   };
 
-  const sendLabel = sentTo ? "Resend link" : "Send reset link";
+  const sendLabel = sentTo
+    ? t("auth.resendLink")
+    : t("auth.forgotPassword.submit");
   const buttonLabel = forgotMutation.isPending
-    ? "Sending..."
+    ? t("auth.sending")
     : isCoolingDown && !isLongWait
       ? `${sendLabel} (${secondsLeft}s)`
       : sendLabel;
@@ -90,39 +97,49 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
     <>
       {generalError && (
         <p className="text-error-500 text-sm" role="alert">
-          {generalError}
+          {localizeApiError(generalError).message}
         </p>
       )}
       {isLongWait && (
         <p className="text-warning-600 dark:text-warning-500 text-sm">
-          You&apos;ve requested too many links. Try again in{" "}
-          {formatRetryAfter(secondsLeft)}.
+          {t("auth.tooManyLinks", {
+            duration: formatRetryAfter(secondsLeft, t),
+          })}
         </p>
       )}
     </>
   );
 
+  const signInLink = (chunks: React.ReactNode) => (
+    <Link href={ROUTES.signIn} className={linkClassName}>
+      {chunks}
+    </Link>
+  );
+
   const backToSignIn = (
     <p className="mt-6 text-sm text-gray-700 dark:text-gray-400">
-      Remembered it?{" "}
-      <Link href={ROUTES.signIn} className={linkClassName}>
-        Sign in
-      </Link>
+      {t.rich("auth.rememberedIt", { link: signInLink })}
     </p>
   );
 
   if (sentTo) {
     return (
       <AuthPanel
-        title="Check your email"
+        title={t("auth.checkEmailTitle")}
         description={
           <p>
-            If an account uses{" "}
-            <span className="font-medium text-gray-800 dark:text-white/90">
-              {sentTo}
-            </span>
-            , we&apos;ve sent a link to reset its password. The link expires in{" "}
-            {linkLifetime}.
+            {t.rich("auth.forgotPassword.sent", {
+              email: sentTo,
+              lifetime: formatRetryAfter(
+                PASSWORD_RESET_LINK_LIFETIME_MINUTES * 60,
+                t,
+              ),
+              b: (chunks) => (
+                <span className="font-medium text-gray-800 dark:text-white/90">
+                  {chunks}
+                </span>
+              ),
+            })}
           </p>
         }
         icon={<MailCheck className="text-brand-500 h-10 w-10" aria-hidden />}
@@ -141,22 +158,22 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
           </Button>
         </div>
         <p className="mt-6 text-sm text-gray-700 dark:text-gray-400">
-          Wrong email?{" "}
-          <button
-            type="button"
-            className={`cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${linkClassName}`}
-            disabled={forgotMutation.isPending}
-            onClick={() => {
-              setSentTo(null);
-              setGeneralError(null);
-            }}
-          >
-            Use another one
-          </button>
-          {" · "}
-          <Link href={ROUTES.signIn} className={linkClassName}>
-            Back to sign in
-          </Link>
+          {t.rich("auth.forgotPassword.wrongEmail", {
+            change: (chunks) => (
+              <button
+                type="button"
+                className={`cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${linkClassName}`}
+                disabled={forgotMutation.isPending}
+                onClick={() => {
+                  setSentTo(null);
+                  setGeneralError(null);
+                }}
+              >
+                {chunks}
+              </button>
+            ),
+            link: signInLink,
+          })}
         </p>
       </AuthPanel>
     );
@@ -164,13 +181,8 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
 
   return (
     <AuthPanel
-      title="Forgot your password?"
-      description={
-        <p>
-          Enter the email of your account and we&apos;ll send you a link to set
-          a new password.
-        </p>
-      }
+      title={t("auth.forgotPassword.title")}
+      description={<p>{t("auth.forgotPassword.description")}</p>}
       icon={<KeyRound className="text-brand-500 h-10 w-10" aria-hidden />}
     >
       <Form
@@ -179,7 +191,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
       >
         <div>
           <Label htmlFor="forgotPasswordEmail">
-            Email <span className="text-error-500">*</span>
+            {t("common.fields.email")} <span className="text-error-500">*</span>
           </Label>
           <Input
             id="forgotPasswordEmail"

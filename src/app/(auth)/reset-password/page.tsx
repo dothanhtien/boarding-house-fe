@@ -1,10 +1,7 @@
-import { Metadata } from "next";
 import { ResetPasswordView } from "@/features/auth/components/ResetPasswordView";
+import { pageMetadata } from "@/i18n/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Reset password | Boarding House",
-  description: "Set a new password for your Boarding House account.",
-};
+export const generateMetadata = () => pageMetadata("resetPassword");
 
 export default async function ResetPassword({
   searchParams,

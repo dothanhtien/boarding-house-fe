@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { Skeleton, SkeletonDetailPage } from "@/components/ui/skeleton";
@@ -11,10 +13,7 @@ import { ROUTES } from "@/config/routeDefinition";
 import { useProperty } from "@/features/properties/queries";
 import { RoomLeasesSection } from "@/features/leases/components/RoomLeasesSection";
 import { RoomAssetsSection } from "@/features/room-assets/components/RoomAssetsSection";
-import {
-  ROOM_CATEGORY_IMAGES,
-  ROOM_CATEGORY_LABELS,
-} from "@/features/rooms/constants";
+import { ROOM_CATEGORY_IMAGES } from "@/features/rooms/constants";
 import { useRoom } from "@/features/rooms/queries";
 import { parseRoomListQuery } from "@/features/rooms/utils";
 import { SquarePen, Trash2 } from "lucide-react";
@@ -33,6 +32,8 @@ interface RoomDetailViewProps {
 }
 
 export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const listParams = parseRoomListQuery(useSearchParams());
   const [isDeleting, setIsDeleting] = useState(false);
@@ -50,8 +51,10 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
     ? ROUTES.propertyDetail(propertyId)
     : ROUTES.rooms(listParams);
   const backLabel = propertyId
-    ? `Back to ${property ? property.name : "property"}`
-    : "Back to rooms";
+    ? property
+      ? t("rooms.backToNamedProperty", { property: property.name })
+      : t("rooms.backToProperty")
+    : t("rooms.backToRooms");
   const editPath = propertyId
     ? ROUTES.editPropertyRoom(propertyId, roomId)
     : ROUTES.editRoom(roomId, listParams);
@@ -60,7 +63,11 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
   return (
     <div>
       <PageTitle
-        title={room && isRoomInProperty ? `Room ${room.roomNumber}` : "Room"}
+        title={
+          room && isRoomInProperty
+            ? t("common.roomNumber", { number: room.roomNumber })
+            : t("common.fields.room")
+        }
       />
 
       <Link
@@ -74,13 +81,13 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
       {isLoading && <SkeletonDetailPage infoCount={10} extraCards={2} />}
 
       {error && !isLoading && (
-        <p className="text-error-500 text-sm">{error.message}</p>
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
       )}
 
       {room && !isRoomInProperty && (
-        <p className="text-error-500 text-sm">
-          This room does not belong to the selected property.
-        </p>
+        <p className="text-error-500 text-sm">{t("rooms.notInProperty")}</p>
       )}
 
       {room && isRoomInProperty && (
@@ -89,13 +96,13 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
               <div className="relative z-10">
                 <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                  Room {room.roomNumber}
+                  {t("common.roomNumber", { number: room.roomNumber })}
                 </h4>
                 <div className="mt-2 flex items-center gap-2">
                   <RoomCategoryBadge category={room.roomCategory} />
                   {room.floorNumber != null && (
                     <span className="text-sm text-gray-500 dark:text-gray-400">
-                      Floor {room.floorNumber}
+                      {t("rooms.floorValue", { floor: room.floorNumber })}
                     </span>
                   )}
                 </div>
@@ -104,7 +111,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
                   {formatCurrency(room.monthlyRent)}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Monthly rent
+                  {t("rooms.monthlyRent")}
                 </p>
 
                 <RoomStatusIndicator
@@ -119,7 +126,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
                   className="shadow-theme-xs inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
                 >
                   <SquarePen className="h-4 w-4" aria-hidden />
-                  Edit
+                  {t("common.actions.edit")}
                 </Link>
                 <button
                   type="button"
@@ -127,7 +134,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
                   className="shadow-theme-xs bg-error-500 hover:bg-error-600 focus-visible:ring-error-500/20 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden sm:w-auto"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden />
-                  Delete
+                  {t("common.actions.delete")}
                 </button>
               </div>
             </div>
@@ -147,12 +154,12 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0 flex-1">
                 <h4 className="mb-5 text-lg font-semibold text-gray-800 lg:mb-6 dark:text-white/90">
-                  Room details
+                  {t("rooms.details")}
                 </h4>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-3">
                   <InfoItem
-                    label="Property"
+                    label={t("common.fields.property")}
                     value={
                       property ? (
                         <Link
@@ -164,47 +171,47 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
                       ) : isPropertyLoading ? (
                         <>
                           <Skeleton inline className="h-4 w-28" />
-                          <span className="sr-only">Loading...</span>
+                          <span className="sr-only">{t("common.loading")}</span>
                         </>
                       ) : propertyError ? (
                         <span className="text-error-500">
-                          Couldn&apos;t load property
+                          {t("rooms.propertyLoadFailed")}
                         </span>
                       ) : null
                     }
                   />
-                  <InfoItem label="Room number" value={room.roomNumber} />
+                  <InfoItem label={t("rooms.number")} value={room.roomNumber} />
                   <InfoItem
-                    label="Category"
-                    value={ROOM_CATEGORY_LABELS[room.roomCategory]}
+                    label={t("rooms.categoryLabel")}
+                    value={t(`rooms.category.${room.roomCategory}`)}
                   />
-                  <InfoItem label="Floor" value={room.floorNumber} />
+                  <InfoItem label={t("rooms.floor")} value={room.floorNumber} />
                   <InfoItem
-                    label="Area"
+                    label={t("rooms.area")}
                     value={room.area != null ? `${room.area} m²` : null}
                   />
-                  <InfoItem label="Capacity" value={room.capacity} />
+                  <InfoItem label={t("rooms.capacity")} value={room.capacity} />
                   <InfoItem
-                    label="Monthly rent"
+                    label={t("rooms.monthlyRent")}
                     value={formatCurrency(room.monthlyRent)}
                   />
                   <InfoItem
-                    label="Deposit amount"
+                    label={t("rooms.depositAmount")}
                     value={formatCurrency(room.depositAmount)}
                   />
                   <InfoItem
-                    label="Created at"
+                    label={t("common.fields.createdAt")}
                     value={formatDate(room.createdAt)}
                   />
                   <InfoItem
-                    label="Updated at"
+                    label={t("common.fields.updatedAt")}
                     value={formatDate(room.updatedAt)}
                   />
                 </div>
 
                 <div className="mt-4 lg:mt-7">
                   <InfoItem
-                    label="Note"
+                    label={t("common.fields.note")}
                     value={
                       room.note && (
                         <span className="whitespace-pre-line">{room.note}</span>
@@ -221,7 +228,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
           <Card>
             <div className="mb-5 flex items-center gap-3 lg:mb-6">
               <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                Amenities
+                {t("rooms.amenities.title")}
               </h4>
               <span className="text-sm text-gray-500 dark:text-gray-400">
                 ({room.amenities.length})
@@ -230,7 +237,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
 
             {room.amenities.length === 0 ? (
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                No amenities.
+                {t("rooms.amenities.none")}
               </p>
             ) : (
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

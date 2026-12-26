@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   ClipboardPlus,
   Eye,
@@ -15,14 +16,13 @@ import { DropdownItem } from "@/components/ui/dropdown/DropdownItem";
 
 export type RoomAssetAction = "view" | "edit" | "record" | "split" | "delete";
 
-const ACTIONS: { action: RoomAssetAction; label: string; icon: LucideIcon }[] =
-  [
-    { action: "view", label: "View details", icon: Eye },
-    { action: "edit", label: "Edit info", icon: SquarePen },
-    { action: "record", label: "Record condition", icon: ClipboardPlus },
-    { action: "split", label: "Split", icon: Split },
-    { action: "delete", label: "Delete", icon: Trash2 },
-  ];
+const ACTIONS: { action: RoomAssetAction; icon: LucideIcon }[] = [
+  { action: "view", icon: Eye },
+  { action: "edit", icon: SquarePen },
+  { action: "record", icon: ClipboardPlus },
+  { action: "split", icon: Split },
+  { action: "delete", icon: Trash2 },
+];
 
 interface RoomAssetActionsMenuProps {
   assetName: string;
@@ -35,6 +35,7 @@ export const RoomAssetActionsMenu: React.FC<RoomAssetActionsMenuProps> = ({
   canSplit,
   onAction,
 }) => {
+  const t = useTranslations("roomAssets");
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -42,7 +43,7 @@ export const RoomAssetActionsMenu: React.FC<RoomAssetActionsMenuProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        aria-label={`Actions for ${assetName}`}
+        aria-label={t("actionsFor", { name: assetName })}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         className="dropdown-toggle flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200"
@@ -56,7 +57,7 @@ export const RoomAssetActionsMenu: React.FC<RoomAssetActionsMenuProps> = ({
         className="w-48 p-1.5"
       >
         <ul role="menu">
-          {ACTIONS.map(({ action, label, icon: Icon }) => {
+          {ACTIONS.map(({ action, icon: Icon }) => {
             const disabled = action === "split" && !canSplit;
             return (
               <li key={action} role="none">
@@ -73,7 +74,7 @@ export const RoomAssetActionsMenu: React.FC<RoomAssetActionsMenuProps> = ({
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden />
-                  {label}
+                  {t(`menu.${action}`)}
                 </DropdownItem>
               </li>
             );

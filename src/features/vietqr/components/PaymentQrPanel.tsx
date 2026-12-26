@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Copy, Download } from "lucide-react";
 import { toast } from "sonner";
 import Button from "@/components/ui/button/Button";
@@ -10,47 +11,53 @@ import type { InvoicePaymentQr } from "@/features/vietqr/types";
 import { QR_IMAGE_SIZE, useQrDataUrl } from "@/features/vietqr/useQrDataUrl";
 import { formatCurrency } from "@/utils/currency";
 
-async function copyToClipboard(value: string, label: string) {
-  try {
-    await navigator.clipboard.writeText(value);
-    toast.success(`${label} copied`);
-  } catch {
-    toast.error(`Couldn't copy the ${label.toLowerCase()}`);
-  }
-}
+type CopyField = "accountNumber" | "amount" | "transferContent";
 
 interface QrInfoRowProps {
   label: string;
   value: string;
   display?: React.ReactNode;
-  copyable?: boolean;
+  copyField?: CopyField;
 }
 
 const QrInfoRow: React.FC<QrInfoRowProps> = ({
   label,
   value,
   display,
-  copyable = false,
-}) => (
-  <div className="flex items-center justify-between gap-3 py-1.5">
-    <div className="min-w-0">
-      <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
-      <p className="truncate text-sm font-medium text-gray-800 dark:text-white/90">
-        {display ?? value}
-      </p>
+  copyField,
+}) => {
+  const t = useTranslations("vietqr.copy");
+
+  const copy = async (field: CopyField) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(t(`${field}.success`));
+    } catch {
+      toast.error(t(`${field}.failed`));
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-between gap-3 py-1.5">
+      <div className="min-w-0">
+        <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
+        <p className="truncate text-sm font-medium text-gray-800 dark:text-white/90">
+          {display ?? value}
+        </p>
+      </div>
+      {copyField && (
+        <button
+          type="button"
+          aria-label={t(`${copyField}.action`)}
+          onClick={() => copy(copyField)}
+          className="hover:text-brand-500 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 transition dark:text-gray-400"
+        >
+          <Copy className="h-4 w-4" aria-hidden />
+        </button>
+      )}
     </div>
-    {copyable && (
-      <button
-        type="button"
-        aria-label={`Copy ${label.toLowerCase()}`}
-        onClick={() => copyToClipboard(value, label)}
-        className="hover:text-brand-500 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 transition dark:text-gray-400"
-      >
-        <Copy className="h-4 w-4" aria-hidden />
-      </button>
-    )}
-  </div>
-);
+  );
+};
 
 export const PaymentQrPanelSkeleton: React.FC = () => (
   <SkeletonRegion className="flex flex-col gap-4">
@@ -80,6 +87,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
   notice,
   action,
 }) => {
+  const t = useTranslations("vietqr");
   const { dataUrl, error } = useQrDataUrl(qr.payload);
 
   return (
@@ -89,7 +97,7 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
           // eslint-disable-next-line @next/next/no-img-element -- data URL, nothing for next/image to optimize
           <img
             src={dataUrl}
-            alt={`VietQR code to pay ${qr.invoiceNumber}`}
+            alt={t("imageAlt", { invoice: qr.invoiceNumber })}
             width={QR_IMAGE_SIZE}
             height={QR_IMAGE_SIZE}
             className="h-auto w-full max-w-[280px] rounded-lg border border-gray-200 dark:border-gray-800"
@@ -99,13 +107,10 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
             className="flex aspect-square w-full max-w-[280px] items-center justify-center rounded-lg border border-dashed border-gray-300 text-sm text-gray-500 dark:border-gray-700"
             role="alert"
           >
-            Couldn&apos;t draw the QR code.
+            {t("drawFailed")}
           </div>
         ) : (
-          <SkeletonRegion
-            label="Drawing QR code..."
-            className="w-full max-w-[280px]"
-          >
+          <SkeletonRegion label={t("drawing")} className="w-full max-w-[280px]">
             <Skeleton className="aspect-square w-full rounded-lg" />
           </SkeletonRegion>
         )}
@@ -114,21 +119,25 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
       {notice}
 
       <div className="divide-y divide-gray-100 dark:divide-white/5">
-        <QrInfoRow label="Bank" value={qr.bankShortName} />
-        <QrInfoRow label="Account number" value={qr.accountNumber} copyable />
+        <QrInfoRow label={t("bank")} value={qr.bankShortName} />
+        <QrInfoRow
+          label={t("accountNumber")}
+          value={qr.accountNumber}
+          copyField="accountNumber"
+        />
         {qr.accountName && (
-          <QrInfoRow label="Account holder" value={qr.accountName} />
+          <QrInfoRow label={t("accountHolder")} value={qr.accountName} />
         )}
         <QrInfoRow
-          label="Amount"
+          label={t("amount")}
           value={String(qr.amount)}
           display={formatCurrency(qr.amount)}
-          copyable
+          copyField="amount"
         />
         <QrInfoRow
-          label="Transfer content"
+          label={t("transferContent")}
           value={qr.transferContent}
-          copyable
+          copyField="transferContent"
         />
       </div>
 
@@ -139,10 +148,17 @@ export const PaymentQrPanel: React.FC<PaymentQrPanelProps> = ({
           variant="outline"
           startIcon={<Download className="h-4 w-4" aria-hidden />}
           disabled={!dataUrl}
-          onClick={() => dataUrl && downloadQrImage(qr, dataUrl)}
+          onClick={() =>
+            dataUrl &&
+            downloadQrImage(
+              qr,
+              dataUrl,
+              t("imageContent", { content: qr.transferContent }),
+            )
+          }
           className="flex-1"
         >
-          Download PNG
+          {t("download")}
         </Button>
         {action}
       </div>

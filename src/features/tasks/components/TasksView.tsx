@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Checkbox from "@/components/form/input/Checkbox";
 import Label from "@/components/form/Label";
@@ -11,11 +13,7 @@ import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { ROUTES } from "@/config/routeDefinition";
 import { usePropertyLookup } from "@/features/properties/queries";
-import {
-  TASK_KIND_OPTIONS,
-  TASK_STATUS_OPTIONS,
-  type TaskStatus,
-} from "@/features/tasks/constants";
+import { TaskKind, TaskStatus } from "@/features/tasks/constants";
 import { useTaskSummary, useTasks } from "@/features/tasks/queries";
 import { useListPageState } from "@/hooks/useListPageState";
 import { PlusIcon } from "@/icons";
@@ -27,6 +25,8 @@ import { TasksTable } from "./TasksTable";
 const PAGE_SIZE = 20;
 
 export const TasksView: React.FC = () => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const {
     page,
     search,
@@ -80,17 +80,15 @@ export const TasksView: React.FC = () => {
       resetPage();
     };
 
-  const kindOptions = TASK_KIND_OPTIONS.map((option) => {
-    const count = summary?.byKind[option.value];
-    return {
-      value: option.value,
-      label: count ? `${option.label} (${count})` : option.label,
-    };
+  const kindOptions = Object.values(TaskKind).map((value) => {
+    const count = summary?.byKind[value];
+    const label = t(`tasks.kind.${value}`);
+    return { value, label: count ? `${label} (${count})` : label };
   });
 
   return (
     <div>
-      <PageTitle title="Tasks" />
+      <PageTitle title={t("tasks.title")} />
 
       <div className="space-y-5">
         <TaskSummaryTiles
@@ -108,11 +106,11 @@ export const TasksView: React.FC = () => {
           <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
             <SearchInput
               className="w-full lg:max-w-xs"
-              placeholder="Search tasks"
+              placeholder={t("tasks.searchPlaceholder")}
               onSearchChange={setSearch}
             />
             <Label htmlFor="taskPropertyFilter" className="sr-only">
-              Property
+              {t("common.fields.property")}
             </Label>
             <Select
               id="taskPropertyFilter"
@@ -121,29 +119,32 @@ export const TasksView: React.FC = () => {
                 value: property.id,
                 label: property.name,
               }))}
-              placeholder="All properties"
+              placeholder={t("common.allProperties")}
               value={propertyId}
               onChange={changeFilter(setPropertyId)}
             />
             <Label htmlFor="taskKindFilter" className="sr-only">
-              Type
+              {t("common.fields.type")}
             </Label>
             <Select
               id="taskKindFilter"
               className="lg:w-52"
               options={kindOptions}
-              placeholder="All types"
+              placeholder={t("tasks.allTypes")}
               value={kind}
               onChange={changeFilter(setKind)}
             />
             <Label htmlFor="taskStatusFilter" className="sr-only">
-              Status
+              {t("common.fields.status")}
             </Label>
             <Select
               id="taskStatusFilter"
               className="lg:w-48"
-              options={TASK_STATUS_OPTIONS}
-              placeholder="Open & in progress"
+              options={Object.values(TaskStatus).map((value) => ({
+                value,
+                label: t(`tasks.status.${value}`),
+              }))}
+              placeholder={t("tasks.openAndInProgress")}
               value={status}
               onChange={changeFilter((value: string) =>
                 setStatus(value as TaskStatus | ""),
@@ -151,7 +152,7 @@ export const TasksView: React.FC = () => {
             />
             <Checkbox
               id="taskIncludeSnoozed"
-              label="Show snoozed"
+              label={t("tasks.showSnoozed")}
               checked={includeSnoozed}
               onChange={changeFilter(setIncludeSnoozed)}
             />
@@ -163,11 +164,15 @@ export const TasksView: React.FC = () => {
             startIcon={<PlusIcon />}
             onClick={() => setIsCreating(true)}
           >
-            New task
+            {t("tasks.new")}
           </Button>
         </div>
 
-        {error && <p className="text-error-500 text-sm">{error.message}</p>}
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
 
         <TasksTable
           tasks={data?.items ?? []}
@@ -178,11 +183,7 @@ export const TasksView: React.FC = () => {
           sortBy={sortBy}
           sortOrder={sortOrder}
           onSortChange={handleSortChange}
-          emptyMessage={
-            hasFilters
-              ? "No tasks match these filters."
-              : "Nothing to do right now."
-          }
+          emptyMessage={hasFilters ? t("tasks.noMatch") : t("tasks.none")}
         />
 
         {data && data.totalPages > 1 && (

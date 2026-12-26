@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   SortableDataTable,
@@ -27,7 +28,9 @@ interface TasksTableProps {
 }
 
 const TaskTitle: React.FC<{ task: Task }> = ({ task }) => {
-  const { title, detail } = describeTask(task);
+  const t = useTranslations();
+
+  const { title, detail } = describeTask(task, t);
 
   return (
     <div className="min-w-0">
@@ -46,20 +49,25 @@ const TaskTitle: React.FC<{ task: Task }> = ({ task }) => {
   );
 };
 
-const AssigneeName: React.FC<{ task: Task }> = ({ task }) =>
-  task.assignee ? (
+const AssigneeName: React.FC<{ task: Task }> = ({ task }) => {
+  const t = useTranslations("tasks");
+
+  return task.assignee ? (
     <span className="text-gray-800 dark:text-white/90">
       {task.assignee.fullName}
     </span>
   ) : (
-    <span className="text-gray-400 italic">Unassigned</span>
+    <span className="text-gray-400 italic">{t("unassigned")}</span>
   );
+};
 
 const TaskCard: React.FC<{
   task: Task;
   today: string;
 }> = ({ task, today }) => {
-  const location = getTaskLocation(task);
+  const t = useTranslations();
+
+  const location = getTaskLocation(task, t);
 
   return (
     <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
@@ -93,27 +101,31 @@ export const TasksTable: React.FC<TasksTableProps> = ({
   onSortChange,
   emptyMessage,
 }) => {
+  const t = useTranslations();
+
   const columns: SortableColumn<Task>[] = [
     {
-      label: "Due",
+      label: t("tasks.due"),
       field: "dueDate",
       render: (task) => <TaskDueDate task={task} today={today} />,
     },
     {
-      label: "Task",
+      label: t("tasks.single"),
       render: (task) => <TaskTitle task={task} />,
     },
     {
-      label: "Type",
+      label: t("common.fields.type"),
       render: (task) => <TaskKindBadge kind={task.kind} />,
     },
     {
-      label: "Room",
+      label: t("common.fields.room"),
       render: (task) =>
         task.propertyName ? (
           <div>
             <p className="text-gray-800 dark:text-white/90">
-              {task.roomNumber ? `Room ${task.roomNumber}` : "Whole property"}
+              {task.roomNumber
+                ? t("common.roomNumber", { number: task.roomNumber })
+                : t("tasks.wholeProperty")}
             </p>
             <p className="text-theme-xs">{task.propertyName}</p>
           </div>
@@ -122,16 +134,16 @@ export const TasksTable: React.FC<TasksTableProps> = ({
         ),
     },
     {
-      label: "Assignee",
+      label: t("tasks.assignee"),
       render: (task) => <AssigneeName task={task} />,
     },
     {
-      label: "Priority",
+      label: t("tasks.priorityLabel"),
       field: "priority",
       render: (task) => <TaskPriorityBadge priority={task.priority} />,
     },
     {
-      label: "Status",
+      label: t("common.fields.status"),
       render: (task) => <TaskStatusBadge status={task.status} />,
     },
   ];

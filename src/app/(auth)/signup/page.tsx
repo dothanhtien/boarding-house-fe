@@ -1,11 +1,7 @@
-import { Metadata } from "next";
 import { SignUpForm } from "@/features/auth/components/SignUpForm";
+import { pageMetadata } from "@/i18n/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Sign Up | Boarding House",
-  description:
-    "Create a Boarding House account to start managing your properties, tenants, and bookings.",
-};
+export const generateMetadata = () => pageMetadata("signUp");
 
 export default function SignUp() {
   return <SignUpForm />;

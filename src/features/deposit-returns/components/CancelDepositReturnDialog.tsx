@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { useCancelDepositReturn } from "@/features/deposit-returns/mutations";
@@ -15,6 +17,8 @@ interface CancelDepositReturnDialogProps {
 export const CancelDepositReturnDialog: React.FC<
   CancelDepositReturnDialogProps
 > = ({ depositReturn, onClose }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const cancelMutation = useCancelDepositReturn();
   const isPending = cancelMutation.isPending;
 
@@ -27,7 +31,7 @@ export const CancelDepositReturnDialog: React.FC<
   const handleConfirm = () => {
     cancelMutation.mutate(depositReturn, {
       onSuccess: () => {
-        toast.success("Deposit return cancelled");
+        toast.success(t("depositReturns.cancelDialog.done"));
         onClose();
       },
     });
@@ -46,15 +50,15 @@ export const CancelDepositReturnDialog: React.FC<
           id="cancelDepositReturnTitle"
           className="mb-3 text-xl font-semibold text-gray-800 dark:text-white/90"
         >
-          Cancel deposit return
+          {t("depositReturns.cancelDialog.title")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Cancel this deposit return? You can start a new one later.
+          {t("depositReturns.cancelDialog.confirm")}
         </p>
 
         {cancelMutation.error && (
           <p role="alert" className="text-error-500 mt-3 text-sm">
-            {cancelMutation.error.message}
+            {localizeApiError(cancelMutation.error).message}
           </p>
         )}
 
@@ -65,7 +69,7 @@ export const CancelDepositReturnDialog: React.FC<
             disabled={isPending}
             onClick={handleClose}
           >
-            Keep it
+            {t("depositReturns.cancelDialog.keep")}
           </Button>
           <Button
             type="button"
@@ -73,7 +77,9 @@ export const CancelDepositReturnDialog: React.FC<
             disabled={isPending}
             onClick={handleConfirm}
           >
-            {isPending ? "Cancelling..." : "Cancel return"}
+            {isPending
+              ? t("common.actions.cancelling")
+              : t("depositReturns.cancelDialog.submit")}
           </Button>
         </div>
       </div>

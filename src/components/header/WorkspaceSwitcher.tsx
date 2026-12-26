@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { Dropdown } from "@/components/ui/dropdown/Dropdown";
 import { DropdownItem } from "@/components/ui/dropdown/DropdownItem";
@@ -28,9 +29,6 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { ChevronDownIcon } from "@/icons";
 import { useOrganizationStore } from "@/store/organizationStore";
-
-export const TENANT_PORTAL_LABEL = "My rentals";
-const PLATFORM_LABEL = "Platform";
 
 const ORGANIZATION_SCOPED_KEYS = [
   organizationKeys.all,
@@ -69,6 +67,7 @@ interface WorkspaceSwitcherProps {
 export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
   className = "w-48",
 }) => {
+  const t = useTranslations("navigation.workspace");
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -92,10 +91,10 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
           organizationId: org.organizationId,
         }))
       : platformRoleSlug
-        ? [{ kind: "platform", key: "platform", label: PLATFORM_LABEL }]
+        ? [{ kind: "platform", key: "platform", label: t("platform") }]
         : [];
   const portalOption: Option | null = isTenant
-    ? { kind: "portal", key: "portal", label: TENANT_PORTAL_LABEL }
+    ? { kind: "portal", key: "portal", label: t("tenantPortal") }
     : null;
 
   if (manageOptions.length + (portalOption ? 1 : 0) <= 1) return null;
@@ -108,8 +107,8 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
   };
 
   const buttonLabel = isInPortal
-    ? TENANT_PORTAL_LABEL
-    : (manageOptions.find(isActive)?.label ?? "Select organization");
+    ? t("tenantPortal")
+    : (manageOptions.find(isActive)?.label ?? t("selectOrganization"));
 
   const closeDropdown = () => setIsOpen(false);
 
@@ -174,7 +173,7 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
         {manageOptions.length > 0 && (
           <>
             <p className="px-3 pt-1 pb-0.5 text-xs font-medium tracking-wide text-gray-400 uppercase">
-              Manage
+              {t("manage")}
             </p>
             {manageOptions.map(renderOption)}
           </>

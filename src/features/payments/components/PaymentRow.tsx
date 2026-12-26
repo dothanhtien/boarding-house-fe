@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import {
-  PAYMENT_METHOD_LABELS,
-  PaymentStatus,
-} from "@/features/payments/constants";
+import { PaymentStatus } from "@/features/payments/constants";
 import type { Payment } from "@/features/payments/types";
 import { canConfirmPayment } from "@/features/payments/utils";
 import { useActorName } from "@/hooks/useActorName";
@@ -27,6 +25,7 @@ export const PaymentRow: React.FC<PaymentRowProps> = ({
   onConfirm,
   onVoid,
 }) => {
+  const t = useTranslations();
   const [isExpanded, setIsExpanded] = useState(false);
   const actorName = useActorName();
   const isVoided = payment.status === PaymentStatus.Voided;
@@ -56,16 +55,16 @@ export const PaymentRow: React.FC<PaymentRowProps> = ({
           <p className="mt-1 flex items-start gap-1.5 text-xs text-gray-500 dark:text-gray-400">
             <PaymentMethodIcon method={payment.method} size="sm" />
             <span className="min-w-0 pt-0.5">
-              {PAYMENT_METHOD_LABELS[payment.method]} ·{" "}
+              {t(`payments.method.${payment.method}`)} ·{" "}
               {formatDate(payment.paymentDate, DateFormat.Date)}
               {payment.payerName && ` · ${payment.payerName}`}
               {payment.transactionReference &&
-                ` · Ref ${payment.transactionReference}`}
+                ` ${t("payments.row.reference", { reference: payment.transactionReference })}`}
             </span>
           </p>
           {isVoided && payment.voidReason && (
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Voided: {payment.voidReason}
+              {t("payments.row.voidedReason", { reason: payment.voidReason })}
             </p>
           )}
         </div>
@@ -79,19 +78,25 @@ export const PaymentRow: React.FC<PaymentRowProps> = ({
       {isExpanded && (
         <div className="mt-2 space-y-1 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-white/5 dark:text-gray-400">
           <p>
-            Recorded {formatDate(payment.createdAt, DateFormat.DateTime)} by{" "}
-            {actorName(payment.createdBy)}
+            {t("payments.row.recorded", {
+              date: formatDate(payment.createdAt, DateFormat.DateTime),
+              name: actorName(payment.createdBy),
+            })}
           </p>
           {payment.confirmedAt && (
             <p>
-              Confirmed {formatDate(payment.confirmedAt, DateFormat.DateTime)}{" "}
-              by {actorName(payment.confirmedBy)}
+              {t("payments.row.confirmed", {
+                date: formatDate(payment.confirmedAt, DateFormat.DateTime),
+                name: actorName(payment.confirmedBy),
+              })}
             </p>
           )}
           {payment.voidedAt && (
             <p>
-              Voided {formatDate(payment.voidedAt, DateFormat.DateTime)} by{" "}
-              {actorName(payment.voidedBy)}
+              {t("payments.row.voided", {
+                date: formatDate(payment.voidedAt, DateFormat.DateTime),
+                name: actorName(payment.voidedBy),
+              })}
             </p>
           )}
           {payment.note && (
@@ -110,7 +115,7 @@ export const PaymentRow: React.FC<PaymentRowProps> = ({
               onClick={onConfirm}
               className="text-brand-500 hover:text-brand-600 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Confirm
+              {t("common.actions.confirm")}
             </button>
           )}
           {canVoid && (
@@ -119,7 +124,7 @@ export const PaymentRow: React.FC<PaymentRowProps> = ({
               onClick={onVoid}
               className="text-error-500 hover:text-error-600 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Void
+              {t("payments.voidShort")}
             </button>
           )}
         </div>

@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { useUpdateUser } from "../mutations";
-import { UpdateUserFormValues, updateUserSchema } from "../schemas";
+import { UpdateUserFormValues, buildUpdateUserSchema } from "../schemas";
 import { UpdateUserPayload, User } from "../types";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -21,6 +24,9 @@ interface EditUserModalProps {
 }
 
 export function EditUserModal({ user, onClose }: EditUserModalProps) {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildUpdateUserSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const updateUserMutation = useUpdateUser();
@@ -32,7 +38,7 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
     setError,
     formState: { errors, dirtyFields },
   } = useForm<UpdateUserFormValues>({
-    resolver: zodResolver(updateUserSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       email: user.email ?? "",
       fullName: user.fullName,
@@ -55,7 +61,7 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
   }
 
   function handleUpdateSuccess() {
-    toast.success("User updated successfully");
+    toast.success(t("users.updated"));
     handleClose();
   }
 
@@ -70,7 +76,7 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
     if (dirtyFields.isActive) payload.isActive = values.isActive;
 
     if (Object.keys(payload).length === 0) {
-      setWarning("You haven't changed anything yet");
+      setWarning(t("common.nothingChanged"));
       return;
     }
 
@@ -80,7 +86,7 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
         onSuccess: handleUpdateSuccess,
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             ["email", "fullName", "phone", "isActive"],
             setError,
             setGeneralError,
@@ -99,10 +105,10 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
     >
       <div className="no-scrollbar relative w-full max-w-[500px] rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Edit user
+          {t("users.edit")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Update the user&apos;s account information.
+          {t("users.editHint")}
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
@@ -113,16 +119,14 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
           {warning && <p className="text-warning-500 text-sm">{warning}</p>}
 
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("common.fields.email")}</Label>
             <Input
               id="email"
               type="email"
               error={!!errors.email}
               hint={
                 errors.email?.message ??
-                (isChangingEmail
-                  ? "We'll email a confirmation link to the new address."
-                  : undefined)
+                (isChangingEmail ? t("users.emailChangeHint") : undefined)
               }
               {...register("email", { deps: "phone" })}
             />
@@ -130,7 +134,8 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
 
           <div>
             <Label htmlFor="fullName">
-              Full name <span className="text-red-500">*</span>
+              {t("common.fields.fullName")}{" "}
+              <span className="text-red-500">*</span>
             </Label>
             <Input
               id="fullName"
@@ -142,7 +147,7 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
           </div>
 
           <div>
-            <Label htmlFor="phone">Phone</Label>
+            <Label htmlFor="phone">{t("common.fields.phone")}</Label>
             <Input
               id="phone"
               type="text"
@@ -157,7 +162,7 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
             control={control}
             render={({ field }) => (
               <Switch
-                label="Active"
+                label={t("common.active")}
                 checked={field.value}
                 onChange={field.onChange}
               />
@@ -166,10 +171,12 @@ export function EditUserModal({ user, onClose }: EditUserModalProps) {
 
           <div className="mt-2 flex items-center justify-end gap-3">
             <Button type="button" variant="outline" onClick={handleClose}>
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={updateUserMutation.isPending}>
-              {updateUserMutation.isPending ? "Saving..." : "Save changes"}
+              {updateUserMutation.isPending
+                ? t("common.actions.saving")
+                : t("common.actions.saveChanges")}
             </Button>
           </div>
         </Form>

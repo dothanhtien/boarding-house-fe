@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import dayjs from "dayjs";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import DatePicker from "@/components/form/DatePicker";
 import Form from "@/components/form/Form";
 import Input from "@/components/form/input/InputField";
@@ -24,7 +26,6 @@ import {
   toCompleteDepositReturnPayload,
 } from "@/features/deposit-returns/utils";
 import {
-  PAYMENT_METHOD_LABELS,
   PaymentMethod,
   RECORDABLE_PAYMENT_METHODS,
 } from "@/features/payments/constants";
@@ -47,6 +48,8 @@ const FORM_FIELDS: (keyof CompleteDepositReturnFormValues)[] = [
 export const CompleteDepositReturnModal: React.FC<
   CompleteDepositReturnModalProps
 > = ({ depositReturn, onClose }) => {
+  const localizeApiError = useLocalizeApiError();
+  const t = useTranslations();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [pendingValues, setPendingValues] =
     useState<CompleteDepositReturnFormValues | null>(null);
@@ -57,8 +60,8 @@ export const CompleteDepositReturnModal: React.FC<
   const isPaidOut = amountToReturn > 0;
   const today = dayjs().format(DateFormat.Date);
   const schema = useMemo(
-    () => buildCompleteDepositReturnSchema(amountToReturn, today),
-    [amountToReturn, today],
+    () => buildCompleteDepositReturnSchema(amountToReturn, today, t),
+    [amountToReturn, today, t],
   );
   const {
     control,
@@ -104,25 +107,30 @@ export const CompleteDepositReturnModal: React.FC<
         onSuccess: () => {
           toast.success(
             isPaidOut
-              ? `Deposit return of ${formatCurrency(amountToReturn)} completed`
-              : "Deposit return completed",
+              ? t("depositReturns.complete.doneAmount", {
+                  amount: formatCurrency(amountToReturn),
+                })
+              : t("depositReturns.complete.done"),
           );
           onClose();
         },
         onError: (error: ApiError) => {
           if (error.status === HttpStatus.Conflict) {
-            toast.error(error.message);
+            toast.error(localizeApiError(error).message);
             onClose();
             return;
           }
           setPendingValues(null);
           if (error.status === HttpStatus.Forbidden) {
-            setGeneralError(
-              "You don't have permission to complete deposit returns.",
-            );
+            setGeneralError(t("depositReturns.complete.noPermission"));
             return;
           }
-          applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+          applyApiFormErrors(
+            localizeApiError(error),
+            FORM_FIELDS,
+            setError,
+            setGeneralError,
+          );
         },
       },
     );
@@ -141,27 +149,32 @@ export const CompleteDepositReturnModal: React.FC<
           id="completeDepositReturnTitle"
           className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90"
         >
-          Complete deposit return
+          {t("depositReturns.complete.title")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Lease{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {depositReturn.leaseCode}
-          </span>{" "}
-          · Room {depositReturn.roomNumber}
+          {t.rich("depositReturns.leaseAndRoom", {
+            code: depositReturn.leaseCode,
+            room: depositReturn.roomNumber,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         <div className="mt-5 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Amount to return
+            {t("depositReturns.complete.amount")}
           </p>
           <p className="mt-1 text-2xl font-medium text-gray-800 tabular-nums dark:text-white/90">
             {formatCurrency(amountToReturn)}
           </p>
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            {formatCurrency(depositReturn.depositOriginal)} collected −{" "}
-            {formatCurrency(depositReturn.deductionAmount)} deducted. Edit the
-            deduction to change it.
+            {t("depositReturns.complete.breakdown", {
+              collected: formatCurrency(depositReturn.depositOriginal),
+              deducted: formatCurrency(depositReturn.deductionAmount),
+            })}
           </p>
         </div>
 
@@ -178,8 +191,13 @@ export const CompleteDepositReturnModal: React.FC<
             )}
             <p className="text-sm text-gray-800 dark:text-white/90">
               {isPaidOut
-                ? `This records ${formatCurrency(amountToReturn)} paid out to the tenant (${PAYMENT_METHOD_LABELS[pendingValues.method || PaymentMethod.Cash]}) and cannot be undone.`
-                : "This closes the deposit return with nothing paid out and cannot be undone."}
+                ? t("depositReturns.complete.recordsPaidOut", {
+                    amount: formatCurrency(amountToReturn),
+                    method: t(
+                      `payments.method.${pendingValues.method || PaymentMethod.Cash}`,
+                    ),
+                  })
+                : t("depositReturns.complete.closesUnpaid")}
             </p>
             <div className="mt-6 flex items-center justify-end gap-3">
               <Button
@@ -188,14 +206,16 @@ export const CompleteDepositReturnModal: React.FC<
                 disabled={isPending}
                 onClick={() => setPendingValues(null)}
               >
-                Back
+                {t("common.actions.back")}
               </Button>
               <Button
                 type="button"
                 disabled={isPending}
                 onClick={handleConfirm}
               >
-                {isPending ? "Completing..." : "Confirm"}
+                {isPending
+                  ? t("depositReturns.complete.completing")
+                  : t("common.actions.confirm")}
               </Button>
             </div>
           </div>
@@ -216,7 +236,7 @@ export const CompleteDepositReturnModal: React.FC<
 
               {isPaidOut ? (
                 <div>
-                  <Label>Method</Label>
+                  <Label>{t("payments.methodLabel")}</Label>
                   <div className="flex flex-wrap gap-6">
                     {RECORDABLE_PAYMENT_METHODS.map((value) => (
                       <Radio
@@ -224,7 +244,7 @@ export const CompleteDepositReturnModal: React.FC<
                         id={`depositReturnMethod-${value}`}
                         name="depositReturnMethod"
                         value={value}
-                        label={PAYMENT_METHOD_LABELS[value]}
+                        label={t(`payments.method.${value}`)}
                         checked={method === value}
                         onChange={handleMethodChange}
                       />
@@ -238,18 +258,18 @@ export const CompleteDepositReturnModal: React.FC<
                 </div>
               ) : (
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  The whole deposit is deducted. Nothing is paid out.
+                  {t("depositReturns.complete.allDeducted")}
                 </p>
               )}
 
               {method === PaymentMethod.BankTransfer && (
                 <div>
                   <Label htmlFor="depositReturnReference">
-                    Transaction reference
+                    {t("payments.form.transactionReference")}
                   </Label>
                   <Input
                     id="depositReturnReference"
-                    placeholder="Bank transaction ID"
+                    placeholder={t("payments.form.transactionId")}
                     error={!!errors.transactionReference}
                     hint={errors.transactionReference?.message}
                     {...register("transactionReference")}
@@ -259,7 +279,8 @@ export const CompleteDepositReturnModal: React.FC<
 
               <div>
                 <Label htmlFor="returnedOn">
-                  Returned on <span className="text-red-500">*</span>
+                  {t("depositReturns.returnedOn")}{" "}
+                  <span className="text-red-500">*</span>
                 </Label>
                 <Controller
                   name="returnedOn"
@@ -267,7 +288,7 @@ export const CompleteDepositReturnModal: React.FC<
                   render={({ field }) => (
                     <DatePicker
                       id="returnedOn"
-                      placeholder="Select a date"
+                      placeholder={t("common.selectDate")}
                       value={field.value}
                       maxDate={today}
                       onChange={(_, dateStr) => field.onChange(dateStr)}
@@ -282,9 +303,9 @@ export const CompleteDepositReturnModal: React.FC<
 
             <div className="mt-6 flex items-center justify-end gap-3">
               <Button type="button" variant="outline" onClick={handleClose}>
-                Cancel
+                {t("common.actions.cancel")}
               </Button>
-              <Button>Complete</Button>
+              <Button>{t("depositReturns.complete.submit")}</Button>
             </div>
           </Form>
         )}

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceIssueCode } from "@/features/invoices/constants";
@@ -15,12 +16,10 @@ const ISSUE_STYLES = {
   error: {
     container:
       "border-error-500/30 bg-error-50 dark:border-error-500/30 dark:bg-error-500/15",
-    title: "This invoice can't be created yet:",
   },
   warning: {
     container:
       "border-warning-500/30 bg-warning-50 dark:border-warning-500/30 dark:bg-warning-500/15",
-    title: "Please check:",
   },
 } as const;
 
@@ -30,6 +29,8 @@ export const InvoiceIssuesList: React.FC<InvoiceIssuesListProps> = ({
   month,
   propertyId,
 }) => {
+  const t = useTranslations("invoices");
+
   if (issues.length === 0) return null;
   const style = ISSUE_STYLES[variant];
 
@@ -39,7 +40,7 @@ export const InvoiceIssuesList: React.FC<InvoiceIssuesListProps> = ({
       className={`rounded-lg border px-4 py-3 ${style.container}`}
     >
       <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-        {style.title}
+        {variant === "error" ? t("issues.cannotCreate") : t("issues.check")}
       </p>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-600 dark:text-gray-400">
         {issues.map((issue, index) => (
@@ -52,7 +53,7 @@ export const InvoiceIssuesList: React.FC<InvoiceIssuesListProps> = ({
                   href={ROUTES.utilityReadings({ propertyId, month })}
                   className="text-brand-500 hover:text-brand-600 font-medium hover:underline"
                 >
-                  Record readings
+                  {t("recordReadings")}
                 </Link>
               </>
             )}

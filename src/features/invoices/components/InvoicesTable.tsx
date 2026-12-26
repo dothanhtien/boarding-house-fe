@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   SortableDataTable,
@@ -39,54 +40,61 @@ const Amount: React.FC<{ invoice: Invoice; value: number }> = ({
   );
 };
 
-const InvoiceCard: React.FC<{ invoice: Invoice }> = ({ invoice }) => (
-  <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <Link
-          href={ROUTES.invoiceDetail(invoice.id)}
-          className="text-brand-500 hover:text-brand-600 font-medium"
-        >
-          {invoice.invoiceNumber}
-        </Link>
-        <p className="text-theme-xs truncate">
-          Room {invoice.roomNumber} · {invoice.propertyName}
-        </p>
-      </div>
-      <InvoiceStatusBadge status={invoice.status} />
-    </div>
+const InvoiceCard: React.FC<{ invoice: Invoice }> = ({ invoice }) => {
+  const t = useTranslations("invoices");
 
-    <div className="flex items-end justify-between gap-3">
-      <div>
-        <p className="text-theme-xs">Remaining</p>
-        <p className="font-medium text-gray-800 dark:text-white/90">
-          <Amount invoice={invoice} value={invoice.remainingAmount} />
-        </p>
-        <p className="text-theme-xs">
-          of <Amount invoice={invoice} value={invoice.totalAmount} />
-        </p>
+  return (
+    <div className="text-theme-sm space-y-3 px-4 py-4 text-gray-500 dark:text-gray-400">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Link
+            href={ROUTES.invoiceDetail(invoice.id)}
+            className="text-brand-500 hover:text-brand-600 font-medium"
+          >
+            {invoice.invoiceNumber}
+          </Link>
+          <p className="text-theme-xs truncate">
+            {t("roomAt", {
+              room: invoice.roomNumber,
+              property: invoice.propertyName,
+            })}
+          </p>
+        </div>
+        <InvoiceStatusBadge status={invoice.status} />
       </div>
-      <div className="text-right">
-        <p className="text-theme-xs">
-          {formatBillingMonth(invoice.billingMonth)}
-        </p>
-        <p
-          className={
-            isInvoiceOverdue(invoice) ? "text-error-500 font-medium" : ""
-          }
-        >
-          Due {formatDate(invoice.dueDate, DateFormat.Date)}
-        </p>
-        <Link
-          href={ROUTES.leaseDetail(invoice.leaseId)}
-          className="text-theme-xs text-brand-500 hover:text-brand-600"
-        >
-          {invoice.leaseCode}
-        </Link>
+
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-theme-xs">{t("remaining")}</p>
+          <p className="font-medium text-gray-800 dark:text-white/90">
+            <Amount invoice={invoice} value={invoice.remainingAmount} />
+          </p>
+          <p className="text-theme-xs">
+            {t("of")} <Amount invoice={invoice} value={invoice.totalAmount} />
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-theme-xs">
+            {formatBillingMonth(invoice.billingMonth)}
+          </p>
+          <p
+            className={
+              isInvoiceOverdue(invoice) ? "text-error-500 font-medium" : ""
+            }
+          >
+            {t("dueOn", { date: formatDate(invoice.dueDate, DateFormat.Date) })}
+          </p>
+          <Link
+            href={ROUTES.leaseDetail(invoice.leaseId)}
+            className="text-theme-xs text-brand-500 hover:text-brand-600"
+          >
+            {invoice.leaseCode}
+          </Link>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export function InvoicesTable({
   invoices,
@@ -96,11 +104,13 @@ export function InvoicesTable({
   sortBy,
   sortOrder,
   onSortChange,
-  emptyMessage = "No invoices found.",
+  emptyMessage,
 }: InvoicesTableProps) {
+  const t = useTranslations();
+
   const columns: SortableColumn<Invoice>[] = [
     {
-      label: "Invoice #",
+      label: t("invoices.invoiceNumber"),
       field: "invoiceNumber",
       cellClassName:
         "text-theme-sm px-5 py-4 text-start font-medium text-gray-800 sm:px-6 dark:text-white/90",
@@ -114,23 +124,23 @@ export function InvoicesTable({
       ),
     },
     {
-      label: "Month",
+      label: t("invoices.month"),
       field: "billingMonth",
       render: (invoice) => formatBillingMonth(invoice.billingMonth),
     },
     {
-      label: "Room",
+      label: t("common.fields.room"),
       render: (invoice) => (
         <div>
           <p className="text-gray-800 dark:text-white/90">
-            Room {invoice.roomNumber}
+            {t("common.roomNumber", { number: invoice.roomNumber })}
           </p>
           <p className="text-theme-xs">{invoice.propertyName}</p>
         </div>
       ),
     },
     {
-      label: "Lease",
+      label: t("common.fields.lease"),
       render: (invoice) => (
         <Link
           href={ROUTES.leaseDetail(invoice.leaseId)}
@@ -141,7 +151,7 @@ export function InvoicesTable({
       ),
     },
     {
-      label: "Due date",
+      label: t("invoices.dueDate"),
       field: "dueDate",
       render: (invoice) => (
         <span
@@ -154,20 +164,20 @@ export function InvoicesTable({
       ),
     },
     {
-      label: "Total",
+      label: t("invoices.totals.total"),
       field: "totalAmount",
       render: (invoice) => (
         <Amount invoice={invoice} value={invoice.totalAmount} />
       ),
     },
     {
-      label: "Remaining",
+      label: t("invoices.remaining"),
       render: (invoice) => (
         <Amount invoice={invoice} value={invoice.remainingAmount} />
       ),
     },
     {
-      label: "Status",
+      label: t("common.fields.status"),
       render: (invoice) => <InvoiceStatusBadge status={invoice.status} />,
     },
   ];
@@ -183,7 +193,7 @@ export function InvoicesTable({
       sortBy={sortBy}
       sortOrder={sortOrder}
       onSortChange={onSortChange}
-      emptyMessage={emptyMessage}
+      emptyMessage={emptyMessage ?? t("invoices.notFound")}
       minWidthClassName="min-w-[1000px]"
       renderMobileCard={(invoice) => <InvoiceCard invoice={invoice} />}
     />

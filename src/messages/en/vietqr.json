@@ -1,0 +1,40 @@
+{
+  "bank": "Bank",
+  "accountNumber": "Account number",
+  "accountHolder": "Account holder",
+  "amount": "Amount",
+  "transferContent": "Transfer content",
+  "imageContent": "Content: {content}",
+  "download": "Download PNG",
+  "imageAlt": "VietQR code to pay {invoice}",
+  "drawing": "Drawing QR code...",
+  "drawFailed": "Couldn't draw the QR code.",
+  "copy": {
+    "accountNumber": {
+      "action": "Copy account number",
+      "success": "Account number copied",
+      "failed": "Couldn't copy the account number"
+    },
+    "amount": {
+      "action": "Copy amount",
+      "success": "Amount copied",
+      "failed": "Couldn't copy the amount"
+    },
+    "transferContent": {
+      "action": "Copy transfer content",
+      "success": "Transfer content copied",
+      "failed": "Couldn't copy the transfer content"
+    }
+  },
+  "notSet": "Not set",
+  "searchBank": "Search by bank name or code",
+  "noBanks": "No banks found",
+  "pendingNotice": "A pending payment of {amount} is not deducted yet. Confirm it first if the tenant already paid.",
+  "recordTransfer": "Record this transfer",
+  "setUpAccount": "Set up the organization's bank account to show a payment QR.",
+  "openSettings": "Open organization settings",
+  "askAdmin": "Ask an organization admin to set it up.",
+  "payByTransfer": "Pay by bank transfer",
+  "hideQr": "Hide QR",
+  "showQr": "Show QR"
+}

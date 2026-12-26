@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { InvoicesView } from "@/features/invoices/components/InvoicesView";
 
-export const metadata: Metadata = {
-  title: "Invoices | Boarding House",
-  description: "Invoices of the organization in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("invoices");
 
 export default function Invoices() {
   return <InvoicesView />;

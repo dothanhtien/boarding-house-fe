@@ -1,10 +1,7 @@
-import { Metadata } from "next";
 import { VerifyEmailView } from "@/features/auth/components/VerifyEmailView";
+import { pageMetadata } from "@/i18n/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Verify your email | Boarding House",
-  description: "Confirm your email address for your Boarding House account.",
-};
+export const generateMetadata = () => pageMetadata("verifyEmail");
 
 export default async function VerifyEmail({
   searchParams,

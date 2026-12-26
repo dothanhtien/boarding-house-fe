@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 
 interface TextareaProps {
   id?: string;
@@ -14,7 +15,7 @@ interface TextareaProps {
 
 const TextArea: React.FC<TextareaProps> = ({
   id,
-  placeholder = "Enter your message", // Default placeholder
+  placeholder, // Defaults to a translated text
   rows = 3, // Default number of rows
   value = "", // Default value
   onChange, // Callback for changes
@@ -23,6 +24,8 @@ const TextArea: React.FC<TextareaProps> = ({
   error = false, // Error state
   hint = "", // Default hint text
 }) => {
+  const t = useTranslations("ui");
+
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     if (onChange) {
       onChange(e.target.value);
@@ -43,7 +46,7 @@ const TextArea: React.FC<TextareaProps> = ({
     <div className="relative">
       <textarea
         id={id}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("textAreaPlaceholder")}
         rows={rows}
         value={value}
         onChange={handleChange}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/modal";
@@ -17,6 +18,7 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({
   lease,
   onClose,
 }) => {
+  const t = useTranslations();
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
 
@@ -34,11 +36,10 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({
     >
       <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90">
-          New invoice
+          {t("invoices.newInvoice")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Lines for rent, utilities and deposit are calculated from lease{" "}
-          {lease.leaseCode} for the selected month.
+          {t("invoices.form.createHint", { lease: lease.leaseCode })}
         </p>
 
         <CreateInvoiceForm
@@ -48,12 +49,15 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({
           onPendingChange={setIsPending}
           onCancel={handleClose}
           onCreated={(invoice) => {
-            toast.success(`Invoice ${invoice.invoiceNumber} created`, {
-              action: {
-                label: "View",
-                onClick: () => router.push(ROUTES.invoiceDetail(invoice.id)),
+            toast.success(
+              t("invoices.form.created", { number: invoice.invoiceNumber }),
+              {
+                action: {
+                  label: t("common.actions.view"),
+                  onClick: () => router.push(ROUTES.invoiceDetail(invoice.id)),
+                },
               },
-            });
+            );
             onClose();
           }}
         />

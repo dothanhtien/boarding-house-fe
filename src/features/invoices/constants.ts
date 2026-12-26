@@ -36,19 +36,6 @@ export const InvoiceIssueCode = {
 export type InvoiceIssueCode =
   (typeof InvoiceIssueCode)[keyof typeof InvoiceIssueCode];
 
-export const INVOICE_STATUS_OPTIONS: { value: InvoiceStatus; label: string }[] =
-  [
-    { value: InvoiceStatus.Pending, label: "Pending" },
-    { value: InvoiceStatus.Partial, label: "Partially paid" },
-    { value: InvoiceStatus.Paid, label: "Paid" },
-    { value: InvoiceStatus.Overdue, label: "Overdue" },
-    { value: InvoiceStatus.Cancelled, label: "Cancelled" },
-  ];
-
-export const INVOICE_STATUS_LABELS = Object.fromEntries(
-  INVOICE_STATUS_OPTIONS.map((option) => [option.value, option.label]),
-) as Record<InvoiceStatus, string>;
-
 export const INVOICE_MAX_CUSTOM_ITEMS = 20;
 export const INVOICE_ITEM_DESCRIPTION_MAX_LENGTH = 255;
 export const INVOICE_DISCOUNT_REASON_MAX_LENGTH = 255;

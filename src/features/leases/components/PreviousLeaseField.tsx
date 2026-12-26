@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
-import { LEASE_STATUS_LABELS } from "@/features/leases/constants";
 import {
   roomLeasesParams,
   useLease,
@@ -22,6 +22,7 @@ export const PreviousLeaseField: React.FC<PreviousLeaseFieldProps> = ({
   roomId,
   excludeLeaseId,
 }) => {
+  const t = useTranslations();
   const {
     control,
     formState: { errors },
@@ -47,20 +48,20 @@ export const PreviousLeaseField: React.FC<PreviousLeaseFieldProps> = ({
 
   const options = leases.map((lease) => ({
     value: lease.id,
-    label: `${lease.leaseCode} · ${formatLeaseTerm(lease)} · ${LEASE_STATUS_LABELS[lease.status]}`,
+    label: `${lease.leaseCode} · ${formatLeaseTerm(lease, t)} · ${t(`leases.status.${lease.status}`)}`,
   }));
 
   const placeholder = !roomId
-    ? "Select a room first"
+    ? t("leases.form.selectRoomFirst")
     : isLoading
-      ? "Loading leases..."
+      ? t("leases.form.loadingLeases")
       : options.length === 0
-        ? "No other leases for this room"
-        : "None";
+        ? t("leases.form.noOtherLeases")
+        : t("leases.form.noPreviousLease");
 
   return (
     <div>
-      <Label htmlFor="previousLeaseId">Previous lease</Label>
+      <Label htmlFor="previousLeaseId">{t("leases.previousLease")}</Label>
       <Controller
         name="previousLeaseId"
         control={control}
@@ -78,8 +79,7 @@ export const PreviousLeaseField: React.FC<PreviousLeaseFieldProps> = ({
       <p
         className={`mt-1.5 text-xs ${errors.previousLeaseId ? "text-error-500" : "text-gray-500 dark:text-gray-400"}`}
       >
-        {errors.previousLeaseId?.message ??
-          "Set when this lease renews or replaces an earlier one."}
+        {errors.previousLeaseId?.message ?? t("leases.form.previousLeaseHint")}
       </p>
     </div>
   );

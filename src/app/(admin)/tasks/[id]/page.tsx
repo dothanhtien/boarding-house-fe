@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { TaskDetailView } from "@/features/tasks/components/TaskDetailView";
 
-export const metadata: Metadata = {
-  title: "Task Details | Boarding House",
-  description: "Task details page in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("taskDetail");
 
 export default async function TaskDetail({
   params,
