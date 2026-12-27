@@ -138,6 +138,16 @@ const BillingSection: React.FC<{ settings: OrganizationSettings }> = ({
         <DetailRow label={t("organizations.settings.autoGenerate")}>
           {settings.autoGenerateInvoices ? t("common.on") : t("common.off")}
         </DetailRow>
+        <DetailRow label={t("organizations.settings.autoSend")}>
+          {settings.autoSendInvoices ? t("common.on") : t("common.off")}
+        </DetailRow>
+        <DetailRow label={t("organizations.settings.reminder")}>
+          {settings.invoiceReminderDaysBefore
+            ? t("organizations.settings.reminderValue", {
+                count: settings.invoiceReminderDaysBefore,
+              })
+            : t("common.off")}
+        </DetailRow>
       </dl>
     </SettingsSection>
   );

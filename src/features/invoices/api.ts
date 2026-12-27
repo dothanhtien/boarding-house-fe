@@ -1,5 +1,8 @@
 import { api } from "@/lib/axios";
-import { INVOICE_GENERATION_TIMEOUT_MS } from "./constants";
+import {
+  INVOICE_GENERATION_TIMEOUT_MS,
+  INVOICE_SENDING_TIMEOUT_MS,
+} from "./constants";
 import {
   CancelInvoicePayload,
   CreateInvoicePayload,
@@ -11,7 +14,11 @@ import {
   InvoiceDetail,
   InvoiceGenerationRun,
   InvoicePreview,
+  InvoiceRecipient,
+  InvoiceReminder,
   InvoiceStatusHistory,
+  SendInvoicesPayload,
+  SendInvoicesResult,
   UpdateInvoicePayload,
 } from "./types";
 
@@ -73,6 +80,44 @@ export const invoicesApi = {
     const res = await api.get<InvoiceStatusHistory[]>(
       `/invoices/${id}/status-histories`,
       { signal },
+    );
+    return res.data;
+  },
+
+  async sendInvoice(id: string): Promise<InvoiceDetail> {
+    const res = await api.post<InvoiceDetail>(`/invoices/${id}/send`);
+    return res.data;
+  },
+
+  async getRecipients(
+    id: string,
+    signal?: AbortSignal,
+  ): Promise<InvoiceRecipient[]> {
+    const res = await api.get<InvoiceRecipient[]>(
+      `/invoices/${id}/recipients`,
+      { signal },
+    );
+    return res.data;
+  },
+
+  async getReminders(
+    id: string,
+    signal?: AbortSignal,
+  ): Promise<InvoiceReminder[]> {
+    const res = await api.get<InvoiceReminder[]>(`/invoices/${id}/reminders`, {
+      signal,
+    });
+    return res.data;
+  },
+
+  async sendInvoices(
+    propertyId: string,
+    payload: SendInvoicesPayload,
+  ): Promise<SendInvoicesResult> {
+    const res = await api.post<SendInvoicesResult>(
+      `/properties/${propertyId}/invoices/send`,
+      payload,
+      { timeout: INVOICE_SENDING_TIMEOUT_MS },
     );
     return res.data;
   },

@@ -3,34 +3,23 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
-import Label from "@/components/form/Label";
-import { Select } from "@/components/form/Select";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
-import { INVOICE_FILTER_MONTH_LOOKBACK } from "@/features/invoices/constants";
 import { useGenerateInvoices } from "@/features/invoices/mutations";
-import {
-  getDefaultInvoiceMonth,
-  getInvoiceMonthOptions,
-} from "@/features/invoices/utils";
+import { useAwaitingSendCount } from "@/features/invoices/queries";
+import { getInitialBatchMonth } from "@/features/invoices/utils";
 import { HttpStatus } from "@/enums/httpStatus";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { toBillingMonth } from "@/utils/month";
 import { GenerationRunResult } from "./GenerationRunResult";
-import { InvoiceMonthSelect } from "./InvoiceMonthSelect";
-
-const getInitialMonth = (month?: string) =>
-  getInvoiceMonthOptions(INVOICE_FILTER_MONTH_LOOKBACK).some(
-    (option) => option.value === month,
-  )
-    ? month!
-    : getDefaultInvoiceMonth();
+import { PropertyMonthFields } from "./PropertyMonthFields";
 
 interface GenerateInvoicesModalProps {
   initialPropertyId?: string;
   initialMonth?: string;
   onClose: () => void;
-  onViewInvoices: (filters: { propertyId: string; month: string }) => void;
+  onViewInvoices: () => void;
+  onSendInvoices: (filters: { propertyId: string; month: string }) => void;
 }
 
 export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
@@ -38,16 +27,13 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
   initialMonth,
   onClose,
   onViewInvoices,
+  onSendInvoices,
 }) => {
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
   const [propertyId, setPropertyId] = useState(initialPropertyId);
-  const [month, setMonth] = useState(() => getInitialMonth(initialMonth));
-  const {
-    data: properties = [],
-    isLoading: isLoadingProperties,
-    error: propertiesError,
-  } = usePropertyLookup();
+  const [month, setMonth] = useState(() => getInitialBatchMonth(initialMonth));
+  const { data: properties = [] } = usePropertyLookup();
   const {
     mutate: generate,
     reset,
@@ -55,6 +41,9 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
     error,
     isPending,
   } = useGenerateInvoices();
+
+  const { data: awaitingSendCount = 0, isFetching: isCounting } =
+    useAwaitingSendCount({ propertyId, month }, { enabled: !!run });
 
   const isPropertyListed = properties.some(({ id }) => id === propertyId);
 
@@ -85,51 +74,20 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
         </p>
 
         <div className="custom-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-1 pb-1">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="generateInvoicesProperty">
-                {t("common.fields.property")}
-              </Label>
-              <Select
-                id="generateInvoicesProperty"
-                options={properties.map((property) => ({
-                  value: property.id,
-                  label: property.name,
-                }))}
-                placeholder={
-                  isLoadingProperties
-                    ? t("common.loading")
-                    : t("invoices.generate.selectProperty")
-                }
-                value={propertyId}
-                disabled={isPending || isLoadingProperties}
-                onChange={(value) => {
-                  setPropertyId(value);
-                  reset();
-                }}
-              />
-              {propertiesError && (
-                <p className="text-error-500 mt-1.5 text-sm">
-                  {localizeApiError(propertiesError).message}
-                </p>
-              )}
-            </div>
-            <div>
-              <Label htmlFor="generateInvoicesMonth">
-                {t("invoices.billingMonth")}
-              </Label>
-              <InvoiceMonthSelect
-                id="generateInvoicesMonth"
-                lookback={INVOICE_FILTER_MONTH_LOOKBACK}
-                value={month}
-                disabled={isPending}
-                onChange={(value) => {
-                  setMonth(value);
-                  reset();
-                }}
-              />
-            </div>
-          </div>
+          <PropertyMonthFields
+            idPrefix="generateInvoices"
+            propertyId={propertyId}
+            month={month}
+            disabled={isPending}
+            onPropertyChange={(value) => {
+              setPropertyId(value);
+              reset();
+            }}
+            onMonthChange={(value) => {
+              setMonth(value);
+              reset();
+            }}
+          />
 
           {isPending && (
             <p
@@ -152,10 +110,18 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
 
           {run && (
             <div role="status">
-              <GenerationRunResult
-                run={run}
-                onViewInvoices={() => onViewInvoices({ propertyId, month })}
-              />
+              <GenerationRunResult run={run} onViewInvoices={onViewInvoices} />
+              {awaitingSendCount > 0 && !isCounting && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => onSendInvoices({ propertyId, month })}
+                >
+                  {t("invoices.sendBatch.sendToTenants")}
+                </Button>
+              )}
             </div>
           )}
         </div>

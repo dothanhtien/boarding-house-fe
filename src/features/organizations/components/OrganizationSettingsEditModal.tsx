@@ -26,6 +26,10 @@ import Button from "@/components/ui/button/Button";
 import { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { BankSelectField } from "@/features/vietqr/components/BankSelectField";
+import {
+  INVOICE_REMINDER_MAX_DAYS,
+  INVOICE_REMINDER_MIN_DAYS,
+} from "@/features/organizations/constants";
 import { LATE_FEE_TYPES } from "@/features/organizations/types";
 
 const buildDefaultValues = (
@@ -42,6 +46,9 @@ const buildDefaultValues = (
     bankAccountName: settings.bankAccountName ?? "",
     bankBin: settings.bankBin ?? "",
     autoGenerateInvoices: settings.autoGenerateInvoices ?? false,
+    autoSendInvoices: settings.autoSendInvoices ?? false,
+    invoiceReminderDaysBefore:
+      settings.invoiceReminderDaysBefore?.toString() ?? "",
   };
 };
 
@@ -139,6 +146,15 @@ export const OrganizationSettingsEditModal: React.FC<
     if (dirtyFields.autoGenerateInvoices) {
       payload.autoGenerateInvoices = values.autoGenerateInvoices;
     }
+    if (dirtyFields.autoSendInvoices) {
+      payload.autoSendInvoices = values.autoSendInvoices;
+    }
+    if (dirtyFields.invoiceReminderDaysBefore) {
+      payload.invoiceReminderDaysBefore =
+        values.invoiceReminderDaysBefore === ""
+          ? null
+          : Number(values.invoiceReminderDaysBefore);
+    }
 
     if (Object.keys(payload).length === 0) {
       setWarning(t("common.nothingChanged"));
@@ -166,6 +182,8 @@ export const OrganizationSettingsEditModal: React.FC<
               "bankAccountName",
               "bankBin",
               "autoGenerateInvoices",
+              "autoSendInvoices",
+              "invoiceReminderDaysBefore",
             ],
             setError,
             setGeneralError,
@@ -316,6 +334,49 @@ export const OrganizationSettingsEditModal: React.FC<
                   {errors.autoGenerateInvoices.message}
                 </p>
               )}
+            </div>
+
+            <div>
+              <Controller
+                name="autoSendInvoices"
+                control={control}
+                render={({ field }) => (
+                  <Switch
+                    label={t("organizations.settings.autoSend")}
+                    checked={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                {t("organizations.settings.autoSendHint")}
+              </p>
+              {errors.autoSendInvoices && (
+                <p className="text-error-500 mt-1.5 text-sm">
+                  {errors.autoSendInvoices.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="invoiceReminderDaysBefore">
+                {t("organizations.settings.reminderDays")}
+              </Label>
+              <Input
+                id="invoiceReminderDaysBefore"
+                type="number"
+                min={INVOICE_REMINDER_MIN_DAYS}
+                max={INVOICE_REMINDER_MAX_DAYS}
+                error={!!errors.invoiceReminderDaysBefore}
+                hint={
+                  errors.invoiceReminderDaysBefore?.message ??
+                  t("organizations.settings.reminderDaysHint", {
+                    min: INVOICE_REMINDER_MIN_DAYS,
+                    max: INVOICE_REMINDER_MAX_DAYS,
+                  })
+                }
+                {...register("invoiceReminderDaysBefore")}
+              />
             </div>
 
             <div>

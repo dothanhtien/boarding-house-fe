@@ -6,6 +6,13 @@ type RoomListParams = {
   category?: string;
 };
 
+type InvoiceListParams = {
+  propertyId?: string;
+  status?: string;
+  month?: string;
+  awaitingSend?: boolean;
+};
+
 type NotificationListParams = {
   unreadOnly?: boolean;
   page?: number;
@@ -77,9 +84,11 @@ export const ROUTES = {
     `/properties/${propertyId}/rooms/${roomId}/edit`,
   utilityReadings: (params: { propertyId?: string; month?: string } = {}) =>
     `/utility-readings${toQueryString(params)}`,
-  invoices: (
-    params: { propertyId?: string; status?: string; month?: string } = {},
-  ) => `/invoices${toQueryString(params)}`,
+  invoices: ({ awaitingSend, ...params }: InvoiceListParams = {}) =>
+    `/invoices${toQueryString({
+      ...params,
+      awaitingSend: awaitingSend ? 1 : undefined,
+    })}`,
   invoiceDetail: (id: string) => `/invoices/${id}`,
   createInvoice: "/invoices/new",
   invoiceGenerationRuns: (

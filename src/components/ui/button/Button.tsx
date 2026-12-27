@@ -10,6 +10,7 @@ interface ButtonProps {
   disabled?: boolean;
   className?: string;
   type?: "button" | "submit" | "reset";
+  ariaExpanded?: boolean;
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -22,6 +23,7 @@ const Button: React.FC<ButtonProps> = ({
   className = "",
   disabled = false,
   type = "submit",
+  ariaExpanded,
 }) => {
   const sizeClasses = {
     sm: "px-4 py-3 text-sm",
@@ -40,6 +42,7 @@ const Button: React.FC<ButtonProps> = ({
   return (
     <button
       type={type}
+      aria-expanded={ariaExpanded}
       className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition ${className} ${
         sizeClasses[size]
       } ${variantClasses[variant]} ${

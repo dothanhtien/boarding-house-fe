@@ -94,6 +94,8 @@ export type OrganizationSettings = {
   bankAccountName: string | null;
   bankBin: string | null;
   autoGenerateInvoices: boolean;
+  autoSendInvoices: boolean;
+  invoiceReminderDaysBefore: number | null;
   updatedAt: string | null;
 };
 
@@ -108,4 +110,6 @@ export type UpdateOrganizationSettingsPayload = Partial<{
   bankAccountName: string | null;
   bankBin: string | null;
   autoGenerateInvoices: boolean;
+  autoSendInvoices: boolean;
+  invoiceReminderDaysBefore: number | null;
 }>;

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { CircleX, SquarePen } from "lucide-react";
+import { CircleX, Send, SquarePen } from "lucide-react";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -22,6 +22,7 @@ import {
   formatBillingMonth,
   isInvoiceCancellable,
   isInvoiceEditable,
+  isInvoiceSendable,
 } from "@/features/invoices/utils";
 import { InvoicePaymentsCard } from "@/features/payments/components/InvoicePaymentsCard";
 import { InvoicePaymentQrCard } from "@/features/vietqr/components/InvoicePaymentQrCard";
@@ -32,9 +33,11 @@ import { CancelInvoiceModal } from "./CancelInvoiceModal";
 import { EditInvoiceModal } from "./EditInvoiceModal";
 import { InvoiceAmountSummary } from "./InvoiceAmountSummary";
 import { InvoiceLinesTable } from "./InvoiceLinesTable";
+import { InvoiceSendHistoryCard } from "./InvoiceSendHistoryCard";
 import { InvoiceTotals } from "./InvoiceTotals";
 import { InvoiceStatusBadge } from "./InvoiceStatusBadge";
 import { InvoiceStatusTimeline } from "./InvoiceStatusTimeline";
+import { SendInvoiceDialog } from "./SendInvoiceDialog";
 import { Card } from "@/components/ui/card";
 
 interface InvoiceDetailViewProps {
@@ -80,10 +83,12 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
   const localizeApiError = useLocalizeApiError();
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const { currentOrgRoleSlug } = useUserRole();
   const { data: invoice, isLoading, error } = useInvoice(invoiceId);
 
   const canEdit = !!invoice && isInvoiceEditable(invoice);
+  const canSend = !!invoice && isInvoiceSendable(invoice);
   const canCancel =
     !!invoice &&
     isInvoiceCancellable(invoice) &&
@@ -160,8 +165,20 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
                 </p>
               </div>
 
-              {(canEdit || canCancel) && (
-                <div className="flex flex-col gap-3 sm:flex-row">
+              {(canSend || canEdit || canCancel) && (
+                <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
+                  {canSend && (
+                    <button
+                      type="button"
+                      onClick={() => setIsSending(true)}
+                      className="shadow-theme-xs bg-brand-500 hover:bg-brand-600 focus-visible:ring-brand-500/20 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition focus-visible:ring-3 focus-visible:outline-hidden sm:w-auto"
+                    >
+                      <Send className="h-4 w-4" aria-hidden />
+                      {invoice.sentAt
+                        ? t("invoices.send.again")
+                        : t("invoices.send.send")}
+                    </button>
+                  )}
                   {canEdit && (
                     <button
                       type="button"
@@ -226,9 +243,18 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
                 </h4>
                 <InvoiceStatusTimeline invoiceId={invoice.id} />
               </Card>
+
+              <InvoiceSendHistoryCard invoiceId={invoice.id} />
             </div>
           </div>
         </div>
+      )}
+
+      {invoice && isSending && (
+        <SendInvoiceDialog
+          invoice={invoice}
+          onClose={() => setIsSending(false)}
+        />
       )}
 
       {invoice && isEditing && (

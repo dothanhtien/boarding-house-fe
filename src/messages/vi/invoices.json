@@ -140,5 +140,48 @@
     "quantityDecimals": "Số lượng chỉ được có tối đa 2 chữ số thập phân",
     "tooManyItems": "Chỉ được thêm tối đa {max} khoản",
     "discountReasonRequired": "Cần nhập lý do khi có giảm giá"
+  },
+  "send": {
+    "send": "Gửi hoá đơn",
+    "again": "Gửi lại",
+    "sending": "Đang gửi…",
+    "title": "Gửi hoá đơn {number}",
+    "againTitle": "Gửi lại hoá đơn {number}",
+    "hint": "Khách thuê sẽ nhận thông báo trong app, và email nếu có.",
+    "recipients": "Người nhận",
+    "loadingRecipients": "Đang tải người nhận…",
+    "inAppOnly": "Chỉ nhận trong app",
+    "noRecipients": "Không có khách thuê nào nhận được hoá đơn này, nên chưa thể gửi.",
+    "lastSent": "Gửi gần nhất lúc {date} · {actor}",
+    "success": "Đang gửi hoá đơn cho khách thuê",
+    "maybeSent": "Hoá đơn có thể đã được gửi. Hãy xem lịch sử gửi trước khi gửi lại.",
+    "notSent": "Chưa gửi",
+    "editedAfterSend": "Khách thuê chưa được báo về thay đổi này. Hãy gửi lại hoá đơn."
+  },
+  "sendHistory": {
+    "title": "Lịch sử gửi",
+    "empty": "Chưa gửi cho khách thuê",
+    "channel": {
+      "inApp": "Trong app",
+      "email": "Email"
+    }
+  },
+  "sendBatch": {
+    "title": "Gửi hàng loạt",
+    "hint": "Gửi mọi hoá đơn chưa gửi và còn phải trả của khu trọ trong một tháng.",
+    "counting": "Đang đếm hoá đơn…",
+    "count": "Sẽ gửi {count, plural, other {# hoá đơn}} chưa gửi. Hoá đơn đã gửi không bị gửi lại.",
+    "nothing": "Tháng này không có hoá đơn nào cần gửi",
+    "preview": "Xem trước",
+    "takesTime": "Khu trọ lớn có thể mất một, hai phút. Vui lòng không đóng trang này.",
+    "maybeSent": "Một số hoá đơn có thể đã được gửi; gửi lại sẽ không bị trùng.",
+    "result": "Đã gửi {sent} · Bỏ qua {skipped} · Lỗi {failed}",
+    "viewUnsent": "Xem hoá đơn chưa gửi",
+    "sendToTenants": "Gửi cho khách thuê"
+  },
+  "batchMenu": {
+    "label": "Hàng loạt",
+    "generate": "Tạo hoá đơn",
+    "send": "Gửi hoá đơn chưa gửi"
   }
 }
