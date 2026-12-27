@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/axios";
 import { notificationsApi } from "./api";
-import { UNREAD_COUNT_REFETCH_INTERVAL_MS } from "./constants";
 import type {
   GetNotificationsParams,
   GetNotificationsResponse,
@@ -25,11 +24,13 @@ export function useNotifications(params: GetNotificationsParams) {
   });
 }
 
-export function useUnreadNotificationCount() {
+export function useUnreadNotificationCount(
+  refetchInterval: number | false = false,
+) {
   return useQuery<UnreadNotificationCount, ApiError>({
     queryKey: notificationKeys.unreadCount(),
     queryFn: ({ signal }) => notificationsApi.getUnreadCount(signal),
     staleTime: 0,
-    refetchInterval: UNREAD_COUNT_REFETCH_INTERVAL_MS,
+    refetchInterval,
   });
 }
