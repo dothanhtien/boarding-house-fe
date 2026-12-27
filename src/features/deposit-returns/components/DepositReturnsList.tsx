@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { useTranslations } from "next-intl";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -18,7 +17,7 @@ import {
 } from "@/features/deposit-returns/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useListPageState } from "@/hooks/useListPageState";
-import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { DepositReturnsTable } from "./DepositReturnsTable";
 
 const PAGE_SIZE = 20;
@@ -26,7 +25,6 @@ const PAGE_SIZE = 20;
 export const DepositReturnsList: React.FC = () => {
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
-  const router = useRouter();
   const {
     page,
     search,
@@ -37,36 +35,18 @@ export const DepositReturnsList: React.FC = () => {
     handlePageChange,
     resetPage,
   } = useListPageState();
-  const searchParams = useSearchParams();
-  const [filters, setFilters] = useState(() =>
-    parseDepositReturnListQuery(searchParams),
-  );
-  const { propertyId, status } = filters;
-
-  useSearchParamsChange((query) => {
-    const next = parseDepositReturnListQuery(query);
-    if (next.propertyId === propertyId && next.status === status) return;
-    setFilters(next);
-    resetPage();
-  });
-
-  const updateFilters = (
-    changes: Partial<Pick<typeof filters, "propertyId" | "status">>,
-  ) => {
-    const next = { ...filters, ...changes };
-    setFilters(next);
-    resetPage();
-    router.replace(
+  const [{ propertyId, status }, updateFilters] = useUrlFilters({
+    parse: parseDepositReturnListQuery,
+    toHref: (filters) =>
       ROUTES.depositReturns({
-        propertyId: next.propertyId,
+        propertyId: filters.propertyId,
         status:
-          next.status === DepositReturnStatus.Pending
+          filters.status === DepositReturnStatus.Pending
             ? undefined
-            : next.status || ALL_STATUSES,
+            : filters.status || ALL_STATUSES,
       }),
-      { scroll: false },
-    );
-  };
+    onChange: resetPage,
+  });
 
   const { data: properties = [] } = usePropertyLookup();
   const { data, isLoading, isFetching, error } = useDepositReturns({

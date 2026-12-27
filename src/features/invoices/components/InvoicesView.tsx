@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Checkbox from "@/components/form/input/Checkbox";
@@ -21,7 +21,7 @@ import { parseInvoiceListQuery } from "@/features/invoices/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useModal } from "@/hooks/useModal";
 import { useListPageState } from "@/hooks/useListPageState";
-import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { PlusIcon } from "@/icons";
 import { toBillingMonth } from "@/utils/month";
 import { GenerateInvoicesModal } from "./GenerateInvoicesModal";
@@ -47,25 +47,12 @@ export const InvoicesView: React.FC = () => {
     resetPage,
   } = useListPageState();
   const [searchInputKey, setSearchInputKey] = useState(0);
-  const searchParams = useSearchParams();
-  const [filters, setFilters] = useState(() =>
-    parseInvoiceListQuery(searchParams),
-  );
-  const { propertyId, status, month, awaitingSend } = filters;
-
-  useSearchParamsChange((query) => {
-    const next = parseInvoiceListQuery(query);
-    if (ROUTES.invoices(next) === ROUTES.invoices(filters)) return;
-    setFilters(next);
-    resetPage();
-  });
-
-  const updateFilters = (changes: Partial<typeof filters>) => {
-    const next = { ...filters, ...changes };
-    setFilters(next);
-    resetPage();
-    router.replace(ROUTES.invoices(next), { scroll: false });
-  };
+  const [{ propertyId, status, month, awaitingSend }, updateFilters] =
+    useUrlFilters({
+      parse: parseInvoiceListQuery,
+      toHref: ROUTES.invoices,
+      onChange: resetPage,
+    });
 
   const clearSearch = () => {
     setSearch("");
