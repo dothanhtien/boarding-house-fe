@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -13,6 +13,7 @@ import { DepositReturnStatus } from "@/features/deposit-returns/constants";
 import { useDepositReturns } from "@/features/deposit-returns/queries";
 import {
   ALL_STATUSES,
+  isDepositReturnStatus,
   parseDepositReturnListQuery,
 } from "@/features/deposit-returns/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
@@ -36,16 +37,32 @@ export const DepositReturnsList: React.FC = () => {
     handlePageChange,
     resetPage,
   } = useListPageState();
-  const searchParams = useSearchParamsChange(() => resetPage());
-  const { propertyId, status } = parseDepositReturnListQuery(searchParams);
+  const searchParams = useSearchParams();
+  const [filters, setFilters] = useState(() =>
+    parseDepositReturnListQuery(searchParams),
+  );
+  const { propertyId, status } = filters;
 
-  const updateFilters = (next: { propertyId?: string; status?: string }) => {
-    const nextStatus = next.status ?? (status || ALL_STATUSES);
+  useSearchParamsChange((query) => {
+    const next = parseDepositReturnListQuery(query);
+    if (next.propertyId === propertyId && next.status === status) return;
+    setFilters(next);
+    resetPage();
+  });
+
+  const updateFilters = (
+    changes: Partial<Pick<typeof filters, "propertyId" | "status">>,
+  ) => {
+    const next = { ...filters, ...changes };
+    setFilters(next);
+    resetPage();
     router.replace(
       ROUTES.depositReturns({
-        propertyId: next.propertyId ?? propertyId,
+        propertyId: next.propertyId,
         status:
-          nextStatus === DepositReturnStatus.Pending ? undefined : nextStatus,
+          next.status === DepositReturnStatus.Pending
+            ? undefined
+            : next.status || ALL_STATUSES,
       }),
       { scroll: false },
     );
@@ -101,7 +118,15 @@ export const DepositReturnsList: React.FC = () => {
           className="lg:w-40"
           options={statusFilterOptions}
           value={status || ALL_STATUSES}
-          onChange={(value) => updateFilters({ status: value })}
+          onChange={(value) =>
+            updateFilters({
+              status: isDepositReturnStatus(value)
+                ? value
+                : value === ALL_STATUSES
+                  ? ""
+                  : DepositReturnStatus.Pending,
+            })
+          }
         />
       </div>
 
