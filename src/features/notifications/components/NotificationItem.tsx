@@ -1,21 +1,25 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import type { Notification } from "@/features/notifications/types";
+import { getNotificationHref } from "@/features/notifications/utils";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import { DateStyle } from "@/utils/date";
 
 interface NotificationItemProps {
   notification: Notification;
   onOpen: (notification: Notification) => void;
+  expandWithoutLink?: boolean;
 }
 
 export const NotificationItem: React.FC<NotificationItemProps> = ({
   notification,
   onOpen,
+  expandWithoutLink = false,
 }) => {
   const t = useTranslations("notifications");
   const formatDate = useFormatDate();
   const { title, content, isRead, createdAt } = notification;
+  const isExpanded = expandWithoutLink && !getNotificationHref(notification);
 
   return (
     <button
@@ -41,7 +45,11 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
           {title}
         </span>
         {content && (
-          <span className="mt-0.5 line-clamp-2 text-sm break-words text-gray-500 dark:text-gray-400">
+          <span
+            className={`mt-0.5 text-sm break-words text-gray-500 dark:text-gray-400 ${
+              isExpanded ? "block whitespace-pre-line" : "line-clamp-2"
+            }`}
+          >
             {content}
           </span>
         )}

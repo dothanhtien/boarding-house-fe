@@ -10,21 +10,13 @@ import type { AuthUser } from "@/features/auth/types";
 import { isTenant } from "@/features/auth/workspace";
 import { removeOrganizationScopedQueries } from "@/features/organizations/organizationScopedCache";
 import { tenancyQueryOptions } from "@/features/tenant-portal/queries";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import type { ApiError } from "@/lib/axios";
 import { useOrganizationStore } from "@/store/organizationStore";
 import { NotificationAudience } from "./constants";
 import { useMarkNotificationRead } from "./mutations";
 import type { Notification } from "./types";
 import { getNotificationHref } from "./utils";
-
-async function getLatestUser(queryClient: QueryClient) {
-  try {
-    const user = await authApi.getMe();
-    queryClient.setQueryData(authKeys.me(), user);
-    return user;
-  } catch {
-    return queryClient.getQueryData<AuthUser>(authKeys.me());
-  }
-}
 
 async function refreshTenancyIfNotTenant(queryClient: QueryClient) {
   const tenancy = queryClient.getQueryData(tenancyQueryOptions.queryKey);
@@ -39,6 +31,7 @@ let lastOpenId = 0;
 
 export function useOpenNotification() {
   const t = useTranslations("notifications");
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { mutate: markRead } = useMarkNotificationRead();
@@ -50,22 +43,34 @@ export function useOpenNotification() {
     const href = getNotificationHref(notification);
     if (!href) return;
 
-    const startUrl = window.location.href;
-    const isOutdated = () =>
-      openId !== lastOpenId || window.location.href !== startUrl;
-
     const { audience, organizationId } = notification;
     const { selectedOrganizationId, setSelectedOrganizationId } =
       useOrganizationStore.getState();
+
+    const startUrl = window.location.href;
+    const isOutdated = () =>
+      openId !== lastOpenId ||
+      window.location.href !== startUrl ||
+      useOrganizationStore.getState().selectedOrganizationId !==
+        selectedOrganizationId;
 
     if (audience === NotificationAudience.Tenant) {
       await refreshTenancyIfNotTenant(queryClient);
       if (isOutdated()) return;
     } else if (organizationId && organizationId !== selectedOrganizationId) {
-      const user = await getLatestUser(queryClient);
+      let user: AuthUser;
+      try {
+        user = await authApi.getMe();
+      } catch (error) {
+        if (!isOutdated()) {
+          toast.error(localizeApiError(error as ApiError).message);
+        }
+        return;
+      }
       if (isOutdated()) return;
+      queryClient.setQueryData(authKeys.me(), user);
 
-      const isMember = user?.organizations.some(
+      const isMember = user.organizations.some(
         (organization) => organization.organizationId === organizationId,
       );
       if (!isMember) {

@@ -81,6 +81,7 @@ export const NotificationsView: React.FC = () => {
             isFetching={isFetching}
             onRetry={() => refetch()}
             onOpen={(notification) => void openNotification(notification)}
+            expandWithoutLink
             emptyMessage={t(unreadOnly ? "emptyUnread" : "empty")}
           />
         </div>

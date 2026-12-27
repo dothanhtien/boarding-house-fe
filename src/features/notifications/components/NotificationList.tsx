@@ -14,6 +14,7 @@ interface NotificationListProps {
   onRetry: () => void;
   onOpen: (notification: Notification) => void;
   emptyMessage: string;
+  expandWithoutLink?: boolean;
 }
 
 export const NotificationList: React.FC<NotificationListProps> = ({
@@ -23,6 +24,7 @@ export const NotificationList: React.FC<NotificationListProps> = ({
   onRetry,
   onOpen,
   emptyMessage,
+  expandWithoutLink,
 }) => {
   const t = useTranslations("common.actions");
   const localizeApiError = useLocalizeApiError();
@@ -62,7 +64,11 @@ export const NotificationList: React.FC<NotificationListProps> = ({
         <ul className="divide-y divide-gray-100 dark:divide-white/5">
           {notifications.map((notification) => (
             <li key={notification.id}>
-              <NotificationItem notification={notification} onOpen={onOpen} />
+              <NotificationItem
+                notification={notification}
+                onOpen={onOpen}
+                expandWithoutLink={expandWithoutLink}
+              />
             </li>
           ))}
         </ul>
