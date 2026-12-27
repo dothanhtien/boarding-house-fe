@@ -140,5 +140,48 @@
     "quantityDecimals": "Quantity must have at most 2 decimal places",
     "tooManyItems": "At most {max} custom items are allowed",
     "discountReasonRequired": "Discount reason is required when there is a discount"
+  },
+  "send": {
+    "send": "Send invoice",
+    "again": "Send again",
+    "sending": "Sending…",
+    "title": "Send invoice {number}",
+    "againTitle": "Send invoice {number} again",
+    "hint": "Tenants get an in-app notification, and an email if they have one.",
+    "recipients": "Recipients",
+    "loadingRecipients": "Loading recipients…",
+    "inAppOnly": "In-app only",
+    "noRecipients": "No tenant can receive this invoice, so it can't be sent.",
+    "lastSent": "Last sent {date} · {actor}",
+    "success": "Sending the invoice to the tenants",
+    "maybeSent": "The invoice may have been sent. Check the send history before sending again.",
+    "notSent": "Not sent",
+    "editedAfterSend": "Tenants have not been told about this change. Send the invoice again."
+  },
+  "sendHistory": {
+    "title": "Send history",
+    "empty": "Not sent to the tenants yet",
+    "channel": {
+      "inApp": "In-app",
+      "email": "Email"
+    }
+  },
+  "sendBatch": {
+    "title": "Send in bulk",
+    "hint": "Sends every unsent invoice of a property that still has an amount due for a month.",
+    "counting": "Counting invoices…",
+    "count": "{count, plural, one {# invoice is} other {# invoices are}} currently unsent. The number actually sent may differ if invoices change before you send. Invoices already sent are not sent again.",
+    "nothing": "No invoices to send for this month",
+    "preview": "Preview",
+    "takesTime": "This can take a minute or two for a large property. Please keep this page open.",
+    "maybeSent": "Some invoices may have been sent already; sending again won't send them twice.",
+    "result": "Sent {sent} · Skipped {skipped} · Failed {failed}",
+    "viewUnsent": "View unsent invoices",
+    "sendToTenants": "Send to tenants"
+  },
+  "batchMenu": {
+    "label": "Bulk actions",
+    "generate": "Generate invoices",
+    "send": "Send unsent invoices"
   }
 }

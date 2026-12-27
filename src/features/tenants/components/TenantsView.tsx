@@ -17,9 +17,12 @@ import {
   TenantStayStatus,
 } from "@/features/tenants/constants";
 import { useTenants } from "@/features/tenants/queries";
-import { parseTenantListQuery } from "@/features/tenants/utils";
+import {
+  isTenantStayStatus,
+  parseTenantListQuery,
+} from "@/features/tenants/utils";
 import { useListPageState } from "@/hooks/useListPageState";
-import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { TenantsTable } from "./TenantsTable";
 
@@ -39,20 +42,18 @@ export const TenantsView: React.FC = () => {
     handlePageChange,
     resetPage,
   } = useListPageState({ sortBy: "fullName", sortOrder: "asc" });
-  const searchParams = useSearchParamsChange(() => resetPage());
-  const { propertyId, status } = parseTenantListQuery(searchParams);
-
-  const updateFilters = (next: { propertyId?: string; status?: string }) => {
-    const nextStatus = next.status ?? status ?? ANY_STAY_STATUS;
-    router.replace(
+  const [{ propertyId, status }, updateFilters] = useUrlFilters({
+    parse: parseTenantListQuery,
+    toHref: (filters) =>
       ROUTES.tenants({
-        propertyId: next.propertyId ?? propertyId,
+        propertyId: filters.propertyId,
         status:
-          nextStatus === TenantStayStatus.Current ? undefined : nextStatus,
+          filters.status === TenantStayStatus.Current
+            ? undefined
+            : (filters.status ?? ANY_STAY_STATUS),
       }),
-      { scroll: false },
-    );
-  };
+    onChange: resetPage,
+  });
 
   const { data: properties = [] } = usePropertyLookup();
   const {
@@ -121,7 +122,15 @@ export const TenantsView: React.FC = () => {
               { value: ANY_STAY_STATUS, label: t("tenants.anyStatus") },
             ]}
             value={status ?? ANY_STAY_STATUS}
-            onChange={(value) => updateFilters({ status: value })}
+            onChange={(value) =>
+              updateFilters({
+                status: isTenantStayStatus(value)
+                  ? value
+                  : value === ANY_STAY_STATUS
+                    ? undefined
+                    : TenantStayStatus.Current,
+              })
+            }
           />
         </div>
 
@@ -149,7 +158,7 @@ export const TenantsView: React.FC = () => {
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => updateFilters({ status: ANY_STAY_STATUS })}
+                onClick={() => updateFilters({ status: undefined })}
               >
                 {t(
                   search ? "tenants.searchAnyStatus" : "tenants.viewAnyStatus",

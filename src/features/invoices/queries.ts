@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ApiError } from "@/lib/axios";
 import { useOrganizationStore } from "@/store/organizationStore";
+import { toBillingMonth } from "@/utils/month";
 import { invoicesApi } from "./api";
 import type {
   CreateInvoicePayload,
@@ -17,6 +18,9 @@ export const invoiceKeys = {
   detail: (id: string) => [...invoiceKeys.all, "detail", id] as const,
   statusHistories: (id: string) =>
     [...invoiceKeys.detail(id), "status-histories"] as const,
+  reminders: (id: string) => [...invoiceKeys.detail(id), "reminders"] as const,
+  recipients: (id: string) =>
+    [...invoiceKeys.detail(id), "recipients"] as const,
   paymentQr: (id: string) => [...invoiceKeys.detail(id), "payment-qr"] as const,
   previews: () => [...invoiceKeys.all, "preview"] as const,
   preview: (payload: CreateInvoicePayload | null) =>
@@ -67,6 +71,44 @@ export function useInvoiceStatusHistories(id: string) {
   return useQuery({
     queryKey: invoiceKeys.statusHistories(id),
     queryFn: ({ signal }) => invoicesApi.getStatusHistories(id, signal),
+  });
+}
+
+export function useInvoiceReminders(id: string) {
+  return useQuery({
+    queryKey: invoiceKeys.reminders(id),
+    queryFn: ({ signal }) => invoicesApi.getReminders(id, signal),
+    staleTime: 0,
+  });
+}
+
+export function useInvoiceRecipients(id: string) {
+  return useQuery({
+    queryKey: invoiceKeys.recipients(id),
+    queryFn: ({ signal }) => invoicesApi.getRecipients(id, signal),
+    staleTime: 0,
+    gcTime: 0,
+  });
+}
+
+export function useAwaitingSendCount(
+  { propertyId, month }: { propertyId: string; month: string },
+  options: { enabled?: boolean } = {},
+) {
+  const params: GetInvoicesParams = {
+    propertyId,
+    billingMonth: toBillingMonth(month),
+    awaitingSend: true,
+    page: 1,
+    pageSize: 1,
+  };
+
+  return useQuery({
+    queryKey: invoiceKeys.list(params),
+    queryFn: ({ signal }) => invoicesApi.getInvoices(params, signal),
+    select: (data) => data.totalItems,
+    enabled: options.enabled ?? true,
+    staleTime: 0,
   });
 }
 

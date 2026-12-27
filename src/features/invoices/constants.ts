@@ -36,6 +36,14 @@ export const InvoiceIssueCode = {
 export type InvoiceIssueCode =
   (typeof InvoiceIssueCode)[keyof typeof InvoiceIssueCode];
 
+export const InvoiceReminderChannel = {
+  InApp: "inApp",
+  Email: "email",
+} as const;
+
+export type InvoiceReminderChannel =
+  (typeof InvoiceReminderChannel)[keyof typeof InvoiceReminderChannel];
+
 export const INVOICE_MAX_CUSTOM_ITEMS = 20;
 export const INVOICE_ITEM_DESCRIPTION_MAX_LENGTH = 255;
 export const INVOICE_DISCOUNT_REASON_MAX_LENGTH = 255;
@@ -49,3 +57,7 @@ export const INVOICE_FILTER_MONTH_LOOKBACK = 36;
 export const INVOICE_PREVIEW_DEBOUNCE_MS = 400;
 
 export const INVOICE_GENERATION_TIMEOUT_MS = 120_000;
+
+export const INVOICE_SENDING_TIMEOUT_MS = 120_000;
+
+export const INVOICE_SETTLEMENT_TOLERANCE = 1;

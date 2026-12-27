@@ -1,6 +1,10 @@
 import { z } from "zod";
 import type { AppTranslator } from "@/i18n/translator";
 import { isValidVietQrAccountNumber } from "@/features/vietqr/utils";
+import {
+  INVOICE_REMINDER_MAX_DAYS,
+  INVOICE_REMINDER_MIN_DAYS,
+} from "./constants";
 
 const buildOrganizationBaseSchema = (t: AppTranslator) =>
   z.object({
@@ -154,6 +158,22 @@ export const buildOrganizationSettingsSchema = (t: AppTranslator) =>
       ),
       bankBin: z.string(),
       autoGenerateInvoices: z.boolean(),
+      autoSendInvoices: z.boolean(),
+      invoiceReminderDaysBefore: z
+        .string()
+        .refine(
+          (value) =>
+            value === "" ||
+            (/^\d+$/.test(value) &&
+              Number(value) >= INVOICE_REMINDER_MIN_DAYS &&
+              Number(value) <= INVOICE_REMINDER_MAX_DAYS),
+          {
+            message: t("organizations.errors.reminderDaysRange", {
+              min: INVOICE_REMINDER_MIN_DAYS,
+              max: INVOICE_REMINDER_MAX_DAYS,
+            }),
+          },
+        ),
     })
     .refine(
       (data) => (data.lateFeeType === "") === (data.lateFeeValue === ""),

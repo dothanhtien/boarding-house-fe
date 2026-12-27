@@ -3,7 +3,6 @@
 import React from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Label from "@/components/form/Label";
@@ -14,6 +13,7 @@ import { INVOICE_FILTER_MONTH_LOOKBACK } from "@/features/invoices/constants";
 import { useInvoiceGenerationRuns } from "@/features/invoices/queries";
 import { parseGenerationRunListQuery } from "@/features/invoices/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { ChevronLeftIcon } from "@/icons";
 import { toBillingMonth } from "@/utils/month";
 import { GenerationRunsTable } from "./GenerationRunsTable";
@@ -24,25 +24,15 @@ const PAGE_SIZE = 20;
 export const GenerationRunsView: React.FC = () => {
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
-  const router = useRouter();
-  const { propertyId, month, page } =
-    parseGenerationRunListQuery(useSearchParams());
-
-  const updateQuery = (next: {
-    propertyId?: string;
-    month?: string;
-    page?: number;
-  }) => {
-    const nextPage = next.page ?? 1;
-    router.replace(
+  const [{ propertyId, month, page }, updateFilters] = useUrlFilters({
+    parse: parseGenerationRunListQuery,
+    toHref: (filters) =>
       ROUTES.invoiceGenerationRuns({
-        propertyId: next.propertyId ?? propertyId,
-        month: next.month ?? month,
-        page: nextPage > 1 ? nextPage : undefined,
+        propertyId: filters.propertyId,
+        month: filters.month,
+        page: filters.page > 1 ? filters.page : undefined,
       }),
-      { scroll: false },
-    );
-  };
+  });
 
   const { data: properties, isLoading: isLoadingProperties } =
     usePropertyLookup();
@@ -87,7 +77,7 @@ export const GenerationRunsView: React.FC = () => {
             }))}
             placeholder={t("common.allProperties")}
             value={propertyId}
-            onChange={(value) => updateQuery({ propertyId: value })}
+            onChange={(value) => updateFilters({ propertyId: value, page: 1 })}
           />
           <Label htmlFor="generationRunMonthFilter" className="sr-only">
             {t("invoices.billingMonth")}
@@ -99,7 +89,7 @@ export const GenerationRunsView: React.FC = () => {
             allowEmpty
             lookback={INVOICE_FILTER_MONTH_LOOKBACK}
             value={month}
-            onChange={(value) => updateQuery({ month: value })}
+            onChange={(value) => updateFilters({ month: value, page: 1 })}
           />
         </div>
 
@@ -133,7 +123,7 @@ export const GenerationRunsView: React.FC = () => {
             currentPage={data.page}
             totalPages={data.totalPages}
             onPageChange={(nextPage) =>
-              updateQuery({
+              updateFilters({
                 page: Math.min(Math.max(nextPage, 1), data.totalPages),
               })
             }

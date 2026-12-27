@@ -24,6 +24,7 @@ import {
 import type { InvoiceDetail } from "@/features/invoices/types";
 import {
   buildInvoicePatch,
+  isInvoiceSendable,
   toEditInvoiceFormValues,
 } from "@/features/invoices/utils";
 import type { ApiError } from "@/lib/axios";
@@ -90,10 +91,13 @@ export const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
     updateInvoiceMutation.mutate(
       { id: invoice.id, payload },
       {
-        onSuccess: () => {
+        onSuccess: (updated) => {
           toast.success(
-            t("invoices.form.updated", { number: invoice.invoiceNumber }),
+            t("invoices.form.updated", { number: updated.invoiceNumber }),
           );
+          if (updated.sentAt && isInvoiceSendable(updated)) {
+            toast.warning(t("invoices.send.editedAfterSend"));
+          }
           onClose();
         },
         onError: (error: ApiError) => {

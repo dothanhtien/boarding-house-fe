@@ -1,8 +1,10 @@
 import dayjs from "dayjs";
 import type { AppTranslator } from "@/i18n/translator";
 import { ROUTES } from "@/config/routeDefinition";
+import { HttpStatus } from "@/enums/httpStatus";
 import { RoleSlugs } from "@/enums/roles";
 import { isSelectableReadingMonth } from "@/features/utility-readings/utils";
+import type { ApiError } from "@/lib/axios";
 import {
   formatMonth,
   getCurrentLocalMonth,
@@ -12,9 +14,12 @@ import {
   toBillingMonth,
 } from "@/utils/month";
 import {
+  INVOICE_FILTER_MONTH_LOOKBACK,
   INVOICE_MONTH_LOOKBACK,
+  INVOICE_SETTLEMENT_TOLERANCE,
   InvoiceIssueCode,
   InvoiceItemSourceType,
+  InvoiceReminderChannel,
   InvoiceStatus,
 } from "./constants";
 import {
@@ -30,6 +35,8 @@ import type {
   InvoiceGenerationRun,
   InvoiceGenerationSkipReason,
   InvoiceItem,
+  InvoiceReminder,
+  InvoiceSend,
   UpdateInvoiceCustomItemPayload,
   UpdateInvoicePayload,
 } from "./types";
@@ -41,6 +48,47 @@ const EDITABLE_STATUSES: InvoiceStatus[] = [
 
 export const isInvoiceEditable = (invoice: Invoice) =>
   invoice.paidAmount === 0 && EDITABLE_STATUSES.includes(invoice.status);
+
+const PAYABLE_STATUSES: InvoiceStatus[] = [
+  InvoiceStatus.Pending,
+  InvoiceStatus.Partial,
+  InvoiceStatus.Overdue,
+];
+
+export const isInvoiceSendable = (invoice: Invoice) =>
+  PAYABLE_STATUSES.includes(invoice.status) &&
+  invoice.remainingAmount >= INVOICE_SETTLEMENT_TOLERANCE;
+
+export const isInvoiceAwaitingSend = (invoice: Invoice) =>
+  !invoice.sentAt && isInvoiceSendable(invoice);
+
+const CHANNEL_ORDER = Object.values(InvoiceReminderChannel);
+
+export function groupReminders(reminders: InvoiceReminder[]): InvoiceSend[] {
+  const sends = new Map<string, InvoiceSend>();
+  for (const { createdAt, createdBy, channel } of reminders) {
+    const send = sends.get(createdAt);
+    if (send) send.channels.push(channel);
+    else {
+      sends.set(createdAt, {
+        sentAt: createdAt,
+        sentBy: createdBy,
+        channels: [channel],
+      });
+    }
+  }
+  return [...sends.values()]
+    .map((send) => ({
+      ...send,
+      channels: CHANNEL_ORDER.filter((channel) =>
+        send.channels.includes(channel),
+      ),
+    }))
+    .sort((a, b) => dayjs(b.sentAt).diff(a.sentAt));
+}
+
+export const isOutcomeUnknown = (error: Pick<ApiError, "status">) =>
+  error.status === null || error.status >= HttpStatus.InternalServerError;
 
 export const isInvoiceOverdue = (invoice: Pick<Invoice, "status">) =>
   invoice.status === InvoiceStatus.Overdue;
@@ -59,6 +107,13 @@ export const getInvoiceMonthOptions = (
   lookback = INVOICE_MONTH_LOOKBACK,
   today = currentUtcMonthStart(),
 ) => getMonthOptions({ today, lookback });
+
+export const getInitialBatchMonth = (month?: string) =>
+  getInvoiceMonthOptions(INVOICE_FILTER_MONTH_LOOKBACK).some(
+    (option) => option.value === month,
+  )
+    ? month!
+    : getDefaultInvoiceMonth();
 
 export const formatBillingMonth = (billingMonth: string) =>
   formatMonth(billingMonth);
@@ -198,6 +253,7 @@ export const parseInvoiceListQuery = (query: URLSearchParams) => {
     propertyId: query.get("propertyId") ?? "",
     status: isInvoiceStatus(status) ? status : "",
     month: isMonthValue(month) ? month : "",
+    awaitingSend: query.get("awaitingSend") === "1",
   } as const;
 };
 

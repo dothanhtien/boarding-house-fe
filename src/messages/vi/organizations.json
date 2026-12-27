@@ -77,7 +77,13 @@
     "save": "Lưu cài đặt",
     "bankAccountNumber": "Số tài khoản ngân hàng",
     "bankName": "Tên ngân hàng",
-    "bankAccountName": "Tên chủ tài khoản"
+    "bankAccountName": "Tên chủ tài khoản",
+    "autoSend": "Tự động gửi hoá đơn",
+    "autoSendHint": "Gửi cho khách thuê ngay khi hoá đơn được tạo, kể cả khi bạn tạo tay. Tắt nếu bạn muốn xem lại trước.",
+    "reminderDays": "Nhắc trước hạn (ngày)",
+    "reminderDaysHint": "Từ {min} đến {max} ngày. Để trống để tắt. Chỉ nhắc hoá đơn đã gửi và chưa trả đủ.",
+    "reminder": "Nhắc trước hạn",
+    "reminderValue": "{count, plural, other {# ngày}}"
   },
   "editItem": "Sửa tổ chức {name}",
   "viewItem": "Xem tổ chức {name}",
@@ -99,6 +105,7 @@
     "vatNumber": "Thuế suất VAT phải là số",
     "vatRange": "Thuế suất VAT phải từ 0 đến 100",
     "accountNumberInvalid": "Khi đã chọn ngân hàng, số tài khoản phải gồm 1–19 chữ cái hoặc chữ số, không có dấu cách",
-    "userRequired": "Chọn người dùng cần thêm"
+    "userRequired": "Chọn người dùng cần thêm",
+    "reminderDaysRange": "Số ngày nhắc trước hạn phải là số nguyên từ {min} đến {max}"
   }
 }

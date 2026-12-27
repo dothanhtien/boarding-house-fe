@@ -77,7 +77,13 @@
     "save": "Save settings",
     "bankAccountNumber": "Bank account number",
     "bankName": "Bank name",
-    "bankAccountName": "Bank account name"
+    "bankAccountName": "Bank account name",
+    "autoSend": "Auto-send invoices",
+    "autoSendHint": "Send to tenants as soon as an invoice is created, including by hand. Turn off to review first.",
+    "reminderDays": "Remind before due date (days)",
+    "reminderDaysHint": "{min} to {max} days. Leave blank to turn off. Only for invoices already sent and not fully paid.",
+    "reminder": "Reminder before due date",
+    "reminderValue": "{count, plural, one {# day} other {# days}}"
   },
   "editItem": "Edit organization {name}",
   "viewItem": "View organization {name}",
@@ -99,6 +105,7 @@
     "vatNumber": "Vat rate must be a number",
     "vatRange": "Vat rate must be between 0 and 100",
     "accountNumberInvalid": "With a bank selected, the account number must be 1–19 letters or digits, without spaces",
-    "userRequired": "Choose a user to add"
+    "userRequired": "Choose a user to add",
+    "reminderDaysRange": "Reminder days must be a whole number between {min} and {max}"
   }
 }

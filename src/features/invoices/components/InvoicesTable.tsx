@@ -11,6 +11,7 @@ import { InvoiceStatus } from "@/features/invoices/constants";
 import type { Invoice } from "@/features/invoices/types";
 import {
   formatBillingMonth,
+  isInvoiceAwaitingSend,
   isInvoiceOverdue,
 } from "@/features/invoices/utils";
 import { formatCurrency } from "@/utils/currency";
@@ -41,6 +42,17 @@ const Amount: React.FC<{ invoice: Invoice; value: number }> = ({
   );
 };
 
+const NotSentNote: React.FC<{ invoice: Invoice }> = ({ invoice }) => {
+  const t = useTranslations("invoices.send");
+  if (!isInvoiceAwaitingSend(invoice)) return null;
+
+  return (
+    <p className="text-theme-xs font-normal text-gray-500 dark:text-gray-400">
+      {t("notSent")}
+    </p>
+  );
+};
+
 const InvoiceCard: React.FC<{ invoice: Invoice }> = ({ invoice }) => {
   const t = useTranslations("invoices");
   const formatDate = useFormatDate();
@@ -55,6 +67,7 @@ const InvoiceCard: React.FC<{ invoice: Invoice }> = ({ invoice }) => {
           >
             {invoice.invoiceNumber}
           </Link>
+          <NotSentNote invoice={invoice} />
           <p className="text-theme-xs truncate">
             {t("roomAt", {
               room: invoice.roomNumber,
@@ -118,12 +131,15 @@ export function InvoicesTable({
       cellClassName:
         "text-theme-sm px-5 py-4 text-start font-medium text-gray-800 sm:px-6 dark:text-white/90",
       render: (invoice) => (
-        <Link
-          href={ROUTES.invoiceDetail(invoice.id)}
-          className="text-brand-500 hover:text-brand-600"
-        >
-          {invoice.invoiceNumber}
-        </Link>
+        <>
+          <Link
+            href={ROUTES.invoiceDetail(invoice.id)}
+            className="text-brand-500 hover:text-brand-600"
+          >
+            {invoice.invoiceNumber}
+          </Link>
+          <NotSentNote invoice={invoice} />
+        </>
       ),
     },
     {

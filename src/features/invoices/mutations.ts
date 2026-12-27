@@ -16,10 +16,13 @@ import type {
   GenerateInvoicesPayload,
   InvoiceDetail,
   InvoiceGenerationRun,
+  SendInvoicesPayload,
+  SendInvoicesResult,
   UpdateInvoicePayload,
 } from "./types";
+import { isOutcomeUnknown } from "./utils";
 
-async function onInvoiceChanged(
+async function setInvoiceDetail(
   queryClient: QueryClient,
   invoice: InvoiceDetail,
 ) {
@@ -27,6 +30,13 @@ async function onInvoiceChanged(
   await queryClient.cancelQueries({ queryKey: detailKey, exact: true });
   queryClient.setQueryData(detailKey, invoice);
   queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
+}
+
+async function onInvoiceChanged(
+  queryClient: QueryClient,
+  invoice: InvoiceDetail,
+) {
+  await setInvoiceDetail(queryClient, invoice);
   queryClient.invalidateQueries({
     queryKey: invoiceKeys.statusHistories(invoice.id),
   });
@@ -95,6 +105,43 @@ export function useCancelInvoice() {
       await onInvoiceChanged(queryClient, data);
     },
     onError: (error, { id }) => onInvoiceChangeFailed(queryClient, error, id),
+  });
+}
+
+export function useSendInvoice() {
+  const queryClient = useQueryClient();
+
+  return useMutation<InvoiceDetail, ApiError, string>({
+    mutationFn: (id) => invoicesApi.sendInvoice(id),
+    async onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: invoiceKeys.reminders(data.id),
+      });
+      await setInvoiceDetail(queryClient, data);
+    },
+    onError(error, id) {
+      onInvoiceChangeFailed(queryClient, error, id);
+      if (isOutcomeUnknown(error)) {
+        queryClient.invalidateQueries({ queryKey: invoiceKeys.detail(id) });
+        queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
+      }
+    },
+  });
+}
+
+export function useSendInvoices() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    SendInvoicesResult,
+    ApiError,
+    { propertyId: string; payload: SendInvoicesPayload }
+  >({
+    mutationFn: ({ propertyId, payload }) =>
+      invoicesApi.sendInvoices(propertyId, payload),
+    onSettled() {
+      queryClient.invalidateQueries({ queryKey: invoiceKeys.all });
+    },
   });
 }
 

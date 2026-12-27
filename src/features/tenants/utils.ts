@@ -2,7 +2,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { ANY_STAY_STATUS, TenantStayStatus } from "./constants";
 import type { TenantStay } from "./types";
 
-const isTenantStayStatus = (value: unknown): value is TenantStayStatus =>
+export const isTenantStayStatus = (value: unknown): value is TenantStayStatus =>
   Object.values<unknown>(TenantStayStatus).includes(value);
 
 /** `status` is undefined when any status is asked for. */

@@ -1,0 +1,2 @@
+export const INVOICE_REMINDER_MIN_DAYS = 1;
+export const INVOICE_REMINDER_MAX_DAYS = 15;
