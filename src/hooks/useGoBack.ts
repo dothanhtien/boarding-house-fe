@@ -1,17 +1,46 @@
-import { useRouter } from "next/navigation";
+"use client";
 
-const useGoBack = () => {
+import { usePathname, useRouter } from "next/navigation";
+import { ROUTES } from "@/config/routeDefinition";
+import { getPreviousAppPath, goBackOnce } from "@/utils/appHistory";
+
+const SKIPPED_PATHS: string[] = [
+  ROUTES.signIn,
+  ROUTES.signUp,
+  ROUTES.checkEmail(),
+  ROUTES.verifyEmail,
+  ROUTES.forgotPassword(),
+  ROUTES.resetPassword,
+  ROUTES.tenantPortalVnPayReturn,
+  ROUTES.tenantPortalMoMoReturn,
+];
+
+const useGoBackWhen = (
+  canGoBackTo: (previousPath: string) => boolean,
+  fallbackHref: string,
+) => {
   const router = useRouter();
+  const pathname = usePathname();
 
-  const goBack = () => {
-    if (window.history.length > 1) {
-      router.back(); // Navigate to the previous route
-    } else {
-      router.push("/"); // Redirect to home if no history exists
-    }
+  return () => {
+    // Double click: the URL has changed but this page is still shown
+    if (window.location.pathname !== pathname) return;
+
+    const previousPath = getPreviousAppPath();
+    if (previousPath && canGoBackTo(previousPath)) goBackOnce(router.back);
+    else router.replace(fallbackHref);
   };
-
-  return goBack;
 };
 
-export default useGoBack;
+export const useGoBack = (fallbackHref: string) =>
+  useGoBackWhen((path) => !SKIPPED_PATHS.includes(path), fallbackHref);
+
+// The previous page may belong to the deleted item
+export const useGoBackAfterDelete = (
+  fallbackHref: string,
+  otherSafePaths: string[] = [],
+) =>
+  useGoBackWhen(
+    (path) => path === fallbackHref || otherSafePaths.includes(path),
+    fallbackHref,
+  );

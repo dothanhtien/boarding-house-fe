@@ -43,7 +43,6 @@
     "notFound": "No account found with <b>{query}</b>. Ask them to sign up first, then look them up again."
   },
   "single": "Organization",
-  "backToList": "Back to organizations",
   "taxCodeAndCreated": "Tax code <b>{taxCode}</b> · Created {date}",
   "updated": "Organization updated successfully",
   "edit": "Edit organization",

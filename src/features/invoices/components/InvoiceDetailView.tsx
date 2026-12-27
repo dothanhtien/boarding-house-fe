@@ -7,6 +7,7 @@ import { CircleX, Send, SquarePen } from "lucide-react";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import {
   SkeletonCard,
   SkeletonInfoGrid,
@@ -27,7 +28,6 @@ import {
 import { InvoicePaymentsCard } from "@/features/payments/components/InvoicePaymentsCard";
 import { InvoicePaymentQrCard } from "@/features/vietqr/components/InvoicePaymentQrCard";
 import { useUserRole } from "@/hooks/useUserRole";
-import { ChevronLeftIcon } from "@/icons";
 import { DateStyle } from "@/utils/date";
 import { CancelInvoiceModal } from "./CancelInvoiceModal";
 import { EditInvoiceModal } from "./EditInvoiceModal";
@@ -105,13 +105,7 @@ export const InvoiceDetailView: React.FC<InvoiceDetailViewProps> = ({
         }
       />
 
-      <Link
-        href={ROUTES.invoices()}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <ChevronLeftIcon className="h-5 w-5" />
-        {t("invoices.backToInvoices")}
-      </Link>
+      <BackLink fallbackHref={ROUTES.invoices()} />
 
       {isLoading && <InvoiceDetailSkeleton />}
 

@@ -2,9 +2,9 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
@@ -12,9 +12,8 @@ import { ROUTES } from "@/config/routeDefinition";
 import { INVOICE_FILTER_MONTH_LOOKBACK } from "@/features/invoices/constants";
 import { useInvoiceGenerationRuns } from "@/features/invoices/queries";
 import { parseGenerationRunListQuery } from "@/features/invoices/utils";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
-import { ChevronLeftIcon } from "@/icons";
 import { toBillingMonth } from "@/utils/month";
 import { GenerationRunsTable } from "./GenerationRunsTable";
 import { InvoiceMonthSelect } from "./InvoiceMonthSelect";
@@ -24,18 +23,22 @@ const PAGE_SIZE = 20;
 export const GenerationRunsView: React.FC = () => {
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
-  const [{ propertyId, month, page }, updateFilters] = useUrlFilters({
-    parse: parseGenerationRunListQuery,
-    toHref: (filters) =>
-      ROUTES.invoiceGenerationRuns({
-        propertyId: filters.propertyId,
-        month: filters.month,
-        page: filters.page > 1 ? filters.page : undefined,
-      }),
-  });
+  const [{ propertyId: urlPropertyId, month, page }, updateFilters] =
+    useUrlFilters({
+      parse: parseGenerationRunListQuery,
+      toHref: (filters) =>
+        ROUTES.invoiceGenerationRuns({
+          propertyId: filters.propertyId,
+          month: filters.month,
+          page: filters.page > 1 ? filters.page : undefined,
+        }),
+    });
 
-  const { data: properties, isLoading: isLoadingProperties } =
-    usePropertyLookup();
+  const {
+    properties,
+    propertyId,
+    isLoading: isLoadingProperties,
+  } = usePropertyFilter(urlPropertyId);
   const { data, isLoading, isFetching, error } = useInvoiceGenerationRuns({
     page,
     pageSize: PAGE_SIZE,
@@ -45,7 +48,7 @@ export const GenerationRunsView: React.FC = () => {
 
   const getPropertyName = (id: string | null) => {
     if (!id) return t("common.allProperties");
-    const name = properties?.find((property) => property.id === id)?.name;
+    const name = properties.find((property) => property.id === id)?.name;
     return (
       name ?? (isLoadingProperties ? "…" : t("invoices.runs.unknownProperty"))
     );
@@ -55,13 +58,7 @@ export const GenerationRunsView: React.FC = () => {
     <div>
       <PageTitle title={t("invoices.runs.title")} />
 
-      <Link
-        href={ROUTES.invoices()}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <ChevronLeftIcon className="h-5 w-5" />
-        {t("invoices.backToInvoices")}
-      </Link>
+      <BackLink fallbackHref={ROUTES.invoices()} />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -71,7 +68,7 @@ export const GenerationRunsView: React.FC = () => {
           <Select
             id="generationRunPropertyFilter"
             className="lg:w-52"
-            options={(properties ?? []).map((property) => ({
+            options={properties.map((property) => ({
               value: property.id,
               label: property.name,
             }))}

@@ -50,8 +50,6 @@
   "billingDayValue": "Day {day}",
   "billingDayFromStart": "Day {day} (start date)",
   "leaseTitle": "Lease {code}",
-  "backToRoom": "Back to room {number}",
-  "backToLeases": "Back to leases",
   "terminate": "Terminate",
   "termsLocked": "Terms are locked. Tenants can still be changed below.",
   "onlyDraft": "Only draft leases can be edited or deleted.",
@@ -151,7 +149,6 @@
   "created": "Lease created successfully",
   "create": "Create lease",
   "updated": "Lease updated successfully",
-  "backToLease": "Back to lease {code}",
   "terminateDialog": {
     "terminated": "Lease terminated",
     "recordMoveOut": "Record the move-out meter readings of room {room} now? They close the lease's utility usage so the final invoice is right. You can also do it later from this page.",

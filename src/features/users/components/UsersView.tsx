@@ -10,6 +10,7 @@ import { useMe } from "@/features/auth/queries";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { UsersTable } from "@/features/users/components/UsersTable";
 import { useModal } from "@/hooks/useModal";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import Button from "@/components/ui/button/Button";
 import { PlusIcon } from "@/icons";
@@ -46,6 +47,8 @@ export function UsersView() {
     sortOrder,
   });
 
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
+
   function handleUserDeleted() {
     handleItemDeleted(data?.items.length ?? 0, refetch);
   }
@@ -58,6 +61,7 @@ export function UsersView() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <SearchInput
             placeholder={t("searchPlaceholder")}
+            value={search}
             onSearchChange={setSearch}
           />
 

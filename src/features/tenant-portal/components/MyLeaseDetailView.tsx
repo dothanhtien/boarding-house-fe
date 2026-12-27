@@ -7,6 +7,7 @@ import { useFormatDate } from "@/hooks/useFormatDate";
 import Badge from "@/components/ui/badge/Badge";
 import Pagination from "@/components/tables/Pagination";
 import { SkeletonList } from "@/components/ui/skeleton";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatusBadge } from "@/features/leases/components/LeaseStatusBadge";
 import {
@@ -329,8 +330,12 @@ export const MyLeaseDetailView: React.FC<MyLeaseDetailViewProps> = ({
   return (
     <div>
       <PortalPageHeader
-        backHref={ROUTES.tenantPortalLeases}
-        backLabel={t("leaseDetail.back")}
+        back={
+          <BackLink
+            fallbackHref={ROUTES.tenantPortalLeases()}
+            className="mb-3"
+          />
+        }
         title={
           lease ? t("room", { room: lease.roomNumber }) : t("leaseDetail.title")
         }

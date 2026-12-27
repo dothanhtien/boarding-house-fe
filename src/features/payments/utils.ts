@@ -4,7 +4,7 @@ import { RoleSlugs } from "@/enums/roles";
 import { InvoiceStatus } from "@/features/invoices/constants";
 import type { Invoice } from "@/features/invoices/types";
 import type { Lease } from "@/features/leases/types";
-import { DateFormat } from "@/utils/date";
+import { DateFormat, isDateValue } from "@/utils/date";
 import {
   OTHER_PAYER,
   PaymentMethod,
@@ -121,10 +121,19 @@ export const isDateRangeValid = (from: string, to: string) =>
 export const isPaymentStatus = (value: unknown): value is PaymentStatus =>
   Object.values<unknown>(PaymentStatus).includes(value);
 
+export const isPaymentMethod = (value: unknown): value is PaymentMethod =>
+  Object.values<unknown>(PaymentMethod).includes(value);
+
 export const parsePaymentListQuery = (query: URLSearchParams) => {
+  const method = query.get("method");
   const status = query.get("status");
+  const from = query.get("from");
+  const to = query.get("to");
   return {
     propertyId: query.get("propertyId") ?? "",
+    method: isPaymentMethod(method) ? method : "",
     status: isPaymentStatus(status) ? status : "",
+    from: isDateValue(from) ? from : "",
+    to: isDateValue(to) ? to : "",
   } as const;
 };

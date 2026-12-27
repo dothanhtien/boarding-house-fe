@@ -42,7 +42,6 @@
   },
   "leaseDetail": {
     "title": "Lease",
-    "back": "Back to leases",
     "notFound": "This lease doesn't exist or isn't yours.",
     "organization": "Organization",
     "property": "Property",
@@ -71,7 +70,6 @@
   "invoiceDetail": {
     "title": "Invoice",
     "titleWithMonth": "Invoice {month}",
-    "back": "Back to invoices",
     "notFound": "This invoice doesn't exist or isn't yours.",
     "toPay": "To pay",
     "total": "Total",

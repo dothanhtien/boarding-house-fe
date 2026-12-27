@@ -3,19 +3,20 @@
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useGoBackAfterDelete } from "@/hooks/useGoBack";
 import { CircleCheck, CircleX, SquarePen, Trash2 } from "lucide-react";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import type { AppTranslator } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import { SkeletonDetailPage } from "@/components/ui/skeleton";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseDepositReturnCard } from "@/features/deposit-returns/components/LeaseDepositReturnCard";
 import { LeaseInvoicesCard } from "@/features/invoices/components/LeaseInvoicesCard";
 import { LeaseUtilityServicesCard } from "@/features/lease-utility-services/components/LeaseUtilityServicesCard";
-import { LeaseOrigin, LeaseStatus } from "@/features/leases/constants";
+import { LeaseStatus } from "@/features/leases/constants";
 import { useIsLeaseRenewed, useLease } from "@/features/leases/queries";
 import type { Lease } from "@/features/leases/types";
 import {
@@ -33,7 +34,6 @@ import {
   type MoveReadingType,
   getLeaseMoveOutDate,
 } from "@/features/utility-readings/utils";
-import { ChevronLeftIcon } from "@/icons";
 import { formatCurrency } from "@/utils/currency";
 import { DateStyle } from "@/utils/date";
 import { ActivateLeaseDialog } from "./ActivateLeaseDialog";
@@ -46,7 +46,6 @@ import { Card } from "@/components/ui/card";
 
 interface LeaseDetailViewProps {
   leaseId: string;
-  origin?: LeaseOrigin;
 }
 
 const linkClassName = "text-brand-500 hover:text-brand-600 hover:underline";
@@ -58,11 +57,10 @@ const formatBillingDay = (lease: Lease, t: AppTranslator) =>
         day: Number(lease.startDate.slice(8, 10)),
       });
 
-export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
+export function LeaseDetailView({ leaseId }: LeaseDetailViewProps) {
   const t = useTranslations();
   const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
-  const router = useRouter();
   const [isDeleting, setIsDeleting] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
   const [isTerminating, setIsTerminating] = useState(false);
@@ -94,10 +92,14 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
   }, [lease, room, t]);
   const canActivate =
     !isRoomLoading && !roomError && activationBlockers.length === 0;
-
   const roomPath = lease && ROUTES.roomDetail(lease.roomId);
-  const isFromRoom = origin === LeaseOrigin.Room;
-  const backPath = isFromRoom && roomPath ? roomPath : ROUTES.leases();
+  const goBackAfterDelete = useGoBackAfterDelete(
+    ROUTES.leases(),
+    lease && [
+      ROUTES.roomDetail(lease.roomId),
+      ROUTES.propertyRoomDetail(lease.propertyId, lease.roomId),
+    ],
+  );
 
   return (
     <div>
@@ -109,15 +111,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
         }
       />
 
-      <Link
-        href={backPath}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <ChevronLeftIcon className="h-5 w-5" />
-        {isFromRoom
-          ? t("leases.backToRoom", { number: lease?.roomNumber ?? "" })
-          : t("leases.backToLeases")}
-      </Link>
+      <BackLink fallbackHref={ROUTES.leases()} />
 
       {isLoading && (
         <SkeletonDetailPage infoCount={12} actions={3} extraCards={3} />
@@ -169,7 +163,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
                     {t("leases.activate")}
                   </button>
                   <Link
-                    href={ROUTES.editLease(lease.id, origin)}
+                    href={ROUTES.editLease(lease.id)}
                     className="shadow-theme-xs inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-gray-800 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
                   >
                     <SquarePen className="h-4 w-4" aria-hidden />
@@ -217,7 +211,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
                 </ul>
                 {hasFormFixableBlocker && (
                   <Link
-                    href={ROUTES.editLease(lease.id, origin)}
+                    href={ROUTES.editLease(lease.id)}
                     className={`mt-2 inline-block text-sm ${linkClassName}`}
                   >
                     {t("leases.edit")}
@@ -275,7 +269,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
                 value={
                   lease.previousLeaseId && (
                     <Link
-                      href={ROUTES.leaseDetail(lease.previousLeaseId, origin)}
+                      href={ROUTES.leaseDetail(lease.previousLeaseId)}
                       className={linkClassName}
                     >
                       {t("leases.viewPreviousLease")}
@@ -379,7 +373,7 @@ export function LeaseDetailView({ leaseId, origin }: LeaseDetailViewProps) {
         <DeleteLeaseDialog
           lease={lease}
           onClose={() => setIsDeleting(false)}
-          onDeleted={() => router.push(backPath)}
+          onDeleted={goBackAfterDelete}
         />
       )}
     </div>

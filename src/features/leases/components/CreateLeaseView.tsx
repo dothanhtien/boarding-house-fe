@@ -2,14 +2,13 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/useGoBack";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import { SkeletonForm } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { useRoom } from "@/features/rooms/queries";
-import { ChevronLeftIcon } from "@/icons";
 import { CreateLeaseForm } from "./CreateLeaseForm";
 import { Card } from "@/components/ui/card";
 
@@ -22,7 +21,6 @@ export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
 }) => {
   const t = useTranslations("leases");
   const localizeApiError = useLocalizeApiError();
-  const router = useRouter();
   const {
     data: initialRoom,
     isLoading,
@@ -33,20 +31,13 @@ export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
     initialRoomId && initialRoom
       ? ROUTES.roomDetail(initialRoom.id)
       : ROUTES.leases();
+  const goBack = useGoBack(backPath);
 
   return (
     <div>
       <PageTitle title={t("newLease")} />
 
-      <Link
-        href={backPath}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <ChevronLeftIcon className="h-5 w-5" />
-        {initialRoom
-          ? t("backToRoom", { number: initialRoom.roomNumber })
-          : t("backToLeases")}
-      </Link>
+      <BackLink fallbackHref={backPath} />
 
       <Card>
         {initialRoomId && isLoading && <SkeletonForm fields={8} />}
@@ -58,10 +49,7 @@ export const CreateLeaseView: React.FC<CreateLeaseViewProps> = ({
         )}
 
         {(!initialRoomId || initialRoom) && (
-          <CreateLeaseForm
-            initialRoom={initialRoom}
-            onCancel={() => router.push(backPath)}
-          />
+          <CreateLeaseForm initialRoom={initialRoom} onCancel={goBack} />
         )}
       </Card>
     </div>

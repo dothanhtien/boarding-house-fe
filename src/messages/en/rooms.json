@@ -66,9 +66,6 @@
   },
   "created": "Room created successfully",
   "add": "Add room",
-  "backToNamedProperty": "Back to {property}",
-  "backToProperty": "Back to property",
-  "backToRooms": "Back to rooms",
   "create": "Create room",
   "deleteDialog": {
     "deleted": "Room deleted successfully",
@@ -77,7 +74,6 @@
   },
   "updated": "Room updated successfully",
   "edit": "Edit room",
-  "backToRoom": "Back to room {number}",
   "notInProperty": "This room does not belong to the selected property.",
   "title": "Rooms",
   "searchPlaceholder": "Search by room number",

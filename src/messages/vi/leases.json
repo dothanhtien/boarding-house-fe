@@ -50,8 +50,6 @@
   "billingDayValue": "Ngày {day}",
   "billingDayFromStart": "Ngày {day} (theo ngày bắt đầu)",
   "leaseTitle": "Hợp đồng {code}",
-  "backToRoom": "Về phòng {number}",
-  "backToLeases": "Về danh sách hợp đồng",
   "terminate": "Chấm dứt",
   "termsLocked": "Điều khoản đã khoá. Bạn vẫn đổi được khách thuê ở bên dưới.",
   "onlyDraft": "Chỉ sửa hoặc xoá được hợp đồng nháp.",
@@ -151,7 +149,6 @@
   "created": "Đã tạo hợp đồng",
   "create": "Tạo hợp đồng",
   "updated": "Đã cập nhật hợp đồng",
-  "backToLease": "Về hợp đồng {code}",
   "terminateDialog": {
     "terminated": "Đã chấm dứt hợp đồng",
     "recordMoveOut": "Ghi chỉ số lúc trả phòng {room} ngay bây giờ? Chỉ số này chốt phần điện nước của hợp đồng để hoá đơn cuối cùng tính đúng. Bạn cũng có thể ghi sau tại trang này.",

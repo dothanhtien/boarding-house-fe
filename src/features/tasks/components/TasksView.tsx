@@ -12,10 +12,13 @@ import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { ROUTES } from "@/config/routeDefinition";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import { TaskKind, TaskStatus } from "@/features/tasks/constants";
 import { useTaskSummary, useTasks } from "@/features/tasks/queries";
+import { parseTaskListQuery } from "@/features/tasks/utils";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { PlusIcon } from "@/icons";
 import { getUtcToday } from "@/utils/date";
 import { TaskFormModal } from "./TaskFormModal";
@@ -35,19 +38,17 @@ export const TasksView: React.FC = () => {
     setSearch,
     handleSortChange,
     handlePageChange,
-    resetPage,
   } = useListPageState();
-  const [propertyId, setPropertyId] = useState("");
-  const [kind, setKind] = useState("");
-  const [status, setStatus] = useState<TaskStatus | "">("");
-  const [assignedToMe, setAssignedToMe] = useState(false);
-  const [includeSnoozed, setIncludeSnoozed] = useState(false);
+  const [
+    { propertyId: urlPropertyId, kind, status, assignedToMe, includeSnoozed },
+    updateFilters,
+  ] = useUrlFilters({ parse: parseTaskListQuery, toHref: ROUTES.tasks });
   const [isCreating, setIsCreating] = useState(false);
   const router = useRouter();
   // The BE decides "overdue" in UTC: use the same day here
   const today = getUtcToday();
 
-  const { data: properties = [] } = usePropertyLookup();
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
   const { data: summary, isLoading: isSummaryLoading } = useTaskSummary({
     propertyId: propertyId || undefined,
   });
@@ -64,6 +65,8 @@ export const TasksView: React.FC = () => {
     sortOrder,
   });
 
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
+
   const hasFilters = !!(
     propertyId ||
     kind ||
@@ -72,13 +75,6 @@ export const TasksView: React.FC = () => {
     includeSnoozed ||
     search
   );
-
-  const changeFilter =
-    <T,>(setter: (value: T) => void) =>
-    (value: T) => {
-      setter(value);
-      resetPage();
-    };
 
   const kindOptions = Object.values(TaskKind).map((value) => {
     const count = summary?.byKind[value];
@@ -96,10 +92,9 @@ export const TasksView: React.FC = () => {
           isLoading={isSummaryLoading}
           assignedToMe={assignedToMe}
           isOpenStatusFilter={!status}
-          onAssignedToMeChange={changeFilter((value: boolean) => {
-            setAssignedToMe(value);
-            setStatus("");
-          })}
+          onAssignedToMeChange={(value) =>
+            updateFilters({ assignedToMe: value, status: "" })
+          }
         />
 
         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
@@ -107,6 +102,7 @@ export const TasksView: React.FC = () => {
             <SearchInput
               className="w-full lg:max-w-xs"
               placeholder={t("tasks.searchPlaceholder")}
+              value={search}
               onSearchChange={setSearch}
             />
             <Label htmlFor="taskPropertyFilter" className="sr-only">
@@ -121,7 +117,7 @@ export const TasksView: React.FC = () => {
               }))}
               placeholder={t("common.allProperties")}
               value={propertyId}
-              onChange={changeFilter(setPropertyId)}
+              onChange={(value) => updateFilters({ propertyId: value })}
             />
             <Label htmlFor="taskKindFilter" className="sr-only">
               {t("common.fields.type")}
@@ -132,7 +128,9 @@ export const TasksView: React.FC = () => {
               options={kindOptions}
               placeholder={t("tasks.allTypes")}
               value={kind}
-              onChange={changeFilter(setKind)}
+              onChange={(value) =>
+                updateFilters({ kind: value as TaskKind | "" })
+              }
             />
             <Label htmlFor="taskStatusFilter" className="sr-only">
               {t("common.fields.status")}
@@ -146,15 +144,15 @@ export const TasksView: React.FC = () => {
               }))}
               placeholder={t("tasks.openAndInProgress")}
               value={status}
-              onChange={changeFilter((value: string) =>
-                setStatus(value as TaskStatus | ""),
-              )}
+              onChange={(value) =>
+                updateFilters({ status: value as TaskStatus | "" })
+              }
             />
             <Checkbox
               id="taskIncludeSnoozed"
               label={t("tasks.showSnoozed")}
               checked={includeSnoozed}
-              onChange={changeFilter(setIncludeSnoozed)}
+              onChange={(checked) => updateFilters({ includeSnoozed: checked })}
             />
           </div>
 

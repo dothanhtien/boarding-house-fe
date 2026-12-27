@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import Button from "@/components/ui/button/Button";
 import { SkeletonList } from "@/components/ui/skeleton";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatusBadge } from "@/features/invoices/components/InvoiceStatusBadge";
 import {
@@ -213,8 +214,12 @@ export const MyInvoiceDetailView: React.FC<MyInvoiceDetailViewProps> = ({
   return (
     <div>
       <PortalPageHeader
-        backHref={ROUTES.tenantPortalInvoices()}
-        backLabel={t("tenantPortal.invoiceDetail.back")}
+        back={
+          <BackLink
+            fallbackHref={ROUTES.tenantPortalInvoices()}
+            className="mb-3"
+          />
+        }
         title={
           invoice
             ? t("tenantPortal.invoiceDetail.titleWithMonth", {

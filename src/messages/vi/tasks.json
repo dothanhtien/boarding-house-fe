@@ -36,7 +36,6 @@
     "nextMonday": "Thứ Hai tới"
   },
   "single": "Công việc",
-  "back": "Về danh sách công việc",
   "detail": {
     "createdAndClosed": "Tạo lúc {created} · đóng lúc {closed}",
     "createdAt": "Tạo lúc {date}",

@@ -11,6 +11,7 @@ import { PropertiesGrid } from "@/features/properties/components/PropertiesGrid"
 import { CreatePropertyModal } from "@/features/properties/components/CreatePropertyModal";
 import { EditPropertyModal } from "@/features/properties/components/EditPropertyModal";
 import { DeletePropertyDialog } from "@/features/properties/components/DeletePropertyDialog";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
@@ -36,6 +37,8 @@ export function PropertiesView() {
     search: search || undefined,
   });
 
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
+
   function handlePropertyDeleted() {
     handleItemDeleted(data?.items.length ?? 0, refetch);
   }
@@ -48,6 +51,7 @@ export function PropertiesView() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <SearchInput
             placeholder={t("searchPlaceholder")}
+            value={search}
             onSearchChange={setSearch}
           />
 

@@ -1,45 +1,62 @@
 "use client";
-import { useState } from "react";
+
+import { useSyncExternalStore } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  getListSearch,
+  setListSearch,
+  subscribeListSearch,
+} from "@/utils/appHistory";
+import { parsePage, patchUrlQuery } from "@/utils/urlQuery";
+
+type SortOrder = "asc" | "desc";
 
 interface InitialSort {
   sortBy: string;
-  sortOrder: "asc" | "desc";
+  sortOrder: SortOrder;
 }
 
-export function useListPageState(initialSort?: InitialSort) {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<string | undefined>(initialSort?.sortBy);
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc" | undefined>(
-    initialSort?.sortOrder,
-  );
+const toPageParam = (page: number) => (page > 1 ? page : undefined);
 
-  function handleSearchChange(value: string) {
-    setSearch(value);
-    setPage(1);
+export function useListPageState(initialSort?: InitialSort) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const page = parsePage(searchParams.get("page"));
+  const search = useSyncExternalStore(
+    subscribeListSearch,
+    () => getListSearch(pathname),
+    () => "",
+  );
+  const urlSortBy = searchParams.get("sortBy");
+  const sortBy = urlSortBy ?? initialSort?.sortBy;
+  const sortOrder: SortOrder | undefined = urlSortBy
+    ? searchParams.get("sortOrder") === "desc"
+      ? "desc"
+      : "asc"
+    : initialSort?.sortOrder;
+
+  function setSearch(value: string) {
+    patchUrlQuery({ page: undefined });
+    setListSearch(value);
   }
 
   function handleSortChange(field: string) {
-    if (sortBy === field) {
-      setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-    } else {
-      setSortBy(field);
-      setSortOrder("asc");
-    }
-    setPage(1);
+    patchUrlQuery({
+      sortBy: field,
+      sortOrder: sortBy === field && sortOrder === "asc" ? "desc" : "asc",
+      page: undefined,
+    });
   }
 
   function handlePageChange(nextPage: number, totalPages: number) {
-    setPage(Math.min(Math.max(nextPage, 1), totalPages));
-  }
-
-  function resetPage() {
-    setPage(1);
+    patchUrlQuery({
+      page: toPageParam(Math.min(Math.max(nextPage, 1), totalPages)),
+    });
   }
 
   function handleItemDeleted(remainingOnPage: number, refetch?: () => void) {
     if (page > 1 && remainingOnPage === 1) {
-      setPage((prev) => prev - 1);
+      patchUrlQuery({ page: toPageParam(page - 1) });
     } else {
       refetch?.();
     }
@@ -50,10 +67,9 @@ export function useListPageState(initialSort?: InitialSort) {
     search,
     sortBy,
     sortOrder,
-    setSearch: handleSearchChange,
+    setSearch,
     handleSortChange,
     handlePageChange,
     handleItemDeleted,
-    resetPage,
   };
 }

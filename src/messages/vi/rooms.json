@@ -66,9 +66,6 @@
   },
   "created": "Đã tạo phòng",
   "add": "Thêm phòng",
-  "backToNamedProperty": "Về {property}",
-  "backToProperty": "Về khu trọ",
-  "backToRooms": "Về danh sách phòng",
   "create": "Tạo phòng",
   "deleteDialog": {
     "deleted": "Đã xoá phòng",
@@ -77,7 +74,6 @@
   },
   "updated": "Đã cập nhật phòng",
   "edit": "Sửa phòng",
-  "backToRoom": "Về phòng {number}",
   "notInProperty": "Phòng này không thuộc khu trọ đã chọn.",
   "title": "Phòng",
   "searchPlaceholder": "Tìm theo số phòng",

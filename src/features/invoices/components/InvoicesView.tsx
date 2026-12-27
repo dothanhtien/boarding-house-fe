@@ -18,8 +18,9 @@ import {
 } from "@/features/invoices/constants";
 import { useInvoices } from "@/features/invoices/queries";
 import { parseInvoiceListQuery } from "@/features/invoices/utils";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import { useModal } from "@/hooks/useModal";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { PlusIcon } from "@/icons";
@@ -44,20 +45,14 @@ export const InvoicesView: React.FC = () => {
     setSearch,
     handleSortChange,
     handlePageChange,
-    resetPage,
   } = useListPageState();
-  const [searchInputKey, setSearchInputKey] = useState(0);
-  const [{ propertyId, status, month, awaitingSend }, updateFilters] =
-    useUrlFilters({
-      parse: parseInvoiceListQuery,
-      toHref: ROUTES.invoices,
-      onChange: resetPage,
-    });
-
-  const clearSearch = () => {
-    setSearch("");
-    setSearchInputKey((key) => key + 1);
-  };
+  const [
+    { propertyId: urlPropertyId, status, month, awaitingSend },
+    updateFilters,
+  ] = useUrlFilters({
+    parse: parseInvoiceListQuery,
+    toHref: ROUTES.invoices,
+  });
 
   const [sendTarget, setSendTarget] = useState<{
     propertyId: string;
@@ -65,7 +60,7 @@ export const InvoicesView: React.FC = () => {
   } | null>(null);
   const generateModal = useModal();
 
-  const { data: properties = [] } = usePropertyLookup();
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
   const { data, isLoading, isFetching, error } = useInvoices({
     page,
     pageSize: PAGE_SIZE,
@@ -78,10 +73,7 @@ export const InvoicesView: React.FC = () => {
     sortOrder,
   });
 
-  const lastPage = Math.max(data?.totalPages ?? 1, 1);
-  if (data && !isFetching && page > lastPage) {
-    handlePageChange(lastPage, lastPage);
-  }
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
 
   const hasFilters = !!(
     propertyId ||
@@ -116,9 +108,9 @@ export const InvoicesView: React.FC = () => {
       <div className="space-y-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
           <SearchInput
-            key={searchInputKey}
             className="w-full lg:max-w-xs"
             placeholder={t("invoices.searchPlaceholder")}
+            value={search}
             onSearchChange={setSearch}
           />
           <Label htmlFor="invoicePropertyFilter" className="sr-only">
@@ -207,7 +199,6 @@ export const InvoicesView: React.FC = () => {
           initialMonth={month}
           onClose={generateModal.closeModal}
           onViewInvoices={() => {
-            clearSearch();
             generateModal.closeModal();
           }}
           onSendInvoices={(target) => {
@@ -223,7 +214,6 @@ export const InvoicesView: React.FC = () => {
           initialMonth={sendTarget.month}
           onClose={() => setSendTarget(null)}
           onViewInvoices={() => {
-            clearSearch();
             setSendTarget(null);
           }}
         />

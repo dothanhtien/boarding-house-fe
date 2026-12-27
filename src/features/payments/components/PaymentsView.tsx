@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import DatePicker from "@/components/form/DatePicker";
@@ -10,15 +9,17 @@ import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
+import { ROUTES } from "@/config/routeDefinition";
 import { PaymentMethod, PaymentStatus } from "@/features/payments/constants";
 import { usePayments } from "@/features/payments/queries";
 import {
   isDateRangeValid,
   parsePaymentListQuery,
 } from "@/features/payments/utils";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
-import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { PaymentsTable } from "./PaymentsTable";
 
 const PAGE_SIZE = 20;
@@ -34,30 +35,14 @@ export const PaymentsView: React.FC = () => {
     setSearch,
     handleSortChange,
     handlePageChange,
-    resetPage,
   } = useListPageState();
-  const searchParams = useSearchParams();
-  const [initialFilters] = useState(() => parsePaymentListQuery(searchParams));
-  const [propertyId, setPropertyId] = useState(initialFilters.propertyId);
-  const [method, setMethod] = useState<PaymentMethod | "">("");
-  const [status, setStatus] = useState<PaymentStatus | "">(
-    initialFilters.status,
-  );
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-
-  useSearchParamsChange((query) => {
-    const filters = parsePaymentListQuery(query);
-    setPropertyId(filters.propertyId);
-    setStatus(filters.status);
-    setMethod("");
-    setFrom("");
-    setTo("");
-    resetPage();
-  });
+  const [
+    { propertyId: urlPropertyId, method, status, from, to },
+    updateFilters,
+  ] = useUrlFilters({ parse: parsePaymentListQuery, toHref: ROUTES.payments });
   const isRangeValid = isDateRangeValid(from, to);
 
-  const { data: properties = [] } = usePropertyLookup();
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
   const { data, isLoading, isFetching, error } = usePayments(
     {
       page,
@@ -73,16 +58,10 @@ export const PaymentsView: React.FC = () => {
     },
     { enabled: isRangeValid },
   );
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
   const payments = data?.items ?? [];
 
   const hasFilters = !!(propertyId || method || status || from || to || search);
-
-  const changeFilter =
-    <T,>(setter: (value: T) => void) =>
-    (value: T) => {
-      setter(value);
-      resetPage();
-    };
 
   return (
     <div>
@@ -93,6 +72,7 @@ export const PaymentsView: React.FC = () => {
           <SearchInput
             className="w-full lg:max-w-xs"
             placeholder={t("payments.searchPlaceholder")}
+            value={search}
             onSearchChange={setSearch}
           />
           <Label htmlFor="paymentPropertyFilter" className="sr-only">
@@ -107,7 +87,7 @@ export const PaymentsView: React.FC = () => {
             }))}
             placeholder={t("common.allProperties")}
             value={propertyId}
-            onChange={changeFilter(setPropertyId)}
+            onChange={(value) => updateFilters({ propertyId: value })}
           />
           <Label htmlFor="paymentMethodFilter" className="sr-only">
             {t("payments.methodLabel")}
@@ -121,9 +101,9 @@ export const PaymentsView: React.FC = () => {
             }))}
             placeholder={t("payments.allMethods")}
             value={method}
-            onChange={changeFilter((value: string) =>
-              setMethod(value as PaymentMethod | ""),
-            )}
+            onChange={(value) =>
+              updateFilters({ method: value as PaymentMethod | "" })
+            }
           />
           <Label htmlFor="paymentStatusFilter" className="sr-only">
             {t("common.fields.status")}
@@ -137,9 +117,9 @@ export const PaymentsView: React.FC = () => {
             }))}
             placeholder={t("common.allStatuses")}
             value={status}
-            onChange={changeFilter((value: string) =>
-              setStatus(value as PaymentStatus | ""),
-            )}
+            onChange={(value) =>
+              updateFilters({ status: value as PaymentStatus | "" })
+            }
           />
           <div className="flex gap-3 lg:w-[22rem]">
             <div className="flex-1">
@@ -148,7 +128,7 @@ export const PaymentsView: React.FC = () => {
                 placeholder={t("payments.from")}
                 value={from}
                 clearable
-                onChange={(_, dateStr) => changeFilter(setFrom)(dateStr)}
+                onChange={(_, dateStr) => updateFilters({ from: dateStr })}
               />
             </div>
             <div className="flex-1">
@@ -159,7 +139,7 @@ export const PaymentsView: React.FC = () => {
                 clearable
                 error={!isRangeValid}
                 hint={isRangeValid ? undefined : t("payments.rangeInvalid")}
-                onChange={(_, dateStr) => changeFilter(setTo)(dateStr)}
+                onChange={(_, dateStr) => updateFilters({ to: dateStr })}
               />
             </div>
           </div>

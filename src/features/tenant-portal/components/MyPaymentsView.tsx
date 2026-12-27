@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { useTranslations } from "next-intl";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import { SkeletonList } from "@/components/ui/skeleton";
+import { ROUTES } from "@/config/routeDefinition";
 import { PaymentStatus } from "@/features/payments/constants";
+import { parsePaymentListQuery } from "@/features/payments/utils";
+import { useClampPage } from "@/hooks/useClampPage";
+import { useListPageState } from "@/hooks/useListPageState";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { useMyPayments } from "../queries";
 import { MyPaymentCard } from "./MyPaymentCard";
 import { PortalList } from "./ui/PortalList";
@@ -18,13 +23,18 @@ const PAGE_SIZE = 10;
 
 export const MyPaymentsView: React.FC = () => {
   const t = useTranslations();
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<PaymentStatus | "">("");
-  const { data, isLoading, error } = useMyPayments({
+  const { page, handlePageChange } = useListPageState();
+  const [{ status }, updateFilters] = useUrlFilters({
+    parse: parsePaymentListQuery,
+    toHref: (filters) =>
+      ROUTES.tenantPortalPayments({ status: filters.status }),
+  });
+  const { data, isLoading, isFetching, error } = useMyPayments({
     page,
     pageSize: PAGE_SIZE,
     status: status || undefined,
   });
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
   const payments = data?.items ?? [];
 
   return (
@@ -44,10 +54,9 @@ export const MyPaymentsView: React.FC = () => {
               }))}
               placeholder={t("tenantPortal.allStatuses")}
               value={status}
-              onChange={(value) => {
-                setStatus(value as PaymentStatus | "");
-                setPage(1);
-              }}
+              onChange={(value) =>
+                updateFilters({ status: value as PaymentStatus | "" })
+              }
             />
           </div>
         }
@@ -76,7 +85,9 @@ export const MyPaymentsView: React.FC = () => {
           <Pagination
             currentPage={data.page}
             totalPages={data.totalPages}
-            onPageChange={setPage}
+            onPageChange={(nextPage) =>
+              handlePageChange(nextPage, data.totalPages)
+            }
           />
         </div>
       )}

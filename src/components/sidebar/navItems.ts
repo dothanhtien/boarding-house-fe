@@ -88,7 +88,7 @@ export const invoicesNavItem: NavItem = {
 export const tasksNavItem: NavItem = {
   icon: ClipboardCheckIcon,
   labelKey: "tasks",
-  path: ROUTES.tasks,
+  path: ROUTES.tasks(),
 };
 
 export const paymentsNavItem: NavItem = {
@@ -175,7 +175,7 @@ export const getOrgRoleNavItems = (
 
 export const TENANT_PORTAL_NAV_ITEMS: NavItem[] = [
   { icon: GridIcon, labelKey: "overview", path: ROUTES.tenantPortal },
-  { icon: DocsIcon, labelKey: "leases", path: ROUTES.tenantPortalLeases },
+  { icon: DocsIcon, labelKey: "leases", path: ROUTES.tenantPortalLeases() },
   {
     icon: ReceiptIcon,
     labelKey: "invoices",
@@ -184,7 +184,7 @@ export const TENANT_PORTAL_NAV_ITEMS: NavItem[] = [
   {
     icon: WalletIcon,
     labelKey: "payments",
-    path: ROUTES.tenantPortalPayments,
+    path: ROUTES.tenantPortalPayments(),
   },
 ];
 

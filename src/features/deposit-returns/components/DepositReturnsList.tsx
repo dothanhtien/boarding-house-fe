@@ -15,7 +15,8 @@ import {
   isDepositReturnStatus,
   parseDepositReturnListQuery,
 } from "@/features/deposit-returns/utils";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { DepositReturnsTable } from "./DepositReturnsTable";
@@ -33,9 +34,8 @@ export const DepositReturnsList: React.FC = () => {
     setSearch,
     handleSortChange,
     handlePageChange,
-    resetPage,
   } = useListPageState();
-  const [{ propertyId, status }, updateFilters] = useUrlFilters({
+  const [{ propertyId: urlPropertyId, status }, updateFilters] = useUrlFilters({
     parse: parseDepositReturnListQuery,
     toHref: (filters) =>
       ROUTES.depositReturns({
@@ -45,10 +45,9 @@ export const DepositReturnsList: React.FC = () => {
             ? undefined
             : filters.status || ALL_STATUSES,
       }),
-    onChange: resetPage,
   });
 
-  const { data: properties = [] } = usePropertyLookup();
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
   const { data, isLoading, isFetching, error } = useDepositReturns({
     page,
     pageSize: PAGE_SIZE,
@@ -58,6 +57,7 @@ export const DepositReturnsList: React.FC = () => {
     sortBy,
     sortOrder,
   });
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
   const statusFilterOptions = [
     ...Object.values(DepositReturnStatus).map((value) => ({
       value,
@@ -74,6 +74,7 @@ export const DepositReturnsList: React.FC = () => {
         <SearchInput
           className="w-full lg:max-w-xs"
           placeholder={t("depositReturns.searchPlaceholder")}
+          value={search}
           onSearchChange={setSearch}
         />
         <Label htmlFor="depositReturnPropertyFilter" className="sr-only">

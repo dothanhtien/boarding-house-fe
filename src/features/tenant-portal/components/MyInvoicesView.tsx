@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -11,7 +10,11 @@ import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceMonthSelect } from "@/features/invoices/components/InvoiceMonthSelect";
 import { InvoiceStatus } from "@/features/invoices/constants";
+import { parseInvoiceListQuery } from "@/features/invoices/utils";
 import { toBillingMonth } from "@/utils/month";
+import { useClampPage } from "@/hooks/useClampPage";
+import { useListPageState } from "@/hooks/useListPageState";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { useMyInvoices } from "../queries";
 import { MyInvoiceCard } from "./MyInvoiceCard";
 import { PortalList } from "./ui/PortalList";
@@ -21,19 +24,26 @@ import { PortalPageHeader } from "./ui/PortalPageHeader";
 
 const PAGE_SIZE = 10;
 
+const parseMyInvoiceListQuery = (query: URLSearchParams) => {
+  const { status, month } = parseInvoiceListQuery(query);
+  return { leaseId: query.get("leaseId") ?? undefined, status, month };
+};
+
 export const MyInvoicesView: React.FC = () => {
   const t = useTranslations();
-  const leaseId = useSearchParams().get("leaseId") ?? undefined;
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<InvoiceStatus | "">("");
-  const [month, setMonth] = useState("");
-  const { data, isLoading, error } = useMyInvoices({
+  const { page, handlePageChange } = useListPageState();
+  const [{ leaseId, status, month }, updateFilters] = useUrlFilters({
+    parse: parseMyInvoiceListQuery,
+    toHref: ROUTES.tenantPortalInvoices,
+  });
+  const { data, isLoading, isFetching, error } = useMyInvoices({
     page,
     pageSize: PAGE_SIZE,
     leaseId,
     status: status || undefined,
     billingMonth: month ? toBillingMonth(month) : undefined,
   });
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
   const invoices = data?.items ?? [];
   const hasFilters = !!(status || month || leaseId);
 
@@ -54,10 +64,9 @@ export const MyInvoicesView: React.FC = () => {
             }))}
             placeholder={t("tenantPortal.invoices.notCancelled")}
             value={status}
-            onChange={(value) => {
-              setStatus(value as InvoiceStatus | "");
-              setPage(1);
-            }}
+            onChange={(value) =>
+              updateFilters({ status: value as InvoiceStatus | "" })
+            }
           />
         </div>
         <div className="sm:w-40">
@@ -70,10 +79,7 @@ export const MyInvoicesView: React.FC = () => {
             allowEmpty
             placeholder={t("tenantPortal.invoices.allMonths")}
             lookback={24}
-            onChange={(value) => {
-              setMonth(value);
-              setPage(1);
-            }}
+            onChange={(value) => updateFilters({ month: value })}
           />
         </div>
       </div>
@@ -116,7 +122,9 @@ export const MyInvoicesView: React.FC = () => {
           <Pagination
             currentPage={data.page}
             totalPages={data.totalPages}
-            onPageChange={setPage}
+            onPageChange={(nextPage) =>
+              handlePageChange(nextPage, data.totalPages)
+            }
           />
         </div>
       )}

@@ -2,14 +2,15 @@
 
 import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/useGoBack";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useLocalizedSchema } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -24,7 +25,6 @@ import {
   buildCreateRoomSchema,
   type CreateRoomFormValues,
 } from "@/features/rooms/schemas";
-import { ChevronLeftIcon } from "@/icons";
 import { RoomFormFields } from "./RoomFormFields";
 import { RoomAmenitiesFields } from "./RoomAmenitiesFields";
 import { Card } from "@/components/ui/card";
@@ -104,9 +104,7 @@ export function CreateRoomView({
             ? initialPropertyId
             : undefined,
       });
-  const backPropertyName = backToProperty
-    ? properties.find((property) => property.id === initialPropertyId)?.name
-    : undefined;
+  const goBack = useGoBack(backPath);
 
   function onSubmit(values: CreateRoomFormValues) {
     if (isSubmitting) return;
@@ -137,7 +135,7 @@ export function CreateRoomView({
       {
         onSuccess: (room) => {
           toast.success(t("rooms.created"));
-          router.push(
+          router.replace(
             origin === RoomOrigin.Property
               ? ROUTES.propertyRoomDetail(values.propertyId, room.id)
               : ROUTES.roomDetail(room.id),
@@ -159,17 +157,7 @@ export function CreateRoomView({
     <div>
       <PageTitle title={t("rooms.add")} />
 
-      <Link
-        href={backPath}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <ChevronLeftIcon className="h-5 w-5" />
-        {backPropertyName
-          ? t("rooms.backToNamedProperty", { property: backPropertyName })
-          : backToProperty
-            ? t("rooms.backToProperty")
-            : t("rooms.backToRooms")}
-      </Link>
+      <BackLink fallbackHref={backPath} />
 
       <Card>
         {propertiesError && (
@@ -249,7 +237,7 @@ export function CreateRoomView({
                 type="button"
                 variant="outline"
                 disabled={isSubmitting}
-                onClick={() => router.push(backPath)}
+                onClick={goBack}
               >
                 {t("common.actions.cancel")}
               </Button>
