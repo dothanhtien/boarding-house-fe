@@ -6,10 +6,12 @@ import Link from "next/link";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { ROUTES } from "@/config/routeDefinition";
-import { HttpStatus } from "@/enums/httpStatus";
 import { useSendInvoices } from "@/features/invoices/mutations";
 import { useAwaitingSendCount } from "@/features/invoices/queries";
-import { getInitialBatchMonth } from "@/features/invoices/utils";
+import {
+  getInitialBatchMonth,
+  isOutcomeUnknown,
+} from "@/features/invoices/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { toBillingMonth } from "@/utils/month";
@@ -136,8 +138,7 @@ export const SendInvoicesModal: React.FC<SendInvoicesModalProps> = ({
           {error && (
             <div role="alert" className="text-error-500 text-sm">
               <p>{localizeApiError(error).message}</p>
-              {(error.status === null ||
-                error.status >= HttpStatus.InternalServerError) && (
+              {isOutcomeUnknown(error) && (
                 <p className="mt-1">{t("invoices.sendBatch.maybeSent")}</p>
               )}
             </div>

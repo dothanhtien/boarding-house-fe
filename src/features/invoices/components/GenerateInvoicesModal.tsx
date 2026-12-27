@@ -7,8 +7,10 @@ import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { useGenerateInvoices } from "@/features/invoices/mutations";
 import { useAwaitingSendCount } from "@/features/invoices/queries";
-import { getInitialBatchMonth } from "@/features/invoices/utils";
-import { HttpStatus } from "@/enums/httpStatus";
+import {
+  getInitialBatchMonth,
+  isOutcomeUnknown,
+} from "@/features/invoices/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { toBillingMonth } from "@/utils/month";
 import { GenerationRunResult } from "./GenerationRunResult";
@@ -101,8 +103,7 @@ export const GenerateInvoicesModal: React.FC<GenerateInvoicesModalProps> = ({
           {error && (
             <div role="alert" className="text-error-500 text-sm">
               <p>{localizeApiError(error).message}</p>
-              {(error.status === null ||
-                error.status >= HttpStatus.InternalServerError) && (
+              {isOutcomeUnknown(error) && (
                 <p className="mt-1">{t("invoices.generate.maybeCreated")}</p>
               )}
             </div>

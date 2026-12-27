@@ -20,6 +20,7 @@ import type {
   SendInvoicesResult,
   UpdateInvoicePayload,
 } from "./types";
+import { isOutcomeUnknown } from "./utils";
 
 async function setInvoiceDetail(
   queryClient: QueryClient,
@@ -120,7 +121,7 @@ export function useSendInvoice() {
     },
     onError(error, id) {
       onInvoiceChangeFailed(queryClient, error, id);
-      if (error.status === null) {
+      if (isOutcomeUnknown(error)) {
         queryClient.invalidateQueries({ queryKey: invoiceKeys.detail(id) });
         queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
       }

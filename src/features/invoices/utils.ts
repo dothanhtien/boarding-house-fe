@@ -1,8 +1,10 @@
 import dayjs from "dayjs";
 import type { AppTranslator } from "@/i18n/translator";
 import { ROUTES } from "@/config/routeDefinition";
+import { HttpStatus } from "@/enums/httpStatus";
 import { RoleSlugs } from "@/enums/roles";
 import { isSelectableReadingMonth } from "@/features/utility-readings/utils";
+import type { ApiError } from "@/lib/axios";
 import {
   formatMonth,
   getCurrentLocalMonth,
@@ -84,6 +86,9 @@ export function groupReminders(reminders: InvoiceReminder[]): InvoiceSend[] {
     }))
     .sort((a, b) => dayjs(b.sentAt).diff(a.sentAt));
 }
+
+export const isOutcomeUnknown = (error: Pick<ApiError, "status">) =>
+  error.status === null || error.status >= HttpStatus.InternalServerError;
 
 export const isInvoiceOverdue = (invoice: Pick<Invoice, "status">) =>
   invoice.status === InvoiceStatus.Overdue;

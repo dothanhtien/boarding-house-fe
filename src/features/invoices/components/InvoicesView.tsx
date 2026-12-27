@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Checkbox from "@/components/form/input/Checkbox";
@@ -47,14 +47,25 @@ export const InvoicesView: React.FC = () => {
     resetPage,
   } = useListPageState();
   const [searchInputKey, setSearchInputKey] = useState(0);
-  const searchParams = useSearchParamsChange(() => resetPage());
-  const filters = parseInvoiceListQuery(searchParams);
+  const searchParams = useSearchParams();
+  const [filters, setFilters] = useState(() =>
+    parseInvoiceListQuery(searchParams),
+  );
   const { propertyId, status, month, awaitingSend } = filters;
 
-  const updateFilters = (next: Partial<typeof filters>) =>
-    router.replace(ROUTES.invoices({ ...filters, ...next }), {
-      scroll: false,
-    });
+  useSearchParamsChange((query) => {
+    const next = parseInvoiceListQuery(query);
+    if (ROUTES.invoices(next) === ROUTES.invoices(filters)) return;
+    setFilters(next);
+    resetPage();
+  });
+
+  const updateFilters = (changes: Partial<typeof filters>) => {
+    const next = { ...filters, ...changes };
+    setFilters(next);
+    resetPage();
+    router.replace(ROUTES.invoices(next), { scroll: false });
+  };
 
   const clearSearch = () => {
     setSearch("");
@@ -79,6 +90,11 @@ export const InvoicesView: React.FC = () => {
     sortBy,
     sortOrder,
   });
+
+  const lastPage = Math.max(data?.totalPages ?? 1, 1);
+  if (data && !isFetching && page > lastPage) {
+    handlePageChange(lastPage, lastPage);
+  }
 
   const hasFilters = !!(
     propertyId ||

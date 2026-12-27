@@ -11,7 +11,11 @@ import {
   useInvoiceReminders,
 } from "@/features/invoices/queries";
 import type { Invoice } from "@/features/invoices/types";
-import { groupReminders, isInvoiceSendable } from "@/features/invoices/utils";
+import {
+  groupReminders,
+  isInvoiceSendable,
+  isOutcomeUnknown,
+} from "@/features/invoices/utils";
 import { useActorName } from "@/hooks/useActorName";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
@@ -132,7 +136,7 @@ export const SendInvoiceDialog: React.FC<SendInvoiceDialogProps> = ({
           {error && (
             <div role="alert" className="text-error-500">
               <p>{localizeApiError(error).message}</p>
-              {error.status === null && (
+              {isOutcomeUnknown(error) && (
                 <p className="mt-1">{t("invoices.send.maybeSent")}</p>
               )}
             </div>
