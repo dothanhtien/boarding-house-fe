@@ -24,7 +24,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       <AppSidebar />
       <Backdrop />
       <div
-        className={`flex flex-1 flex-col transition-all duration-300 ease-in-out ${mainContentMargin}`}
+        className={`flex min-w-0 flex-1 flex-col transition-all duration-300 ease-in-out ${mainContentMargin}`}
       >
         <AppHeader />
         <div className="mx-auto flex w-full max-w-(--breakpoint-2xl) flex-1 flex-col p-4 md:p-6">

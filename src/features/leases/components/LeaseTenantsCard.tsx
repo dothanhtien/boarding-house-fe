@@ -123,14 +123,14 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
             return (
               <li
                 key={tenant.id}
-                className={`grid grid-cols-2 items-center gap-4 rounded-lg border border-gray-200 px-4 py-3 dark:border-gray-800 ${
+                className={`grid grid-cols-2 items-center gap-4 rounded-lg border border-gray-200 px-4 py-3 sm:grid-cols-4 dark:border-gray-800 ${
                   canManage
-                    ? "sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)_120px_120px_72px]"
-                    : "sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)_120px_120px]"
+                    ? "xl:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)_120px_120px_72px]"
+                    : "xl:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)_120px_120px]"
                 }`}
               >
-                <div className="col-span-2 min-w-0 sm:col-span-1">
-                  <div className="flex items-center gap-2">
+                <div className="col-span-full min-w-0 xl:col-span-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <Link
                       href={ROUTES.tenantDetail(tenant.userId)}
                       className="text-brand-500 hover:text-brand-600 truncate text-sm font-medium hover:underline"
@@ -183,7 +183,7 @@ export const LeaseTenantsCard: React.FC<LeaseTenantsCardProps> = ({
                 />
 
                 {canManage && (
-                  <div className="col-span-2 flex items-center justify-end gap-1 sm:col-span-1">
+                  <div className="col-span-full flex items-center justify-end gap-1 xl:col-span-1">
                     {!hasMovedOut && !tenant.isRepresentative && (
                       <Tooltip
                         content={t("leases.tenantsCard.makeRepresentative")}

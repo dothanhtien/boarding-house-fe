@@ -169,7 +169,7 @@ export const UtilityReadingsView: React.FC = () => {
       <PageTitle title={t("utilityReadings.title")} />
 
       <div className="space-y-5">
-        <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-3xl">
           <div>
             <Label htmlFor="readingProperty">
               {t("common.fields.property")}

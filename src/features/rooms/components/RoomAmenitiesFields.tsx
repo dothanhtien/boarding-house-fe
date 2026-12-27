@@ -70,7 +70,7 @@ export const RoomAmenitiesFields: React.FC = () => {
             return (
               <div
                 key={field.id}
-                className="grid grid-cols-[auto_1fr_5rem_auto] items-start gap-3 sm:grid-cols-[auto_1fr_8rem_auto]"
+                className="grid grid-cols-[auto_1fr_auto] items-start gap-3 sm:grid-cols-[auto_1fr_8rem_auto]"
               >
                 <div>
                   <Label htmlFor={`amenities.${index}.icon`}>
@@ -115,7 +115,7 @@ export const RoomAmenitiesFields: React.FC = () => {
                     {...register(`amenities.${index}.name`)}
                   />
                 </div>
-                <div>
+                <div className="order-last col-start-2 sm:order-none sm:col-start-auto">
                   <Label htmlFor={`amenities.${index}.quantity`}>
                     {t("common.fields.quantity")}
                   </Label>

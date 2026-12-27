@@ -51,8 +51,8 @@ const AmountSummary: React.FC<{ invoice: MyInvoiceDetail }> = ({ invoice }) => {
 
   return (
     <PortalSection>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-        <div className="col-span-2 sm:col-span-1">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+        <div className="col-span-full">
           <dt className="text-xs text-gray-500 dark:text-gray-400">
             {unpaid ? t("toPay") : t("total")}
           </dt>
@@ -250,7 +250,7 @@ export const MyInvoiceDetailView: React.FC<MyInvoiceDetailViewProps> = ({
       />
 
       {invoice && (
-        <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-4 md:gap-6 lg:grid-cols-3">
           <div className={mainColumnClassName}>
             <div className="order-1">
               <AmountSummary invoice={invoice} />

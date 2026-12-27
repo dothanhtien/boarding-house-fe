@@ -116,7 +116,7 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
               return (
                 <li
                   key={asset.id}
-                  className={`${ROW_GRID} grid grid-cols-3 items-center gap-x-4 gap-y-3 rounded-lg border border-gray-200 px-4 py-3 dark:border-gray-800`}
+                  className={`${ROW_GRID} grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 rounded-lg border border-gray-200 px-4 py-3 dark:border-gray-800`}
                 >
                   <div className="col-span-3 flex min-w-0 items-center gap-3 md:col-span-1">
                     {thumbnail ? (
@@ -177,9 +177,6 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
                         </p>
                       )}
                     </div>
-                    <span className="md:hidden">
-                      <AssetConditionBadge condition={asset.condition} />
-                    </span>
                     <div className="md:hidden">
                       <RoomAssetActionsMenu
                         assetName={asset.name}
@@ -195,7 +192,7 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
                   <AssetCell label={t("roomAssets.unitPrice")}>
                     {formatCurrency(asset.purchaseUnitPrice)}
                   </AssetCell>
-                  <div className="hidden md:block">
+                  <div>
                     <AssetConditionBadge condition={asset.condition} />
                   </div>
                   <div className="hidden md:block">

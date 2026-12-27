@@ -136,7 +136,7 @@ export const AccountCard: React.FC<AccountCardProps> = ({ user, variant }) => {
         <InfoItem label={t("common.fields.email")}>
           {user.email ? (
             <span className="inline-flex flex-wrap items-center gap-2">
-              {user.email}
+              <span className="min-w-0 wrap-anywhere">{user.email}</span>
               <Badge
                 size="sm"
                 color={user.emailVerifiedAt ? "success" : "warning"}

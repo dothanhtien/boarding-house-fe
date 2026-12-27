@@ -23,21 +23,19 @@ export const MyPaymentCard: React.FC<MyPaymentCardProps> = ({
 
   return (
     <li className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 dark:border-gray-800 dark:bg-white/3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-semibold text-gray-800 tabular-nums dark:text-white/90">
-            {formatCurrency(payment.amount)}
-          </p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-gray-500 dark:text-gray-400">
-            <PaymentMethodIcon method={payment.method} size="sm" />
-            <span>
-              {t(`payments.method.${payment.method}`)} ·{" "}
-              {formatDate(payment.paymentDate, DateStyle.DateTime)}
-            </span>
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="font-semibold text-gray-800 tabular-nums dark:text-white/90">
+          {formatCurrency(payment.amount)}
+        </p>
         <PaymentStatusBadge status={payment.status} />
       </div>
+      <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-gray-500 dark:text-gray-400">
+        <PaymentMethodIcon method={payment.method} size="sm" />
+        <span>
+          {t(`payments.method.${payment.method}`)} ·{" "}
+          {formatDate(payment.paymentDate, DateStyle.DateTime)}
+        </span>
+      </p>
 
       <dl className="mt-3 space-y-1 text-sm">
         {showInvoice && (

@@ -11,11 +11,17 @@ const SummaryItem: React.FC<{
   label: string;
   children: React.ReactNode;
   className?: string;
-}> = ({ label, children, className = "" }) => (
-  <div>
+  isPrimary?: boolean;
+}> = ({
+  label,
+  children,
+  className = "text-gray-800 dark:text-white/90",
+  isPrimary = false,
+}) => (
+  <div className={isPrimary ? "col-span-full xl:col-span-1" : undefined}>
     <dt className="text-xs text-gray-500 dark:text-gray-400">{label}</dt>
     <dd
-      className={`mt-1 font-medium tabular-nums ${className || "text-gray-800 dark:text-white/90"}`}
+      className={`mt-1 font-medium tabular-nums ${isPrimary ? "text-2xl" : "text-sm sm:text-base"} ${className}`}
     >
       {children}
     </dd>
@@ -36,14 +42,15 @@ export const InvoiceAmountSummary: React.FC<{ invoice: InvoiceDetail }> = ({
       : undefined;
 
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 sm:gap-x-6 xl:grid-cols-4">
       <SummaryItem
         label={t("remaining")}
-        className={`text-2xl ${
+        isPrimary
+        className={
           isOverdue && invoice.remainingAmount > 0
             ? overdueClassName
-            : (cancelledClassName ?? "text-gray-800 dark:text-white/90")
-        }`}
+            : cancelledClassName
+        }
       >
         {formatCurrency(invoice.remainingAmount)}
       </SummaryItem>
