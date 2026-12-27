@@ -9,13 +9,16 @@ import { Dropdown } from "@/components/ui/dropdown/Dropdown";
 import { ROUTES } from "@/config/routeDefinition";
 import { isTenantPortalPath } from "@/features/auth/workspace";
 import {
+  CONNECTED_REFETCH_INTERVAL_MS,
   MAX_DISPLAYED_UNREAD_COUNT,
   NOTIFICATION_DROPDOWN_SIZE,
+  UNREAD_COUNT_REFETCH_INTERVAL_MS,
 } from "@/features/notifications/constants";
 import {
   useNotifications,
   useUnreadNotificationCount,
 } from "@/features/notifications/queries";
+import { useNotificationsRealtime } from "@/features/notifications/useNotificationsRealtime";
 import { useOpenNotification } from "@/features/notifications/useOpenNotification";
 import { MarkAllReadButton } from "./MarkAllReadButton";
 import { NotificationList } from "./NotificationList";
@@ -75,7 +78,12 @@ export const NotificationBell: React.FC = () => {
   const t = useTranslations("notifications");
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const { data, isError } = useUnreadNotificationCount();
+  const isRealtime = useNotificationsRealtime();
+  const { data, isError } = useUnreadNotificationCount(({ state }) =>
+    isRealtime && state.status === "success" && !state.isInvalidated
+      ? CONNECTED_REFETCH_INTERVAL_MS
+      : UNREAD_COUNT_REFETCH_INTERVAL_MS,
+  );
   const unreadCount = isError ? 0 : (data?.count ?? 0);
 
   const close = () => setIsOpen(false);
