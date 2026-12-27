@@ -49,7 +49,7 @@ export const MyOverviewView: React.FC = () => {
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {t("overview.noActiveRental")}
           </p>
-          <Link href={ROUTES.tenantPortalLeases} className={linkClassName}>
+          <Link href={ROUTES.tenantPortalLeases()} className={linkClassName}>
             {t("overview.pastLeases")}
           </Link>
         </div>

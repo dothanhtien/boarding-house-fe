@@ -38,7 +38,6 @@ export type FormatDate = (
   placeholder?: string,
 ) => string;
 
-/** For components use `useFormatDate`. Never send the result to the API. */
 export const createDateFormatter =
   (locale: Locale): FormatDate =>
   (
@@ -47,5 +46,10 @@ export const createDateFormatter =
     placeholder = DEFAULT_PLACEHOLDER,
   ) =>
     value ? dayjs(value).format(DISPLAY_FORMATS[locale][style]) : placeholder;
+
+export const isDateValue = (value: unknown): value is string =>
+  typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  dayjs.utc(value).format(DateFormat.Date) === value;
 
 export const getUtcToday = () => dayjs.utc().format(DateFormat.Date);

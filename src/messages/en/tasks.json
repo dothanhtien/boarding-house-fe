@@ -36,7 +36,6 @@
     "nextMonday": "Next Monday"
   },
   "single": "Task",
-  "back": "Back to tasks",
   "detail": {
     "createdAndClosed": "Created {created} · closed {closed}",
     "createdAt": "Created {date}",

@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import { Select } from "@/components/form/Select";
 import Button from "@/components/ui/button/Button";
 import { Card } from "@/components/ui/card";
@@ -44,7 +45,6 @@ import {
   isTaskOpen,
   isTaskSnoozed,
 } from "@/features/tasks/utils";
-import { ChevronLeftIcon } from "@/icons";
 import type { ApiError } from "@/lib/axios";
 import { DateStyle, getUtcToday } from "@/utils/date";
 import { CancelTaskModal } from "./CancelTaskModal";
@@ -198,13 +198,7 @@ export const TaskDetailView: React.FC<TaskDetailViewProps> = ({ taskId }) => {
     <div>
       <PageTitle title={t("tasks.single")} />
 
-      <Link
-        href={ROUTES.tasks}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <ChevronLeftIcon className="h-5 w-5" />
-        {t("tasks.back")}
-      </Link>
+      <BackLink fallbackHref={ROUTES.tasks()} />
 
       {isLoading && <TaskDetailSkeleton />}
 

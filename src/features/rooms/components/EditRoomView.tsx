@@ -2,24 +2,22 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useGoBack } from "@/hooks/useGoBack";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useLocalizedSchema } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import { SkeletonForm } from "@/components/ui/skeleton";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
-import { useProperty } from "@/features/properties/queries";
 import { useUpdateRoom } from "@/features/rooms/mutations";
 import { useRoom } from "@/features/rooms/queries";
-import { parseRoomListQuery } from "@/features/rooms/utils";
 import {
   buildUpdateRoomSchema,
   type RoomAmenityFormValue,
@@ -31,7 +29,6 @@ import type {
   UpdateRoomAmenityPayload,
   UpdateRoomPayload,
 } from "@/features/rooms/types";
-import { ChevronLeftIcon } from "@/icons";
 import { RoomFormFields } from "./RoomFormFields";
 import { RoomAmenitiesFields } from "./RoomAmenitiesFields";
 import { Card } from "@/components/ui/card";
@@ -225,33 +222,19 @@ function EditRoomForm({ room, onDone }: EditRoomFormProps) {
 export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
   const t = useTranslations("rooms");
   const localizeApiError = useLocalizeApiError();
-  const router = useRouter();
-  const listParams = parseRoomListQuery(useSearchParams());
   const { data: room, isLoading, error } = useRoom(roomId);
-  const roomPropertyId = propertyId ?? room?.propertyId ?? "";
-  const { data: property } = useProperty(roomPropertyId, {
-    enabled: !!roomPropertyId,
-  });
 
   const roomPath = propertyId
     ? ROUTES.propertyRoomDetail(propertyId, roomId)
-    : ROUTES.roomDetail(roomId, listParams);
+    : ROUTES.roomDetail(roomId);
+  const goBack = useGoBack(roomPath);
   const isRoomInProperty = !propertyId || room?.propertyId === propertyId;
 
   return (
     <div>
       <PageTitle title={t("edit")} />
 
-      <Link
-        href={roomPath}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <ChevronLeftIcon className="h-5 w-5" />
-        {t("backToRoom", {
-          number: room && isRoomInProperty ? room.roomNumber : "",
-        })}
-        {property && ` · ${property.name}`}
-      </Link>
+      <BackLink fallbackHref={roomPath} />
 
       <Card>
         {isLoading && <SkeletonForm fields={8} />}
@@ -267,7 +250,7 @@ export function EditRoomView({ propertyId, roomId }: EditRoomViewProps) {
         )}
 
         {room && isRoomInProperty && (
-          <EditRoomForm room={room} onDone={() => router.push(roomPath)} />
+          <EditRoomForm room={room} onDone={goBack} />
         )}
       </Card>
     </div>

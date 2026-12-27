@@ -4,10 +4,11 @@ import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useGoBack } from "@/hooks/useGoBack";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
 import { Skeleton, SkeletonDetailPage } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
@@ -16,9 +17,7 @@ import { RoomLeasesSection } from "@/features/leases/components/RoomLeasesSectio
 import { RoomAssetsSection } from "@/features/room-assets/components/RoomAssetsSection";
 import { ROOM_CATEGORY_IMAGES } from "@/features/rooms/constants";
 import { useRoom } from "@/features/rooms/queries";
-import { parseRoomListQuery } from "@/features/rooms/utils";
 import { SquarePen, Trash2 } from "lucide-react";
-import { ChevronLeftIcon } from "@/icons";
 import { formatCurrency } from "@/utils/currency";
 import { DeleteRoomDialog } from "./DeleteRoomDialog";
 import { AmenityIcon } from "./AmenityIcon";
@@ -35,8 +34,6 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
   const t = useTranslations();
   const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
-  const router = useRouter();
-  const listParams = parseRoomListQuery(useSearchParams());
   const [isDeleting, setIsDeleting] = useState(false);
   const { data: room, isLoading, error } = useRoom(roomId);
   const roomPropertyId = propertyId ?? room?.propertyId ?? "";
@@ -50,15 +47,11 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
 
   const backPath = propertyId
     ? ROUTES.propertyDetail(propertyId)
-    : ROUTES.rooms(listParams);
-  const backLabel = propertyId
-    ? property
-      ? t("rooms.backToNamedProperty", { property: property.name })
-      : t("rooms.backToProperty")
-    : t("rooms.backToRooms");
+    : ROUTES.rooms();
+  const goBack = useGoBack(backPath);
   const editPath = propertyId
     ? ROUTES.editPropertyRoom(propertyId, roomId)
-    : ROUTES.editRoom(roomId, listParams);
+    : ROUTES.editRoom(roomId);
   const isRoomInProperty = !propertyId || room?.propertyId === propertyId;
 
   return (
@@ -71,13 +64,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
         }
       />
 
-      <Link
-        href={backPath}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <ChevronLeftIcon className="h-5 w-5" />
-        {backLabel}
-      </Link>
+      <BackLink fallbackHref={backPath} />
 
       {isLoading && <SkeletonDetailPage infoCount={10} extraCards={2} />}
 
@@ -275,7 +262,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
         <DeleteRoomDialog
           room={room}
           onClose={() => setIsDeleting(false)}
-          onDeleted={() => router.push(backPath)}
+          onDeleted={goBack}
         />
       )}
     </div>

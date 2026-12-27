@@ -43,7 +43,6 @@
     "notFound": "Không tìm thấy tài khoản nào với <b>{query}</b>. Hãy nhờ người đó đăng ký trước rồi tìm lại."
   },
   "single": "Tổ chức",
-  "backToList": "Về danh sách tổ chức",
   "taxCodeAndCreated": "Mã số thuế <b>{taxCode}</b> · Tạo ngày {date}",
   "updated": "Đã cập nhật tổ chức",
   "edit": "Sửa tổ chức",

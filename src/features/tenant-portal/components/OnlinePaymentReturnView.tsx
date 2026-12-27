@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Ban, CircleCheck, CircleX, Clock, LoaderCircle } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
+import { backLinkClassName } from "@/components/ui/back-link/BackLink";
 import { ROUTES } from "@/config/routeDefinition";
 import {
   PAYMENT_GATEWAY_LABELS,
@@ -27,6 +28,7 @@ import { tenantPortalKeys, useMyInvoice, useMyPayments } from "../queries";
 import type { GetMyPaymentsResponse, MyInvoiceDetail } from "../types";
 import { DetailState } from "./ui/DetailState";
 import { PortalMessage } from "./ui/PortalMessage";
+import { ChevronLeftIcon } from "@/icons";
 import { PortalPageHeader } from "./ui/PortalPageHeader";
 import { PortalSection } from "./ui/PortalSection";
 
@@ -213,8 +215,16 @@ export const OnlinePaymentReturnView: React.FC<
     <div>
       <PortalPageHeader
         title={t("paymentReturn.title")}
-        backHref={ROUTES.tenantPortalInvoiceDetail(invoiceId)}
-        backLabel={t("paymentReturn.back")}
+        back={
+          // Not a BackLink: the previous page is the payment gateway
+          <Link
+            href={ROUTES.tenantPortalInvoiceDetail(invoiceId)}
+            className={`${backLinkClassName} mb-3`}
+          >
+            <ChevronLeftIcon className="h-5 w-5" aria-hidden />
+            {t("paymentReturn.back")}
+          </Link>
+        }
       />
 
       {!invoice && (

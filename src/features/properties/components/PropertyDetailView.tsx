@@ -2,12 +2,12 @@
 
 import React, { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useGoBack } from "@/hooks/useGoBack";
 import { SquarePen, Trash2 } from "lucide-react";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { InfoItem } from "@/components/ui/info-item/InfoItem";
@@ -24,7 +24,6 @@ import {
 } from "@/features/properties/utils";
 import { PropertyRoomsSection } from "@/features/rooms/components/PropertyRoomsSection";
 import { UtilityServicesPanel } from "@/features/utility-services/components/UtilityServicesPanel";
-import { ChevronLeftIcon } from "@/icons";
 import { DeletePropertyDialog } from "./DeletePropertyDialog";
 import { EditPropertyModal } from "./EditPropertyModal";
 import { Card } from "@/components/ui/card";
@@ -40,7 +39,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
   const formatDate = useFormatDate();
   const locale = useLocale();
   const localizeApiError = useLocalizeApiError();
-  const router = useRouter();
+  const goBack = useGoBack(ROUTES.properties);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const { data: property, isLoading, error } = useProperty(propertyId);
@@ -51,13 +50,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
         title={property ? property.name : t("common.fields.property")}
       />
 
-      <Link
-        href={ROUTES.properties}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <ChevronLeftIcon className="h-5 w-5" />
-        {t("properties.backToProperties")}
-      </Link>
+      <BackLink fallbackHref={ROUTES.properties} />
 
       <div className="space-y-6">
         <Card as="section">
@@ -172,7 +165,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
         <DeletePropertyDialog
           property={property}
           onClose={() => setIsDeleting(false)}
-          onDeleted={() => router.push(ROUTES.properties)}
+          onDeleted={goBack}
         />
       )}
     </div>

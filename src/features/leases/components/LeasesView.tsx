@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Select } from "@/components/form/Select";
@@ -15,8 +15,9 @@ import { useLeases } from "@/features/leases/queries";
 import type { Lease } from "@/features/leases/types";
 import { parseLeaseListQuery } from "@/features/leases/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
-import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { PlusIcon } from "@/icons";
 import { DeleteLeaseDialog } from "./DeleteLeaseDialog";
 import { LeasesTable } from "./LeasesTable";
@@ -35,19 +36,11 @@ export const LeasesView = () => {
     handleSortChange,
     handlePageChange,
     handleItemDeleted,
-    resetPage,
   } = useListPageState();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const [initialFilters] = useState(() => parseLeaseListQuery(searchParams));
-  const [status, setStatus] = useState<LeaseStatus | "">(initialFilters.status);
-  const [propertyId, setPropertyId] = useState(initialFilters.propertyId);
-
-  useSearchParamsChange((query) => {
-    const filters = parseLeaseListQuery(query);
-    setStatus(filters.status);
-    setPropertyId(filters.propertyId);
-    resetPage();
+  const [{ propertyId, status }, updateFilters] = useUrlFilters({
+    parse: parseLeaseListQuery,
+    toHref: ROUTES.leases,
   });
   const [deletingLease, setDeletingLease] = useState<Lease | null>(null);
 
@@ -61,6 +54,7 @@ export const LeasesView = () => {
     sortBy,
     sortOrder,
   });
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
 
   return (
     <div>
@@ -71,6 +65,7 @@ export const LeasesView = () => {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <SearchInput
               placeholder={t("leases.searchPlaceholder")}
+              value={search}
               onSearchChange={setSearch}
             />
             <Select
@@ -82,10 +77,7 @@ export const LeasesView = () => {
               }))}
               placeholder={t("common.allProperties")}
               value={propertyId}
-              onChange={(value) => {
-                setPropertyId(value);
-                resetPage();
-              }}
+              onChange={(value) => updateFilters({ propertyId: value })}
             />
             <Select
               id="statusFilter"
@@ -96,10 +88,9 @@ export const LeasesView = () => {
               }))}
               placeholder={t("common.allStatuses")}
               value={status}
-              onChange={(value) => {
-                setStatus(value as LeaseStatus | "");
-                resetPage();
-              }}
+              onChange={(value) =>
+                updateFilters({ status: value as LeaseStatus | "" })
+              }
             />
           </div>
 

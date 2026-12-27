@@ -11,7 +11,6 @@ import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
-import { LeaseOrigin } from "@/features/leases/constants";
 import { useLeases } from "@/features/leases/queries";
 import { formatLeaseTerm } from "@/features/leases/utils";
 import { formatCurrency } from "@/utils/currency";
@@ -101,7 +100,7 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
               >
                 <div className="col-span-2 min-w-0 md:col-span-1">
                   <Link
-                    href={ROUTES.leaseDetail(lease.id, LeaseOrigin.Room)}
+                    href={ROUTES.leaseDetail(lease.id)}
                     className="text-brand-500 hover:text-brand-600 block truncate text-sm font-medium"
                   >
                     {lease.leaseCode}

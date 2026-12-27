@@ -2,9 +2,9 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
@@ -14,7 +14,6 @@ import { useInvoiceGenerationRuns } from "@/features/invoices/queries";
 import { parseGenerationRunListQuery } from "@/features/invoices/utils";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
-import { ChevronLeftIcon } from "@/icons";
 import { toBillingMonth } from "@/utils/month";
 import { GenerationRunsTable } from "./GenerationRunsTable";
 import { InvoiceMonthSelect } from "./InvoiceMonthSelect";
@@ -55,13 +54,7 @@ export const GenerationRunsView: React.FC = () => {
     <div>
       <PageTitle title={t("invoices.runs.title")} />
 
-      <Link
-        href={ROUTES.invoices()}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-      >
-        <ChevronLeftIcon className="h-5 w-5" />
-        {t("invoices.backToInvoices")}
-      </Link>
+      <BackLink fallbackHref={ROUTES.invoices()} />
 
       <div className="space-y-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">

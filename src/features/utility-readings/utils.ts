@@ -63,6 +63,15 @@ export const isSelectableReadingMonth = (month: string, today = utcNow()) =>
     (option) => option.value === month,
   );
 
+export const parseUtilityReadingListQuery = (query: URLSearchParams) => {
+  const month = query.get("month");
+  return {
+    propertyId: query.get("propertyId") ?? "",
+    month: month && isSelectableReadingMonth(month) ? month : "",
+    notDone: query.get("notDone") === "1",
+  };
+};
+
 const lastDayOfMonth = (readingMonth: string) =>
   dayjs(readingMonth).endOf("month").format(DateFormat.Date);
 

@@ -13,6 +13,28 @@ type InvoiceListParams = {
   awaitingSend?: boolean;
 };
 
+type PaymentListParams = {
+  propertyId?: string;
+  method?: string;
+  status?: string;
+  from?: string;
+  to?: string;
+};
+
+type TaskListParams = {
+  propertyId?: string;
+  kind?: string;
+  status?: string;
+  assignedToMe?: boolean;
+  includeSnoozed?: boolean;
+};
+
+type UtilityReadingListParams = {
+  propertyId?: string;
+  month?: string;
+  notDone?: boolean;
+};
+
 type NotificationListParams = {
   unreadOnly?: boolean;
   page?: number;
@@ -74,16 +96,17 @@ export const ROUTES = {
     `/rooms/new${toQueryString(params)}`,
   createPropertyRoom: (propertyId: string) =>
     `/properties/${propertyId}/rooms/new`,
-  roomDetail: (id: string, listParams: RoomListParams = {}) =>
-    `/rooms/${id}${toQueryString(listParams)}`,
-  editRoom: (id: string, listParams: RoomListParams = {}) =>
-    `/rooms/${id}/edit${toQueryString(listParams)}`,
+  roomDetail: (id: string) => `/rooms/${id}`,
+  editRoom: (id: string) => `/rooms/${id}/edit`,
   propertyRoomDetail: (propertyId: string, roomId: string) =>
     `/properties/${propertyId}/rooms/${roomId}`,
   editPropertyRoom: (propertyId: string, roomId: string) =>
     `/properties/${propertyId}/rooms/${roomId}/edit`,
-  utilityReadings: (params: { propertyId?: string; month?: string } = {}) =>
-    `/utility-readings${toQueryString(params)}`,
+  utilityReadings: ({ notDone, ...params }: UtilityReadingListParams = {}) =>
+    `/utility-readings${toQueryString({
+      ...params,
+      notDone: notDone ? 1 : undefined,
+    })}`,
   invoices: ({ awaitingSend, ...params }: InvoiceListParams = {}) =>
     `/invoices${toQueryString({
       ...params,
@@ -94,7 +117,7 @@ export const ROUTES = {
   invoiceGenerationRuns: (
     params: { propertyId?: string; month?: string; page?: number } = {},
   ) => `/invoices/generation-runs${toQueryString(params)}`,
-  payments: (params: { propertyId?: string; status?: string } = {}) =>
+  payments: (params: PaymentListParams = {}) =>
     `/payments${toQueryString(params)}`,
   depositReturns: (
     params: { view?: string; propertyId?: string; status?: string } = {},
@@ -103,22 +126,28 @@ export const ROUTES = {
     `/leases${toQueryString(params)}`,
   createLease: (roomId?: string) =>
     roomId ? `/leases/new?roomId=${encodeURIComponent(roomId)}` : "/leases/new",
-  leaseDetail: (id: string, origin?: string) =>
-    `/leases/${id}${origin ? `?origin=${encodeURIComponent(origin)}` : ""}`,
-  editLease: (id: string, origin?: string) =>
-    `/leases/${id}/edit${origin ? `?origin=${encodeURIComponent(origin)}` : ""}`,
+  leaseDetail: (id: string) => `/leases/${id}`,
+  editLease: (id: string) => `/leases/${id}/edit`,
   tenants: (params: { propertyId?: string; status?: string } = {}) =>
     `/tenants${toQueryString(params)}`,
   tenantDetail: (userId: string) => `/tenants/${userId}`,
-  tasks: "/tasks",
+  tasks: ({ assignedToMe, includeSnoozed, ...params }: TaskListParams = {}) =>
+    `/tasks${toQueryString({
+      ...params,
+      assignedToMe: assignedToMe ? 1 : undefined,
+      includeSnoozed: includeSnoozed ? 1 : undefined,
+    })}`,
   taskDetail: (id: string) => `/tasks/${id}`,
   tenantPortal: "/tenant-portal",
-  tenantPortalLeases: "/tenant-portal/leases",
+  tenantPortalLeases: (params: { status?: string } = {}) =>
+    `/tenant-portal/leases${toQueryString(params)}`,
   tenantPortalLeaseDetail: (id: string) => `/tenant-portal/leases/${id}`,
-  tenantPortalInvoices: (params: { leaseId?: string } = {}) =>
-    `/tenant-portal/invoices${toQueryString(params)}`,
+  tenantPortalInvoices: (
+    params: { leaseId?: string; status?: string; month?: string } = {},
+  ) => `/tenant-portal/invoices${toQueryString(params)}`,
   tenantPortalInvoiceDetail: (id: string) => `/tenant-portal/invoices/${id}`,
-  tenantPortalPayments: "/tenant-portal/payments",
+  tenantPortalPayments: (params: { status?: string } = {}) =>
+    `/tenant-portal/payments${toQueryString(params)}`,
   tenantPortalVnPayReturn: "/tenant-portal/payments/vnpay-return",
   tenantPortalMoMoReturn: "/tenant-portal/payments/momo-return",
   tenantPortalNotifications: (params: NotificationListParams = {}) =>

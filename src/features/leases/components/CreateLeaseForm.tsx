@@ -18,7 +18,6 @@ import { applyApiFormErrors } from "@/utils/formErrors";
 import { formatCurrency } from "@/utils/currency";
 import { toOptionalNumber } from "@/utils/forms";
 import { LeaseUtilityServicesFields } from "@/features/lease-utility-services/components/LeaseUtilityServicesFields";
-import { LeaseOrigin } from "@/features/leases/constants";
 import { useCreateLease } from "@/features/leases/mutations";
 import {
   buildCreateLeaseSchema,
@@ -153,12 +152,7 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
       {
         onSuccess: (lease) => {
           toast.success(t("leases.created"));
-          router.replace(
-            ROUTES.leaseDetail(
-              lease.id,
-              initialRoom ? LeaseOrigin.Room : undefined,
-            ),
-          );
+          router.replace(ROUTES.leaseDetail(lease.id));
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(

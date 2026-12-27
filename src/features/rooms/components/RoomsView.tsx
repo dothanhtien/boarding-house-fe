@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { useTranslations } from "next-intl";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import Label from "@/components/form/Label";
@@ -16,8 +16,9 @@ import { ROOM_CATEGORIES, RoomStatus } from "@/features/rooms/constants";
 import { useRooms } from "@/features/rooms/queries";
 import type { RoomCategory } from "@/features/rooms/types";
 import { parseRoomListQuery } from "@/features/rooms/utils";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
-import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { PlusIcon } from "@/icons";
 import { RoomsGrid } from "./RoomsGrid";
 
@@ -26,39 +27,19 @@ const PAGE_SIZE = 20;
 export const RoomsView = () => {
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
-  const { page, search, setSearch, handlePageChange, resetPage } =
-    useListPageState();
+  const { page, search, setSearch, handlePageChange } = useListPageState();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const [initialFilters] = useState(() => parseRoomListQuery(searchParams));
-  const [propertyId, setPropertyId] = useState(initialFilters.propertyId);
-  const [status, setStatus] = useState<RoomStatus | "">(initialFilters.status);
-  const [category, setCategory] = useState<RoomCategory | "">(
-    initialFilters.category,
-  );
-
-  const [searchResetKey, setSearchResetKey] = useState(0);
-
-  useSearchParamsChange((query) => {
-    const filters = parseRoomListQuery(query);
-    setPropertyId(filters.propertyId);
-    setStatus(filters.status);
-    setCategory(filters.category);
-    setSearch("");
-    setSearchResetKey((key) => key + 1);
-    resetPage();
-  });
+  const [{ propertyId: urlPropertyId, status, category }, updateFilters] =
+    useUrlFilters({ parse: parseRoomListQuery, toHref: ROUTES.rooms });
 
   const { data: properties = [], isSuccess: isPropertyLookupLoaded } =
     usePropertyLookup();
 
-  if (
+  const isUnknownProperty =
     isPropertyLookupLoaded &&
-    propertyId &&
-    !properties.some((property) => property.id === propertyId)
-  ) {
-    setPropertyId("");
-  }
+    !properties.some((property) => property.id === urlPropertyId);
+  const propertyId = isUnknownProperty ? "" : urlPropertyId;
+
   const { data, isLoading, isFetching, isPlaceholderData, error } = useRooms({
     page,
     pageSize: PAGE_SIZE,
@@ -69,6 +50,8 @@ export const RoomsView = () => {
     sortBy: "roomNumber",
     sortOrder: "asc",
   });
+
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
 
   const propertyNames = Object.fromEntries(
     properties.map((property) => [property.id, property.name]),
@@ -82,8 +65,8 @@ export const RoomsView = () => {
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <SearchInput
-              key={searchResetKey}
               placeholder={t("rooms.searchPlaceholder")}
+              value={search}
               onSearchChange={setSearch}
             />
 
@@ -113,10 +96,7 @@ export const RoomsView = () => {
               }))}
               placeholder={t("common.allProperties")}
               value={propertyId}
-              onChange={(value) => {
-                setPropertyId(value);
-                resetPage();
-              }}
+              onChange={(value) => updateFilters({ propertyId: value })}
             />
             <Label htmlFor="statusFilter" className="sr-only">
               {t("common.fields.status")}
@@ -130,10 +110,9 @@ export const RoomsView = () => {
               }))}
               placeholder={t("common.allStatuses")}
               value={status}
-              onChange={(value) => {
-                setStatus(value as RoomStatus | "");
-                resetPage();
-              }}
+              onChange={(value) =>
+                updateFilters({ status: value as RoomStatus | "" })
+              }
             />
             <Label htmlFor="categoryFilter" className="sr-only">
               {t("rooms.categoryLabel")}
@@ -147,10 +126,9 @@ export const RoomsView = () => {
               }))}
               placeholder={t("rooms.allCategories")}
               value={category}
-              onChange={(value) => {
-                setCategory(value as RoomCategory | "");
-                resetPage();
-              }}
+              onChange={(value) =>
+                updateFilters({ category: value as RoomCategory | "" })
+              }
             />
           </div>
         </div>
@@ -164,9 +142,7 @@ export const RoomsView = () => {
         <RoomsGrid
           rooms={data?.items ?? []}
           propertyNames={propertyId ? undefined : propertyNames}
-          getRoomHref={(room) =>
-            ROUTES.roomDetail(room.id, { propertyId, status, category })
-          }
+          getRoomHref={(room) => ROUTES.roomDetail(room.id)}
           isLoading={isLoading}
           isFetching={isFetching}
           hasError={!!error}

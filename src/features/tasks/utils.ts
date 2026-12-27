@@ -25,6 +25,21 @@ export const isKnownTaskKind = (kind: string): kind is TaskKind =>
 export const getTaskKindLabel = (kind: string, t: AppTranslator) =>
   isKnownTaskKind(kind) ? t(`tasks.kind.${kind}`) : kind;
 
+const isTaskStatus = (value: unknown): value is TaskStatus =>
+  Object.values<unknown>(TaskStatus).includes(value);
+
+export const parseTaskListQuery = (query: URLSearchParams) => {
+  const kind = query.get("kind");
+  const status = query.get("status");
+  return {
+    propertyId: query.get("propertyId") ?? "",
+    kind: kind && isKnownTaskKind(kind) ? kind : "",
+    status: isTaskStatus(status) ? status : "",
+    assignedToMe: query.get("assignedToMe") === "1",
+    includeSnoozed: query.get("includeSnoozed") === "1",
+  } as const;
+};
+
 export const isTaskOpen = (task: Pick<Task, "status">) =>
   OPEN_TASK_STATUSES.includes(task.status);
 

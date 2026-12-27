@@ -1,7 +1,7 @@
 import type { AppTranslator } from "@/i18n/translator";
 import type { Room } from "@/features/rooms/types";
 import { DateStyle, type FormatDate, getUtcToday } from "@/utils/date";
-import { LeaseOrigin, LeaseStatus, MAX_LEASE_TENANTS } from "./constants";
+import { LeaseStatus, MAX_LEASE_TENANTS } from "./constants";
 import type { LeaseTenantFormValue } from "./schemas";
 import type { Lease, LeaseTenant, UpdateLeaseTenantPayload } from "./types";
 
@@ -127,9 +127,6 @@ export function buildTenantChanges(
     ...creations,
   ];
 }
-
-export const parseLeaseOrigin = (value: unknown): LeaseOrigin | undefined =>
-  value === LeaseOrigin.Room ? value : undefined;
 
 export const isLeaseStatus = (value: unknown): value is LeaseStatus =>
   Object.values<unknown>(LeaseStatus).includes(value);

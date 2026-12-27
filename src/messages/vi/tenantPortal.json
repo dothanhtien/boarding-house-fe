@@ -42,7 +42,6 @@
   },
   "leaseDetail": {
     "title": "Hợp đồng",
-    "back": "Về danh sách hợp đồng",
     "notFound": "Hợp đồng này không tồn tại hoặc không phải của bạn.",
     "organization": "Tổ chức",
     "property": "Khu trọ",
@@ -71,7 +70,6 @@
   "invoiceDetail": {
     "title": "Hoá đơn",
     "titleWithMonth": "Hoá đơn {month}",
-    "back": "Về danh sách hoá đơn",
     "notFound": "Hoá đơn này không tồn tại hoặc không phải của bạn.",
     "toPay": "Cần trả",
     "total": "Tổng cộng",

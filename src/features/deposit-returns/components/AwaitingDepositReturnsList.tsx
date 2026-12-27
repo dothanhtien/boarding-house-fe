@@ -2,7 +2,6 @@
 
 import React from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
@@ -13,8 +12,9 @@ import { DepositReturnsTab } from "@/features/deposit-returns/constants";
 import { parseDepositReturnListQuery } from "@/features/deposit-returns/utils";
 import { useLeases } from "@/features/leases/queries";
 import { usePropertyLookup } from "@/features/properties/queries";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
-import { useSearchParamsChange } from "@/hooks/useSearchParamsChange";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { AwaitingDepositReturnsTable } from "./AwaitingDepositReturnsTable";
 
 const PAGE_SIZE = 20;
@@ -22,7 +22,6 @@ const PAGE_SIZE = 20;
 export const AwaitingDepositReturnsList: React.FC = () => {
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
-  const router = useRouter();
   const {
     page,
     search,
@@ -31,19 +30,15 @@ export const AwaitingDepositReturnsList: React.FC = () => {
     setSearch,
     handleSortChange,
     handlePageChange,
-    resetPage,
   } = useListPageState();
-  const searchParams = useSearchParamsChange(() => resetPage());
-  const { propertyId } = parseDepositReturnListQuery(searchParams);
-
-  const handlePropertyChange = (value: string) =>
-    router.replace(
+  const [{ propertyId }, updateFilters] = useUrlFilters({
+    parse: parseDepositReturnListQuery,
+    toHref: (filters) =>
       ROUTES.depositReturns({
         view: DepositReturnsTab.Awaiting,
-        propertyId: value,
+        propertyId: filters.propertyId,
       }),
-      { scroll: false },
-    );
+  });
 
   const { data: properties = [] } = usePropertyLookup();
   const { data, isLoading, isFetching, error } = useLeases({
@@ -55,6 +50,7 @@ export const AwaitingDepositReturnsList: React.FC = () => {
     sortBy,
     sortOrder,
   });
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
   const leases = data?.items ?? [];
   const hasFilters = !!(propertyId || search);
 
@@ -68,6 +64,7 @@ export const AwaitingDepositReturnsList: React.FC = () => {
         <SearchInput
           className="w-full lg:max-w-xs"
           placeholder={t("depositReturns.awaiting.searchPlaceholder")}
+          value={search}
           onSearchChange={setSearch}
         />
         <Label
@@ -85,7 +82,7 @@ export const AwaitingDepositReturnsList: React.FC = () => {
           }))}
           placeholder={t("common.allProperties")}
           value={propertyId}
-          onChange={handlePropertyChange}
+          onChange={(value) => updateFilters({ propertyId: value })}
         />
       </div>
 

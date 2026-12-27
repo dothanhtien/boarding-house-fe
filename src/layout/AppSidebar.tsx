@@ -28,10 +28,12 @@ const AppSidebar: React.FC = () => {
   const visibleNavItems = useAllowedNavItems();
   const homePath = useWorkspaceHomePath();
 
-  const showsTasks = visibleNavItems.some((item) => item.path === ROUTES.tasks);
+  const showsTasks = visibleNavItems.some(
+    (item) => item.path === ROUTES.tasks(),
+  );
   const { data: taskSummary } = useTaskSummary({}, { enabled: showsTasks });
   const navBadges: Record<string, number> = {
-    [ROUTES.tasks]: taskSummary
+    [ROUTES.tasks()]: taskSummary
       ? taskSummary.overdue + taskSummary.dueToday
       : 0,
   };

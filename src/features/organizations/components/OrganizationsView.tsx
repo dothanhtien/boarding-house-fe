@@ -13,6 +13,7 @@ import { DeleteOrganizationDialog } from "@/features/organizations/components/De
 import { useModal } from "@/hooks/useModal";
 import { useUserRole } from "@/hooks/useUserRole";
 import { canCreateOrDeleteOrganizations } from "@/features/organizations/utils";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import Button from "@/components/ui/button/Button";
 import { PlusIcon } from "@/icons";
@@ -46,6 +47,8 @@ export function OrganizationsView() {
     sortOrder,
   });
 
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
+
   function handleOrganizationDeleted() {
     handleItemDeleted(data?.items.length ?? 0, refetch);
   }
@@ -58,6 +61,7 @@ export function OrganizationsView() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <SearchInput
             placeholder={t("searchPlaceholder")}
+            value={search}
             onSearchChange={setSearch}
           />
 

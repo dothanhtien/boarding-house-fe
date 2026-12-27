@@ -21,6 +21,7 @@ import {
   isTenantStayStatus,
   parseTenantListQuery,
 } from "@/features/tenants/utils";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
@@ -40,7 +41,6 @@ export const TenantsView: React.FC = () => {
     setSearch,
     handleSortChange,
     handlePageChange,
-    resetPage,
   } = useListPageState({ sortBy: "fullName", sortOrder: "asc" });
   const [{ propertyId, status }, updateFilters] = useUrlFilters({
     parse: parseTenantListQuery,
@@ -52,7 +52,6 @@ export const TenantsView: React.FC = () => {
             ? undefined
             : (filters.status ?? ANY_STAY_STATUS),
       }),
-    onChange: resetPage,
   });
 
   const { data: properties = [] } = usePropertyLookup();
@@ -73,6 +72,7 @@ export const TenantsView: React.FC = () => {
 
   // A failed refetch keeps the rows loaded before it: hide them once access is refused
   const data = error?.status === HttpStatus.Forbidden ? undefined : loadedData;
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
   const isEmpty = !!data && !error && data.items.length === 0;
   const hasNoTenants = !search && !propertyId && !status;
 
@@ -92,6 +92,7 @@ export const TenantsView: React.FC = () => {
           <SearchInput
             className="w-full lg:max-w-xs"
             placeholder={t("tenants.searchPlaceholder")}
+            value={search}
             onSearchChange={setSearch}
           />
           <Label htmlFor="tenantPropertyFilter" className="sr-only">

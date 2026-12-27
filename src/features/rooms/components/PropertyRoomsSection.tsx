@@ -10,6 +10,7 @@ import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { ROUTES } from "@/config/routeDefinition";
 import { useRooms } from "@/features/rooms/queries";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import { RoomsGrid } from "./RoomsGrid";
 
@@ -37,6 +38,8 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
     sortOrder: "asc",
   });
 
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
+
   const totalItems = data?.totalItems ?? 0;
 
   return (
@@ -56,6 +59,7 @@ export const PropertyRoomsSection: React.FC<PropertyRoomsSectionProps> = ({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <SearchInput
             placeholder={t("searchPlaceholder")}
+            value={search}
             onSearchChange={setSearch}
           />
           {(totalItems > 0 || !!search) && (
