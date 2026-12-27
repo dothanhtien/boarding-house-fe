@@ -79,8 +79,8 @@ export const NotificationBell: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const isRealtime = useNotificationsRealtime();
-  const { data, isError } = useUnreadNotificationCount(
-    isRealtime
+  const { data, isError } = useUnreadNotificationCount(({ state }) =>
+    isRealtime && state.status === "success" && !state.isInvalidated
       ? CONNECTED_REFETCH_INTERVAL_MS
       : UNREAD_COUNT_REFETCH_INTERVAL_MS,
   );

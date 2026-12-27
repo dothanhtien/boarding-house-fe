@@ -1,4 +1,8 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  type UseQueryOptions,
+} from "@tanstack/react-query";
 import type { ApiError } from "@/lib/axios";
 import { notificationsApi } from "./api";
 import type {
@@ -25,7 +29,10 @@ export function useNotifications(params: GetNotificationsParams) {
 }
 
 export function useUnreadNotificationCount(
-  refetchInterval: number | false = false,
+  refetchInterval: UseQueryOptions<
+    UnreadNotificationCount,
+    ApiError
+  >["refetchInterval"] = false,
 ) {
   return useQuery<UnreadNotificationCount, ApiError>({
     queryKey: notificationKeys.unreadCount(),

@@ -37,7 +37,7 @@ export function useNotificationsRealtime(): boolean {
       try {
         await connection.start();
       } catch {
-        scheduleReconnect();
+        scheduleReconnect(connect);
         return;
       }
       if (isStopped) return;
@@ -49,25 +49,32 @@ export function useNotificationsRealtime(): boolean {
     };
 
     const reconnect = async () => {
-      await notificationsApi.getUnreadCount().catch(() => undefined);
+      await queryClient
+        .fetchQuery({
+          queryKey: notificationKeys.unreadCount(),
+          queryFn: ({ signal }) => notificationsApi.getUnreadCount(signal),
+          staleTime: 0,
+          retry: false,
+        })
+        .catch(() => undefined);
       if (!isStopped) await connect();
     };
 
-    const scheduleReconnect = () => {
+    const scheduleReconnect = (attempt: () => Promise<void>) => {
       if (isStopped) return;
       const delay =
         RECONNECT_DELAYS_MS[
           Math.min(failedAttempts, RECONNECT_DELAYS_MS.length - 1)
         ];
       failedAttempts += 1;
-      retryTimer = setTimeout(reconnect, delay * (0.5 + Math.random()));
+      retryTimer = setTimeout(attempt, delay * (0.5 + Math.random()));
     };
 
     connection.on("NotificationsChanged", refresh);
     connection.onclose(() => {
       if (isStopped) return;
       setIsConnected(false);
-      scheduleReconnect();
+      scheduleReconnect(reconnect);
     });
     void connect();
 
