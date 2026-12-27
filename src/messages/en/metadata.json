@@ -158,5 +158,13 @@
   "taskDetail": {
     "title": "Task Details",
     "description": "Task details page in the Boarding House system"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Your notifications in Boarding House"
+  },
+  "tenantPortalNotifications": {
+    "title": "Notifications",
+    "description": "Your notifications in the Boarding House tenant portal"
   }
 }

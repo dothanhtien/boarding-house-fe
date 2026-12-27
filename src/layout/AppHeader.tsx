@@ -12,6 +12,7 @@ import { useSidebar } from "@/context/SidebarContext";
 import { ROUTES } from "@/config/routeDefinition";
 import { useTheme } from "@/context/ThemeContext";
 import { Workspace, getWorkspaceFromPath } from "@/features/auth/workspace";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath";
 
 const AppHeader: React.FC = () => {
@@ -119,12 +120,13 @@ const AppHeader: React.FC = () => {
             isApplicationMenuOpen ? "flex" : "hidden"
           } shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none`}
         >
-          <div className="lg:hidden">
-            <WorkspaceSwitcher />
+          <div className="min-w-0 flex-1 lg:hidden">
+            <WorkspaceSwitcher className="w-full max-w-48" />
           </div>
 
           <div className="2xsm:gap-3 flex items-center gap-2">
             <ThemeToggleButton />
+            <NotificationBell />
           </div>
 
           <UserDropdown

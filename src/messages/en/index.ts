@@ -11,6 +11,7 @@ import leaseUtilityServices from "./leaseUtilityServices.json";
 import leases from "./leases.json";
 import metadata from "./metadata.json";
 import navigation from "./navigation.json";
+import notifications from "./notifications.json";
 import organizations from "./organizations.json";
 import paymentGateways from "./paymentGateways.json";
 import payments from "./payments.json";
@@ -42,6 +43,7 @@ const messages = {
   leases,
   metadata,
   navigation,
+  notifications,
   organizations,
   paymentGateways,
   payments,

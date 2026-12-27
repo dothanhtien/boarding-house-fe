@@ -14,7 +14,7 @@ interface RouteGuardProps {
   children: React.ReactNode;
 }
 
-const ALWAYS_ALLOWED_PATHS: string[] = [ROUTES.profile];
+const ALWAYS_ALLOWED_PATHS: string[] = [ROUTES.profile, ROUTES.notifications()];
 
 export const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
   const router = useRouter();

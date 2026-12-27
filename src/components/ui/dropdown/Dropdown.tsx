@@ -19,13 +19,14 @@ export const Dropdown: React.FC<DropdownProps> = ({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node) &&
-        !(event.target as HTMLElement).closest(".dropdown-toggle")
-      ) {
-        onClose();
-      }
+      const dropdown = dropdownRef.current;
+      const target = event.target as HTMLElement;
+      if (!dropdown || dropdown.contains(target)) return;
+
+      const toggle = target.closest(".dropdown-toggle");
+      if (toggle && dropdown.parentElement?.contains(toggle)) return;
+
+      onClose();
     };
 
     document.addEventListener("mousedown", handleClickOutside);

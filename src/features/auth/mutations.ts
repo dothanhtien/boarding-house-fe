@@ -13,6 +13,7 @@ import type {
   UpdateMePayload,
   VerifyEmailPayload,
 } from "./types";
+import { notificationKeys } from "@/features/notifications/queries";
 import { tenantPortalKeys } from "@/features/tenant-portal/queries";
 import { tenantProfileKeys } from "@/features/tenant-profiles/queries";
 import { ROUTES } from "@/config/routeDefinition";
@@ -28,6 +29,7 @@ export function useLogin() {
     onSuccess: (data) => {
       queryClient.removeQueries({ queryKey: tenantPortalKeys.all });
       queryClient.removeQueries({ queryKey: tenantProfileKeys.all });
+      queryClient.removeQueries({ queryKey: notificationKeys.all });
       queryClient.setQueryData(authKeys.me(), data);
       setSessionMarker();
     },

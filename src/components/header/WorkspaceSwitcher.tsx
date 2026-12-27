@@ -8,45 +8,11 @@ import { Dropdown } from "@/components/ui/dropdown/Dropdown";
 import { DropdownItem } from "@/components/ui/dropdown/DropdownItem";
 import { ROUTES } from "@/config/routeDefinition";
 import { Workspace } from "@/features/auth/workspace";
-import { dashboardKeys } from "@/features/dashboard/queries";
-import { depositReturnKeys } from "@/features/deposit-returns/queries";
-import {
-  invoiceGenerationRunKeys,
-  invoiceKeys,
-} from "@/features/invoices/queries";
-import { leaseUtilityServiceKeys } from "@/features/lease-utility-services/queries";
-import { leaseKeys } from "@/features/leases/queries";
-import { organizationKeys } from "@/features/organizations/queries";
-import { paymentKeys } from "@/features/payments/queries";
-import { propertyKeys } from "@/features/properties/queries";
-import { roomKeys } from "@/features/rooms/queries";
-import { taskKeys } from "@/features/tasks/queries";
-import { tenantKeys } from "@/features/tenants/queries";
-import { userKeys } from "@/features/users/queries";
-import { utilityReadingKeys } from "@/features/utility-readings/queries";
-import { utilityServiceKeys } from "@/features/utility-services/queries";
+import { removeOrganizationScopedQueries } from "@/features/organizations/organizationScopedCache";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { ChevronDownIcon } from "@/icons";
 import { useOrganizationStore } from "@/store/organizationStore";
-
-const ORGANIZATION_SCOPED_KEYS = [
-  organizationKeys.all,
-  propertyKeys.all,
-  roomKeys.all,
-  userKeys.all,
-  leaseKeys.all,
-  tenantKeys.all,
-  utilityServiceKeys.all,
-  leaseUtilityServiceKeys.all,
-  utilityReadingKeys.all,
-  invoiceKeys.all,
-  invoiceGenerationRunKeys.all,
-  paymentKeys.all,
-  depositReturnKeys.all,
-  dashboardKeys.all,
-  taskKeys.all,
-];
 
 type Option =
   | { kind: "platform"; key: string; label: string }
@@ -126,9 +92,7 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
       option.organizationId !== selectedOrganizationId
     ) {
       setSelectedOrganizationId(option.organizationId);
-      ORGANIZATION_SCOPED_KEYS.forEach((queryKey) =>
-        queryClient.removeQueries({ queryKey }),
-      );
+      removeOrganizationScopedQueries(queryClient);
     }
     router.push(
       option.kind === "platform" ? ROUTES.organizations : ROUTES.dashboard,
