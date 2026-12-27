@@ -16,7 +16,7 @@ import {
   isDateRangeValid,
   parsePaymentListQuery,
 } from "@/features/payments/utils";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
@@ -36,11 +36,13 @@ export const PaymentsView: React.FC = () => {
     handleSortChange,
     handlePageChange,
   } = useListPageState();
-  const [{ propertyId, method, status, from, to }, updateFilters] =
-    useUrlFilters({ parse: parsePaymentListQuery, toHref: ROUTES.payments });
+  const [
+    { propertyId: urlPropertyId, method, status, from, to },
+    updateFilters,
+  ] = useUrlFilters({ parse: parsePaymentListQuery, toHref: ROUTES.payments });
   const isRangeValid = isDateRangeValid(from, to);
 
-  const { data: properties = [] } = usePropertyLookup();
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
   const { data, isLoading, isFetching, error } = usePayments(
     {
       page,

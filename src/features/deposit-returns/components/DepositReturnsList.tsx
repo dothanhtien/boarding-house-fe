@@ -15,7 +15,7 @@ import {
   isDepositReturnStatus,
   parseDepositReturnListQuery,
 } from "@/features/deposit-returns/utils";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
@@ -35,7 +35,7 @@ export const DepositReturnsList: React.FC = () => {
     handleSortChange,
     handlePageChange,
   } = useListPageState();
-  const [{ propertyId, status }, updateFilters] = useUrlFilters({
+  const [{ propertyId: urlPropertyId, status }, updateFilters] = useUrlFilters({
     parse: parseDepositReturnListQuery,
     toHref: (filters) =>
       ROUTES.depositReturns({
@@ -47,7 +47,7 @@ export const DepositReturnsList: React.FC = () => {
       }),
   });
 
-  const { data: properties = [] } = usePropertyLookup();
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
   const { data, isLoading, isFetching, error } = useDepositReturns({
     page,
     pageSize: PAGE_SIZE,

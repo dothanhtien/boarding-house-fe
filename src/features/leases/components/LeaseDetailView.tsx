@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useGoBack } from "@/hooks/useGoBack";
+import { useGoBackAfterDelete } from "@/hooks/useGoBack";
 import { CircleCheck, CircleX, SquarePen, Trash2 } from "lucide-react";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import type { AppTranslator } from "@/i18n/translator";
@@ -61,7 +61,6 @@ export function LeaseDetailView({ leaseId }: LeaseDetailViewProps) {
   const t = useTranslations();
   const formatDate = useFormatDate();
   const localizeApiError = useLocalizeApiError();
-  const goBack = useGoBack(ROUTES.leases());
   const [isDeleting, setIsDeleting] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
   const [isTerminating, setIsTerminating] = useState(false);
@@ -94,6 +93,13 @@ export function LeaseDetailView({ leaseId }: LeaseDetailViewProps) {
   const canActivate =
     !isRoomLoading && !roomError && activationBlockers.length === 0;
   const roomPath = lease && ROUTES.roomDetail(lease.roomId);
+  const goBackAfterDelete = useGoBackAfterDelete(
+    ROUTES.leases(),
+    lease && [
+      ROUTES.roomDetail(lease.roomId),
+      ROUTES.propertyRoomDetail(lease.propertyId, lease.roomId),
+    ],
+  );
 
   return (
     <div>
@@ -367,7 +373,7 @@ export function LeaseDetailView({ leaseId }: LeaseDetailViewProps) {
         <DeleteLeaseDialog
           lease={lease}
           onClose={() => setIsDeleting(false)}
-          onDeleted={goBack}
+          onDeleted={goBackAfterDelete}
         />
       )}
     </div>

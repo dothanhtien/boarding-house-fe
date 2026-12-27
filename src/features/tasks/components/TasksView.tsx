@@ -12,7 +12,7 @@ import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { ROUTES } from "@/config/routeDefinition";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import { TaskKind, TaskStatus } from "@/features/tasks/constants";
 import { useTaskSummary, useTasks } from "@/features/tasks/queries";
 import { parseTaskListQuery } from "@/features/tasks/utils";
@@ -40,7 +40,7 @@ export const TasksView: React.FC = () => {
     handlePageChange,
   } = useListPageState();
   const [
-    { propertyId, kind, status, assignedToMe, includeSnoozed },
+    { propertyId: urlPropertyId, kind, status, assignedToMe, includeSnoozed },
     updateFilters,
   ] = useUrlFilters({ parse: parseTaskListQuery, toHref: ROUTES.tasks });
   const [isCreating, setIsCreating] = useState(false);
@@ -48,7 +48,7 @@ export const TasksView: React.FC = () => {
   // The BE decides "overdue" in UTC: use the same day here
   const today = getUtcToday();
 
-  const { data: properties = [] } = usePropertyLookup();
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
   const { data: summary, isLoading: isSummaryLoading } = useTaskSummary({
     propertyId: propertyId || undefined,
   });

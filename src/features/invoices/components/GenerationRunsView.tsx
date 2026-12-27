@@ -12,7 +12,7 @@ import { ROUTES } from "@/config/routeDefinition";
 import { INVOICE_FILTER_MONTH_LOOKBACK } from "@/features/invoices/constants";
 import { useInvoiceGenerationRuns } from "@/features/invoices/queries";
 import { parseGenerationRunListQuery } from "@/features/invoices/utils";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { toBillingMonth } from "@/utils/month";
 import { GenerationRunsTable } from "./GenerationRunsTable";
@@ -23,18 +23,22 @@ const PAGE_SIZE = 20;
 export const GenerationRunsView: React.FC = () => {
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
-  const [{ propertyId, month, page }, updateFilters] = useUrlFilters({
-    parse: parseGenerationRunListQuery,
-    toHref: (filters) =>
-      ROUTES.invoiceGenerationRuns({
-        propertyId: filters.propertyId,
-        month: filters.month,
-        page: filters.page > 1 ? filters.page : undefined,
-      }),
-  });
+  const [{ propertyId: urlPropertyId, month, page }, updateFilters] =
+    useUrlFilters({
+      parse: parseGenerationRunListQuery,
+      toHref: (filters) =>
+        ROUTES.invoiceGenerationRuns({
+          propertyId: filters.propertyId,
+          month: filters.month,
+          page: filters.page > 1 ? filters.page : undefined,
+        }),
+    });
 
-  const { data: properties, isLoading: isLoadingProperties } =
-    usePropertyLookup();
+  const {
+    properties,
+    propertyId,
+    isLoading: isLoadingProperties,
+  } = usePropertyFilter(urlPropertyId);
   const { data, isLoading, isFetching, error } = useInvoiceGenerationRuns({
     page,
     pageSize: PAGE_SIZE,
@@ -44,7 +48,7 @@ export const GenerationRunsView: React.FC = () => {
 
   const getPropertyName = (id: string | null) => {
     if (!id) return t("common.allProperties");
-    const name = properties?.find((property) => property.id === id)?.name;
+    const name = properties.find((property) => property.id === id)?.name;
     return (
       name ?? (isLoadingProperties ? "…" : t("invoices.runs.unknownProperty"))
     );
@@ -64,7 +68,7 @@ export const GenerationRunsView: React.FC = () => {
           <Select
             id="generationRunPropertyFilter"
             className="lg:w-52"
-            options={(properties ?? []).map((property) => ({
+            options={properties.map((property) => ({
               value: property.id,
               label: property.name,
             }))}

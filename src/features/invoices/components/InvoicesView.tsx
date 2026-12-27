@@ -18,7 +18,7 @@ import {
 } from "@/features/invoices/constants";
 import { useInvoices } from "@/features/invoices/queries";
 import { parseInvoiceListQuery } from "@/features/invoices/utils";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import { useModal } from "@/hooks/useModal";
 import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
@@ -46,11 +46,13 @@ export const InvoicesView: React.FC = () => {
     handleSortChange,
     handlePageChange,
   } = useListPageState();
-  const [{ propertyId, status, month, awaitingSend }, updateFilters] =
-    useUrlFilters({
-      parse: parseInvoiceListQuery,
-      toHref: ROUTES.invoices,
-    });
+  const [
+    { propertyId: urlPropertyId, status, month, awaitingSend },
+    updateFilters,
+  ] = useUrlFilters({
+    parse: parseInvoiceListQuery,
+    toHref: ROUTES.invoices,
+  });
 
   const [sendTarget, setSendTarget] = useState<{
     propertyId: string;
@@ -58,7 +60,7 @@ export const InvoicesView: React.FC = () => {
   } | null>(null);
   const generateModal = useModal();
 
-  const { data: properties = [] } = usePropertyLookup();
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
   const { data, isLoading, isFetching, error } = useInvoices({
     page,
     pageSize: PAGE_SIZE,

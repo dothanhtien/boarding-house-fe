@@ -11,7 +11,7 @@ import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { ROUTES } from "@/config/routeDefinition";
 import { HttpStatus } from "@/enums/httpStatus";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import {
   ANY_STAY_STATUS,
   TenantStayStatus,
@@ -42,7 +42,7 @@ export const TenantsView: React.FC = () => {
     handleSortChange,
     handlePageChange,
   } = useListPageState({ sortBy: "fullName", sortOrder: "asc" });
-  const [{ propertyId, status }, updateFilters] = useUrlFilters({
+  const [{ propertyId: urlPropertyId, status }, updateFilters] = useUrlFilters({
     parse: parseTenantListQuery,
     toHref: (filters) =>
       ROUTES.tenants({
@@ -54,7 +54,7 @@ export const TenantsView: React.FC = () => {
       }),
   });
 
-  const { data: properties = [] } = usePropertyLookup();
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
   const {
     data: loadedData,
     isLoading,

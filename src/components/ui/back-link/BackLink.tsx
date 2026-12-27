@@ -2,9 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { canGoBackInApp } from "@/hooks/useGoBack";
+import { useGoBack } from "@/hooks/useGoBack";
 import { ChevronLeftIcon } from "@/icons";
 
 interface BackLinkProps {
@@ -20,20 +19,18 @@ export const BackLink: React.FC<BackLinkProps> = ({
   className = "mb-4",
 }) => {
   const t = useTranslations("common.actions");
-  const router = useRouter();
+  const goBack = useGoBack(fallbackHref);
 
   const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
-    if (!canGoBackInApp()) return;
     event.preventDefault();
-    router.back();
+    goBack();
   };
 
   return (
     <Link
       href={fallbackHref}
-      replace
       onClick={handleClick}
       className={`${backLinkClassName} ${className}`}
     >

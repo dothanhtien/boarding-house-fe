@@ -14,7 +14,7 @@ import { LeaseStatus } from "@/features/leases/constants";
 import { useLeases } from "@/features/leases/queries";
 import type { Lease } from "@/features/leases/types";
 import { parseLeaseListQuery } from "@/features/leases/utils";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
@@ -38,13 +38,13 @@ export const LeasesView = () => {
     handleItemDeleted,
   } = useListPageState();
   const router = useRouter();
-  const [{ propertyId, status }, updateFilters] = useUrlFilters({
+  const [{ propertyId: urlPropertyId, status }, updateFilters] = useUrlFilters({
     parse: parseLeaseListQuery,
     toHref: ROUTES.leases,
   });
   const [deletingLease, setDeletingLease] = useState<Lease | null>(null);
 
-  const { data: properties = [] } = usePropertyLookup();
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
   const { data, isLoading, isFetching, error } = useLeases({
     page,
     pageSize: PAGE_SIZE,

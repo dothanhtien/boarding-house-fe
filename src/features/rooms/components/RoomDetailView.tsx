@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useGoBack } from "@/hooks/useGoBack";
+import { useGoBackAfterDelete } from "@/hooks/useGoBack";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -48,7 +48,10 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
   const backPath = propertyId
     ? ROUTES.propertyDetail(propertyId)
     : ROUTES.rooms();
-  const goBack = useGoBack(backPath);
+  const goBackAfterDelete = useGoBackAfterDelete(backPath, [
+    ROUTES.rooms(),
+    ROUTES.propertyDetail(roomPropertyId),
+  ]);
   const editPath = propertyId
     ? ROUTES.editPropertyRoom(propertyId, roomId)
     : ROUTES.editRoom(roomId);
@@ -262,7 +265,7 @@ export function RoomDetailView({ propertyId, roomId }: RoomDetailViewProps) {
         <DeleteRoomDialog
           room={room}
           onClose={() => setIsDeleting(false)}
-          onDeleted={goBack}
+          onDeleted={goBackAfterDelete}
         />
       )}
     </div>

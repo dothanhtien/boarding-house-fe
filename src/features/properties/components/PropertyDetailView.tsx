@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useGoBack } from "@/hooks/useGoBack";
+import { useGoBackAfterDelete } from "@/hooks/useGoBack";
 import { SquarePen, Trash2 } from "lucide-react";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
@@ -39,7 +39,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
   const formatDate = useFormatDate();
   const locale = useLocale();
   const localizeApiError = useLocalizeApiError();
-  const goBack = useGoBack(ROUTES.properties);
+  const goBackAfterDelete = useGoBackAfterDelete(ROUTES.properties);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const { data: property, isLoading, error } = useProperty(propertyId);
@@ -165,7 +165,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
         <DeletePropertyDialog
           property={property}
           onClose={() => setIsDeleting(false)}
-          onDeleted={goBack}
+          onDeleted={goBackAfterDelete}
         />
       )}
     </div>

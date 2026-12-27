@@ -11,7 +11,7 @@ import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { ROUTES } from "@/config/routeDefinition";
-import { usePropertyLookup } from "@/features/properties/queries";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
 import { ROOM_CATEGORIES, RoomStatus } from "@/features/rooms/constants";
 import { useRooms } from "@/features/rooms/queries";
 import type { RoomCategory } from "@/features/rooms/types";
@@ -32,13 +32,7 @@ export const RoomsView = () => {
   const [{ propertyId: urlPropertyId, status, category }, updateFilters] =
     useUrlFilters({ parse: parseRoomListQuery, toHref: ROUTES.rooms });
 
-  const { data: properties = [], isSuccess: isPropertyLookupLoaded } =
-    usePropertyLookup();
-
-  const isUnknownProperty =
-    isPropertyLookupLoaded &&
-    !properties.some((property) => property.id === urlPropertyId);
-  const propertyId = isUnknownProperty ? "" : urlPropertyId;
+  const { properties, propertyId } = usePropertyFilter(urlPropertyId);
 
   const { data, isLoading, isFetching, isPlaceholderData, error } = useRooms({
     page,
