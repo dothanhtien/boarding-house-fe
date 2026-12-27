@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -19,6 +19,7 @@ import {
   parseUtilityReadingListQuery,
 } from "@/features/utility-readings/utils";
 import { toBillingMonth } from "@/utils/month";
+import { patchUrlQuery } from "@/utils/urlQuery";
 import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
@@ -58,6 +59,9 @@ export const UtilityReadingsView: React.FC = () => {
     toHref: ROUTES.utilityReadings,
   });
   const month = urlMonth || getDefaultReadingMonth();
+  useEffect(() => {
+    if (!urlMonth) patchUrlQuery({ month });
+  }, [urlMonth, month]);
   const [pickedReadOn, setPickedReadOn] = useState({ month, date: "" });
   const readOn = pickedReadOn.month === month ? pickedReadOn.date : "";
   const [openRoomId, setOpenRoomId] = useState<string | null>(null);

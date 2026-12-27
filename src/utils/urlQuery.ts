@@ -1,10 +1,12 @@
+import { keepListSearch } from "./appHistory";
+
 export type QueryChanges = Record<string, string | number | undefined>;
 
 const replaceUrl = (pathname: string, query: URLSearchParams) => {
   const search = query.toString();
   const next = search ? `${pathname}?${search}` : pathname;
   if (next === `${window.location.pathname}${window.location.search}`) return;
-  window.history.replaceState(null, "", next);
+  window.history.replaceState(keepListSearch(), "", next);
 };
 
 // Reads `window.location`: `useSearchParams` is stale for a second change in the same tick

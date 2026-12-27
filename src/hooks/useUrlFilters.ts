@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { replaceUrlKeeping } from "@/utils/urlQuery";
 
 // No `page`: changing a filter goes back to the first page
-const KEPT_KEYS = ["search", "sortBy", "sortOrder"];
+const KEPT_KEYS = ["sortBy", "sortOrder"];
 
 interface UseUrlFiltersOptions<T extends object> {
   parse: (query: URLSearchParams) => T;

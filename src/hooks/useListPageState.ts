@@ -1,6 +1,12 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useSyncExternalStore } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  getListSearch,
+  setListSearch,
+  subscribeListSearch,
+} from "@/utils/appHistory";
 import { parsePage, patchUrlQuery } from "@/utils/urlQuery";
 
 type SortOrder = "asc" | "desc";
@@ -13,9 +19,14 @@ interface InitialSort {
 const toPageParam = (page: number) => (page > 1 ? page : undefined);
 
 export function useListPageState(initialSort?: InitialSort) {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const page = parsePage(searchParams.get("page"));
-  const search = searchParams.get("search") ?? "";
+  const search = useSyncExternalStore(
+    subscribeListSearch,
+    () => getListSearch(pathname),
+    () => "",
+  );
   const urlSortBy = searchParams.get("sortBy");
   const sortBy = urlSortBy ?? initialSort?.sortBy;
   const sortOrder: SortOrder | undefined = urlSortBy
@@ -25,7 +36,8 @@ export function useListPageState(initialSort?: InitialSort) {
     : initialSort?.sortOrder;
 
   function setSearch(value: string) {
-    patchUrlQuery({ search: value, page: undefined });
+    patchUrlQuery({ page: undefined });
+    setListSearch(value);
   }
 
   function handleSortChange(field: string) {

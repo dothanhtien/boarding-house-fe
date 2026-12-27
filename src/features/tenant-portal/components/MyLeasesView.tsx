@@ -8,7 +8,6 @@ import Pagination from "@/components/tables/Pagination";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatus } from "@/features/leases/constants";
-import { parseLeaseListQuery } from "@/features/leases/utils";
 import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
@@ -21,18 +20,25 @@ import { PortalPageHeader } from "./ui/PortalPageHeader";
 
 const PAGE_SIZE = 10;
 
-const FILTER_STATUSES = [
+const FILTER_STATUSES: LeaseStatus[] = [
   LeaseStatus.Active,
   LeaseStatus.Expired,
   LeaseStatus.Terminated,
 ];
 
+const parseMyLeaseListQuery = (
+  query: URLSearchParams,
+): { status: LeaseStatus | "" } => ({
+  status:
+    FILTER_STATUSES.find((status) => status === query.get("status")) ?? "",
+});
+
 export const MyLeasesView: React.FC = () => {
   const t = useTranslations();
   const { page, handlePageChange } = useListPageState();
   const [{ status }, updateFilters] = useUrlFilters({
-    parse: parseLeaseListQuery,
-    toHref: (filters) => ROUTES.tenantPortalLeases({ status: filters.status }),
+    parse: parseMyLeaseListQuery,
+    toHref: ROUTES.tenantPortalLeases,
   });
   const { data, isLoading, isFetching, error } = useMyLeases({
     page,
