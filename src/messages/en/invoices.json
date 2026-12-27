@@ -170,7 +170,7 @@
     "title": "Send in bulk",
     "hint": "Sends every unsent invoice of a property that still has an amount due for a month.",
     "counting": "Counting invoices…",
-    "count": "{count, plural, one {# unsent invoice} other {# unsent invoices}} will be sent. Invoices already sent are not sent again.",
+    "count": "{count, plural, one {# invoice is} other {# invoices are}} currently unsent. The number actually sent may differ if invoices change before you send. Invoices already sent are not sent again.",
     "nothing": "No invoices to send for this month",
     "preview": "Preview",
     "takesTime": "This can take a minute or two for a large property. Please keep this page open.",

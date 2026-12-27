@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Button from "@/components/ui/button/Button";
 import { Dropdown } from "@/components/ui/dropdown/Dropdown";
@@ -22,16 +22,28 @@ export const InvoiceBatchMenu: React.FC<InvoiceBatchMenuProps> = ({
 }) => {
   const t = useTranslations("invoices");
   const [isOpen, setIsOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const close = () => setIsOpen(false);
+
+  const closeAndFocusButton = () => {
+    close();
+    buttonRef.current?.focus();
+  };
+
+  const openModal = (open: () => void) => {
+    closeAndFocusButton();
+    open();
+  };
 
   return (
     <div
       className={`relative ${className}`}
       onKeyDown={(event) => {
-        if (event.key === "Escape") close();
+        if (isOpen && event.key === "Escape") closeAndFocusButton();
       }}
     >
       <Button
+        ref={buttonRef}
         type="button"
         size="sm"
         variant="outline"
@@ -54,15 +66,13 @@ export const InvoiceBatchMenu: React.FC<InvoiceBatchMenuProps> = ({
       >
         <DropdownItem
           baseClassName={ITEM_CLASS_NAME}
-          onClick={onGenerate}
-          onItemClick={close}
+          onClick={() => openModal(onGenerate)}
         >
           {t("batchMenu.generate")}
         </DropdownItem>
         <DropdownItem
           baseClassName={ITEM_CLASS_NAME}
-          onClick={onSend}
-          onItemClick={close}
+          onClick={() => openModal(onSend)}
         >
           {t("batchMenu.send")}
         </DropdownItem>

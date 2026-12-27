@@ -170,7 +170,7 @@
     "title": "Gửi hàng loạt",
     "hint": "Gửi mọi hoá đơn chưa gửi và còn phải trả của khu trọ trong một tháng.",
     "counting": "Đang đếm hoá đơn…",
-    "count": "Sẽ gửi {count, plural, other {# hoá đơn}} chưa gửi. Hoá đơn đã gửi không bị gửi lại.",
+    "count": "Hiện có {count, plural, other {# hoá đơn}} chưa gửi. Số hoá đơn thực gửi có thể khác nếu có thay đổi trước khi bạn bấm gửi. Hoá đơn đã gửi không bị gửi lại.",
     "nothing": "Tháng này không có hoá đơn nào cần gửi",
     "preview": "Xem trước",
     "takesTime": "Khu trọ lớn có thể mất một, hai phút. Vui lòng không đóng trang này.",
