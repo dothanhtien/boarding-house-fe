@@ -71,7 +71,7 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
             <div className="space-y-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
                       {property.name}
                     </h4>
