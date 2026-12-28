@@ -23,7 +23,6 @@ export type Lease = {
   leaseCode: string;
   startDate: string;
   endDate: string | null;
-  billingDay: number | null;
   monthlyRent: number;
   depositAmount: number;
   status: LeaseStatus;
@@ -67,7 +66,6 @@ export type CreateLeasePayload = {
   leaseCode?: string | null;
   startDate: string;
   endDate?: string | null;
-  billingDay?: number | null;
   monthlyRent?: number | null;
   depositAmount?: number | null;
   tenants?: CreateLeaseTenantPayload[];
@@ -93,7 +91,6 @@ export type UpdateLeasePayload = Partial<{
   leaseCode: string;
   startDate: string;
   endDate: string | null;
-  billingDay: number | null;
   monthlyRent: number;
   depositAmount: number;
   tenants: UpdateLeaseTenantPayload[];

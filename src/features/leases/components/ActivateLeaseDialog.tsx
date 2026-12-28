@@ -141,6 +141,7 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
               room: lease.roomNumber,
             })}
           </li>
+          <li>{t("leases.activateDialog.firstInvoice")}</li>
           {startsInFuture && (
             <li>
               {t("leases.activateDialog.startsOn", {

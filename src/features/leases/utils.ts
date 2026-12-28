@@ -1,6 +1,12 @@
+import dayjs from "dayjs";
 import type { AppTranslator } from "@/i18n/translator";
 import type { Room } from "@/features/rooms/types";
-import { DateStyle, type FormatDate, getUtcToday } from "@/utils/date";
+import {
+  DateFormat,
+  DateStyle,
+  type FormatDate,
+  getUtcToday,
+} from "@/utils/date";
 import { LeaseStatus, MAX_LEASE_TENANTS } from "./constants";
 import type { LeaseTenantFormValue } from "./schemas";
 import type { Lease, LeaseTenant, UpdateLeaseTenantPayload } from "./types";
@@ -15,6 +21,27 @@ export function formatLeaseTerm(
     ? `${start} → ${formatDate(lease.endDate, DateStyle.Date)}`
     : t("leases.openEnded", { start });
 }
+
+export function formatBillingPeriod(startDate: string, t: AppTranslator) {
+  const day = dayjs.utc(startDate).date();
+  return day > 28
+    ? t("leases.billingPeriodMonthEnd", { day })
+    : t("leases.billingPeriodValue", { day });
+}
+
+export const isBillingPeriodStart = (date: string, startDate: string) => {
+  const day = dayjs.utc(date);
+  return (
+    day.date() === Math.min(dayjs.utc(startDate).date(), day.daysInMonth())
+  );
+};
+
+export const getEndDateOfTerm = (startDate: string, months: number) =>
+  dayjs
+    .utc(startDate)
+    .add(months, "month")
+    .subtract(1, "day")
+    .format(DateFormat.Date);
 
 export const isLeaseEditable = (lease: Pick<Lease, "status">) =>
   lease.status === LeaseStatus.Draft;

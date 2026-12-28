@@ -52,7 +52,6 @@
   "settings": {
     "billing": "Billing",
     "currency": "Currency",
-    "billingDayValue": "Day {day}",
     "gracePeriod": "Late fee grace period",
     "graceDaysValue": "{count, plural, one {# day} other {# days}}",
     "vatRate": "VAT rate",
@@ -70,7 +69,7 @@
     "edit": "Edit organization settings",
     "editHint": "Billing, late fee, VAT and bank details for this organization.",
     "vatRatePercent": "VAT rate (%)",
-    "autoGenerateHint": "Every day at 07:30, create this month's invoice for each lease that has reached its billing day. Leases with missing meter readings are skipped and retried daily until the month ends; after that, generate them from the Invoices page.",
+    "autoGenerateHint": "Create a lease's first invoice when it is activated, then one at the start of each billing period (every day at 07:30). Leases with missing meter readings are skipped and retried daily until the period ends; after that, generate them from the Invoices page.",
     "bankAccount": "Bank account<hint>· used for the payment QR on invoices</hint>",
     "accountHolderHint": "As shown by the bank, e.g. upper case without accents.",
     "save": "Save settings",

@@ -40,15 +40,6 @@ const buildPropertyBaseSchema = (t: AppTranslator) =>
         t("validation.tooLong", { label: t("common.fields.ward"), max: 100 }),
       ),
     address: z.string(),
-    defaultBillingDay: z
-      .string()
-      .refine((value) => value === "" || /^\d+$/.test(value), {
-        message: t("billingSettings.errors.billingDayInteger"),
-      })
-      .refine(
-        (value) => value === "" || (Number(value) >= 1 && Number(value) <= 28),
-        { message: t("billingSettings.errors.billingDayRange") },
-      ),
     lateFeeType: z.enum(["", "percent", "fixed"]),
     lateFeeValue: z.string().refine((value) => {
       if (value === "") return true;

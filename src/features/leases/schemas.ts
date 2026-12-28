@@ -9,7 +9,7 @@ import {
   TERMINATION_REASON_MAX_LENGTH,
 } from "./constants";
 import type { Lease } from "./types";
-import { getLatestLeftDate } from "./utils";
+import { getLatestLeftDate, isBillingPeriodStart } from "./utils";
 
 const leaseTenantSchema = z.object({
   tenantId: z.string().optional(),
@@ -44,28 +44,25 @@ const buildLeaseTermsShape = (t: AppTranslator) => ({
     .string()
     .min(1, t("validation.required", { label: t("leases.startDate") })),
   endDate: z.string(),
-  billingDay: z
-    .string()
-    .refine(
-      (value) =>
-        value === "" ||
-        (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 28),
-      { message: t("leases.errors.billingDayInvalid") },
-    ),
   tenants: buildLeaseTenantsSchema(t),
 });
 
 const refineDates =
   (t: AppTranslator) =>
   (values: { startDate: string; endDate: string }, ctx: z.RefinementCtx) => {
-    if (
-      values.startDate &&
-      values.endDate &&
-      values.endDate <= values.startDate
-    ) {
+    const { startDate, endDate } = values;
+    if (!startDate || !endDate) return;
+
+    if (endDate <= startDate) {
       ctx.addIssue({
         code: "custom",
         message: t("leases.errors.endBeforeStart"),
+        path: ["endDate"],
+      });
+    } else if (isBillingPeriodStart(endDate, startDate)) {
+      ctx.addIssue({
+        code: "custom",
+        message: t("leases.errors.endOnPeriodStart"),
         path: ["endDate"],
       });
     }
@@ -151,7 +148,6 @@ export type LeaseTermsFormValues = Pick<
   | "leaseCode"
   | "startDate"
   | "endDate"
-  | "billingDay"
   | "monthlyRent"
   | "depositAmount"
   | "tenants"

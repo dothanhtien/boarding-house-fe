@@ -25,7 +25,7 @@
   "cancel": "Cancel invoice",
   "generate": {
     "title": "Generate invoices",
-    "hint": "Creates invoices for every lease in this property that is billable this month and has no invoice yet. Leases with problems are skipped and listed.",
+    "hint": "Creates invoices for every lease in this property whose billing period starts in this month and has no invoice yet. Leases with problems are skipped and listed.",
     "selectProperty": "Select property",
     "takesTime": "This can take a minute or two for a large property. Please keep this page open.",
     "maybeCreated": "Some invoices may have been created already. Check the invoice list; generating again won't create duplicates.",
@@ -78,7 +78,7 @@
     "discountReason": "Discount reason",
     "alreadyInvoiced": "This lease already has an invoice for this month.",
     "notCreated": "The invoice was not created:",
-    "createHint": "Lines for rent, utilities and deposit are calculated from lease {lease} for the selected month.",
+    "createHint": "Lines for rent, utilities and deposit are calculated from lease {lease} for the billing period that starts in the selected month.",
     "created": "Invoice {number} created",
     "updated": "Invoice {number} updated",
     "editTitle": "Edit invoice {number}",

@@ -36,7 +36,6 @@ const buildDefaultValues = (lease: Lease): UpdateLeaseFormValues => ({
   leaseCode: lease.leaseCode,
   startDate: lease.startDate,
   endDate: lease.endDate ?? "",
-  billingDay: lease.billingDay?.toString() ?? "",
   monthlyRent: lease.monthlyRent.toString(),
   depositAmount: lease.depositAmount.toString(),
   tenants: lease.tenants.map((tenant) => ({
@@ -93,9 +92,6 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
     if (dirtyFields.leaseCode) payload.leaseCode = values.leaseCode.trim();
     if (dirtyFields.startDate) payload.startDate = values.startDate;
     if (dirtyFields.endDate) payload.endDate = values.endDate || null;
-    if (dirtyFields.billingDay)
-      payload.billingDay =
-        values.billingDay === "" ? null : Number(values.billingDay);
     if (dirtyFields.monthlyRent)
       payload.monthlyRent = Number(values.monthlyRent);
     if (dirtyFields.depositAmount)

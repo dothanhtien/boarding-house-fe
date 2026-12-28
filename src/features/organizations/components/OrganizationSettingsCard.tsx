@@ -113,13 +113,6 @@ const BillingSection: React.FC<{ settings: OrganizationSettings }> = ({
         <DetailRow label={t("organizations.settings.currency")}>
           {settings.currency}
         </DetailRow>
-        <DetailRow label={t("billingSettings.defaultBillingDay")}>
-          {settings.defaultBillingDay !== null
-            ? t("organizations.settings.billingDayValue", {
-                day: settings.defaultBillingDay,
-              })
-            : null}
-        </DetailRow>
         <DetailRow label={t("billingSettings.lateFee")}>
           {formatLateFee(settings, t, locale)}
         </DetailRow>

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useGoBackAfterDelete } from "@/hooks/useGoBack";
 import { CircleCheck, CircleX, SquarePen, Trash2 } from "lucide-react";
 import { useFormatDate } from "@/hooks/useFormatDate";
-import type { AppTranslator } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { PageTitle } from "@/components/common/PageTitle";
 import { BackLink } from "@/components/ui/back-link/BackLink";
@@ -18,8 +17,8 @@ import { LeaseInvoicesCard } from "@/features/invoices/components/LeaseInvoicesC
 import { LeaseUtilityServicesCard } from "@/features/lease-utility-services/components/LeaseUtilityServicesCard";
 import { LeaseStatus } from "@/features/leases/constants";
 import { useIsLeaseRenewed, useLease } from "@/features/leases/queries";
-import type { Lease } from "@/features/leases/types";
 import {
+  formatBillingPeriod,
   formatLeaseTerm,
   getActivationBlockers,
   isLeaseEditable,
@@ -49,13 +48,6 @@ interface LeaseDetailViewProps {
 }
 
 const linkClassName = "text-brand-500 hover:text-brand-600 hover:underline";
-
-const formatBillingDay = (lease: Lease, t: AppTranslator) =>
-  lease.billingDay != null
-    ? t("leases.billingDayValue", { day: lease.billingDay })
-    : t("leases.billingDayFromStart", {
-        day: Number(lease.startDate.slice(8, 10)),
-      });
 
 export function LeaseDetailView({ leaseId }: LeaseDetailViewProps) {
   const t = useTranslations();
@@ -253,8 +245,8 @@ export function LeaseDetailView({ leaseId }: LeaseDetailViewProps) {
                 }
               />
               <InfoItem
-                label={t("leases.billingDay")}
-                value={formatBillingDay(lease, t)}
+                label={t("leases.billingPeriod")}
+                value={formatBillingPeriod(lease.startDate, t)}
               />
               <InfoItem
                 label={t("leases.monthlyRent")}
