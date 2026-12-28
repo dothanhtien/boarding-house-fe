@@ -1,12 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { HttpStatus } from "@/enums/httpStatus";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ClipboardPlus, SquarePen } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import { Drawer } from "@/components/ui/drawer/Drawer";
+import { SkeletonInfoGrid } from "@/components/ui/skeleton";
 import {
   ImageViewer,
   type ImageViewerItem,
@@ -16,7 +20,7 @@ import { roomKeys } from "@/features/rooms/queries";
 import { useRoomAssetConditionHistories } from "@/features/room-assets/queries";
 import type { RoomDetailsAsset } from "@/features/room-assets/types";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { AssetConditionBadge } from "./AssetConditionBadge";
 import { ConditionHistoryTimeline } from "./ConditionHistoryTimeline";
 import { CurrentConditionEditor } from "./CurrentConditionEditor";
@@ -34,6 +38,9 @@ export const RoomAssetDetailDrawer: React.FC<RoomAssetDetailDrawerProps> = ({
   splitFromName,
   onClose,
 }) => {
+  const t = useTranslations();
+  const formatDate = useFormatDate();
+  const localizeApiError = useLocalizeApiError();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -49,10 +56,10 @@ export const RoomAssetDetailDrawer: React.FC<RoomAssetDetailDrawerProps> = ({
 
   useEffect(() => {
     if (error?.status !== HttpStatus.NotFound) return;
-    toast.error("This asset no longer exists.");
+    toast.error(t("roomAssets.missing"));
     queryClient.invalidateQueries({ queryKey: roomKeys.detail(asset.roomId) });
     onClose();
-  }, [error, asset.roomId, queryClient, onClose]);
+  }, [error, asset.roomId, queryClient, onClose, t]);
 
   const latest = histories?.[0];
 
@@ -74,7 +81,7 @@ export const RoomAssetDetailDrawer: React.FC<RoomAssetDetailDrawerProps> = ({
           <section>
             <div className="mb-4 flex items-center justify-between gap-3">
               <h5 className="text-base font-semibold text-gray-800 dark:text-white/90">
-                Information
+                {t("roomAssets.information")}
               </h5>
               <Button
                 type="button"
@@ -83,31 +90,37 @@ export const RoomAssetDetailDrawer: React.FC<RoomAssetDetailDrawerProps> = ({
                 startIcon={<SquarePen className="h-4 w-4" aria-hidden />}
                 onClick={() => setIsEditing(true)}
               >
-                Edit info
+                {t("roomAssets.editInfo")}
               </Button>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <InfoItem label="Quantity" value={asset.quantity} />
               <InfoItem
-                label="Unit price"
+                label={t("common.fields.quantity")}
+                value={asset.quantity}
+              />
+              <InfoItem
+                label={t("roomAssets.unitPrice")}
                 value={formatCurrency(asset.purchaseUnitPrice)}
               />
               <InfoItem
-                label="Purchase date"
-                value={formatDate(asset.purchaseDate, DateFormat.Date)}
+                label={t("roomAssets.purchaseDate")}
+                value={formatDate(asset.purchaseDate, DateStyle.Date)}
               />
-              <InfoItem label="Added" value={formatDate(asset.createdAt)} />
+              <InfoItem
+                label={t("roomAssets.addedAt")}
+                value={formatDate(asset.createdAt)}
+              />
               {asset.splitFromAssetId && (
                 <InfoItem
-                  label="Split from"
-                  value={splitFromName ?? "A deleted asset"}
+                  label={t("roomAssets.splitFrom")}
+                  value={splitFromName ?? t("roomAssets.deletedAsset")}
                 />
               )}
             </div>
             {asset.note && (
               <div className="mt-4">
                 <InfoItem
-                  label="Note"
+                  label={t("common.fields.note")}
                   value={
                     <span className="whitespace-pre-line">{asset.note}</span>
                   }
@@ -118,12 +131,16 @@ export const RoomAssetDetailDrawer: React.FC<RoomAssetDetailDrawerProps> = ({
 
           <div className="border-t border-gray-200 pt-6 dark:border-gray-800">
             {isLoading && (
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Loading condition history...
-              </p>
+              <SkeletonInfoGrid
+                count={2}
+                className="grid grid-cols-2 gap-4"
+                label={t("roomAssets.loadingHistory")}
+              />
             )}
             {error && error.status !== HttpStatus.NotFound && (
-              <p className="text-error-500 text-sm">{error.message}</p>
+              <p className="text-error-500 text-sm">
+                {localizeApiError(error).message}
+              </p>
             )}
             {latest && (
               <CurrentConditionEditor
@@ -141,7 +158,7 @@ export const RoomAssetDetailDrawer: React.FC<RoomAssetDetailDrawerProps> = ({
                 startIcon={<ClipboardPlus className="h-4 w-4" aria-hidden />}
                 onClick={() => setIsRecording(true)}
               >
-                Record new condition
+                {t("roomAssets.record.title")}
               </Button>
             </div>
           </div>
@@ -149,7 +166,7 @@ export const RoomAssetDetailDrawer: React.FC<RoomAssetDetailDrawerProps> = ({
           {histories && histories.length > 0 && (
             <section className="border-t border-gray-200 pt-6 dark:border-gray-800">
               <h5 className="mb-4 text-base font-semibold text-gray-800 dark:text-white/90">
-                History
+                {t("roomAssets.history")}
               </h5>
               <ConditionHistoryTimeline
                 histories={histories}

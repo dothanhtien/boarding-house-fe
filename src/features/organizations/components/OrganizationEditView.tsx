@@ -1,8 +1,16 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
+import {
+  SkeletonCard,
+  SkeletonInfoGrid,
+  SkeletonList,
+  SkeletonSummary,
+} from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { useOrganization } from "@/features/organizations/queries";
 import { OrganizationInfoCard } from "@/features/organizations/components/OrganizationInfoCard";
@@ -11,7 +19,7 @@ import { OrganizationSettingsCard } from "@/features/organizations/components/Or
 import { OrganizationPaymentGatewaysCard } from "@/features/payment-gateways/components/OrganizationPaymentGatewaysCard";
 import { RoleSlugs } from "@/enums/roles";
 import { useUserRole } from "@/hooks/useUserRole";
-import { ChevronLeftIcon } from "@/icons";
+import { getOrganizationPermissions } from "@/features/organizations/utils";
 
 const PLATFORM_ROLE_SLUGS: string[] = [
   RoleSlugs.PlatformAdmin,
@@ -25,46 +33,79 @@ interface OrganizationEditViewProps {
 export const OrganizationEditView: React.FC<OrganizationEditViewProps> = ({
   organizationId,
 }) => {
+  const t = useTranslations("organizations");
+  const localizeApiError = useLocalizeApiError();
   const {
     data: organization,
     isLoading,
     error,
   } = useOrganization(organizationId);
-  const { platformRoleSlug } = useUserRole();
+  const { platformRoleSlug, organizations } = useUserRole();
+  const permissions = getOrganizationPermissions({
+    platformRoleSlug,
+    organizationRoleSlug:
+      organizations.find((o) => o.organizationId === organizationId)
+        ?.roleSlug ?? null,
+  });
   const canViewOrganizationList =
     platformRoleSlug && PLATFORM_ROLE_SLUGS.includes(platformRoleSlug);
 
   return (
     <div>
-      <PageBreadcrumb pageTitle={organization?.name ?? "Organization"} />
+      <PageTitle title={organization?.name ?? t("single")} />
 
       {canViewOrganizationList && (
-        <Link
-          href={ROUTES.organizations}
-          className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-        >
-          <ChevronLeftIcon className="h-5 w-5" />
-          Back to organizations
-        </Link>
-      )}
-
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+        <BackLink fallbackHref={ROUTES.organizations} />
       )}
 
       {error && !isLoading && (
-        <p className="text-error-500 text-sm">{error.message}</p>
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
       )}
 
       <div className="space-y-6">
-        {organization && <OrganizationInfoCard organization={organization} />}
-
-        <OrganizationSettingsCard organizationId={organizationId} />
-
-        <OrganizationPaymentGatewaysCard organizationId={organizationId} />
+        {isLoading && (
+          <SkeletonCard showTitle={false}>
+            <SkeletonSummary actions={1} showAmount={false} announce={false} />
+            <SkeletonInfoGrid
+              count={3}
+              className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
+              announce={false}
+            />
+          </SkeletonCard>
+        )}
 
         {organization && (
-          <OrganizationMembersCard organization={organization} />
+          <OrganizationInfoCard
+            organization={organization}
+            canEdit={permissions.canEdit}
+            canSearchAllUsers={permissions.canSearchAllUsers}
+          />
+        )}
+
+        <OrganizationSettingsCard
+          organizationId={organizationId}
+          canEdit={permissions.canEditSettings}
+        />
+
+        <OrganizationPaymentGatewaysCard
+          organizationId={organizationId}
+          canEdit={permissions.canEditSettings}
+        />
+
+        {isLoading && (
+          <SkeletonCard announce={false}>
+            <SkeletonList rows={3} variant="divided" announce={false} />
+          </SkeletonCard>
+        )}
+
+        {organization && (
+          <OrganizationMembersCard
+            organization={organization}
+            canManage={permissions.canManageMembers}
+            canSearchAllUsers={permissions.canSearchAllUsers}
+          />
         )}
       </div>
     </div>

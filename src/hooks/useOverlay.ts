@@ -27,7 +27,7 @@ export function useOverlay(isOpen: boolean, onEscape?: () => void) {
     escapeStack.push(id);
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       if (escapeStack[escapeStack.length - 1] !== id) return;
       onEscapeRef.current?.();
     };

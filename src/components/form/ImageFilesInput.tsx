@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { useDropzone } from "react-dropzone";
 import { ImagePlus } from "lucide-react";
 import { useObjectUrls } from "@/hooks/useObjectUrls";
@@ -29,6 +30,7 @@ export const ImageFilesInput: React.FC<ImageFilesInputProps> = ({
   error = false,
   hint,
 }) => {
+  const t = useTranslations("ui.imageInput");
   const isFull = value.length >= maxFiles;
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: Object.fromEntries(accept.map((type) => [type, []])),
@@ -77,13 +79,13 @@ export const ImageFilesInput: React.FC<ImageFilesInputProps> = ({
         />
         <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
           {isFull
-            ? `Maximum of ${maxFiles} images reached`
+            ? t("full", { max: maxFiles })
             : isDragActive
-              ? "Drop images here"
-              : "Drag & drop images here, or click to browse"}
+              ? t("drop")
+              : t("browse")}
         </p>
         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-          {extensions} · up to {maxSizeMb} MB each · max {maxFiles} images
+          {t("limits", { extensions, maxSize: maxSizeMb, max: maxFiles })}
         </p>
       </div>
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { getUtcToday } from "@/utils/date";
-import { leaseUtilityServiceSelectionSchema } from "@/features/lease-utility-services/schemas";
+import type { AppTranslator } from "@/i18n/translator";
+import { DateStyle, type FormatDate, getUtcToday } from "@/utils/date";
+import { buildLeaseUtilityServiceSelectionSchema } from "@/features/lease-utility-services/schemas";
 import { money } from "@/utils/schemas";
 import {
   LEASE_CODE_MAX_LENGTH,
@@ -15,25 +16,33 @@ const leaseTenantSchema = z.object({
   userId: z.string().min(1),
   fullName: z.string(),
   phone: z.string(),
+  email: z.string(),
   isRepresentative: z.boolean(),
   joinedDate: z.string(),
 });
 
 export type LeaseTenantFormValue = z.infer<typeof leaseTenantSchema>;
 
-const leaseTenantsSchema = z
-  .array(leaseTenantSchema)
-  .max(
-    MAX_LEASE_TENANTS,
-    `A lease must not have more than ${MAX_LEASE_TENANTS} tenants`,
-  )
-  .refine((tenants) => tenants.filter((t) => t.isRepresentative).length <= 1, {
-    message: "A lease can have at most one representative tenant",
-  });
+const buildLeaseTenantsSchema = (t: AppTranslator) =>
+  z
+    .array(leaseTenantSchema)
+    .max(
+      MAX_LEASE_TENANTS,
+      t("leases.errors.tooManyTenants", { max: MAX_LEASE_TENANTS }),
+    )
+    .refine(
+      (tenants) =>
+        tenants.filter((tenant) => tenant.isRepresentative).length <= 1,
+      {
+        message: t("leases.errors.oneRepresentative"),
+      },
+    );
 
-const leaseTermsShape = {
+const buildLeaseTermsShape = (t: AppTranslator) => ({
   previousLeaseId: z.string(),
-  startDate: z.string().min(1, "Start date is required"),
+  startDate: z
+    .string()
+    .min(1, t("validation.required", { label: t("leases.startDate") })),
   endDate: z.string(),
   billingDay: z
     .string()
@@ -41,71 +50,100 @@ const leaseTermsShape = {
       (value) =>
         value === "" ||
         (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 28),
-      { message: "Billing day must be a whole number between 1 and 28" },
+      { message: t("leases.errors.billingDayInvalid") },
     ),
-  tenants: leaseTenantsSchema,
-};
+  tenants: buildLeaseTenantsSchema(t),
+});
 
-const refineDates = (
-  values: { startDate: string; endDate: string },
-  ctx: z.RefinementCtx,
-) => {
-  if (
-    values.startDate &&
-    values.endDate &&
-    values.endDate <= values.startDate
-  ) {
-    ctx.addIssue({
-      code: "custom",
-      message: "End date must be after start date",
-      path: ["endDate"],
-    });
-  }
-};
+const refineDates =
+  (t: AppTranslator) =>
+  (values: { startDate: string; endDate: string }, ctx: z.RefinementCtx) => {
+    if (
+      values.startDate &&
+      values.endDate &&
+      values.endDate <= values.startDate
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: t("leases.errors.endBeforeStart"),
+        path: ["endDate"],
+      });
+    }
+  };
 
-export const createLeaseSchema = z
-  .object({
-    ...leaseTermsShape,
-    propertyId: z.string(),
-    roomId: z.string().min(1, "Room is required"),
-    leaseCode: z
-      .string()
-      .trim()
-      .max(
-        LEASE_CODE_MAX_LENGTH,
-        `Lease code exceeds ${LEASE_CODE_MAX_LENGTH} characters`,
+export const buildCreateLeaseSchema = (t: AppTranslator) =>
+  z
+    .object({
+      ...buildLeaseTermsShape(t),
+      propertyId: z.string(),
+      roomId: z
+        .string()
+        .min(1, t("validation.required", { label: t("common.fields.room") })),
+      leaseCode: z
+        .string()
+        .trim()
+        .max(
+          LEASE_CODE_MAX_LENGTH,
+          t("validation.tooLong", {
+            label: t("leases.leaseCode"),
+            max: LEASE_CODE_MAX_LENGTH,
+          }),
+        ),
+      monthlyRent: money(
+        t("leases.monthlyRent"),
+        { required: false, allowZero: false },
+        t,
       ),
-    monthlyRent: money("Monthly rent", { required: false, allowZero: false }),
-    depositAmount: money("Deposit amount", {
-      required: false,
-      allowZero: true,
-    }),
-    utilityServices: z.array(leaseUtilityServiceSelectionSchema),
-  })
-  .superRefine(refineDates);
-
-export type CreateLeaseFormValues = z.infer<typeof createLeaseSchema>;
-
-export const updateLeaseSchema = z
-  .object({
-    ...leaseTermsShape,
-    leaseCode: z
-      .string()
-      .trim()
-      .min(1, "Lease code is required")
-      .max(
-        LEASE_CODE_MAX_LENGTH,
-        `Lease code exceeds ${LEASE_CODE_MAX_LENGTH} characters`,
+      depositAmount: money(
+        t("leases.depositAmount"),
+        {
+          required: false,
+          allowZero: true,
+        },
+        t,
       ),
-    monthlyRent: money("Monthly rent", { required: true, allowZero: false }),
-    depositAmount: money("Deposit amount", {
-      required: true,
-      allowZero: true,
-    }),
-  })
-  .superRefine(refineDates);
+      utilityServices: z.array(buildLeaseUtilityServiceSelectionSchema(t)),
+    })
+    .superRefine(refineDates(t));
 
-export type UpdateLeaseFormValues = z.infer<typeof updateLeaseSchema>;
+export type CreateLeaseFormValues = z.infer<
+  ReturnType<typeof buildCreateLeaseSchema>
+>;
+
+export const buildUpdateLeaseSchema = (t: AppTranslator) =>
+  z
+    .object({
+      ...buildLeaseTermsShape(t),
+      leaseCode: z
+        .string()
+        .trim()
+        .min(1, t("validation.required", { label: t("leases.leaseCode") }))
+        .max(
+          LEASE_CODE_MAX_LENGTH,
+          t("validation.tooLong", {
+            label: t("leases.leaseCode"),
+            max: LEASE_CODE_MAX_LENGTH,
+          }),
+        ),
+      monthlyRent: money(
+        t("leases.monthlyRent"),
+        { required: true, allowZero: false },
+        t,
+      ),
+      depositAmount: money(
+        t("leases.depositAmount"),
+        {
+          required: true,
+          allowZero: true,
+        },
+        t,
+      ),
+    })
+    .superRefine(refineDates(t));
+
+export type UpdateLeaseFormValues = z.infer<
+  ReturnType<typeof buildUpdateLeaseSchema>
+>;
 
 export type LeaseTermsFormValues = Pick<
   UpdateLeaseFormValues,
@@ -121,6 +159,8 @@ export type LeaseTermsFormValues = Pick<
 
 export const buildTerminateLeaseSchema = (
   lease: Pick<Lease, "startDate" | "tenants">,
+  t: AppTranslator,
+  formatDate: FormatDate,
   today: string = getUtcToday(),
 ) => {
   const startDate = lease.startDate.slice(0, 10);
@@ -131,12 +171,20 @@ export const buildTerminateLeaseSchema = (
       reason: z
         .string()
         .trim()
-        .min(1, "Reason is required")
+        .min(1, t("validation.required", { label: t("common.fields.reason") }))
         .max(
           TERMINATION_REASON_MAX_LENGTH,
-          `Reason exceeds ${TERMINATION_REASON_MAX_LENGTH} characters`,
+          t("validation.tooLong", {
+            label: t("common.fields.reason"),
+            max: TERMINATION_REASON_MAX_LENGTH,
+          }),
         ),
-      leftDate: z.string().min(1, "Left date is required"),
+      leftDate: z.string().min(
+        1,
+        t("validation.required", {
+          label: t("leases.terminateDialog.leftDate"),
+        }),
+      ),
     })
     .superRefine((values, ctx) => {
       const { leftDate } = values;
@@ -147,8 +195,13 @@ export const buildTerminateLeaseSchema = (
           code: "custom",
           message:
             startDate === latestLeftDate
-              ? `Left date must be ${startDate}`
-              : `Left date must be between ${startDate} and ${latestLeftDate}`,
+              ? t("leases.errors.leftDateExact", {
+                  date: formatDate(startDate, DateStyle.Date),
+                })
+              : t("leases.errors.leftDateRange", {
+                  min: formatDate(startDate, DateStyle.Date),
+                  max: formatDate(latestLeftDate, DateStyle.Date),
+                }),
           path: ["leftDate"],
         });
         return;
@@ -163,7 +216,10 @@ export const buildTerminateLeaseSchema = (
       if (joinedLater) {
         ctx.addIssue({
           code: "custom",
-          message: `Left date must not be before ${joinedLater.fullName}'s joined date ${joinedLater.joinedDate}`,
+          message: t("leases.errors.leftBeforeJoined", {
+            name: joinedLater.fullName,
+            date: formatDate(joinedLater.joinedDate, DateStyle.Date),
+          }),
           path: ["leftDate"],
         });
       }

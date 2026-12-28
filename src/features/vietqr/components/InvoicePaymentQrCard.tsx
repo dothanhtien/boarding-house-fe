@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
 import { RoleSlugs } from "@/enums/roles";
@@ -23,7 +25,8 @@ import {
 } from "@/features/vietqr/utils";
 import { useUserRole } from "@/hooks/useUserRole";
 import { formatCurrency } from "@/utils/currency";
-import { PaymentQrPanel } from "./PaymentQrPanel";
+import { PaymentQrPanel, PaymentQrPanelSkeleton } from "./PaymentQrPanel";
+import { Card } from "@/components/ui/card";
 
 const OPEN_STORAGE_KEY = "invoice-payment-qr-open";
 
@@ -52,6 +55,7 @@ const QrContent: React.FC<QrContentProps> = ({
   qr,
   onRecordTransfer,
 }) => {
+  const t = useTranslations("vietqr");
   const { data: payments } = useInvoicePayments(invoice.id);
   const pendingTotal = sumPending((payments ?? []).filter(canConfirmPayment));
 
@@ -61,8 +65,7 @@ const QrContent: React.FC<QrContentProps> = ({
       notice={
         pendingTotal > 0 && (
           <p className="border-warning-500/30 bg-warning-50 dark:bg-warning-500/15 rounded-lg border px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
-            A pending payment of {formatCurrency(pendingTotal)} is not deducted
-            yet. Confirm it first if the tenant already paid.
+            {t("pendingNotice", { amount: formatCurrency(pendingTotal) })}
           </p>
         )
       }
@@ -74,7 +77,7 @@ const QrContent: React.FC<QrContentProps> = ({
             onClick={() => onRecordTransfer(qr)}
             className="flex-1"
           >
-            Record this transfer
+            {t("recordTransfer")}
           </Button>
         )
       }
@@ -89,6 +92,8 @@ interface InvoicePaymentQrCardProps {
 export const InvoicePaymentQrCard: React.FC<InvoicePaymentQrCardProps> = ({
   invoice,
 }) => {
+  const t = useTranslations("vietqr");
+  const localizeApiError = useLocalizeApiError();
   const [isOpen, setIsOpen] = useState(readOpenPreference);
   const [recordingAmount, setRecordingAmount] = useState<number | null>(null);
   const { currentOrgRoleSlug } = useUserRole();
@@ -110,27 +115,31 @@ export const InvoicePaymentQrCard: React.FC<InvoicePaymentQrCardProps> = ({
   const renderError = () => {
     if (!error) return null;
     if (!isBankNotConfiguredError(error)) {
-      return <p className="text-error-500 text-sm">{error.message}</p>;
+      return (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      );
     }
     return (
       <p className="text-sm text-gray-600 dark:text-gray-400">
-        Set up the organization&apos;s bank account to show a payment QR.{" "}
+        {t("setUpAccount")}{" "}
         {currentOrgRoleSlug === RoleSlugs.OrganizationAdmin ? (
           <Link
             href={ROUTES.organizationDetail(invoice.organizationId)}
             className="text-brand-500 hover:text-brand-600 font-medium hover:underline"
           >
-            Open organization settings
+            {t("openSettings")}
           </Link>
         ) : (
-          "Ask an organization admin to set it up."
+          t("askAdmin")
         )}
       </p>
     );
   };
 
   return (
-    <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+    <Card>
       <button
         type="button"
         onClick={toggle}
@@ -138,10 +147,10 @@ export const InvoicePaymentQrCard: React.FC<InvoicePaymentQrCardProps> = ({
         className="flex w-full items-center justify-between gap-3 text-left"
       >
         <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-          Pay by bank transfer
+          {t("payByTransfer")}
         </h4>
         <span className="text-brand-500 flex items-center gap-1 text-sm font-medium">
-          {isOpen ? "Hide QR" : "Show QR"}
+          {isOpen ? t("hideQr") : t("showQr")}
           {isOpen ? (
             <ChevronUp className="h-4 w-4" aria-hidden />
           ) : (
@@ -152,11 +161,7 @@ export const InvoicePaymentQrCard: React.FC<InvoicePaymentQrCardProps> = ({
 
       {isOpen && (
         <div className="mt-4">
-          {isLoading && (
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Loading...
-            </p>
-          )}
+          {isLoading && <PaymentQrPanelSkeleton />}
           {renderError()}
           {qr && !error && (
             <QrContent
@@ -179,6 +184,6 @@ export const InvoicePaymentQrCard: React.FC<InvoicePaymentQrCardProps> = ({
           onClose={() => setRecordingAmount(null)}
         />
       )}
-    </div>
+    </Card>
   );
 };

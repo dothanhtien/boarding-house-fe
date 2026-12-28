@@ -1,5 +1,7 @@
 import React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatusBadge } from "@/features/invoices/components/InvoiceStatusBadge";
 import {
@@ -7,7 +9,7 @@ import {
   isInvoiceOverdue,
 } from "@/features/invoices/utils";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import type { MyInvoice } from "../types";
 import { isInvoiceUnpaid } from "../utils";
 
@@ -16,6 +18,8 @@ interface MyInvoiceCardProps {
 }
 
 export const MyInvoiceCard: React.FC<MyInvoiceCardProps> = ({ invoice }) => {
+  const t = useTranslations("tenantPortal");
+  const formatDate = useFormatDate();
   const unpaid = isInvoiceUnpaid(invoice);
   const isOverdue = isInvoiceOverdue(invoice);
 
@@ -34,8 +38,11 @@ export const MyInvoiceCard: React.FC<MyInvoiceCardProps> = ({ invoice }) => {
               </span>
             </p>
             <p className="mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400">
-              Room {invoice.roomNumber} · {invoice.propertyName} ·{" "}
-              {invoice.organizationName}
+              {t("roomAt", {
+                room: invoice.roomNumber,
+                property: invoice.propertyName,
+              })}{" "}
+              · {invoice.organizationName}
             </p>
           </div>
           <InvoiceStatusBadge status={invoice.status} />
@@ -49,12 +56,18 @@ export const MyInvoiceCard: React.FC<MyInvoiceCardProps> = ({ invoice }) => {
                 : "text-gray-600 dark:text-gray-400"
             }
           >
-            Due {formatDate(invoice.dueDate, DateFormat.Date)}
+            {t("invoices.due", {
+              date: formatDate(invoice.dueDate, DateStyle.Date),
+            })}
           </span>
           {unpaid ? (
             <span className="font-semibold text-gray-800 tabular-nums dark:text-white/90">
-              {formatCurrency(invoice.remainingAmount)}
-              <span className="font-normal text-gray-500"> to pay</span>
+              {t.rich("invoices.toPay", {
+                amount: formatCurrency(invoice.remainingAmount),
+                muted: (chunks) => (
+                  <span className="font-normal text-gray-500">{chunks}</span>
+                ),
+              })}
             </span>
           ) : (
             <span className="font-medium text-gray-600 tabular-nums dark:text-gray-400">

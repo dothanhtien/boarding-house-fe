@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { OrganizationEditView } from "@/features/organizations/components/OrganizationEditView";
 
-export const metadata: Metadata = {
-  title: "Edit organization | Boarding House",
-  description:
-    "Edit organization details and settings in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("organizationDetail");
 
 export default async function EditOrganization({
   params,

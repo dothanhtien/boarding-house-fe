@@ -1,5 +1,6 @@
 import type { FieldNamesMarkedBoolean } from "react-hook-form";
 import { HttpStatus } from "@/enums/httpStatus";
+import type { AppTranslator } from "@/i18n/translator";
 import type { ApiError } from "@/lib/axios";
 import { formatCurrency } from "@/utils/currency";
 import {
@@ -26,19 +27,21 @@ export function getDefaultBillingMethod(type: UtilityType) {
 export function getDefaultUnit(
   type: UtilityType,
   billingMethod: UtilityBillingMethod,
+  t: AppTranslator,
 ) {
-  if (billingMethod === UtilityBillingMethod.PerTenant) return "person";
+  if (billingMethod === UtilityBillingMethod.PerTenant)
+    return t("utilityServices.units.person");
   if (billingMethod === UtilityBillingMethod.Fixed) {
-    return type === UtilityType.Other ? "" : "month";
+    return type === UtilityType.Other ? "" : t("utilityServices.units.month");
   }
   if (type === UtilityType.Electricity) return "kWh";
   if (type === UtilityType.Water) return "m³";
   return "";
 }
 
-export function getDefaultsForType(type: UtilityType) {
+export function getDefaultsForType(type: UtilityType, t: AppTranslator) {
   const billingMethod = getDefaultBillingMethod(type);
-  return { billingMethod, unit: getDefaultUnit(type, billingMethod) };
+  return { billingMethod, unit: getDefaultUnit(type, billingMethod, t) };
 }
 
 export function formatUnitPrice(price: number, unit: string) {

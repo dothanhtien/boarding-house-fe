@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -14,7 +16,7 @@ import Button from "@/components/ui/button/Button";
 import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import {
-  ASSET_CONDITION_OPTIONS,
+  ASSET_CONDITIONS,
   SPLIT_DEFAULT_CONDITION,
 } from "@/features/room-assets/constants";
 import { useSplitRoomAsset } from "@/features/room-assets/mutations";
@@ -33,11 +35,13 @@ export const SplitRoomAssetModal: React.FC<SplitRoomAssetModalProps> = ({
   asset,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const splitRoomAssetMutation = useSplitRoomAsset();
   const schema = useMemo(
-    () => buildSplitRoomAssetSchema(asset.quantity, asset.condition),
-    [asset.quantity, asset.condition],
+    () => buildSplitRoomAssetSchema(asset.quantity, asset.condition, t),
+    [asset.quantity, asset.condition, t],
   );
   const defaultValues: SplitRoomAssetFormValues = {
     quantity: "1",
@@ -77,13 +81,16 @@ export const SplitRoomAssetModal: React.FC<SplitRoomAssetModalProps> = ({
       {
         onSuccess: ({ split }) => {
           toast.success(
-            `Split ${split.quantity} × ${asset.name} into a separate row`,
+            t("roomAssets.split.done", {
+              quantity: split.quantity,
+              name: asset.name,
+            }),
           );
           onClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(defaultValues) as (keyof SplitRoomAssetFormValues)[],
             setError,
             setGeneralError,
@@ -102,26 +109,28 @@ export const SplitRoomAssetModal: React.FC<SplitRoomAssetModalProps> = ({
     >
       <div className="relative flex max-h-[90vh] w-full flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Split asset
+          {t("roomAssets.split.title")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Move some of the{" "}
-          <span className="font-medium text-gray-700 dark:text-gray-300">
-            {asset.quantity} × {asset.name}
-          </span>{" "}
-          into a separate row with its own condition, e.g. when 1 of 4 chairs is
-          damaged.
+          {t.rich("roomAssets.split.hint", {
+            quantity: asset.quantity,
+            name: asset.name,
+            b: (chunks) => (
+              <span className="font-medium text-gray-700 dark:text-gray-300">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         {asset.quantity < 2 ? (
           <>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              This asset has a quantity of 1, so it can&apos;t be split. Record
-              a new condition instead.
+              {t("roomAssets.split.single")}
             </p>
             <div className="mt-6 flex justify-end">
               <Button type="button" variant="outline" onClick={handleClose}>
-                Close
+                {t("common.actions.close")}
               </Button>
             </div>
           </>
@@ -138,7 +147,8 @@ export const SplitRoomAssetModal: React.FC<SplitRoomAssetModalProps> = ({
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="quantity">
-                    Quantity to split <span className="text-red-500">*</span>
+                    {t("roomAssets.split.quantity")}{" "}
+                    <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     id="quantity"
@@ -154,7 +164,8 @@ export const SplitRoomAssetModal: React.FC<SplitRoomAssetModalProps> = ({
                 </div>
                 <div>
                   <Label htmlFor="newCondition">
-                    New condition <span className="text-red-500">*</span>
+                    {t("roomAssets.split.newCondition")}{" "}
+                    <span className="text-red-500">*</span>
                   </Label>
                   <Controller
                     name="newCondition"
@@ -162,10 +173,13 @@ export const SplitRoomAssetModal: React.FC<SplitRoomAssetModalProps> = ({
                     render={({ field }) => (
                       <Select
                         id="newCondition"
-                        options={ASSET_CONDITION_OPTIONS.filter(
+                        options={ASSET_CONDITIONS.map((value) => ({
+                          value,
+                          label: t(`roomAssets.condition.${value}`),
+                        })).filter(
                           (option) => option.value !== asset.condition,
                         )}
-                        placeholder="Select a condition"
+                        placeholder={t("roomAssets.record.select")}
                         value={field.value}
                         error={!!errors.newCondition}
                         onChange={field.onChange}
@@ -181,7 +195,7 @@ export const SplitRoomAssetModal: React.FC<SplitRoomAssetModalProps> = ({
               </div>
 
               <div>
-                <Label htmlFor="note">Note</Label>
+                <Label htmlFor="note">{t("common.fields.note")}</Label>
                 <Controller
                   name="note"
                   control={control}
@@ -205,10 +219,12 @@ export const SplitRoomAssetModal: React.FC<SplitRoomAssetModalProps> = ({
                 disabled={splitRoomAssetMutation.isPending}
                 onClick={handleClose}
               >
-                Cancel
+                {t("common.actions.cancel")}
               </Button>
               <Button disabled={splitRoomAssetMutation.isPending}>
-                {splitRoomAssetMutation.isPending ? "Splitting..." : "Split"}
+                {splitRoomAssetMutation.isPending
+                  ? t("roomAssets.split.splitting")
+                  : t("roomAssets.split.submit")}
               </Button>
             </div>
           </Form>

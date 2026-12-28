@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AppTranslator } from "@/i18n/translator";
 import {
   OTHER_PAYER,
   PAYER_NAME_MAX_LENGTH,
@@ -8,44 +9,49 @@ import {
   VOID_REASON_MAX_LENGTH,
 } from "./constants";
 
-const tooLong = (label: string, max: number) =>
-  `${label} must not exceed ${max} characters`;
-
-export const buildRecordPaymentSchema = (maxAmount: number, today: string) =>
+export const buildRecordPaymentSchema = (
+  maxAmount: number,
+  today: string,
+  t: AppTranslator,
+) =>
   z
     .object({
       amount: z
         .string()
-        .refine((value) => value.trim() !== "", "Amount is required")
+        .refine(
+          (value) => value.trim() !== "",
+          t("validation.required", { label: t("payments.amount") }),
+        )
         .refine(
           (value) => value.trim() === "" || /^\d+$/.test(value.trim()),
-          "Amount must be a whole number",
+          t("payments.errors.amountInteger"),
         )
         .refine(
           (value) => !/^\d+$/.test(value.trim()) || Number(value) > 0,
-          "Amount must be greater than 0",
+          t("payments.errors.amountPositive"),
         )
         .refine(
           (value) => !/^\d+$/.test(value.trim()) || Number(value) <= maxAmount,
-          "Amount must not exceed the remaining amount",
+          t("payments.errors.amountTooHigh"),
         ),
       method: z.enum([PaymentMethod.Cash, PaymentMethod.BankTransfer]),
       receivedOn: z
         .string()
-        .min(1, "Received date is required")
+        .min(1, t("validation.required", { label: t("payments.receivedOn") }))
         .refine(
           (value) => value === "" || value <= today,
-          "Received date must not be in the future",
+          t("payments.errors.receivedInFuture"),
         ),
       payer: z.string(),
       payerNameOverride: z.string(),
       transactionReference: z.string(),
-      note: z
-        .string()
-        .max(
-          PAYMENT_NOTE_MAX_LENGTH,
-          `Note must not exceed ${PAYMENT_NOTE_MAX_LENGTH} characters`,
-        ),
+      note: z.string().max(
+        PAYMENT_NOTE_MAX_LENGTH,
+        t("validation.tooLong", {
+          label: t("common.fields.note"),
+          max: PAYMENT_NOTE_MAX_LENGTH,
+        }),
+      ),
       confirm: z.boolean(),
     })
     .superRefine((values, ctx) => {
@@ -55,13 +61,18 @@ export const buildRecordPaymentSchema = (maxAmount: number, today: string) =>
           ctx.addIssue({
             code: "custom",
             path: ["payerNameOverride"],
-            message: "Payer name is required",
+            message: t("validation.required", {
+              label: t("payments.form.payerName"),
+            }),
           });
         } else if (payerName.length > PAYER_NAME_MAX_LENGTH) {
           ctx.addIssue({
             code: "custom",
             path: ["payerNameOverride"],
-            message: tooLong("Payer name", PAYER_NAME_MAX_LENGTH),
+            message: t("validation.tooLong", {
+              label: t("payments.form.payerName"),
+              max: PAYER_NAME_MAX_LENGTH,
+            }),
           });
         }
       }
@@ -74,10 +85,10 @@ export const buildRecordPaymentSchema = (maxAmount: number, today: string) =>
         ctx.addIssue({
           code: "custom",
           path: ["transactionReference"],
-          message: tooLong(
-            "Transaction reference",
-            TRANSACTION_REFERENCE_MAX_LENGTH,
-          ),
+          message: t("validation.tooLong", {
+            label: t("payments.form.transactionReference"),
+            max: TRANSACTION_REFERENCE_MAX_LENGTH,
+          }),
         });
       }
     });
@@ -86,14 +97,23 @@ export type RecordPaymentFormValues = z.infer<
   ReturnType<typeof buildRecordPaymentSchema>
 >;
 
-export const voidPaymentSchema = z.object({
-  reason: z
-    .string()
-    .refine((value) => value.trim() !== "", "Reason is required")
-    .refine(
-      (value) => value.trim().length <= VOID_REASON_MAX_LENGTH,
-      `Reason must not exceed ${VOID_REASON_MAX_LENGTH} characters`,
-    ),
-});
+export const buildVoidPaymentSchema = (t: AppTranslator) =>
+  z.object({
+    reason: z
+      .string()
+      .refine(
+        (value) => value.trim() !== "",
+        t("validation.required", { label: t("common.fields.reason") }),
+      )
+      .refine(
+        (value) => value.trim().length <= VOID_REASON_MAX_LENGTH,
+        t("validation.tooLong", {
+          label: t("common.fields.reason"),
+          max: VOID_REASON_MAX_LENGTH,
+        }),
+      ),
+  });
 
-export type VoidPaymentFormValues = z.infer<typeof voidPaymentSchema>;
+export type VoidPaymentFormValues = z.infer<
+  ReturnType<typeof buildVoidPaymentSchema>
+>;

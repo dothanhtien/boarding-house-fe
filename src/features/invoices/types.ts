@@ -1,6 +1,7 @@
 import type {
   InvoiceIssueCode,
   InvoiceItemSourceType,
+  InvoiceReminderChannel,
   InvoiceStatus,
 } from "./constants";
 import { ListQueryParams, PagedResult } from "@/types";
@@ -90,6 +91,7 @@ export type GetInvoicesParams = Omit<ListQueryParams, "isActive"> & {
   leaseId?: string;
   status?: InvoiceStatus;
   billingMonth?: string;
+  awaitingSend?: boolean;
 };
 
 export type GetInvoicesResponse = PagedResult<Invoice>;
@@ -128,3 +130,71 @@ export type UpdateInvoicePayload = Partial<{
 export type CancelInvoicePayload = {
   reason: string;
 };
+
+export type InvoiceRecipient = {
+  userId: string;
+  fullName: string;
+  canReceiveEmail: boolean;
+};
+
+export type InvoiceReminder = {
+  id: string;
+  channel: InvoiceReminderChannel;
+  createdAt: string;
+  createdBy: string | null;
+};
+
+export type InvoiceSend = {
+  sentAt: string;
+  sentBy: string | null;
+  channels: InvoiceReminderChannel[];
+};
+
+export type SendInvoicesPayload = {
+  billingMonth: string;
+};
+
+export type SendInvoicesResult = {
+  sentCount: number;
+  skippedCount: number;
+  failedCount: number;
+};
+
+export type InvoiceGenerationSkipReason = {
+  code: string;
+  message: string;
+};
+
+export type InvoiceGenerationSkip = {
+  leaseId: string;
+  leaseCode: string;
+  roomNumber: string;
+  reasons: InvoiceGenerationSkipReason[];
+};
+
+export type InvoiceGenerationRun = {
+  id: string;
+  organizationId: string;
+  propertyId: string | null;
+  billingMonth: string;
+  triggeredBy: string | null;
+  startedAt: string;
+  finishedAt: string;
+  createdCount: number;
+  skippedCount: number;
+  skipped: InvoiceGenerationSkip[];
+};
+
+export type GenerateInvoicesPayload = {
+  billingMonth: string;
+};
+
+export type GetInvoiceGenerationRunsParams = {
+  propertyId?: string;
+  billingMonth?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export type GetInvoiceGenerationRunsResponse =
+  PagedResult<InvoiceGenerationRun>;

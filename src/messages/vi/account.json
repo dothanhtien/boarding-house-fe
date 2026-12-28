@@ -1,0 +1,45 @@
+{
+  "title": "Hồ sơ",
+  "loadFailed": "Không tải được tài khoản của bạn",
+  "details": {
+    "title": "Tài khoản",
+    "contactNote": {
+      "manage": "Để đổi email hoặc số điện thoại, hãy liên hệ quản trị viên.",
+      "tenant": "Để đổi số điện thoại hoặc email, hãy liên hệ chủ trọ."
+    },
+    "verified": "Đã xác minh",
+    "notVerified": "Chưa xác minh",
+    "lastSignIn": "Đăng nhập gần nhất",
+    "editName": "Sửa tên",
+    "nameUpdated": "Đã cập nhật tên"
+  },
+  "photo": {
+    "upload": "Tải ảnh lên",
+    "change": "Đổi ảnh",
+    "uploading": "Đang tải lên...",
+    "remove": "Gỡ ảnh",
+    "removing": "Đang gỡ...",
+    "updated": "Đã cập nhật ảnh đại diện",
+    "removed": "Đã gỡ ảnh đại diện",
+    "wrongType": "Chọn ảnh JPEG, PNG hoặc WebP",
+    "empty": "File ảnh trống",
+    "tooLarge": "Ảnh lớn hơn {max} MB",
+    "nameTooLong": "Tên file dài quá {max} ký tự"
+  },
+  "password": {
+    "title": "Mật khẩu",
+    "description": "Khi đổi mật khẩu, bạn sẽ bị đăng xuất trên các thiết bị khác.",
+    "new": "Mật khẩu mới",
+    "confirmNew": "Xác nhận mật khẩu mới",
+    "placeholder": "Ít nhất 8 ký tự",
+    "submit": "Đổi mật khẩu",
+    "submitting": "Đang đổi...",
+    "success": "Đã đổi mật khẩu. Bạn đã bị đăng xuất trên các thiết bị khác.",
+    "rateLimited": "Nhập sai mật khẩu quá nhiều lần. Thử lại sau {duration}."
+  },
+  "access": {
+    "title": "Quyền truy cập",
+    "platformRole": "Vai trò trên nền tảng",
+    "organizations": "Tổ chức"
+  }
+}

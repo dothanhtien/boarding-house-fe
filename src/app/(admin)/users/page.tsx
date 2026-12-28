@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { UsersView } from "@/features/users/components/UsersView";
 
-export const metadata: Metadata = {
-  title: "Users | Boarding House",
-  description: "User management page in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("users");
 
 export default function Users() {
   return <UsersView />;

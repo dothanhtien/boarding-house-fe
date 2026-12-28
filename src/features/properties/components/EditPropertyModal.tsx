@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -16,14 +19,14 @@ import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { useUpdateProperty } from "@/features/properties/mutations";
 import {
-  updatePropertySchema,
+  buildUpdatePropertySchema,
   type UpdatePropertyFormValues,
 } from "@/features/properties/schemas";
 import type {
   Property,
   UpdatePropertyPayload,
 } from "@/features/properties/types";
-import { LATE_FEE_TYPE_OPTIONS } from "@/features/organizations/components/OrganizationSettingsCard";
+import { LATE_FEE_TYPES } from "@/features/organizations/types";
 
 interface EditPropertyModalProps {
   property: Property;
@@ -50,6 +53,9 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildUpdatePropertySchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const updatePropertyMutation = useUpdateProperty();
@@ -63,7 +69,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
     reset,
     formState: { errors, dirtyFields },
   } = useForm<UpdatePropertyFormValues>({
-    resolver: zodResolver(updatePropertySchema),
+    resolver: zodResolver(schema),
     defaultValues: buildDefaultValues(property),
     mode: "all",
   });
@@ -123,7 +129,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
     if (dirtyFields.isActive) payload.isActive = values.isActive;
 
     if (Object.keys(payload).length === 0) {
-      setWarning("You haven't changed anything yet.");
+      setWarning(t("common.nothingChanged"));
       return;
     }
 
@@ -131,12 +137,12 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
       { id: property.id, payload },
       {
         onSuccess: () => {
-          toast.success("Property updated successfully");
+          toast.success(t("properties.updated"));
           resetAndClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(
               buildDefaultValues(property),
             ) as (keyof UpdatePropertyFormValues)[],
@@ -157,10 +163,10 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
     >
       <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[720px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Edit property
+          {t("properties.edit")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Update the property&apos;s information.
+          {t("properties.editHint")}
         </p>
 
         <Form
@@ -176,7 +182,8 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
 
             <div>
               <Label htmlFor="name">
-                Name <span className="text-red-500">*</span>
+                {t("common.fields.name")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="name"
@@ -188,7 +195,9 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
             </div>
 
             <div>
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">
+                {t("common.fields.description")}
+              </Label>
               <Controller
                 name="description"
                 control={control}
@@ -205,7 +214,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <div>
-                <Label htmlFor="province">Province</Label>
+                <Label htmlFor="province">{t("common.fields.province")}</Label>
                 <Input
                   id="province"
                   type="text"
@@ -215,7 +224,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                 />
               </div>
               <div>
-                <Label htmlFor="district">District</Label>
+                <Label htmlFor="district">{t("common.fields.district")}</Label>
                 <Input
                   id="district"
                   type="text"
@@ -225,7 +234,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                 />
               </div>
               <div>
-                <Label htmlFor="ward">Ward</Label>
+                <Label htmlFor="ward">{t("common.fields.ward")}</Label>
                 <Input
                   id="ward"
                   type="text"
@@ -237,7 +246,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
             </div>
 
             <div>
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address">{t("common.fields.address")}</Label>
               <Input
                 id="address"
                 type="text"
@@ -249,7 +258,9 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-3">
               <div>
-                <Label htmlFor="defaultBillingDay">Default billing day</Label>
+                <Label htmlFor="defaultBillingDay">
+                  {t("billingSettings.defaultBillingDay")}
+                </Label>
                 <Input
                   id="defaultBillingDay"
                   type="number"
@@ -261,14 +272,19 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                 />
               </div>
               <div>
-                <Label htmlFor="lateFeeType">Late fee type</Label>
+                <Label htmlFor="lateFeeType">
+                  {t("billingSettings.lateFeeTypeLabel")}
+                </Label>
                 <Controller
                   name="lateFeeType"
                   control={control}
                   render={({ field }) => (
                     <Select
-                      options={LATE_FEE_TYPE_OPTIONS}
-                      placeholder="No late fee"
+                      options={LATE_FEE_TYPES.map((value) => ({
+                        value,
+                        label: t(`billingSettings.lateFeeType.${value}`),
+                      }))}
+                      placeholder={t("billingSettings.noLateFee")}
                       value={field.value}
                       error={!!errors.lateFeeType}
                       onChange={(value) => {
@@ -290,7 +306,9 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                 )}
               </div>
               <div>
-                <Label htmlFor="lateFeeValue">Late fee value</Label>
+                <Label htmlFor="lateFeeValue">
+                  {t("billingSettings.lateFeeValue")}
+                </Label>
                 <Input
                   id="lateFeeValue"
                   type="number"
@@ -304,7 +322,9 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <div>
-                <Label htmlFor="lateFeeGraceDays">Grace days</Label>
+                <Label htmlFor="lateFeeGraceDays">
+                  {t("billingSettings.graceDays")}
+                </Label>
                 <Input
                   id="lateFeeGraceDays"
                   type="number"
@@ -322,7 +342,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                 control={control}
                 render={({ field }) => (
                   <Switch
-                    label="Active"
+                    label={t("common.active")}
                     checked={field.value}
                     onChange={field.onChange}
                   />
@@ -343,10 +363,12 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
               disabled={updatePropertyMutation.isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={updatePropertyMutation.isPending}>
-              {updatePropertyMutation.isPending ? "Saving..." : "Save changes"}
+              {updatePropertyMutation.isPending
+                ? t("common.actions.saving")
+                : t("common.actions.saveChanges")}
             </Button>
           </div>
         </Form>

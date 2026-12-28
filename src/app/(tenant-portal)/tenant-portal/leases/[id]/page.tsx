@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
 import { MyLeaseDetailView } from "@/features/tenant-portal/components/MyLeaseDetailView";
+import { pageMetadata } from "@/i18n/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Lease details | Boarding House",
-  description: "Lease details in the Boarding House tenant portal",
-};
+export const generateMetadata = () => pageMetadata("tenantPortalLeaseDetail");
 
 export default async function Page({
   params,

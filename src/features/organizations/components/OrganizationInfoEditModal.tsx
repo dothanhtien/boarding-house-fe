@@ -1,13 +1,16 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { useUpdateOrganization } from "../mutations";
 import {
   UpdateOrganizationFormValues,
-  updateOrganizationSchema,
+  buildUpdateOrganizationSchema,
 } from "../schemas";
 import { Organization, UpdateOrganizationPayload } from "../types";
 import { Modal } from "@/components/ui/modal";
@@ -15,6 +18,7 @@ import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import { OwnerSelectField } from "@/features/organizations/components/OwnerSelectField";
+import { OwnerLookupField } from "./OwnerLookupField";
 import Switch from "@/components/form/switch/Switch";
 import Checkbox from "@/components/form/input/Checkbox";
 import Button from "@/components/ui/button/Button";
@@ -35,7 +39,9 @@ const getOwnerId = (organization: Organization): string => {
 
 const getOwnerLabel = (organization: Organization): string | undefined => {
   const owner = getOwner(organization);
-  return owner ? `${owner.userFullName} (${owner.userEmail})` : undefined;
+  return owner
+    ? `${owner.userFullName} (${owner.userEmail ?? "—"})`
+    : undefined;
 };
 
 const buildDefaultValues = (
@@ -58,13 +64,17 @@ const buildDefaultValues = (
 
 interface OrganizationInfoEditModalProps {
   organization: Organization;
+  searchAllUsers: boolean;
   isOpen: boolean;
   onClose: () => void;
 }
 
 export const OrganizationInfoEditModal: React.FC<
   OrganizationInfoEditModalProps
-> = ({ organization, isOpen, onClose }) => {
+> = ({ organization, searchAllUsers, isOpen, onClose }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildUpdateOrganizationSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const updateOrganizationMutation = useUpdateOrganization();
@@ -78,7 +88,7 @@ export const OrganizationInfoEditModal: React.FC<
     setValue,
     formState: { errors, dirtyFields },
   } = useForm<UpdateOrganizationFormValues>({
-    resolver: zodResolver(updateOrganizationSchema),
+    resolver: zodResolver(schema),
     defaultValues: buildDefaultValues(organization),
     mode: "all",
   });
@@ -135,7 +145,7 @@ export const OrganizationInfoEditModal: React.FC<
     if (dirtyFields.isActive) payload.isActive = values.isActive;
 
     if (Object.keys(payload).length === 0) {
-      setWarning("You haven't changed anything yet.");
+      setWarning(t("common.nothingChanged"));
       return;
     }
 
@@ -143,12 +153,12 @@ export const OrganizationInfoEditModal: React.FC<
       { id: organization.id, payload },
       {
         onSuccess: () => {
-          toast.success("Organization updated successfully");
+          toast.success(t("organizations.updated"));
           resetAndClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             [
               "name",
               "ownerId",
@@ -179,10 +189,10 @@ export const OrganizationInfoEditModal: React.FC<
     >
       <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[720px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Edit organization
+          {t("organizations.edit")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Update the organization&apos;s basic information.
+          {t("organizations.editHint")}
         </p>
 
         <Form
@@ -198,7 +208,8 @@ export const OrganizationInfoEditModal: React.FC<
 
             <div>
               <Label htmlFor="name">
-                Name <span className="text-red-500">*</span>
+                {t("common.fields.name")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="name"
@@ -210,12 +221,23 @@ export const OrganizationInfoEditModal: React.FC<
             </div>
 
             <div>
-              <OwnerSelectField
-                control={control}
-                name="ownerId"
-                error={errors.ownerId?.message}
-                valueLabel={getOwnerLabel(organization)}
-              />
+              {searchAllUsers ? (
+                <OwnerSelectField
+                  control={control}
+                  name="ownerId"
+                  error={errors.ownerId?.message}
+                  valueLabel={getOwnerLabel(organization)}
+                />
+              ) : (
+                <OwnerLookupField
+                  key={String(isOpen)}
+                  control={control}
+                  name="ownerId"
+                  organizationId={organization.id}
+                  currentOwner={getOwner(organization)}
+                  error={errors.ownerId?.message}
+                />
+              )}
               {isOwnerChanged && (
                 <div className="mt-3">
                   <Controller
@@ -223,7 +245,7 @@ export const OrganizationInfoEditModal: React.FC<
                     control={control}
                     render={({ field }) => (
                       <Checkbox
-                        label="Keep the previous owner as a staff member of this organization"
+                        label={t("organizations.keepPreviousOwner")}
                         checked={field.value}
                         onChange={field.onChange}
                       />
@@ -240,7 +262,7 @@ export const OrganizationInfoEditModal: React.FC<
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
               <div>
-                <Label htmlFor="taxCode">Tax code</Label>
+                <Label htmlFor="taxCode">{t("organizations.taxCode")}</Label>
                 <Input
                   id="taxCode"
                   type="text"
@@ -250,7 +272,7 @@ export const OrganizationInfoEditModal: React.FC<
                 />
               </div>
               <div>
-                <Label htmlFor="phone">Phone</Label>
+                <Label htmlFor="phone">{t("common.fields.phone")}</Label>
                 <Input
                   id="phone"
                   type="text"
@@ -262,7 +284,7 @@ export const OrganizationInfoEditModal: React.FC<
             </div>
 
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("common.fields.email")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -274,7 +296,7 @@ export const OrganizationInfoEditModal: React.FC<
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-3">
               <div>
-                <Label htmlFor="province">Province</Label>
+                <Label htmlFor="province">{t("common.fields.province")}</Label>
                 <Input
                   id="province"
                   type="text"
@@ -284,7 +306,7 @@ export const OrganizationInfoEditModal: React.FC<
                 />
               </div>
               <div>
-                <Label htmlFor="district">District</Label>
+                <Label htmlFor="district">{t("common.fields.district")}</Label>
                 <Input
                   id="district"
                   type="text"
@@ -294,7 +316,7 @@ export const OrganizationInfoEditModal: React.FC<
                 />
               </div>
               <div>
-                <Label htmlFor="ward">Ward</Label>
+                <Label htmlFor="ward">{t("common.fields.ward")}</Label>
                 <Input
                   id="ward"
                   type="text"
@@ -306,7 +328,7 @@ export const OrganizationInfoEditModal: React.FC<
             </div>
 
             <div>
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address">{t("common.fields.address")}</Label>
               <Input
                 id="address"
                 type="text"
@@ -322,7 +344,7 @@ export const OrganizationInfoEditModal: React.FC<
                 control={control}
                 render={({ field }) => (
                   <Switch
-                    label="Active"
+                    label={t("common.active")}
                     checked={field.value}
                     onChange={field.onChange}
                   />
@@ -343,12 +365,12 @@ export const OrganizationInfoEditModal: React.FC<
               disabled={updateOrganizationMutation.isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={updateOrganizationMutation.isPending}>
               {updateOrganizationMutation.isPending
-                ? "Saving..."
-                : "Save changes"}
+                ? t("common.actions.saving")
+                : t("common.actions.saveChanges")}
             </Button>
           </div>
         </Form>

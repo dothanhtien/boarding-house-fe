@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
@@ -40,6 +42,8 @@ interface PaymentGatewayEditModalProps {
 export const PaymentGatewayEditModal: React.FC<
   PaymentGatewayEditModalProps
 > = ({ organizationId, gateway, account, isOpen, onClose }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [generalError, setGeneralError] = useState<string | null>(null);
   const upsertMutation = useUpsertOrganizationPaymentGateway();
   const isNew = !account;
@@ -54,10 +58,13 @@ export const PaymentGatewayEditModal: React.FC<
     formState: { errors },
   } = useForm<PaymentGatewayFormValues>({
     resolver: zodResolver(
-      createPaymentGatewaySchema({
-        requireSecret: isNew,
-        requireAccessKey: hasAccessKey,
-      }),
+      createPaymentGatewaySchema(
+        {
+          requireSecret: isNew,
+          requireAccessKey: hasAccessKey,
+        },
+        t,
+      ),
     ),
     defaultValues: {
       merchantCode: account?.merchantCode ?? "",
@@ -86,12 +93,12 @@ export const PaymentGatewayEditModal: React.FC<
       },
       {
         onSuccess: () => {
-          toast.success(`${label} settings saved`);
+          toast.success(t("paymentGateways.saved", { gateway: label }));
           onClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             ["merchantCode", "accessKey", "secret", "isActive"],
             setError,
             setGeneralError,
@@ -116,11 +123,13 @@ export const PaymentGatewayEditModal: React.FC<
             id="paymentGatewayEditTitle"
             className="text-2xl font-semibold text-gray-800 dark:text-white/90"
           >
-            {isNew ? `Configure ${label}` : `Edit ${label}`}
+            {isNew
+              ? t("paymentGateways.configureTitle", { gateway: label })
+              : t("common.actions.editItem", { name: label })}
           </h4>
         </div>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          The merchant account issued by {label} for this organization.
+          {t("paymentGateways.editHint", { gateway: label })}
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
@@ -130,7 +139,8 @@ export const PaymentGatewayEditModal: React.FC<
 
           <div>
             <Label htmlFor="merchantCode">
-              Merchant code <span className="text-error-500">*</span>
+              {t("paymentGateways.merchantCode")}{" "}
+              <span className="text-error-500">*</span>
             </Label>
             <Input
               id="merchantCode"
@@ -145,7 +155,8 @@ export const PaymentGatewayEditModal: React.FC<
           {hasAccessKey && (
             <div>
               <Label htmlFor="accessKey">
-                Access key <span className="text-error-500">*</span>
+                {t("paymentGateways.accessKey")}{" "}
+                <span className="text-error-500">*</span>
               </Label>
               <Input
                 id="accessKey"
@@ -160,7 +171,7 @@ export const PaymentGatewayEditModal: React.FC<
 
           <div>
             <Label htmlFor="secret">
-              Secret key
+              {t("paymentGateways.secretKey")}
               {isNew && <span className="text-error-500"> *</span>}
             </Label>
             <Input
@@ -172,8 +183,8 @@ export const PaymentGatewayEditModal: React.FC<
               hint={
                 errors.secret?.message ??
                 (isNew
-                  ? "Stored encrypted and never shown again."
-                  : "Leave blank to keep the current secret.")
+                  ? t("paymentGateways.secretHint")
+                  : t("paymentGateways.secretKeepHint"))
               }
               {...register("secret")}
             />
@@ -184,7 +195,7 @@ export const PaymentGatewayEditModal: React.FC<
             control={control}
             render={({ field }) => (
               <Switch
-                label="Accept online payments"
+                label={t("paymentGateways.acceptPayments")}
                 checked={field.value}
                 onChange={field.onChange}
               />
@@ -198,10 +209,12 @@ export const PaymentGatewayEditModal: React.FC<
               disabled={upsertMutation.isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={upsertMutation.isPending}>
-              {upsertMutation.isPending ? "Saving..." : "Save"}
+              {upsertMutation.isPending
+                ? t("common.actions.saving")
+                : t("common.actions.save")}
             </Button>
           </div>
         </Form>

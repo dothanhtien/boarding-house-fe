@@ -1,0 +1,82 @@
+{
+  "status": {
+    "pending": "Chờ xác nhận",
+    "confirmed": "Đã xác nhận",
+    "voided": "Đã huỷ"
+  },
+  "method": {
+    "cash": "Tiền mặt",
+    "bankTransfer": "Chuyển khoản",
+    "momo": "MoMo",
+    "zaloPay": "ZaloPay",
+    "vnPay": "VNPay"
+  },
+  "confirmDialog": {
+    "done": "Đã xác nhận khoản thanh toán {amount}",
+    "hint": "Xác nhận đã nhận <b>{amount}</b> cho hoá đơn {invoice}. Còn lại sau đó: <b2>{remaining}</b2>.",
+    "confirming": "Đang xác nhận..."
+  },
+  "confirm": "Xác nhận đã nhận tiền",
+  "title": "Thanh toán",
+  "record": "Ghi nhận thanh toán",
+  "awaiting": "{count, plural, other {# khoản thanh toán}} chờ xác nhận · {total}",
+  "none": "Chưa có khoản thanh toán nào.",
+  "row": {
+    "reference": "· Mã GD {reference}",
+    "voidedReason": "Lý do huỷ: {reason}",
+    "recorded": "{name} ghi nhận lúc {date}",
+    "confirmed": "{name} xác nhận lúc {date}",
+    "voided": "{name} huỷ lúc {date}"
+  },
+  "voidShort": "Huỷ khoản này",
+  "referenceValue": "Mã GD: {reference}",
+  "receivedOn": "Ngày nhận",
+  "payer": "Người trả",
+  "methodLabel": "Phương thức",
+  "reference": "Mã giao dịch",
+  "amount": "Số tiền",
+  "searchPlaceholder": "Tìm theo số hoá đơn, mã hợp đồng hoặc mã giao dịch",
+  "allMethods": "Tất cả phương thức",
+  "from": "Từ ngày",
+  "to": "Đến ngày",
+  "rangeInvalid": "Phải từ ngày bắt đầu trở đi",
+  "fixRange": "Sửa khoảng ngày để xem các khoản thanh toán.",
+  "noMatch": "Không có khoản thanh toán nào khớp bộ lọc.",
+  "form": {
+    "recordedAndConfirmed": "Đã ghi nhận và xác nhận khoản thanh toán {amount}",
+    "recorded": "Đã ghi nhận khoản thanh toán {amount}",
+    "noConfirmPermission": "Bạn không có quyền xác nhận thanh toán. Hãy bỏ chọn “Đánh dấu đã xác nhận” để ghi nhận ở trạng thái chờ.",
+    "invoice": "Hoá đơn <b>{invoice}</b> · Phòng {room}",
+    "remaining": "Còn lại: {amount}",
+    "fullRemaining": "Toàn bộ còn lại",
+    "transactionReference": "Mã giao dịch",
+    "transactionId": "Mã giao dịch ngân hàng",
+    "transferContent": "Nội dung chuyển khoản cần tìm: {content}",
+    "paidBy": "Người trả",
+    "representative": "{name} (đại diện)",
+    "leaseRepresentative": "Người đại diện hợp đồng",
+    "payerName": "Tên người trả",
+    "markConfirmed": "Đánh dấu đã xác nhận",
+    "confirmedHint": "Số tiền được tính vào hoá đơn ngay.",
+    "pendingHint": "Lưu ở trạng thái chờ đến khi có người xác nhận, ví dụ sau khi kiểm tra sao kê ngân hàng."
+  },
+  "voidDialog": {
+    "done": "Đã huỷ khoản thanh toán {amount}",
+    "hint": "Huỷ khoản thanh toán <b>{amount}</b> của hoá đơn {invoice}. Không thể hoàn tác; nếu nhầm, hãy ghi nhận lại.",
+    "paidDecreases": "Số tiền đã trả của hoá đơn sẽ giảm {amount}.",
+    "voiding": "Đang huỷ...",
+    "keep": "Giữ lại"
+  },
+  "void": "Huỷ khoản thanh toán",
+  "errors": {
+    "amountInteger": "Số tiền phải là số nguyên",
+    "amountPositive": "Số tiền phải lớn hơn 0",
+    "amountTooHigh": "Số tiền không được vượt quá số còn lại",
+    "receivedInFuture": "Ngày nhận không được ở tương lai"
+  },
+  "payerOption": {
+    "representative": "(đại diện)",
+    "movedOut": "(đã trả phòng)",
+    "other": "Người khác…"
+  }
+}

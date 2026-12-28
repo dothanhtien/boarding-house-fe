@@ -1,46 +1,59 @@
 import { z } from "zod";
+import type { AppTranslator } from "@/i18n/translator";
 import { money } from "@/utils/schemas";
 
-const unitPriceOverrideSchema = money("Price", {
-  required: true,
-  allowZero: true,
-});
+const buildUnitPriceOverrideSchema = (t: AppTranslator) =>
+  money(
+    t("leaseUtilityServices.price"),
+    {
+      required: true,
+      allowZero: true,
+    },
+    t,
+  );
 
-export const quantitySchema = z
-  .string()
-  .refine((value) => /^\d+$/.test(value) && Number(value) > 0, {
-    message: "Quantity must be a whole number greater than 0",
+export const buildQuantitySchema = (t: AppTranslator) =>
+  z.string().refine((value) => /^\d+$/.test(value) && Number(value) > 0, {
+    message: t("leaseUtilityServices.quantityInvalid"),
   });
 
-export const leaseServicePriceSchema = z
-  .object({
-    useDefault: z.boolean(),
-    unitPriceOverride: z.string(),
-    quantity: quantitySchema,
-  })
-  .superRefine((values, ctx) => {
-    if (values.useDefault) return;
+export const buildLeaseServicePriceSchema = (t: AppTranslator) =>
+  z
+    .object({
+      useDefault: z.boolean(),
+      unitPriceOverride: z.string(),
+      quantity: buildQuantitySchema(t),
+    })
+    .superRefine((values, ctx) => {
+      if (values.useDefault) return;
 
-    const result = unitPriceOverrideSchema.safeParse(values.unitPriceOverride);
-    if (!result.success) {
-      ctx.addIssue({
-        code: "custom",
-        message: result.error.issues[0].message,
-        path: ["unitPriceOverride"],
-      });
-    }
-  });
+      const result = buildUnitPriceOverrideSchema(t).safeParse(
+        values.unitPriceOverride,
+      );
+      if (!result.success) {
+        ctx.addIssue({
+          code: "custom",
+          message: result.error.issues[0].message,
+          path: ["unitPriceOverride"],
+        });
+      }
+    });
 
 export type LeaseServicePriceFormValues = z.infer<
-  typeof leaseServicePriceSchema
+  ReturnType<typeof buildLeaseServicePriceSchema>
 >;
 
-export const leaseUtilityServiceSelectionSchema = z.object({
-  serviceId: z.string().min(1),
-  unitPriceOverride: money("Price", { required: false, allowZero: true }),
-  quantity: quantitySchema,
-});
+export const buildLeaseUtilityServiceSelectionSchema = (t: AppTranslator) =>
+  z.object({
+    serviceId: z.string().min(1),
+    unitPriceOverride: money(
+      t("leaseUtilityServices.price"),
+      { required: false, allowZero: true },
+      t,
+    ),
+    quantity: buildQuantitySchema(t),
+  });
 
 export type LeaseUtilityServiceSelection = z.infer<
-  typeof leaseUtilityServiceSelectionSchema
+  ReturnType<typeof buildLeaseUtilityServiceSelectionSchema>
 >;

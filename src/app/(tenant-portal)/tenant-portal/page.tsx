@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
 import { MyOverviewView } from "@/features/tenant-portal/components/MyOverviewView";
+import { pageMetadata } from "@/i18n/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "My rentals | Boarding House",
-  description: "My rentals in the Boarding House tenant portal",
-};
+export const generateMetadata = () => pageMetadata("tenantPortalOverview");
 
 export default function Page() {
   return <MyOverviewView />;

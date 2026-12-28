@@ -1,26 +1,45 @@
 "use client";
 
 import React, { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import type { ApexOptions } from "apexcharts";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { useTheme } from "@/context/ThemeContext";
 import { formatCurrency } from "@/utils/currency";
 import { formatMonth } from "@/utils/month";
-import { REVENUE_RANGE_OPTIONS, type RevenueRange } from "../constants";
+import { formatCompactAmount } from "@/utils/number";
+import {
+  DEFAULT_REVENUE_RANGE,
+  REVENUE_RANGE_OPTIONS,
+  type RevenueRange,
+} from "../constants";
 import { useDashboardRevenue } from "../queries";
-import { formatCompactAmount, getRevenueRange } from "../utils";
+import { getRevenueRange } from "../utils";
 import { DashboardCard } from "./DashboardCard";
-
-const ReactApexChart = dynamic(() => import("react-apexcharts"), {
-  ssr: false,
-});
 
 const CHART_HEIGHT = 300;
 
+export const RevenueChartSkeleton: React.FC = () => (
+  <div style={{ height: CHART_HEIGHT }}>
+    <Skeleton className="h-full w-full rounded-xl" />
+  </div>
+);
+
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+  loading: () => (
+    <div className="px-3">
+      <RevenueChartSkeleton />
+    </div>
+  ),
+});
+
 const SERIES = [
-  { key: "invoicedAmount", name: "Invoiced", color: "#465fff" },
-  { key: "collectedAmount", name: "Collected", color: "#12b76a" },
-  { key: "outstandingAmount", name: "Outstanding", color: "#f79009" },
+  { key: "invoicedAmount", color: "#465fff" },
+  { key: "collectedAmount", color: "#12b76a" },
+  { key: "outstandingAmount", color: "#f79009" },
 ] as const;
 
 interface RevenueChartCardProps {
@@ -32,9 +51,12 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
   month,
   propertyId,
 }) => {
+  const t = useTranslations("dashboard");
+  const locale = useLocale();
+  const localizeApiError = useLocalizeApiError();
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const [range, setRange] = useState<RevenueRange>(REVENUE_RANGE_OPTIONS[0]);
+  const [range, setRange] = useState<RevenueRange>(DEFAULT_REVENUE_RANGE);
 
   const { data, isLoading, isFetching, error } = useDashboardRevenue({
     propertyId,
@@ -46,7 +68,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
   const options: ApexOptions = {
     chart: {
       type: "bar",
-      fontFamily: "Outfit, sans-serif",
+      fontFamily: "Lexend, sans-serif",
       toolbar: { show: false },
       zoom: { enabled: false },
       background: "transparent",
@@ -55,7 +77,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
     colors: SERIES.map((series) => series.color),
     plotOptions: {
       bar: {
-        columnWidth: range > 12 ? "70%" : "55%",
+        columnWidth: range <= 3 ? "35%" : "55%",
         borderRadius: 4,
         borderRadiusApplication: "end",
       },
@@ -65,7 +87,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
     legend: {
       position: "top",
       horizontalAlign: "left",
-      fontFamily: "Outfit",
+      fontFamily: "Lexend",
       labels: { colors: axisLabelColor },
       markers: { size: 5, shape: "circle" },
     },
@@ -77,13 +99,14 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
     },
     yaxis: {
       labels: {
-        formatter: formatCompactAmount,
+        formatter: (value: number) => formatCompactAmount(value, locale),
         style: { colors: [axisLabelColor] },
       },
     },
     grid: {
       borderColor: isDark ? "#1d2939" : "#f2f4f7",
       yaxis: { lines: { show: true } },
+      padding: { right: -11 },
     },
     fill: { opacity: 1 },
     states: { hover: { filter: { type: "darken" } } },
@@ -95,36 +118,41 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
     },
   };
 
-  const series = SERIES.map(({ key, name }) => ({
-    name,
+  const series = SERIES.map(({ key }) => ({
+    name: t(`revenue.series.${key}`),
     data: months.map((item) => item[key]),
   }));
 
   const renderChart = () => {
     if (error && !data) {
-      return <p className="text-error-500 text-sm">{error.message}</p>;
+      return (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      );
     }
     if (isLoading) {
       return (
-        <div
-          className="animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800"
-          style={{ height: CHART_HEIGHT }}
-        />
+        <SkeletonRegion label={t("revenue.loading")}>
+          <RevenueChartSkeleton />
+        </SkeletonRegion>
       );
     }
     return (
       <>
         {error && (
           <p className="text-error-500 mb-3 text-sm">
-            Couldn&apos;t refresh the chart: {error.message}
+            {t("revenue.refreshFailed", {
+              message: localizeApiError(error).message,
+            })}
           </p>
         )}
         <div
-          className={`custom-scrollbar -ml-3 max-w-full overflow-x-auto transition-opacity ${
+          className={`custom-scrollbar -mx-3 overflow-x-auto transition-opacity ${
             isFetching || error ? "opacity-60" : ""
           }`}
         >
-          <div className={range > 12 ? "min-w-[900px]" : "min-w-[560px]"}>
+          <div className={range <= 3 ? undefined : "min-w-[560px]"}>
             <ReactApexChart
               key={theme}
               options={options}
@@ -140,8 +168,8 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
 
   return (
     <DashboardCard
-      title="Revenue"
-      subtitle={`Last ${range} months up to ${formatMonth(month)}`}
+      title={t("revenue.title")}
+      subtitle={t("revenue.hint", { count: range, month: formatMonth(month) })}
       toolbar={
         <div className="flex items-center gap-0.5 rounded-lg bg-gray-100 p-0.5 dark:bg-gray-900">
           {REVENUE_RANGE_OPTIONS.map((option) => (
@@ -156,7 +184,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
                   : "text-gray-500 dark:text-gray-400"
               }`}
             >
-              {option}M
+              {t("revenue.rangeShort", { months: option })}
             </button>
           ))}
         </div>
@@ -165,9 +193,7 @@ export const RevenueChartCard: React.FC<RevenueChartCardProps> = ({
       {renderChart()}
 
       <p className="text-theme-xs mt-3 text-gray-500 dark:text-gray-400">
-        Invoiced and outstanding follow each invoice&apos;s billing month;
-        collected follows the payment date, so a month can collect more than it
-        invoiced when older debts are paid.
+        {t("revenue.explanation")}
       </p>
     </DashboardCard>
   );

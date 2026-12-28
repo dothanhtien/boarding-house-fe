@@ -1,9 +1,10 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import Badge from "@/components/ui/badge/Badge";
 import { ROUTES } from "@/config/routeDefinition";
-import { LeaseStatus } from "@/features/leases/constants";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import {
   EXPIRING_LEASE_WARNING_DAYS,
   EXPIRING_LEASE_WINDOW_DAYS,
@@ -15,7 +16,6 @@ import { DashboardCard, dashboardLinkClassName } from "./DashboardCard";
 interface ExpiringLeasesCardProps {
   leases: DashboardLeases;
   today: string;
-  propertyId?: string;
 }
 
 const daysLeftColor = (days: number) => {
@@ -27,21 +27,24 @@ const daysLeftColor = (days: number) => {
 export const ExpiringLeasesCard: React.FC<ExpiringLeasesCardProps> = ({
   leases,
   today,
-  propertyId,
 }) => {
+  const t = useTranslations();
+  const formatDate = useFormatDate();
+
   const { expiringSoon, expiringLeases } = leases;
   const hiddenCount = expiringSoon - expiringLeases.length;
 
   return (
     <DashboardCard
-      title="Leases ending soon"
-      subtitle={`${expiringSoon} active lease${
-        expiringSoon === 1 ? "" : "s"
-      } ending within ${EXPIRING_LEASE_WINDOW_DAYS} days or already past the end date`}
+      title={t("dashboard.expiring.title")}
+      subtitle={t("dashboard.expiring.hint", {
+        count: expiringSoon,
+        days: EXPIRING_LEASE_WINDOW_DAYS,
+      })}
     >
       {expiringLeases.length === 0 ? (
         <p className="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
-          No leases ending in the next {EXPIRING_LEASE_WINDOW_DAYS} days.
+          {t("dashboard.expiring.none", { days: EXPIRING_LEASE_WINDOW_DAYS })}
         </p>
       ) : (
         <>
@@ -61,18 +64,24 @@ export const ExpiringLeasesCard: React.FC<ExpiringLeasesCardProps> = ({
                       {lease.leaseCode}
                     </Link>
                     <p className="truncate text-sm text-gray-500 dark:text-gray-400">
-                      {lease.propertyName} · Room {lease.roomNumber}
                       {lease.representativeName
-                        ? ` · ${lease.representativeName}`
-                        : ""}
+                        ? t("dashboard.expiring.locationWithName", {
+                            property: lease.propertyName,
+                            room: lease.roomNumber,
+                            name: lease.representativeName,
+                          })
+                        : t("dashboard.expiring.location", {
+                            property: lease.propertyName,
+                            room: lease.roomNumber,
+                          })}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
                     <span className="text-sm text-gray-500 dark:text-gray-400">
-                      {formatDate(lease.endDate, DateFormat.Date)}
+                      {formatDate(lease.endDate, DateStyle.Date)}
                     </span>
                     <Badge size="sm" color={daysLeftColor(days)}>
-                      {formatDaysLeft(days)}
+                      {formatDaysLeft(days, t)}
                     </Badge>
                   </div>
                 </li>
@@ -81,13 +90,7 @@ export const ExpiringLeasesCard: React.FC<ExpiringLeasesCardProps> = ({
           </ul>
           {hiddenCount > 0 && (
             <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-              And {hiddenCount} more.{" "}
-              <Link
-                href={ROUTES.leases({ propertyId, status: LeaseStatus.Active })}
-                className={dashboardLinkClassName}
-              >
-                View leases
-              </Link>
+              {t("dashboard.expiring.more", { count: hiddenCount })}
             </p>
           )}
         </>

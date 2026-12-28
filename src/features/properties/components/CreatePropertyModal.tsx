@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
@@ -15,10 +18,10 @@ import type { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { useCreateProperty } from "@/features/properties/mutations";
 import {
-  createPropertySchema,
+  buildCreatePropertySchema,
   type CreatePropertyFormValues,
 } from "@/features/properties/schemas";
-import { LATE_FEE_TYPE_OPTIONS } from "@/features/organizations/components/OrganizationSettingsCard";
+import { LATE_FEE_TYPES } from "@/features/organizations/types";
 
 interface CreatePropertyModalProps {
   isOpen: boolean;
@@ -42,6 +45,9 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildCreatePropertySchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const createPropertyMutation = useCreateProperty();
   const {
@@ -53,7 +59,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
     reset,
     formState: { errors },
   } = useForm<CreatePropertyFormValues>({
-    resolver: zodResolver(createPropertySchema),
+    resolver: zodResolver(schema),
     defaultValues: DEFAULT_VALUES,
     mode: "all",
   });
@@ -92,12 +98,12 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
       },
       {
         onSuccess: () => {
-          toast.success("Property created successfully");
+          toast.success(t("properties.created"));
           handleClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             Object.keys(DEFAULT_VALUES) as (keyof CreatePropertyFormValues)[],
             setError,
             setGeneralError,
@@ -116,10 +122,10 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
     >
       <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[720px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Add property
+          {t("properties.add")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Fill in the property&apos;s information to add it to the system.
+          {t("properties.createHint")}
         </p>
 
         <Form
@@ -133,7 +139,8 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
             <div>
               <Label htmlFor="name">
-                Name <span className="text-red-500">*</span>
+                {t("common.fields.name")}{" "}
+                <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="name"
@@ -145,7 +152,9 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
             </div>
 
             <div>
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">
+                {t("common.fields.description")}
+              </Label>
               <Controller
                 name="description"
                 control={control}
@@ -162,7 +171,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <div>
-                <Label htmlFor="province">Province</Label>
+                <Label htmlFor="province">{t("common.fields.province")}</Label>
                 <Input
                   id="province"
                   type="text"
@@ -172,7 +181,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                 />
               </div>
               <div>
-                <Label htmlFor="district">District</Label>
+                <Label htmlFor="district">{t("common.fields.district")}</Label>
                 <Input
                   id="district"
                   type="text"
@@ -182,7 +191,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                 />
               </div>
               <div>
-                <Label htmlFor="ward">Ward</Label>
+                <Label htmlFor="ward">{t("common.fields.ward")}</Label>
                 <Input
                   id="ward"
                   type="text"
@@ -194,7 +203,7 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
             </div>
 
             <div>
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address">{t("common.fields.address")}</Label>
               <Input
                 id="address"
                 type="text"
@@ -206,7 +215,9 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-3">
               <div>
-                <Label htmlFor="defaultBillingDay">Default billing day</Label>
+                <Label htmlFor="defaultBillingDay">
+                  {t("billingSettings.defaultBillingDay")}
+                </Label>
                 <Input
                   id="defaultBillingDay"
                   type="number"
@@ -218,14 +229,19 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                 />
               </div>
               <div>
-                <Label htmlFor="lateFeeType">Late fee type</Label>
+                <Label htmlFor="lateFeeType">
+                  {t("billingSettings.lateFeeTypeLabel")}
+                </Label>
                 <Controller
                   name="lateFeeType"
                   control={control}
                   render={({ field }) => (
                     <Select
-                      options={LATE_FEE_TYPE_OPTIONS}
-                      placeholder="No late fee"
+                      options={LATE_FEE_TYPES.map((value) => ({
+                        value,
+                        label: t(`billingSettings.lateFeeType.${value}`),
+                      }))}
+                      placeholder={t("billingSettings.noLateFee")}
                       value={field.value}
                       error={!!errors.lateFeeType}
                       onChange={(value) => {
@@ -247,7 +263,9 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                 )}
               </div>
               <div>
-                <Label htmlFor="lateFeeValue">Late fee value</Label>
+                <Label htmlFor="lateFeeValue">
+                  {t("billingSettings.lateFeeValue")}
+                </Label>
                 <Input
                   id="lateFeeValue"
                   type="number"
@@ -261,7 +279,9 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <div>
-                <Label htmlFor="lateFeeGraceDays">Grace days</Label>
+                <Label htmlFor="lateFeeGraceDays">
+                  {t("billingSettings.graceDays")}
+                </Label>
                 <Input
                   id="lateFeeGraceDays"
                   type="number"
@@ -276,12 +296,12 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
           <div className="mt-6 flex items-center justify-end gap-3">
             <Button type="button" variant="outline" onClick={handleClose}>
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={createPropertyMutation.isPending}>
               {createPropertyMutation.isPending
-                ? "Creating..."
-                : "Create property"}
+                ? t("common.actions.creating")
+                : t("properties.create")}
             </Button>
           </div>
         </Form>

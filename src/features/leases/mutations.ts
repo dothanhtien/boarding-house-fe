@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { HttpStatus } from "@/enums/httpStatus";
 import { roomKeys } from "@/features/rooms/queries";
+import { invalidateSystemTasks } from "@/features/tasks/queries";
+import { tenantKeys } from "@/features/tenants/queries";
 import { ApiError } from "@/lib/axios";
 import { leasesApi } from "./api";
 import { leaseKeys } from "./queries";
@@ -19,6 +21,7 @@ export function useCreateLease() {
     onSuccess(data) {
       queryClient.setQueryData(leaseKeys.detail(data.id), data);
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.all });
     },
   });
 }
@@ -34,7 +37,12 @@ export function useUpdateLease() {
     mutationFn: ({ id, payload }) => leasesApi.updateLease(id, payload),
     onSuccess(data, { id }) {
       queryClient.setQueryData(leaseKeys.detail(id), data);
+      queryClient.invalidateQueries({
+        queryKey: leaseKeys.statusHistories(id),
+      });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.all });
+      invalidateSystemTasks(queryClient);
     },
     onError(error, { id }) {
       if (
@@ -58,6 +66,8 @@ export function useDeleteLease() {
         refetchType: "none",
       });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.all });
+      invalidateSystemTasks(queryClient);
     },
     onError(error, id) {
       if (error.status === HttpStatus.Conflict) {
@@ -73,11 +83,16 @@ function useLeaseStatusChangeCache() {
   return {
     onChanged(lease: Lease) {
       queryClient.setQueryData(leaseKeys.detail(lease.id), lease);
+      queryClient.invalidateQueries({
+        queryKey: leaseKeys.statusHistories(lease.id),
+      });
       queryClient.invalidateQueries({ queryKey: leaseKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: tenantKeys.all });
       queryClient.invalidateQueries({
         queryKey: roomKeys.detail(lease.roomId),
       });
       queryClient.invalidateQueries({ queryKey: roomKeys.lists() });
+      invalidateSystemTasks(queryClient);
     },
     onFailed(error: ApiError, lease: Lease) {
       if (

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import type { UtilityServicePreset } from "@/features/utility-services/constants";
 import { useUtilityServices } from "@/features/utility-services/queries";
 import type { UtilityService } from "@/features/utility-services/types";
@@ -23,6 +25,8 @@ type OpenDialog =
 export const UtilityServicesPanel: React.FC<UtilityServicesPanelProps> = ({
   propertyId,
 }) => {
+  const t = useTranslations("utilityServices");
+  const localizeApiError = useLocalizeApiError();
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const closeDialog = () => setDialog(null);
 
@@ -41,7 +45,7 @@ export const UtilityServicesPanel: React.FC<UtilityServicesPanelProps> = ({
     <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Services and default prices charged to tenants of this property.
+          {t("panelHint")}
         </p>
         {!isEmpty && (
           <AddUtilityServiceButton
@@ -51,7 +55,11 @@ export const UtilityServicesPanel: React.FC<UtilityServicesPanelProps> = ({
         )}
       </div>
 
-      {error && <p className="text-error-500 text-sm">{error.message}</p>}
+      {error && (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      )}
 
       {isEmpty ? (
         <UtilityServicesEmptyState onAdd={openCreate} />
@@ -66,8 +74,7 @@ export const UtilityServicesPanel: React.FC<UtilityServicesPanelProps> = ({
             onDelete={(service) => setDialog({ type: "delete", service })}
           />
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Pick which services a lease uses when creating it or from the lease
-            page.
+            {t("leaseHint")}
           </p>
         </>
       )}

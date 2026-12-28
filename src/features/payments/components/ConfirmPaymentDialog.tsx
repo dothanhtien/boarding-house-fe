@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import type { Invoice } from "@/features/invoices/types";
@@ -21,6 +23,8 @@ export const ConfirmPaymentDialog: React.FC<ConfirmPaymentDialogProps> = ({
   invoice,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const confirmPaymentMutation = useConfirmPayment();
   const isPending = confirmPaymentMutation.isPending;
@@ -35,10 +39,15 @@ export const ConfirmPaymentDialog: React.FC<ConfirmPaymentDialogProps> = ({
     setErrorMessage(null);
     confirmPaymentMutation.mutate(payment, {
       onSuccess: () => {
-        toast.success(`Payment of ${formatCurrency(payment.amount)} confirmed`);
+        toast.success(
+          t("payments.confirmDialog.done", {
+            amount: formatCurrency(payment.amount),
+          }),
+        );
         onClose();
       },
-      onError: (error: ApiError) => setErrorMessage(error.message),
+      onError: (error: ApiError) =>
+        setErrorMessage(localizeApiError(error).message),
     });
   };
 
@@ -55,19 +64,24 @@ export const ConfirmPaymentDialog: React.FC<ConfirmPaymentDialogProps> = ({
           id="confirmPaymentTitle"
           className="mb-3 text-xl font-semibold text-gray-800 dark:text-white/90"
         >
-          Confirm payment
+          {t("payments.confirm")}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Confirm that{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {formatCurrency(payment.amount)}
-          </span>{" "}
-          was received for invoice {invoice.invoiceNumber}. Remaining after
-          this:{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {formatCurrency(remainingAfter)}
-          </span>
-          .
+          {t.rich("payments.confirmDialog.hint", {
+            amount: formatCurrency(payment.amount),
+            invoice: invoice.invoiceNumber,
+            remaining: formatCurrency(remainingAfter),
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+            b2: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </p>
 
         {errorMessage && (
@@ -83,10 +97,12 @@ export const ConfirmPaymentDialog: React.FC<ConfirmPaymentDialogProps> = ({
             disabled={isPending}
             onClick={handleClose}
           >
-            Cancel
+            {t("common.actions.cancel")}
           </Button>
           <Button type="button" disabled={isPending} onClick={handleConfirm}>
-            {isPending ? "Confirming..." : "Confirm"}
+            {isPending
+              ? t("payments.confirmDialog.confirming")
+              : t("common.actions.confirm")}
           </Button>
         </div>
       </div>

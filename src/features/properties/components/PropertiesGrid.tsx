@@ -1,14 +1,16 @@
 import React from "react";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import Badge from "@/components/ui/badge/Badge";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import type { Property } from "@/features/properties/types";
 import {
   formatPropertyAddress,
   formatPropertyLateFee,
 } from "@/features/properties/utils";
-import { formatDate } from "@/utils/date";
 import { PencilIcon, TrashBinIcon } from "@/icons";
 
 const SAMPLE_COVER_IMAGES = [
@@ -40,14 +42,14 @@ interface PropertiesGridProps {
 
 function PropertyCardSkeleton() {
   return (
-    <div className="animate-pulse overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
-      <div className="aspect-video w-full bg-gray-200 dark:bg-gray-700" />
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <Skeleton className="aspect-video w-full rounded-none" />
       <div className="p-5">
-        <div className="h-4 w-2/3 rounded bg-gray-200 dark:bg-gray-700" />
-        <div className="mt-3 h-3 w-full rounded bg-gray-200 dark:bg-gray-700" />
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="mt-3 h-3 w-full" />
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <div className="h-3 w-full rounded bg-gray-200 dark:bg-gray-700" />
-          <div className="h-3 w-full rounded bg-gray-200 dark:bg-gray-700" />
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-full" />
         </div>
       </div>
     </div>
@@ -59,24 +61,28 @@ export function PropertiesGrid({
   isLoading,
   isFetching = false,
   hasError = false,
-  emptyMessage = "No properties found.",
+  emptyMessage,
   onEdit,
   onDelete,
 }: PropertiesGridProps) {
+  const t = useTranslations();
+  const formatDate = useFormatDate();
+  const locale = useLocale();
+
   if (isLoading && properties.length === 0) {
     return (
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <SkeletonRegion className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, index) => (
           <PropertyCardSkeleton key={index} />
         ))}
-      </div>
+      </SkeletonRegion>
     );
   }
 
   if (!isLoading && !hasError && properties.length === 0) {
     return (
       <div className="text-theme-sm rounded-xl border border-gray-200 bg-white px-5 py-10 text-center text-gray-500 dark:border-white/[0.05] dark:bg-white/[0.03] dark:text-gray-400">
-        {emptyMessage}
+        {emptyMessage ?? t("properties.notFound")}
       </div>
     );
   }
@@ -96,7 +102,9 @@ export function PropertiesGrid({
             <div className="relative aspect-video w-full overflow-hidden bg-gray-100 dark:bg-gray-800">
               <Link
                 href={ROUTES.propertyDetail(property.id)}
-                aria-label={`View details of ${property.name}`}
+                aria-label={t("properties.viewDetails", {
+                  name: property.name,
+                })}
                 className="absolute inset-0"
               >
                 <Image
@@ -111,7 +119,7 @@ export function PropertiesGrid({
               <div className="absolute top-3 right-3 flex items-center gap-2">
                 <button
                   type="button"
-                  aria-label="Edit property"
+                  aria-label={t("properties.edit")}
                   onClick={() => onEdit(property)}
                   className="shadow-theme-xs inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
                 >
@@ -119,7 +127,7 @@ export function PropertiesGrid({
                 </button>
                 <button
                   type="button"
-                  aria-label="Delete property"
+                  aria-label={t("properties.deleteDialog.title")}
                   onClick={() => onDelete(property)}
                   className="shadow-theme-xs inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-white/3 dark:hover:text-gray-200"
                 >
@@ -142,7 +150,9 @@ export function PropertiesGrid({
                   size="sm"
                   color={property.isActive ? "success" : "error"}
                 >
-                  {property.isActive ? "Active" : "Inactive"}
+                  {property.isActive
+                    ? t("common.active")
+                    : t("common.inactive")}
                 </Badge>
               </div>
 
@@ -153,23 +163,27 @@ export function PropertiesGrid({
               <div className="text-theme-xs mt-4 grid grid-cols-2 gap-3">
                 <div>
                   <p className="text-gray-400 dark:text-gray-500">
-                    Billing day
+                    {t("billingSettings.billingDay")}
                   </p>
                   <p className="text-gray-700 dark:text-gray-300">
                     {property.defaultBillingDay ?? "—"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-gray-400 dark:text-gray-500">Late fee</p>
+                  <p className="text-gray-400 dark:text-gray-500">
+                    {t("billingSettings.lateFee")}
+                  </p>
                   <p className="text-gray-700 dark:text-gray-300">
-                    {formatPropertyLateFee(property)}
+                    {formatPropertyLateFee(property, t, locale)}
                   </p>
                 </div>
               </div>
 
               <div className="text-theme-xs mt-4 grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-gray-400 dark:text-gray-500">Created</p>
+                  <p className="text-gray-400 dark:text-gray-500">
+                    {t("properties.createdOn")}
+                  </p>
                   <p className="text-gray-700 dark:text-gray-300">
                     {formatDate(property.createdAt)}
                   </p>

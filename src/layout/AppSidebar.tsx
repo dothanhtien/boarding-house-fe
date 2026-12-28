@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useSidebar } from "../context/SidebarContext";
 import { useTheme } from "../context/ThemeContext";
 import { useAllowedNavItems } from "@/hooks/useAllowedNavItems";
@@ -12,17 +13,30 @@ import {
   WORKSPACE_HOME_PATHS,
 } from "@/components/sidebar/navItems";
 import { SidebarNavItem } from "@/components/sidebar/SidebarNavItem";
+import { ROUTES } from "@/config/routeDefinition";
+import { useTaskSummary } from "@/features/tasks/queries";
 import { HorizontaLDots } from "../icons";
 
 const othersItems: NavItem[] = [];
 
 const AppSidebar: React.FC = () => {
+  const t = useTranslations();
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const { theme } = useTheme();
   const pathname = usePathname();
 
   const visibleNavItems = useAllowedNavItems();
   const homePath = useWorkspaceHomePath();
+
+  const showsTasks = visibleNavItems.some(
+    (item) => item.path === ROUTES.tasks(),
+  );
+  const { data: taskSummary } = useTaskSummary({}, { enabled: showsTasks });
+  const navBadges: Record<string, number> = {
+    [ROUTES.tasks()]: taskSummary
+      ? taskSummary.overdue + taskSummary.dueToday
+      : 0,
+  };
 
   const renderMenuItems = (
     navItems: NavItem[],
@@ -31,7 +45,7 @@ const AppSidebar: React.FC = () => {
     <ul className="flex flex-col gap-1">
       {navItems.map((nav, index) => (
         <SidebarNavItem
-          key={nav.name}
+          key={nav.path ?? nav.labelKey}
           nav={nav}
           index={index}
           menuType={menuType}
@@ -44,6 +58,7 @@ const AppSidebar: React.FC = () => {
           subMenuHeight={subMenuHeight[`${menuType}-${index}`] || 0}
           isActive={isActive}
           onSubmenuToggle={handleSubmenuToggle}
+          badge={nav.path ? navBadges[nav.path] : undefined}
           setSubMenuRef={(el) => {
             subMenuRefs.current[`${menuType}-${index}`] = el;
           }}
@@ -118,7 +133,7 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-50 mt-16 flex h-screen flex-col border-r border-gray-200 bg-white px-5 text-gray-900 transition-all duration-300 ease-in-out lg:mt-0 dark:border-gray-800 dark:bg-gray-900 ${
+      className={`fixed top-16 bottom-0 left-0 z-50 flex flex-col border-r border-gray-200 bg-white px-5 text-gray-900 transition-all duration-300 ease-in-out lg:top-0 dark:border-gray-800 dark:bg-gray-900 ${
         isExpanded || isMobileOpen
           ? "w-[290px]"
           : isHovered
@@ -141,7 +156,7 @@ const AppSidebar: React.FC = () => {
                   ? "/images/logo/logo-dark.svg"
                   : "/images/logo/logo.svg"
               }
-              alt="Logo"
+              alt={t("common.logoAlt")}
               width={200}
               height={32}
               priority
@@ -149,7 +164,7 @@ const AppSidebar: React.FC = () => {
           ) : (
             <Image
               src="/images/logo/logo-icon.svg"
-              alt="Logo"
+              alt={t("common.logoAlt")}
               width={32}
               height={32}
               priority
@@ -169,7 +184,7 @@ const AppSidebar: React.FC = () => {
                 }`}
               >
                 {isExpanded || isHovered || isMobileOpen ? (
-                  "Menu"
+                  t("navigation.menu")
                 ) : (
                   <HorizontaLDots />
                 )}

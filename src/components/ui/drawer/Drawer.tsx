@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { useOverlay } from "@/hooks/useOverlay";
 
@@ -19,6 +20,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   children,
   className = "",
 }) => {
+  const t = useTranslations("common.actions");
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
 
@@ -55,7 +57,7 @@ export const Drawer: React.FC<DrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("close")}
             className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200 hover:text-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden />

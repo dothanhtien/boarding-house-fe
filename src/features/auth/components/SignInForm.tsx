@@ -2,27 +2,67 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import Input from "@/components/form/input/InputField";
+import { PasswordInput } from "@/components/form/input/PasswordInput";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
+import { ROUTES } from "@/config/routeDefinition";
+import { ApiErrorCode } from "@/enums/apiErrorCode";
+import { useCountdown } from "@/hooks/useCountdown";
 import { tenancyQueryOptions } from "@/features/tenant-portal/queries";
-import { EyeCloseIcon, EyeIcon } from "@/icons";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import type { ApiError } from "@/lib/axios";
 import { useWorkspaceStore } from "@/store/workspaceStore";
+import { normalizeEmail } from "@/utils/email";
 import { getSafeRedirect } from "@/utils/redirect";
 import { useLogin } from "../mutations";
 import type { AuthUser } from "../types";
+import { formatRetryAfter } from "../utils";
 import { getHomePath, needsTenancyForHome } from "../workspace";
 
-export default function SignInForm() {
-  const [loginData, setLoginData] = useState({ identifier: "", password: "" });
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+interface SignInFormProps {
+  /** Prefills "Email or phone" (`?identifier=`). */
+  initialIdentifier?: string;
+  /** Arrived from a verified email link (`?verified=1`). */
+  justVerified?: boolean;
+  /** Arrived after resetting the password (`?reset=1`). */
+  justResetPassword?: boolean;
+}
+
+type SignInError =
+  | { kind: "identifierRequired" }
+  | { kind: "passwordRequired" }
+  | { kind: "api"; error: ApiError };
+
+const linkClassName = "text-brand-500 hover:text-brand-600 dark:text-brand-400";
+
+export default function SignInForm({
+  initialIdentifier = "",
+  justVerified = false,
+  justResetPassword = false,
+}: SignInFormProps) {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const router = useRouter();
+  const [loginData, setLoginData] = useState({
+    identifier: initialIdentifier,
+    password: "",
+  });
+  const [error, setError] = useState<SignInError | null>(null);
+  const { secondsLeft: rateLimitedFor, start: startRateLimit } = useCountdown();
   const loginMutation = useLogin();
   const queryClient = useQueryClient();
   const [isRedirecting, setIsRedirecting] = useState(false);
   const isSigningIn = loginMutation.isPending || isRedirecting;
+  const typedIdentifier = loginData.identifier.trim();
+  const forgotPasswordHref = ROUTES.forgotPassword({
+    email: typedIdentifier.includes("@")
+      ? normalizeEmail(typedIdentifier)
+      : undefined,
+  });
 
   async function resolveHomePath(user: AuthUser) {
     const { lastWorkspace } = useWorkspaceStore.getState();
@@ -37,20 +77,31 @@ export default function SignInForm() {
     }
   }
 
+  function getErrorMessage(error: SignInError) {
+    switch (error.kind) {
+      case "identifierRequired":
+        return t("validation.emailOrPhoneRequired");
+      case "passwordRequired":
+        return t("validation.required", { label: t("common.fields.password") });
+      case "api":
+        return localizeApiError(error.error).message;
+    }
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
     const identifier = loginData.identifier?.trim();
-    const password = loginData.password?.trim();
+    const password = loginData.password;
 
     if (!identifier) {
-      setError("Email or phone is required");
+      setError({ kind: "identifierRequired" });
       return;
     }
 
     if (!password) {
-      setError("Password is required");
+      setError({ kind: "passwordRequired" });
       return;
     }
 
@@ -68,7 +119,20 @@ export default function SignInForm() {
           );
         },
         onError: (error: ApiError) => {
-          setError(error.message ?? "An error occurred when signing in");
+          if (error.errorCode === ApiErrorCode.EmailNotVerified) {
+            router.push(
+              ROUTES.checkEmail({ email: normalizeEmail(identifier) }),
+            );
+            return;
+          }
+          if (
+            error.errorCode === ApiErrorCode.RateLimited &&
+            error.retryAfterSeconds
+          ) {
+            startRateLimit(error.retryAfterSeconds);
+            return;
+          }
+          setError({ kind: "api", error });
         },
       },
     );
@@ -80,24 +144,55 @@ export default function SignInForm() {
         <div>
           <div className="mb-5 sm:mb-8">
             <h1 className="text-title-sm sm:text-title-md mb-2 font-semibold text-gray-800 dark:text-white/90">
-              Sign In
+              {t("auth.signIn.title")}
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Enter your email and password to sign in!
+              {t("auth.signIn.description")}
             </p>
           </div>
           <div>
             <form onSubmit={handleSubmit}>
               <div className="space-y-6">
-                {error && <p className="text-error-500 text-sm">{error}</p>}
+                {justVerified && !error && rateLimitedFor === 0 && (
+                  <p className="text-success-600 dark:text-success-500 text-sm">
+                    {t("auth.signIn.emailVerified")}
+                  </p>
+                )}
+                {justResetPassword && !error && rateLimitedFor === 0 && (
+                  <p className="text-success-600 dark:text-success-500 text-sm">
+                    {t("auth.signIn.passwordReset")}
+                  </p>
+                )}
+                {error && (
+                  <p className="text-error-500 text-sm" role="alert">
+                    {getErrorMessage(error)}
+                  </p>
+                )}
+                {rateLimitedFor > 0 && (
+                  <p className="text-error-500 text-sm" role="alert">
+                    {t.rich("auth.signIn.rateLimited", {
+                      duration: formatRetryAfter(rateLimitedFor, t),
+                      link: (chunks) => (
+                        <Link
+                          href={forgotPasswordHref}
+                          className={linkClassName}
+                        >
+                          {chunks}
+                        </Link>
+                      ),
+                    })}
+                  </p>
+                )}
                 <div>
                   <Label>
-                    Email or phone{" "}
+                    {t("auth.signIn.identifier")}{" "}
                     <span className="text-error-500">*</span>{" "}
                   </Label>
                   <Input
-                    placeholder="Email or phone number"
+                    placeholder={t("auth.signIn.identifierPlaceholder")}
                     type="text"
+                    autoComplete="username"
+                    defaultValue={initialIdentifier}
                     onChange={(e) =>
                       setLoginData((prev) => ({
                         ...prev,
@@ -108,42 +203,33 @@ export default function SignInForm() {
                 </div>
                 <div>
                   <Label>
-                    Password <span className="text-error-500">*</span>{" "}
+                    {t("common.fields.password")}{" "}
+                    <span className="text-error-500">*</span>{" "}
                   </Label>
-                  <div className="relative">
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
-                      onChange={(e) =>
-                        setLoginData((prev) => ({
-                          ...prev,
-                          password: e.target.value,
-                        }))
-                      }
-                    />
-                    <span
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute top-1/2 right-4 z-30 -translate-y-1/2 cursor-pointer"
-                    >
-                      {showPassword ? (
-                        <EyeIcon className="fill-gray-500 dark:fill-gray-400" />
-                      ) : (
-                        <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400" />
-                      )}
-                    </span>
-                  </div>
+                  <PasswordInput
+                    placeholder={t("auth.signIn.passwordPlaceholder")}
+                    autoComplete="current-password"
+                    onChange={(e) =>
+                      setLoginData((prev) => ({
+                        ...prev,
+                        password: e.target.value,
+                      }))
+                    }
+                  />
                 </div>
                 <div className="flex items-center justify-end">
                   <Link
-                    href="/reset-password"
-                    className="text-brand-500 hover:text-brand-600 dark:text-brand-400 text-sm"
+                    href={forgotPasswordHref}
+                    className={`text-sm ${linkClassName}`}
                   >
-                    Forgot password?
+                    {t("auth.signIn.forgotPassword")}
                   </Link>
                 </div>
                 <div>
                   <Button className="w-full" size="sm" disabled={isSigningIn}>
-                    {isSigningIn ? "Signing in..." : "Sign in"}
+                    {isSigningIn
+                      ? t("auth.signIn.submitting")
+                      : t("auth.signIn.submit")}
                   </Button>
                 </div>
               </div>
@@ -151,13 +237,13 @@ export default function SignInForm() {
 
             <div className="mt-5">
               <p className="text-center text-sm font-normal text-gray-700 sm:text-start dark:text-gray-400">
-                Don&apos;t have an account? {""}
-                <Link
-                  href="/signup"
-                  className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
-                >
-                  Sign Up
-                </Link>
+                {t.rich("auth.signIn.noAccount", {
+                  link: (chunks) => (
+                    <Link href={ROUTES.signUp} className={linkClassName}>
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             </div>
           </div>

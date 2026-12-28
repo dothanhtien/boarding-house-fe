@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Button from "@/components/ui/button/Button";
+import { SkeletonList } from "@/components/ui/skeleton";
 import type { Invoice } from "@/features/invoices/types";
 import { useInvoicePayments } from "@/features/payments/queries";
 import type { Payment } from "@/features/payments/types";
@@ -18,6 +21,7 @@ import { ConfirmPaymentDialog } from "./ConfirmPaymentDialog";
 import { PaymentRow } from "./PaymentRow";
 import { RecordPaymentModal } from "./RecordPaymentModal";
 import { VoidPaymentModal } from "./VoidPaymentModal";
+import { Card } from "@/components/ui/card";
 
 interface InvoicePaymentsCardProps {
   invoice: Invoice;
@@ -26,6 +30,8 @@ interface InvoicePaymentsCardProps {
 export const InvoicePaymentsCard: React.FC<InvoicePaymentsCardProps> = ({
   invoice,
 }) => {
+  const t = useTranslations("payments");
+  const localizeApiError = useLocalizeApiError();
   const { currentOrgRoleSlug } = useUserRole();
   const { data: payments, isLoading, error } = useInvoicePayments(invoice.id);
   const [isRecording, setIsRecording] = useState(false);
@@ -38,10 +44,10 @@ export const InvoicePaymentsCard: React.FC<InvoicePaymentsCardProps> = ({
   const pending = newestFirst.filter(canConfirmPayment);
 
   return (
-    <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+    <Card>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-          Payments
+          {t("title")}
         </h4>
 
         {canRecordPayment(invoice) && (
@@ -51,30 +57,30 @@ export const InvoicePaymentsCard: React.FC<InvoicePaymentsCardProps> = ({
             startIcon={<PlusIcon />}
             onClick={() => setIsRecording(true)}
           >
-            Record payment
+            {t("record")}
           </Button>
         )}
       </div>
 
       {pending.length > 0 && (
         <p className="border-warning-500/30 bg-warning-50 dark:bg-warning-500/15 mb-4 rounded-lg border px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
-          {pending.length === 1
-            ? "1 payment awaiting confirmation"
-            : `${pending.length} payments awaiting confirmation`}{" "}
-          · {formatCurrency(sumPending(pending))}
+          {t("awaiting", {
+            count: pending.length,
+            total: formatCurrency(sumPending(pending)),
+          })}
         </p>
       )}
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+      {isLoading && <SkeletonList rows={2} variant="divided" />}
 
-      {error && <p className="text-error-500 text-sm">{error.message}</p>}
+      {error && (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      )}
 
       {payments && payments.length === 0 && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          No payments yet.
-        </p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t("none")}</p>
       )}
 
       {newestFirst.length > 0 && (
@@ -109,6 +115,6 @@ export const InvoicePaymentsCard: React.FC<InvoicePaymentsCardProps> = ({
       {voiding && (
         <VoidPaymentModal payment={voiding} onClose={() => setVoiding(null)} />
       )}
-    </div>
+    </Card>
   );
 };

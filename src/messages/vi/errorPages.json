@@ -1,0 +1,9 @@
+{
+  "backToHome": "Về trang chủ",
+  "goToDashboard": "Về trang tổng quan",
+  "notFoundTitle": "LỖI",
+  "notFoundMessage": "Không tìm thấy trang bạn cần!",
+  "unauthorizedMessage": "Bạn không có quyền truy cập trang này.",
+  "noWorkspaceAccess": "Tài khoản của bạn chưa có quyền vào tổ chức hoặc phòng thuê nào.",
+  "accountLoadFailed": "Không tải được tài khoản của bạn. Vui lòng thử lại."
+}

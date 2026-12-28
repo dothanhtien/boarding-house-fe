@@ -1,6 +1,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { utilityReadingsApi } from "./api";
-import { GetUtilityReadingRoomsParams } from "./types";
+import {
+  GetLeaseUtilityReadingsParams,
+  GetUtilityReadingRoomsParams,
+} from "./types";
 
 export const utilityReadingKeys = {
   all: ["utility-readings"] as const,
@@ -8,8 +11,16 @@ export const utilityReadingKeys = {
   roomList: (propertyId: string, params: GetUtilityReadingRoomsParams) =>
     [...utilityReadingKeys.roomLists(), propertyId, params] as const,
   roomMetersAll: () => [...utilityReadingKeys.all, "meters"] as const,
-  roomMeters: (roomId: string, readingMonth: string) =>
-    [...utilityReadingKeys.roomMetersAll(), roomId, readingMonth] as const,
+  roomMetersOfRoom: (roomId: string) =>
+    [...utilityReadingKeys.roomMetersAll(), roomId] as const,
+  roomMeters: (roomId: string, readingMonth?: string) =>
+    [
+      ...utilityReadingKeys.roomMetersOfRoom(roomId),
+      readingMonth ?? null,
+    ] as const,
+  leaseReadingsAll: () => [...utilityReadingKeys.all, "lease"] as const,
+  leaseReadings: (leaseId: string, params: GetLeaseUtilityReadingsParams) =>
+    [...utilityReadingKeys.leaseReadingsAll(), leaseId, params] as const,
 };
 
 export function useUtilityReadingRooms(
@@ -28,11 +39,27 @@ export function useUtilityReadingRooms(
 
 export function useUtilityReadingRoomMeters(
   roomId: string,
-  readingMonth: string,
+  readingMonth?: string,
+  options: { enabled?: boolean } = {},
 ) {
   return useQuery({
     queryKey: utilityReadingKeys.roomMeters(roomId, readingMonth),
     queryFn: ({ signal }) =>
       utilityReadingsApi.getRoomMeters(roomId, readingMonth, signal),
+    enabled: (options.enabled ?? true) && !!roomId,
+  });
+}
+
+export function useLeaseUtilityReadings(
+  leaseId: string,
+  params: GetLeaseUtilityReadingsParams,
+  options: { enabled?: boolean } = {},
+) {
+  return useQuery({
+    queryKey: utilityReadingKeys.leaseReadings(leaseId, params),
+    queryFn: ({ signal }) =>
+      utilityReadingsApi.getLeaseReadings(leaseId, params, signal),
+    placeholderData: keepPreviousData,
+    enabled: (options.enabled ?? true) && !!leaseId,
   });
 }

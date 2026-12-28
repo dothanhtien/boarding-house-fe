@@ -1,0 +1,92 @@
+{
+  "status": {
+    "pending": "Pending",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "awaiting": {
+    "hint": "Ended leases with no deposit return yet. Open a lease to start its return.",
+    "searchPlaceholder": "Search by lease code",
+    "noMatch": "No leases match these filters.",
+    "none": "No leases are waiting for a deposit return.",
+    "ended": "Ended",
+    "tenants": "Tenants",
+    "endedOn": "Ended on",
+    "tab": "Awaiting return"
+  },
+  "roomAtProperty": "Room {room} · {property}",
+  "agreedDeposit": "Agreed deposit",
+  "cancelDialog": {
+    "done": "Deposit return cancelled",
+    "title": "Cancel deposit return",
+    "confirm": "Cancel this deposit return? You can start a new one later.",
+    "keep": "Keep it",
+    "submit": "Cancel return"
+  },
+  "complete": {
+    "doneAmount": "Deposit return of {amount} completed",
+    "done": "Deposit return completed",
+    "noPermission": "You don't have permission to complete deposit returns.",
+    "title": "Complete deposit return",
+    "amount": "Amount to return",
+    "breakdown": "{collected} collected − {deducted} deducted. Edit the deduction to change it.",
+    "recordsPaidOut": "This records {amount} paid out to the tenant ({method}) and cannot be undone.",
+    "closesUnpaid": "This closes the deposit return with nothing paid out and cannot be undone.",
+    "completing": "Completing...",
+    "allDeducted": "The whole deposit is deducted. Nothing is paid out.",
+    "submit": "Complete"
+  },
+  "leaseAndRoom": "Lease <b>{code}</b> · Room {room}",
+  "returnedOn": "Returned on",
+  "form": {
+    "started": "Deposit return started",
+    "updated": "Deposit return updated",
+    "editTitle": "Edit deposit return",
+    "calculatedHint": "Calculated from paid deposit invoices when you save. Agreed deposit: {amount}.",
+    "deductionHint": "Damage, unpaid bills… Use 0 to return the whole deposit.",
+    "deductionReason": "Deduction reason",
+    "reasonHint": "Required when something is deducted."
+  },
+  "start": "Start deposit return",
+  "collected": "Deposit collected",
+  "deduction": "Deduction",
+  "warnings": {
+    "unpaidInvoices": "Unpaid invoices: {invoices}.",
+    "suggestedDeduction": "Suggested deduction: {amount}. Deducting does not mark these invoices as paid.",
+    "uninvoicedReadings": "{count, plural, one {# meter reading of this lease is not invoiced yet.} other {# meter readings of this lease are not invoiced yet.}} Create the final invoice before completing the return."
+  },
+  "searchPlaceholder": "Search by lease code or room number",
+  "noMatch": "No deposit returns match these filters.",
+  "none": "No deposit returns yet.",
+  "amountCollectedDeducted": "{amount} collected · {deduction}",
+  "amountCollected": "{amount} collected",
+  "returned": "Returned",
+  "created": "Created",
+  "toReturnOrReturned": "To return / Returned",
+  "returnedAt": "Returned at",
+  "title": "Deposit returns",
+  "toReturn": "To return",
+  "nothingPaidOut": "Nothing paid out",
+  "processedBy": "Processed by",
+  "cancelledReturns": "{count, plural, one {# cancelled return} other {# cancelled returns}}",
+  "cancelledItemReason": "{date} · deduction {amount} ({reason})",
+  "cancelledItem": "{date} · deduction {amount}",
+  "movedToRenewal": "The deposit moved to renewal <link>{code}</link>. It is returned when the last lease of the chain ends.",
+  "noteValue": "Note: {note}",
+  "useSuggested": "Use suggested deduction",
+  "waitingForAdmin": "Waiting for an admin to complete.",
+  "cancel": "Cancel",
+  "single": "Deposit return",
+  "errors": {
+    "deductionNegative": "Deduction must not be negative",
+    "deductionInvalid": "Deduction must be a number with at most 2 decimal places",
+    "deductionTooHigh": "Deduction must not exceed the collected deposit",
+    "reasonRequired": "Reason is required when part of the deposit is deducted",
+    "returnedInFuture": "Return date must not be in the future",
+    "methodRequired": "Method is required when part of the deposit is returned",
+    "methodNotAllowed": "Nothing is returned: leave the method empty",
+    "referenceNotAllowed": "A transaction reference is only kept for bank transfers"
+  },
+  "returnDate": "Return date",
+  "suggestedReason": "Unpaid invoices: {invoices}"
+}

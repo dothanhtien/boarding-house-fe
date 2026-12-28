@@ -1,5 +1,7 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog/ConfirmDeleteDialog";
 import { HttpStatus } from "@/enums/httpStatus";
 import { useDeleteUtilityService } from "@/features/utility-services/mutations";
@@ -13,17 +15,19 @@ interface DeleteUtilityServiceDialogProps {
 export const DeleteUtilityServiceDialog: React.FC<
   DeleteUtilityServiceDialogProps
 > = ({ service, onClose }) => {
+  const t = useTranslations("utilityServices");
+  const localizeApiError = useLocalizeApiError();
   const deleteMutation = useDeleteUtilityService();
 
   const handleConfirm = () => {
     deleteMutation.mutate(service.id, {
       onSuccess: () => {
         onClose();
-        toast.success("Service deleted successfully");
+        toast.success(t("deleted"));
       },
       onError: (error) => {
         if (error.status === HttpStatus.NotFound) {
-          toast.error(error.message);
+          toast.error(localizeApiError(error).message);
           onClose();
         }
       },
@@ -32,19 +36,25 @@ export const DeleteUtilityServiceDialog: React.FC<
 
   return (
     <ConfirmDeleteDialog
-      title="Delete utility service"
+      title={t("deleteTitle")}
       description={
         <>
-          Delete{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {service.name}
-          </span>
-          ? Deleted services can&apos;t be added to leases again. Leases that
-          already use it keep it. To stop offering it, turn it off instead.
+          {t.rich("deleteConfirm", {
+            name: service.name,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </>
       }
       isPending={deleteMutation.isPending}
-      errorMessage={deleteMutation.error?.message}
+      errorMessage={
+        deleteMutation.error
+          ? localizeApiError(deleteMutation.error).message
+          : undefined
+      }
       onClose={onClose}
       onConfirm={handleConfirm}
     />

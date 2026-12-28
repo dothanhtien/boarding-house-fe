@@ -1,0 +1,92 @@
+{
+  "status": {
+    "pending": "Chờ hoàn",
+    "completed": "Đã hoàn",
+    "cancelled": "Đã huỷ"
+  },
+  "awaiting": {
+    "hint": "Các hợp đồng đã kết thúc mà chưa hoàn cọc. Mở hợp đồng để bắt đầu hoàn cọc.",
+    "searchPlaceholder": "Tìm theo mã hợp đồng",
+    "noMatch": "Không có hợp đồng nào khớp bộ lọc.",
+    "none": "Không có hợp đồng nào chưa hoàn cọc.",
+    "ended": "Kết thúc",
+    "tenants": "Khách thuê",
+    "endedOn": "Ngày kết thúc",
+    "tab": "Chưa hoàn cọc"
+  },
+  "roomAtProperty": "Phòng {room} · {property}",
+  "agreedDeposit": "Tiền cọc thoả thuận",
+  "cancelDialog": {
+    "done": "Đã huỷ lần hoàn cọc",
+    "title": "Huỷ hoàn cọc",
+    "confirm": "Huỷ lần hoàn cọc này? Bạn có thể bắt đầu lại sau.",
+    "keep": "Giữ lại",
+    "submit": "Huỷ hoàn cọc"
+  },
+  "complete": {
+    "doneAmount": "Đã hoàn cọc {amount}",
+    "done": "Đã hoàn tất hoàn cọc",
+    "noPermission": "Bạn không có quyền hoàn tất hoàn cọc.",
+    "title": "Hoàn tất hoàn cọc",
+    "amount": "Số tiền cần hoàn",
+    "breakdown": "Đã thu {collected} − khấu trừ {deducted}. Sửa khoản khấu trừ để thay đổi.",
+    "recordsPaidOut": "Thao tác này ghi nhận đã trả {amount} cho khách thuê ({method}) và không thể hoàn tác.",
+    "closesUnpaid": "Thao tác này kết thúc hoàn cọc mà không trả lại tiền và không thể hoàn tác.",
+    "completing": "Đang hoàn tất...",
+    "allDeducted": "Toàn bộ tiền cọc đã bị khấu trừ. Không trả lại tiền.",
+    "submit": "Hoàn tất"
+  },
+  "leaseAndRoom": "Hợp đồng <b>{code}</b> · Phòng {room}",
+  "returnedOn": "Ngày hoàn",
+  "form": {
+    "started": "Đã bắt đầu hoàn cọc",
+    "updated": "Đã cập nhật hoàn cọc",
+    "editTitle": "Sửa hoàn cọc",
+    "calculatedHint": "Được tính từ các hoá đơn tiền cọc đã trả khi bạn lưu. Tiền cọc thoả thuận: {amount}.",
+    "deductionHint": "Hư hỏng, hoá đơn chưa trả… Nhập 0 để hoàn toàn bộ tiền cọc.",
+    "deductionReason": "Lý do khấu trừ",
+    "reasonHint": "Bắt buộc khi có khấu trừ."
+  },
+  "start": "Bắt đầu hoàn cọc",
+  "collected": "Tiền cọc đã thu",
+  "deduction": "Khấu trừ",
+  "warnings": {
+    "unpaidInvoices": "Hoá đơn chưa trả: {invoices}.",
+    "suggestedDeduction": "Mức khấu trừ gợi ý: {amount}. Khấu trừ không đánh dấu các hoá đơn này là đã trả.",
+    "uninvoicedReadings": "{count, plural, other {# chỉ số}} của hợp đồng này chưa lên hoá đơn. Hãy tạo hoá đơn cuối trước khi hoàn tất hoàn cọc."
+  },
+  "searchPlaceholder": "Tìm theo mã hợp đồng hoặc số phòng",
+  "noMatch": "Không có lần hoàn cọc nào khớp bộ lọc.",
+  "none": "Chưa có lần hoàn cọc nào.",
+  "amountCollectedDeducted": "Đã thu {amount} · {deduction}",
+  "amountCollected": "Đã thu {amount}",
+  "returned": "Đã hoàn",
+  "created": "Ngày tạo",
+  "toReturnOrReturned": "Cần hoàn / Đã hoàn",
+  "returnedAt": "Ngày hoàn",
+  "title": "Hoàn cọc",
+  "toReturn": "Cần hoàn",
+  "nothingPaidOut": "Không trả lại tiền",
+  "processedBy": "Người xử lý",
+  "cancelledReturns": "{count, plural, other {# lần hoàn cọc đã huỷ}}",
+  "cancelledItemReason": "{date} · khấu trừ {amount} ({reason})",
+  "cancelledItem": "{date} · khấu trừ {amount}",
+  "movedToRenewal": "Tiền cọc đã chuyển sang hợp đồng gia hạn <link>{code}</link>. Tiền được hoàn khi hợp đồng cuối cùng trong chuỗi kết thúc.",
+  "noteValue": "Ghi chú: {note}",
+  "useSuggested": "Dùng mức khấu trừ gợi ý",
+  "waitingForAdmin": "Đang chờ quản trị viên hoàn tất.",
+  "cancel": "Huỷ",
+  "single": "Hoàn cọc",
+  "errors": {
+    "deductionNegative": "Khấu trừ không được âm",
+    "deductionInvalid": "Khấu trừ phải là số có tối đa 2 chữ số thập phân",
+    "deductionTooHigh": "Khấu trừ không được vượt quá tiền cọc đã thu",
+    "reasonRequired": "Cần nhập lý do khi khấu trừ tiền cọc",
+    "returnedInFuture": "Ngày hoàn không được ở tương lai",
+    "methodRequired": "Cần chọn phương thức khi hoàn lại tiền cọc",
+    "methodNotAllowed": "Không hoàn tiền: hãy để trống phương thức",
+    "referenceNotAllowed": "Mã giao dịch chỉ dùng cho chuyển khoản"
+  },
+  "returnDate": "Ngày hoàn",
+  "suggestedReason": "Hoá đơn chưa trả: {invoices}"
+}

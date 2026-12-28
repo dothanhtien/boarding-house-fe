@@ -1,4 +1,5 @@
 import React, { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Modal } from "@/components/ui/modal";
 import Button from "@/components/ui/button/Button";
 
@@ -7,6 +8,8 @@ interface ConfirmDeleteDialogProps {
   description: ReactNode;
   isPending: boolean;
   errorMessage?: string;
+  confirmLabel?: string;
+  pendingLabel?: string;
   onClose: () => void;
   onConfirm: () => void;
 }
@@ -16,9 +19,13 @@ export const ConfirmDeleteDialog: React.FC<ConfirmDeleteDialogProps> = ({
   description,
   isPending,
   errorMessage,
+  confirmLabel,
+  pendingLabel,
   onClose,
   onConfirm,
 }) => {
+  const t = useTranslations("common.actions");
+
   const handleClose = () => {
     if (isPending) return;
     onClose();
@@ -51,7 +58,7 @@ export const ConfirmDeleteDialog: React.FC<ConfirmDeleteDialogProps> = ({
             disabled={isPending}
             onClick={handleClose}
           >
-            Cancel
+            {t("cancel")}
           </Button>
           <Button
             type="button"
@@ -59,7 +66,9 @@ export const ConfirmDeleteDialog: React.FC<ConfirmDeleteDialogProps> = ({
             disabled={isPending}
             onClick={onConfirm}
           >
-            {isPending ? "Deleting..." : "Delete"}
+            {isPending
+              ? (pendingLabel ?? t("deleting"))
+              : (confirmLabel ?? t("delete"))}
           </Button>
         </div>
       </div>

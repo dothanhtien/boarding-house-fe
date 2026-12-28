@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Package, Plus } from "lucide-react";
 import Button from "@/components/ui/button/Button";
@@ -18,6 +19,7 @@ import {
   type RoomAssetAction,
 } from "./RoomAssetActionsMenu";
 import { SplitRoomAssetModal } from "./SplitRoomAssetModal";
+import { Card } from "@/components/ui/card";
 
 const ROW_GRID = "md:grid-cols-[minmax(0,1fr)_80px_160px_96px_36px] md:gap-y-0";
 
@@ -48,6 +50,7 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
   roomId,
   assets,
 }) => {
+  const t = useTranslations();
   const [isCreating, setIsCreating] = useState(false);
   const [drawerAssetId, setDrawerAssetId] = useState<string | null>(null);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
@@ -65,11 +68,11 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
   }
 
   return (
-    <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+    <Card>
       <div className="mb-5 flex items-center justify-between gap-3 lg:mb-6">
         <div className="flex items-center gap-3">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Assets
+            {t("roomAssets.title")}
           </h4>
           <span className="text-sm text-gray-500 dark:text-gray-400">
             ({assets.length})
@@ -82,22 +85,24 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
           startIcon={<Plus className="h-4 w-4" aria-hidden />}
           onClick={() => setIsCreating(true)}
         >
-          Add asset
+          {t("roomAssets.add")}
         </Button>
       </div>
 
       {assets.length === 0 ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400">No assets.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {t("roomAssets.none")}
+        </p>
       ) : (
         <div>
           <div
             className={`${ROW_GRID} hidden gap-x-4 px-4 pb-2 text-xs font-medium text-gray-500 md:grid dark:text-gray-400`}
           >
-            <span>Asset</span>
-            <span>Quantity</span>
-            <span>Unit price</span>
-            <span>Condition</span>
-            <span className="sr-only">Actions</span>
+            <span>{t("roomAssets.asset")}</span>
+            <span>{t("common.fields.quantity")}</span>
+            <span>{t("roomAssets.unitPrice")}</span>
+            <span>{t("roomAssets.conditionLabel")}</span>
+            <span className="sr-only">{t("common.fields.actions")}</span>
           </div>
 
           <ul className="flex flex-col gap-3">
@@ -111,7 +116,7 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
               return (
                 <li
                   key={asset.id}
-                  className={`${ROW_GRID} grid grid-cols-3 items-center gap-x-4 gap-y-3 rounded-lg border border-gray-200 px-4 py-3 dark:border-gray-800`}
+                  className={`${ROW_GRID} grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-3 rounded-lg border border-gray-200 px-4 py-3 dark:border-gray-800`}
                 >
                   <div className="col-span-3 flex min-w-0 items-center gap-3 md:col-span-1">
                     {thumbnail ? (
@@ -120,7 +125,9 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
                         onClick={() =>
                           setDialog({ type: "photos", assetId: asset.id })
                         }
-                        aria-label={`View photos of ${asset.name}`}
+                        aria-label={t("roomAssets.viewPhotosOf", {
+                          name: asset.name,
+                        })}
                         className="focus-visible:ring-brand-500/40 relative h-12 w-12 shrink-0 cursor-zoom-in overflow-hidden rounded-md bg-gray-100 transition hover:opacity-80 focus-visible:ring-3 focus-visible:outline-hidden dark:bg-gray-800"
                       >
                         <Image
@@ -154,7 +161,11 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
                       </button>
                       {asset.splitFromAssetId && (
                         <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-                          Split from {splitFrom?.name ?? "a deleted asset"}
+                          {splitFrom
+                            ? t("roomAssets.splitFromAsset", {
+                                name: splitFrom.name,
+                              })
+                            : t("roomAssets.splitFromDeleted")}
                         </p>
                       )}
                       {asset.note && (
@@ -166,9 +177,6 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
                         </p>
                       )}
                     </div>
-                    <span className="md:hidden">
-                      <AssetConditionBadge condition={asset.condition} />
-                    </span>
                     <div className="md:hidden">
                       <RoomAssetActionsMenu
                         assetName={asset.name}
@@ -178,11 +186,13 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
                     </div>
                   </div>
 
-                  <AssetCell label="Quantity">{asset.quantity}</AssetCell>
-                  <AssetCell label="Unit price">
+                  <AssetCell label={t("common.fields.quantity")}>
+                    {asset.quantity}
+                  </AssetCell>
+                  <AssetCell label={t("roomAssets.unitPrice")}>
                     {formatCurrency(asset.purchaseUnitPrice)}
                   </AssetCell>
-                  <div className="hidden md:block">
+                  <div>
                     <AssetConditionBadge condition={asset.condition} />
                   </div>
                   <div className="hidden md:block">
@@ -239,6 +249,6 @@ export const RoomAssetsSection: React.FC<RoomAssetsSectionProps> = ({
           onClose={closeDialog}
         />
       )}
-    </div>
+    </Card>
   );
 };

@@ -1,7 +1,19 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authApi } from "./api";
 import { authKeys } from "./queries";
-import type { LoginPayload, LoginResponse } from "./types";
+import type {
+  AuthUser,
+  ChangePasswordPayload,
+  ForgotPasswordPayload,
+  LoginPayload,
+  LoginResponse,
+  RegisterPayload,
+  ResendVerificationEmailPayload,
+  ResetPasswordPayload,
+  UpdateMePayload,
+  VerifyEmailPayload,
+} from "./types";
+import { notificationKeys } from "@/features/notifications/queries";
 import { tenantPortalKeys } from "@/features/tenant-portal/queries";
 import { tenantProfileKeys } from "@/features/tenant-profiles/queries";
 import { ROUTES } from "@/config/routeDefinition";
@@ -17,9 +29,31 @@ export function useLogin() {
     onSuccess: (data) => {
       queryClient.removeQueries({ queryKey: tenantPortalKeys.all });
       queryClient.removeQueries({ queryKey: tenantProfileKeys.all });
+      queryClient.removeQueries({ queryKey: notificationKeys.all });
       queryClient.setQueryData(authKeys.me(), data);
       setSessionMarker();
     },
+  });
+}
+
+export function useRegister() {
+  return useMutation<AuthUser, ApiError, RegisterPayload>({
+    mutationFn: (payload) => authApi.register(payload),
+  });
+}
+
+export function useVerifyEmail() {
+  const queryClient = useQueryClient();
+
+  return useMutation<void, ApiError, VerifyEmailPayload>({
+    mutationFn: (payload) => authApi.verifyEmail(payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.me() }),
+  });
+}
+
+export function useResendVerificationEmail() {
+  return useMutation<void, ApiError, ResendVerificationEmailPayload>({
+    mutationFn: (payload) => authApi.resendVerificationEmail(payload),
   });
 }
 
@@ -49,5 +83,32 @@ export function useDeleteMyAvatar() {
   return useMutation<void, ApiError>({
     mutationFn: () => authApi.deleteMyAvatar(),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.me() }),
+  });
+}
+
+export function useForgotPassword() {
+  return useMutation<void, ApiError, ForgotPasswordPayload>({
+    mutationFn: (payload) => authApi.forgotPassword(payload),
+  });
+}
+
+export function useResetPassword() {
+  return useMutation<void, ApiError, ResetPasswordPayload>({
+    mutationFn: (payload) => authApi.resetPassword(payload),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation<void, ApiError, ChangePasswordPayload>({
+    mutationFn: (payload) => authApi.changePassword(payload),
+  });
+}
+
+export function useUpdateMe() {
+  const queryClient = useQueryClient();
+
+  return useMutation<AuthUser, ApiError, UpdateMePayload>({
+    mutationFn: (payload) => authApi.updateMe(payload),
+    onSuccess: (data) => queryClient.setQueryData(authKeys.me(), data),
   });
 }

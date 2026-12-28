@@ -1,28 +1,18 @@
 import React from "react";
-import { Metadata } from "next";
-import { UserAddressCard } from "@/components/user-profile/UserAddressCard";
-import { UserInfoCard } from "@/components/user-profile/UserInfoCard";
-import UserMetaCard from "@/components/user-profile/UserMetaCard";
+import { useTranslations } from "next-intl";
+import { PageTitle } from "@/components/common/PageTitle";
+import { MyAccountView } from "@/features/account/components/MyAccountView";
+import { pageMetadata } from "@/i18n/pageMetadata";
 
-export const metadata: Metadata = {
-  title: "Profile | Boarding House",
-  description: "User profile page in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("profile");
 
 export default function Profile() {
+  const t = useTranslations("account");
+
   return (
     <div>
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
-        <h3 className="mb-5 text-lg font-semibold text-gray-800 lg:mb-7 dark:text-white/90">
-          Profile
-        </h3>
-
-        <div className="space-y-6">
-          <UserMetaCard />
-          <UserInfoCard />
-          <UserAddressCard />
-        </div>
-      </div>
+      <PageTitle title={t("title")} />
+      <MyAccountView />
     </div>
   );
 }

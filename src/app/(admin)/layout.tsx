@@ -7,6 +7,7 @@ import { WorkspaceGuard } from "@/components/auth/WorkspaceGuard";
 import { Workspace } from "@/features/auth/workspace";
 import { useSyncSelectedOrganization } from "@/hooks/useSyncSelectedOrganization";
 import { AppShell } from "@/layout/AppShell";
+import { AppShellSkeleton } from "@/layout/AppShellSkeleton";
 
 export default function AdminLayout({
   children,
@@ -17,8 +18,11 @@ export default function AdminLayout({
 
   return (
     <Suspense>
-      <ProtectedRoute>
-        <WorkspaceGuard workspace={Workspace.Manage}>
+      <ProtectedRoute fallback={<AppShellSkeleton />}>
+        <WorkspaceGuard
+          workspace={Workspace.Manage}
+          fallback={<AppShellSkeleton />}
+        >
           <AppShell>
             <RouteGuard>{children}</RouteGuard>
           </AppShell>

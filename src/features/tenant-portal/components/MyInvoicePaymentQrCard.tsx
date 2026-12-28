@@ -1,11 +1,16 @@
 "use client";
 
 import React from "react";
-import { PaymentQrPanel } from "@/features/vietqr/components/PaymentQrPanel";
+import { useTranslations } from "next-intl";
+import {
+  PaymentQrPanel,
+  PaymentQrPanelSkeleton,
+} from "@/features/vietqr/components/PaymentQrPanel";
 import {
   isBankNotConfiguredError,
   isQrAvailable,
 } from "@/features/vietqr/utils";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { useMyInvoicePaymentQr } from "../queries";
 import type { MyInvoice } from "../types";
 import { PortalSection } from "./ui/PortalSection";
@@ -17,6 +22,8 @@ interface MyInvoicePaymentQrCardProps {
 export const MyInvoicePaymentQrCard: React.FC<MyInvoicePaymentQrCardProps> = ({
   invoice,
 }) => {
+  const t = useTranslations("tenantPortal.payByTransfer");
+  const localizeApiError = useLocalizeApiError();
   const isAvailable = isQrAvailable(invoice);
   const {
     data: qr,
@@ -27,26 +34,24 @@ export const MyInvoicePaymentQrCard: React.FC<MyInvoicePaymentQrCardProps> = ({
   if (!isAvailable) return null;
 
   return (
-    <PortalSection title="Pay by bank transfer">
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
-      )}
+    <PortalSection title={t("title")}>
+      {isLoading && <PaymentQrPanelSkeleton />}
       {error &&
         (isBankNotConfiguredError(error) ? (
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Bank transfer isn&apos;t available for this invoice. Please contact
-            your landlord.
+            {t("notAvailable")}
           </p>
         ) : (
-          <p className="text-error-500 text-sm">{error.message}</p>
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
         ))}
       {qr && !error && (
         <PaymentQrPanel
           qr={qr}
           notice={
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Scan with your banking app. Keep the transfer content as it is so
-              your landlord can match the payment.
+              {t("notice")}
             </p>
           }
         />

@@ -1,0 +1,15 @@
+{
+  "title": "Thông báo",
+  "bellWithUnread": "Thông báo, {count, plural, other {# chưa đọc}}",
+  "unread": "Chưa đọc:",
+  "markAllRead": "Đánh dấu tất cả đã đọc",
+  "viewAll": "Xem tất cả",
+  "filterLabel": "Lọc thông báo",
+  "filter": {
+    "all": "Tất cả",
+    "unread": "Chưa đọc"
+  },
+  "empty": "Chưa có thông báo nào",
+  "emptyUnread": "Bạn đã đọc hết thông báo",
+  "organizationAccessLost": "Bạn không còn quyền truy cập tổ chức này"
+}

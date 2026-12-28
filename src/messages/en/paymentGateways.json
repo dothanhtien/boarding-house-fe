@@ -1,0 +1,21 @@
+{
+  "accountMerchantCode": "Merchant code <code>{value}</code>",
+  "accountAccessKey": "· Access key <code>{value}</code>",
+  "accountUpdated": "· Updated {date}",
+  "notConfigured": "Not configured",
+  "addAccount": "Add the merchant account to let tenants pay invoices online.",
+  "notSetUp": "Not set up yet.",
+  "configure": "Configure",
+  "title": "Online payment gateways",
+  "hint": "Tenants pay invoices online and the money goes straight to this organization's merchant account.",
+  "saved": "{gateway} settings saved",
+  "configureTitle": "Configure {gateway}",
+  "editHint": "The merchant account issued by {gateway} for this organization.",
+  "merchantCode": "Merchant code",
+  "accessKey": "Access key",
+  "secretKey": "Secret key",
+  "secretHint": "Stored encrypted and never shown again.",
+  "secretKeepHint": "Leave blank to keep the current secret.",
+  "acceptPayments": "Accept online payments",
+  "secretEdgeSpace": "Secret must not start or end with spaces"
+}

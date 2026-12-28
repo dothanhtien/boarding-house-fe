@@ -1,13 +1,16 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { useUpdateOrganizationSettings } from "../mutations";
 import {
   OrganizationSettingsFormValues,
-  organizationSettingsSchema,
+  buildOrganizationSettingsSchema,
 } from "../schemas";
 import {
   OrganizationSettings,
@@ -17,12 +20,17 @@ import { Modal } from "@/components/ui/modal";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
+import Switch from "@/components/form/switch/Switch";
 import { Select } from "@/components/form/Select";
 import Button from "@/components/ui/button/Button";
 import { ApiError } from "@/lib/axios";
 import { applyApiFormErrors } from "@/utils/formErrors";
 import { BankSelectField } from "@/features/vietqr/components/BankSelectField";
-import { LATE_FEE_TYPE_OPTIONS } from "./OrganizationSettingsCard";
+import {
+  INVOICE_REMINDER_MAX_DAYS,
+  INVOICE_REMINDER_MIN_DAYS,
+} from "@/features/organizations/constants";
+import { LATE_FEE_TYPES } from "@/features/organizations/types";
 
 const buildDefaultValues = (
   settings: OrganizationSettings,
@@ -37,6 +45,10 @@ const buildDefaultValues = (
     bankName: settings.bankName ?? "",
     bankAccountName: settings.bankAccountName ?? "",
     bankBin: settings.bankBin ?? "",
+    autoGenerateInvoices: settings.autoGenerateInvoices ?? false,
+    autoSendInvoices: settings.autoSendInvoices ?? false,
+    invoiceReminderDaysBefore:
+      settings.invoiceReminderDaysBefore?.toString() ?? "",
   };
 };
 
@@ -50,6 +62,9 @@ interface OrganizationSettingsEditModalProps {
 export const OrganizationSettingsEditModal: React.FC<
   OrganizationSettingsEditModalProps
 > = ({ organizationId, settings, isOpen, onClose }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildOrganizationSettingsSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const updateSettingsMutation = useUpdateOrganizationSettings();
@@ -64,7 +79,7 @@ export const OrganizationSettingsEditModal: React.FC<
     reset,
     formState: { errors, dirtyFields },
   } = useForm<OrganizationSettingsFormValues>({
-    resolver: zodResolver(organizationSettingsSchema),
+    resolver: zodResolver(schema),
     defaultValues: buildDefaultValues(settings),
     mode: "all",
   });
@@ -128,8 +143,21 @@ export const OrganizationSettingsEditModal: React.FC<
       payload.bankAccountName = values.bankAccountName.trim() || null;
     }
 
+    if (dirtyFields.autoGenerateInvoices) {
+      payload.autoGenerateInvoices = values.autoGenerateInvoices;
+    }
+    if (dirtyFields.autoSendInvoices) {
+      payload.autoSendInvoices = values.autoSendInvoices;
+    }
+    if (dirtyFields.invoiceReminderDaysBefore) {
+      payload.invoiceReminderDaysBefore =
+        values.invoiceReminderDaysBefore === ""
+          ? null
+          : Number(values.invoiceReminderDaysBefore);
+    }
+
     if (Object.keys(payload).length === 0) {
-      setWarning("You haven't changed anything yet.");
+      setWarning(t("common.nothingChanged"));
       return;
     }
 
@@ -137,12 +165,12 @@ export const OrganizationSettingsEditModal: React.FC<
       { id: organizationId, payload },
       {
         onSuccess: () => {
-          toast.success("Organization settings updated successfully");
+          toast.success(t("organizations.settings.updated"));
           resetAndClose();
         },
         onError: (error: ApiError) => {
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             [
               "defaultBillingDay",
               "lateFeeType",
@@ -153,6 +181,9 @@ export const OrganizationSettingsEditModal: React.FC<
               "bankName",
               "bankAccountName",
               "bankBin",
+              "autoGenerateInvoices",
+              "autoSendInvoices",
+              "invoiceReminderDaysBefore",
             ],
             setError,
             setGeneralError,
@@ -171,10 +202,10 @@ export const OrganizationSettingsEditModal: React.FC<
     >
       <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[720px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Edit organization settings
+          {t("organizations.settings.edit")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Billing, late fee, VAT and bank details for this organization.
+          {t("organizations.settings.editHint")}
         </p>
 
         <Form
@@ -190,7 +221,9 @@ export const OrganizationSettingsEditModal: React.FC<
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
               <div>
-                <Label htmlFor="defaultBillingDay">Default billing day</Label>
+                <Label htmlFor="defaultBillingDay">
+                  {t("billingSettings.defaultBillingDay")}
+                </Label>
                 <Input
                   id="defaultBillingDay"
                   type="number"
@@ -202,7 +235,9 @@ export const OrganizationSettingsEditModal: React.FC<
                 />
               </div>
               <div>
-                <Label htmlFor="vatRate">VAT rate (%)</Label>
+                <Label htmlFor="vatRate">
+                  {t("organizations.settings.vatRatePercent")}
+                </Label>
                 <Input
                   id="vatRate"
                   type="number"
@@ -218,14 +253,19 @@ export const OrganizationSettingsEditModal: React.FC<
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-3">
               <div>
-                <Label htmlFor="lateFeeType">Late fee type</Label>
+                <Label htmlFor="lateFeeType">
+                  {t("billingSettings.lateFeeTypeLabel")}
+                </Label>
                 <Controller
                   name="lateFeeType"
                   control={control}
                   render={({ field }) => (
                     <Select
-                      options={LATE_FEE_TYPE_OPTIONS}
-                      placeholder="No late fee"
+                      options={LATE_FEE_TYPES.map((value) => ({
+                        value,
+                        label: t(`billingSettings.lateFeeType.${value}`),
+                      }))}
+                      placeholder={t("billingSettings.noLateFee")}
                       value={field.value}
                       error={!!errors.lateFeeType}
                       onChange={(value) => {
@@ -247,7 +287,9 @@ export const OrganizationSettingsEditModal: React.FC<
                 )}
               </div>
               <div>
-                <Label htmlFor="lateFeeValue">Late fee value</Label>
+                <Label htmlFor="lateFeeValue">
+                  {t("billingSettings.lateFeeValue")}
+                </Label>
                 <Input
                   id="lateFeeValue"
                   type="number"
@@ -258,7 +300,9 @@ export const OrganizationSettingsEditModal: React.FC<
                 />
               </div>
               <div>
-                <Label htmlFor="lateFeeGraceDays">Grace days</Label>
+                <Label htmlFor="lateFeeGraceDays">
+                  {t("billingSettings.graceDays")}
+                </Label>
                 <Input
                   id="lateFeeGraceDays"
                   type="number"
@@ -271,15 +315,85 @@ export const OrganizationSettingsEditModal: React.FC<
             </div>
 
             <div>
+              <Controller
+                name="autoGenerateInvoices"
+                control={control}
+                render={({ field }) => (
+                  <Switch
+                    label={t("organizations.settings.autoGenerate")}
+                    checked={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                {t("organizations.settings.autoGenerateHint")}
+              </p>
+              {errors.autoGenerateInvoices && (
+                <p className="text-error-500 mt-1.5 text-sm">
+                  {errors.autoGenerateInvoices.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <Controller
+                name="autoSendInvoices"
+                control={control}
+                render={({ field }) => (
+                  <Switch
+                    label={t("organizations.settings.autoSend")}
+                    checked={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                {t("organizations.settings.autoSendHint")}
+              </p>
+              {errors.autoSendInvoices && (
+                <p className="text-error-500 mt-1.5 text-sm">
+                  {errors.autoSendInvoices.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="invoiceReminderDaysBefore">
+                {t("organizations.settings.reminderDays")}
+              </Label>
+              <Input
+                id="invoiceReminderDaysBefore"
+                type="number"
+                min={INVOICE_REMINDER_MIN_DAYS}
+                max={INVOICE_REMINDER_MAX_DAYS}
+                error={!!errors.invoiceReminderDaysBefore}
+                hint={
+                  errors.invoiceReminderDaysBefore?.message ??
+                  t("organizations.settings.reminderDaysHint", {
+                    min: INVOICE_REMINDER_MIN_DAYS,
+                    max: INVOICE_REMINDER_MAX_DAYS,
+                  })
+                }
+                {...register("invoiceReminderDaysBefore")}
+              />
+            </div>
+
+            <div>
               <p className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-400">
-                Bank account
-                <span className="ml-1 font-normal text-gray-500">
-                  · used for the payment QR on invoices
-                </span>
+                {t.rich("organizations.settings.bankAccount", {
+                  hint: (chunks) => (
+                    <span className="ml-1 font-normal text-gray-500">
+                      {chunks}
+                    </span>
+                  ),
+                })}
               </p>
               <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
                 <div>
-                  <Label htmlFor="bankBin">Bank</Label>
+                  <Label htmlFor="bankBin">
+                    {t("organizations.settings.bank")}
+                  </Label>
                   <Controller
                     name="bankBin"
                     control={control}
@@ -305,7 +419,9 @@ export const OrganizationSettingsEditModal: React.FC<
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="bankAccountNumber">Account number</Label>
+                  <Label htmlFor="bankAccountNumber">
+                    {t("organizations.settings.accountNumber")}
+                  </Label>
                   <Input
                     id="bankAccountNumber"
                     type="text"
@@ -315,7 +431,9 @@ export const OrganizationSettingsEditModal: React.FC<
                   />
                 </div>
                 <div>
-                  <Label htmlFor="bankAccountName">Account holder</Label>
+                  <Label htmlFor="bankAccountName">
+                    {t("organizations.settings.accountHolder")}
+                  </Label>
                   <Input
                     id="bankAccountName"
                     type="text"
@@ -323,13 +441,15 @@ export const OrganizationSettingsEditModal: React.FC<
                     error={!!errors.bankAccountName}
                     hint={
                       errors.bankAccountName?.message ??
-                      "As shown by the bank, e.g. upper case without accents."
+                      t("organizations.settings.accountHolderHint")
                     }
                     {...register("bankAccountName")}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="bankName">Bank name / branch</Label>
+                  <Label htmlFor="bankName">
+                    {t("organizations.settings.bankNameBranch")}
+                  </Label>
                   <Input
                     id="bankName"
                     type="text"
@@ -349,10 +469,12 @@ export const OrganizationSettingsEditModal: React.FC<
               disabled={updateSettingsMutation.isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={updateSettingsMutation.isPending}>
-              {updateSettingsMutation.isPending ? "Saving..." : "Save settings"}
+              {updateSettingsMutation.isPending
+                ? t("common.actions.saving")
+                : t("organizations.settings.save")}
             </Button>
           </div>
         </Form>

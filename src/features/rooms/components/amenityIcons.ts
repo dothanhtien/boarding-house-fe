@@ -32,45 +32,41 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type RoomAmenityIconOption = {
-  key: string;
-  label: string;
-  icon: LucideIcon;
-};
+export const ROOM_AMENITY_ICON_OPTIONS = [
+  { key: "wifi", icon: Wifi },
+  { key: "air-conditioner", icon: AirVent },
+  { key: "fan", icon: Fan },
+  { key: "heater", icon: Heater },
+  { key: "water-heater", icon: ShowerHead },
+  { key: "tv", icon: Tv },
+  { key: "refrigerator", icon: Refrigerator },
+  { key: "microwave", icon: Microwave },
+  { key: "washing-machine", icon: WashingMachine },
+  { key: "kitchen", icon: CookingPot },
+  { key: "bed", icon: BedDouble },
+  { key: "sofa", icon: Sofa },
+  { key: "wardrobe", icon: Shirt },
+  { key: "desk", icon: LampDesk },
+  { key: "private-bathroom", icon: Bath },
+  { key: "toilet", icon: Toilet },
+  { key: "balcony", icon: Sun },
+  { key: "garden", icon: Trees },
+  { key: "parking", icon: SquareParking },
+  { key: "motorbike-parking", icon: Bike },
+  { key: "elevator", icon: ArrowUpDown },
+  { key: "private-entrance", icon: DoorOpen },
+  { key: "keyless-entry", icon: KeyRound },
+  { key: "security-camera", icon: Cctv },
+  { key: "security", icon: ShieldCheck },
+  { key: "cleaning", icon: Sparkles },
+  { key: "gym", icon: Dumbbell },
+  { key: "swimming-pool", icon: WavesLadder },
+  { key: "pet-friendly", icon: PawPrint },
+] as const satisfies { key: string; icon: LucideIcon }[];
 
-export const ROOM_AMENITY_ICON_OPTIONS: RoomAmenityIconOption[] = [
-  { key: "wifi", label: "WiFi", icon: Wifi },
-  { key: "air-conditioner", label: "Air conditioner", icon: AirVent },
-  { key: "fan", label: "Fan", icon: Fan },
-  { key: "heater", label: "Heater", icon: Heater },
-  { key: "water-heater", label: "Water heater", icon: ShowerHead },
-  { key: "tv", label: "TV", icon: Tv },
-  { key: "refrigerator", label: "Refrigerator", icon: Refrigerator },
-  { key: "microwave", label: "Microwave", icon: Microwave },
-  { key: "washing-machine", label: "Washing machine", icon: WashingMachine },
-  { key: "kitchen", label: "Kitchen", icon: CookingPot },
-  { key: "bed", label: "Bed", icon: BedDouble },
-  { key: "sofa", label: "Sofa", icon: Sofa },
-  { key: "wardrobe", label: "Wardrobe", icon: Shirt },
-  { key: "desk", label: "Desk", icon: LampDesk },
-  { key: "private-bathroom", label: "Private bathroom", icon: Bath },
-  { key: "toilet", label: "Toilet", icon: Toilet },
-  { key: "balcony", label: "Balcony", icon: Sun },
-  { key: "garden", label: "Garden", icon: Trees },
-  { key: "parking", label: "Parking", icon: SquareParking },
-  { key: "motorbike-parking", label: "Motorbike parking", icon: Bike },
-  { key: "elevator", label: "Elevator", icon: ArrowUpDown },
-  { key: "private-entrance", label: "Private entrance", icon: DoorOpen },
-  { key: "keyless-entry", label: "Keyless entry", icon: KeyRound },
-  { key: "security-camera", label: "Security camera", icon: Cctv },
-  { key: "security", label: "Security", icon: ShieldCheck },
-  { key: "cleaning", label: "Cleaning service", icon: Sparkles },
-  { key: "gym", label: "Gym", icon: Dumbbell },
-  { key: "swimming-pool", label: "Swimming pool", icon: WavesLadder },
-  { key: "pet-friendly", label: "Pet friendly", icon: PawPrint },
-];
+export type RoomAmenityIconOption = (typeof ROOM_AMENITY_ICON_OPTIONS)[number];
 
-const ICONS_BY_KEY = new Map(
+const ICONS_BY_KEY = new Map<string, RoomAmenityIconOption>(
   ROOM_AMENITY_ICON_OPTIONS.map((option) => [option.key, option]),
 );
 

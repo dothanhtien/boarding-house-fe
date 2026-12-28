@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import GridShape from "@/components/common/GridShape";
 import Button from "@/components/ui/button/Button";
 import { ROUTES } from "@/config/routeDefinition";
@@ -53,11 +54,12 @@ const FullPageMessage: React.FC<FullPageMessageProps> = ({
 };
 
 const NoWorkspaceAccess: React.FC = () => {
+  const t = useTranslations();
   const logoutMutation = useLogout();
 
   return (
     <FullPageMessage
-      message="Your account doesn't have access to any organization or rental yet."
+      message={t("errorPages.noWorkspaceAccess")}
       action={
         <Button
           size="sm"
@@ -65,7 +67,9 @@ const NoWorkspaceAccess: React.FC = () => {
           disabled={logoutMutation.isPending}
           onClick={() => logoutMutation.mutate()}
         >
-          {logoutMutation.isPending ? "Signing out..." : "Sign out"}
+          {logoutMutation.isPending
+            ? t("common.actions.signingOut")
+            : t("common.actions.signOut")}
         </Button>
       }
     />
@@ -82,43 +86,45 @@ const WorkspaceLoadError: React.FC<WorkspaceLoadErrorProps> = ({
   onRetry,
   isRetrying,
   onGoToDashboard,
-}) => (
-  <FullPageMessage
-    message="We couldn't load your account. Please try again."
-    action={
-      <div className="flex items-center justify-center gap-3">
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={isRetrying}
-          onClick={onRetry}
-        >
-          {isRetrying ? "Retrying..." : "Retry"}
-        </Button>
-        {onGoToDashboard && (
-          <Button size="sm" onClick={onGoToDashboard}>
-            Go to dashboard
+}) => {
+  const t = useTranslations();
+
+  return (
+    <FullPageMessage
+      message={t("errorPages.accountLoadFailed")}
+      action={
+        <div className="flex items-center justify-center gap-3">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={isRetrying}
+            onClick={onRetry}
+          >
+            {isRetrying
+              ? t("common.actions.retrying")
+              : t("common.actions.retry")}
           </Button>
-        )}
-      </div>
-    }
-  />
-);
+          {onGoToDashboard && (
+            <Button size="sm" onClick={onGoToDashboard}>
+              {t("errorPages.goToDashboard")}
+            </Button>
+          )}
+        </div>
+      }
+    />
+  );
+};
 
 interface WorkspaceGuardProps {
   workspace: Workspace;
   children: React.ReactNode;
+  fallback: React.ReactNode;
 }
-
-const FullPageLoading: React.FC = () => (
-  <div className="flex h-screen items-center justify-center">
-    <span className="text-gray-500 dark:text-gray-400">Loading...</span>
-  </div>
-);
 
 export const WorkspaceGuard: React.FC<WorkspaceGuardProps> = ({
   workspace,
   children,
+  fallback,
 }) => {
   const router = useRouter();
   const { data: user } = useMe();
@@ -163,6 +169,6 @@ export const WorkspaceGuard: React.FC<WorkspaceGuardProps> = ({
         />
       );
     default:
-      return <FullPageLoading />;
+      return <>{fallback}</>;
   }
 };

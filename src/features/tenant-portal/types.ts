@@ -7,6 +7,7 @@ import type {
   InvoiceStatus,
 } from "@/features/invoices/constants";
 import type { LeaseStatus } from "@/features/leases/constants";
+import type { UtilityReadingType } from "@/features/utility-readings/constants";
 import type {
   PaymentMethod,
   PaymentStatus,
@@ -130,7 +131,8 @@ export type MyUtilityReading = {
   serviceName: string;
   unit: string;
   readOn: string;
-  readingMonth: string;
+  type: UtilityReadingType;
+  readingMonth: string | null;
   previousValue: number | null;
   currentValue: number;
   consumption: number | null;

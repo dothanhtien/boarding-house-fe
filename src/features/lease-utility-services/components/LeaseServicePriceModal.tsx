@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
@@ -12,7 +15,7 @@ import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { useUpsertLeaseUtilityService } from "@/features/lease-utility-services/mutations";
 import {
-  leaseServicePriceSchema,
+  buildLeaseServicePriceSchema,
   type LeaseServicePriceFormValues,
 } from "@/features/lease-utility-services/schemas";
 import type { LeaseUtilityService } from "@/features/lease-utility-services/types";
@@ -42,6 +45,9 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
   service,
   onClose,
 }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildLeaseServicePriceSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const upsertMutation = useUpsertLeaseUtilityService();
   const isPending = upsertMutation.isPending;
@@ -53,7 +59,7 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
     setError,
     formState: { errors },
   } = useForm<LeaseServicePriceFormValues>({
-    resolver: zodResolver(leaseServicePriceSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       useDefault: service.unitPriceOverride === null,
       unitPriceOverride: service.unitPriceOverride?.toString() ?? "",
@@ -84,17 +90,24 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
       },
       {
         onSuccess: () => {
-          toast.success(`${service.name} updated successfully`);
+          toast.success(
+            t("leaseUtilityServices.updated", { name: service.name }),
+          );
           onClose();
         },
         onError: (error: ApiError) => {
-          const staleMessage = getStaleStateErrorMessage(error);
+          const staleMessage = getStaleStateErrorMessage(error, t);
           if (staleMessage) {
             toast.error(staleMessage);
             onClose();
             return;
           }
-          applyApiFormErrors(error, FORM_FIELDS, setError, setGeneralError);
+          applyApiFormErrors(
+            localizeApiError(error),
+            FORM_FIELDS,
+            setError,
+            setGeneralError,
+          );
         },
       },
     );
@@ -109,11 +122,10 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
     >
       <div className="relative w-full rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-xl font-semibold text-gray-800 dark:text-white/90">
-          Edit {service.name}
+          {t("common.actions.editItem", { name: service.name })}
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Use the property&apos;s default price or agree on a price for this
-          lease.
+          {t("leaseUtilityServices.priceHint")}
         </p>
 
         <Form onSubmit={handleSubmit(onSubmit)} className="mt-6">
@@ -133,7 +145,12 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
                     value="default"
                     checked={field.value}
                     disabled={isPending}
-                    label={`Use the default price (${formatUnitPrice(service.defaultUnitPrice, service.unit)})`}
+                    label={t("leaseUtilityServices.useDefaultPrice", {
+                      price: formatUnitPrice(
+                        service.defaultUnitPrice,
+                        service.unit,
+                      ),
+                    })}
                     onChange={() => field.onChange(true)}
                   />
                   <Radio
@@ -142,7 +159,7 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
                     value="custom"
                     checked={!field.value}
                     disabled={isPending}
-                    label="Custom price"
+                    label={t("leaseUtilityServices.customPrice")}
                     onChange={() => field.onChange(false)}
                   />
                 </div>
@@ -156,7 +173,9 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
                   type="number"
                   min={0}
                   step={0.01}
-                  placeholder={`Price per ${service.unit}`}
+                  placeholder={t("leaseUtilityServices.pricePerUnit", {
+                    unit: service.unit,
+                  })}
                   disabled={isPending}
                   error={!!errors.unitPriceOverride}
                   hint={errors.unitPriceOverride?.message}
@@ -168,7 +187,8 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
             {hasQuantity && (
               <div>
                 <Label htmlFor="quantity">
-                  Quantity <span className="text-red-500">*</span>
+                  {t("common.fields.quantity")}{" "}
+                  <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="quantity"
@@ -178,7 +198,7 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
                   error={!!errors.quantity}
                   hint={
                     errors.quantity?.message ??
-                    "Billed every month: price × quantity."
+                    t("leaseUtilityServices.quantityHint")
                   }
                   {...register("quantity")}
                 />
@@ -187,7 +207,7 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
 
             {isLeaseActive && (
               <p className="text-warning-500 text-sm">
-                Applies to meter readings and invoices created from now on.
+                {t("leaseUtilityServices.appliesFromNow")}
               </p>
             )}
           </div>
@@ -199,10 +219,12 @@ export const LeaseServicePriceModal: React.FC<LeaseServicePriceModalProps> = ({
               disabled={isPending}
               onClick={handleClose}
             >
-              Cancel
+              {t("common.actions.cancel")}
             </Button>
             <Button disabled={isPending}>
-              {isPending ? "Saving..." : "Save"}
+              {isPending
+                ? t("common.actions.saving")
+                : t("common.actions.save")}
             </Button>
           </div>
         </Form>

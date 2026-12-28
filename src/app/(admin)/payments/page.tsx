@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { PaymentsView } from "@/features/payments/components/PaymentsView";
 
-export const metadata: Metadata = {
-  title: "Payments | Boarding House",
-  description: "Payments recorded for the organization's invoices",
-};
+export const generateMetadata = () => pageMetadata("payments");
 
 export default function Payments() {
   return <PaymentsView />;

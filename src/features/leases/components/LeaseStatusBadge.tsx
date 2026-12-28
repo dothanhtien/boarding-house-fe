@@ -1,6 +1,7 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import Badge from "@/components/ui/badge/Badge";
-import { LEASE_STATUS_LABELS, LeaseStatus } from "@/features/leases/constants";
+import { LeaseStatus } from "@/features/leases/constants";
 
 type BadgeColor = React.ComponentProps<typeof Badge>["color"];
 
@@ -17,8 +18,12 @@ interface LeaseStatusBadgeProps {
 
 export const LeaseStatusBadge: React.FC<LeaseStatusBadgeProps> = ({
   status,
-}) => (
-  <Badge size="sm" color={STATUS_COLORS[status]}>
-    {LEASE_STATUS_LABELS[status]}
-  </Badge>
-);
+}) => {
+  const t = useTranslations("leases");
+
+  return (
+    <Badge size="sm" color={STATUS_COLORS[status]}>
+      {t(`status.${status}`)}
+    </Badge>
+  );
+};

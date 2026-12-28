@@ -6,9 +6,13 @@ import { ROUTES } from "@/config/routeDefinition";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
+  fallback: React.ReactNode;
 }
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
+export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+  children,
+  fallback,
+}) => {
   const {
     data: user,
     isPending,
@@ -33,13 +37,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     }
   }, [isPending, isError, user, router, pathname, searchParams]);
 
-  if (isPending || isError || !user) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <span className="text-gray-500 dark:text-gray-400">Loading...</span>
-      </div>
-    );
-  }
+  if (isPending || isError || !user) return <>{fallback}</>;
 
   return <>{children}</>;
 };

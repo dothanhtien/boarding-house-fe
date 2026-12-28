@@ -1,0 +1,22 @@
+{
+  "lateFeeType": {
+    "percent": "Phần trăm",
+    "fixed": "Số tiền cố định"
+  },
+  "defaultBillingDay": "Ngày chốt hoá đơn mặc định",
+  "lateFeeTypeLabel": "Loại phí trễ hạn",
+  "noLateFee": "Không tính phí trễ hạn",
+  "lateFeeValue": "Mức phí trễ hạn",
+  "graceDays": "Số ngày được trễ",
+  "billingDay": "Ngày chốt hoá đơn",
+  "lateFee": "Phí trễ hạn",
+  "errors": {
+    "billingDayInteger": "Ngày chốt hoá đơn mặc định phải là số nguyên",
+    "billingDayRange": "Ngày chốt hoá đơn mặc định phải từ 1 đến 28",
+    "lateFeeNotNegative": "Mức phí trễ hạn phải là số không âm",
+    "graceDaysInvalid": "Số ngày được trễ phải là số nguyên không âm",
+    "lateFeeIncomplete": "Cần nhập cả loại phí và mức phí trễ hạn",
+    "percentTooHigh": "Mức phí trễ hạn theo phần trăm không được vượt quá 100"
+  },
+  "lateFeeWithGrace": "{fee} (được trễ {days, plural, other {# ngày}})"
+}

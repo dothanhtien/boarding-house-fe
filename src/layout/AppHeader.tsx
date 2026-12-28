@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
 import { UserDropdown } from "@/components/header/UserDropdown";
 import { WorkspaceSwitcher } from "@/components/header/WorkspaceSwitcher";
@@ -11,9 +12,11 @@ import { useSidebar } from "@/context/SidebarContext";
 import { ROUTES } from "@/config/routeDefinition";
 import { useTheme } from "@/context/ThemeContext";
 import { Workspace, getWorkspaceFromPath } from "@/features/auth/workspace";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath";
 
 const AppHeader: React.FC = () => {
+  const t = useTranslations();
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
   const { theme } = useTheme();
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
@@ -34,12 +37,12 @@ const AppHeader: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-99999 flex w-full border-gray-200 bg-white lg:border-b dark:border-gray-800 dark:bg-gray-900">
-      <div className="flex grow flex-col items-center justify-between lg:flex-row lg:px-6">
+      <div className="flex min-w-0 grow flex-col items-center justify-between lg:flex-row lg:px-6">
         <div className="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4 dark:border-gray-800">
           <button
-            className="z-99999 h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 lg:flex lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
+            className="z-99999 flex h-10 w-10 items-center justify-center rounded-lg border-gray-200 text-gray-500 lg:h-11 lg:w-11 lg:border dark:border-gray-800 dark:text-gray-400"
             onClick={handleToggle}
-            aria-label="Toggle Sidebar"
+            aria-label={t("navigation.toggleSidebar")}
           >
             {isMobileOpen ? (
               <svg
@@ -87,7 +90,7 @@ const AppHeader: React.FC = () => {
                   ? "/images/logo/logo-dark.svg"
                   : "/images/logo/logo.svg"
               }
-              alt="Logo"
+              alt={t("common.logoAlt")}
               priority
             />
           </Link>
@@ -115,14 +118,15 @@ const AppHeader: React.FC = () => {
         <div
           className={`${
             isApplicationMenuOpen ? "flex" : "hidden"
-          } shadow-theme-md w-full items-center justify-between gap-4 px-5 py-4 lg:flex lg:justify-end lg:px-0 lg:shadow-none`}
+          } shadow-theme-md w-full items-center justify-between gap-2 px-3 py-4 sm:gap-4 sm:px-5 lg:flex lg:justify-end lg:px-0 lg:shadow-none`}
         >
-          <div className="lg:hidden">
-            <WorkspaceSwitcher />
+          <div className="min-w-0 flex-1 lg:hidden">
+            <WorkspaceSwitcher className="w-full max-w-48" />
           </div>
 
           <div className="2xsm:gap-3 flex items-center gap-2">
             <ThemeToggleButton />
+            <NotificationBell />
           </div>
 
           <UserDropdown

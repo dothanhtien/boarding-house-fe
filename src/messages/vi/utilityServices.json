@@ -1,0 +1,52 @@
+{
+  "billingMethod": {
+    "metered": "Theo chỉ số",
+    "fixed": "Cố định",
+    "perTenant": "Theo đầu người"
+  },
+  "type": {
+    "electricity": "Điện",
+    "water": "Nước",
+    "internet": "Internet",
+    "parking": "Gửi xe",
+    "garbage": "Rác",
+    "other": "Khác"
+  },
+  "billingMethodHint": {
+    "metered": "Ghi chỉ số hằng tháng",
+    "fixed": "Số tiền như nhau mỗi tháng, số lượng tuỳ hợp đồng",
+    "perTenant": "Đơn giá × số khách thuê"
+  },
+  "duplicateName": "Khu trọ đã có dịch vụ trùng tên này",
+  "units": {
+    "person": "người",
+    "month": "tháng"
+  },
+  "add": "Thêm dịch vụ",
+  "custom": "Dịch vụ khác",
+  "added": "Đã thêm dịch vụ",
+  "addedHint": "Các hợp đồng đang có không tự thêm dịch vụ này — hãy thêm từ trang hợp đồng.",
+  "addTitle": "Thêm dịch vụ",
+  "addHint": "Thiết lập dịch vụ và cách tính tiền cho khu trọ này.",
+  "deleted": "Đã xoá dịch vụ",
+  "deleteTitle": "Xoá dịch vụ",
+  "deleteConfirm": "Xoá <b>{name}</b>? Dịch vụ đã xoá không thể thêm lại vào hợp đồng. Các hợp đồng đang dùng vẫn giữ dịch vụ này. Nếu chỉ muốn ngừng cung cấp, hãy tắt dịch vụ.",
+  "updated": "Đã cập nhật dịch vụ",
+  "editTitle": "Sửa dịch vụ",
+  "editHint": "Thay đổi giá mặc định áp dụng cho mọi hợp đồng không có giá riêng.",
+  "selectType": "Chọn loại dịch vụ",
+  "billingMethodLabel": "Cách tính tiền",
+  "billingMethodLocked": "Không thể đổi khi đã có hợp đồng dùng dịch vụ này.",
+  "unit": "Đơn vị",
+  "unitPlaceholder": "kWh, m³, tháng…",
+  "defaultPrice": "Giá mặc định",
+  "fixedPriceHint": "Giá cho một đơn vị, ví dụ 50.000 VND mỗi chỗ để xe. Hợp đồng có 2 chỗ trả 100.000 VND.",
+  "defaultPriceHint": "Hợp đồng dùng giá này trừ khi có giá riêng.",
+  "emptyTitle": "Chưa có dịch vụ nào",
+  "emptyHint": "Thiết lập các dịch vụ khu trọ này thu tiền, như điện và nước. Chọn dịch vụ phổ biến hoặc tự thêm.",
+  "panelHint": "Các dịch vụ và giá mặc định áp dụng cho khách thuê của khu trọ này.",
+  "leaseHint": "Chọn dịch vụ cho từng hợp đồng khi tạo hợp đồng hoặc từ trang hợp đồng.",
+  "enabled": "Đã bật dịch vụ {name}",
+  "disabled": "Đã tắt dịch vụ {name}",
+  "none": "Không có dịch vụ nào."
+}

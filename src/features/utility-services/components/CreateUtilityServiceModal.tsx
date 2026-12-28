@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { type AppTranslator, useLocalizedSchema } from "@/i18n/translator";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
@@ -12,7 +15,7 @@ import { useLeases } from "@/features/leases/queries";
 import type { UtilityServicePreset } from "@/features/utility-services/constants";
 import { useCreateUtilityService } from "@/features/utility-services/mutations";
 import {
-  createUtilityServiceSchema,
+  buildCreateUtilityServiceSchema,
   type CreateUtilityServiceFormValues,
 } from "@/features/utility-services/schemas";
 import {
@@ -30,23 +33,31 @@ interface CreateUtilityServiceModalProps {
 }
 
 const buildDefaultValues = (
+  t: AppTranslator,
   preset?: UtilityServicePreset,
 ): CreateUtilityServiceFormValues => ({
-  name: preset?.name ?? "",
+  name: preset ? t(`utilityServices.type.${preset.type}`) : "",
   type: preset?.type ?? "",
   billingMethod: "",
   unit: "",
   defaultUnitPrice: "",
-  ...(preset && getDefaultsForType(preset.type)),
+  ...(preset && getDefaultsForType(preset.type, t)),
 });
 
-const FORM_FIELDS = Object.keys(
-  buildDefaultValues(),
-) as (keyof CreateUtilityServiceFormValues)[];
+const FORM_FIELDS: (keyof CreateUtilityServiceFormValues)[] = [
+  "name",
+  "type",
+  "billingMethod",
+  "unit",
+  "defaultUnitPrice",
+];
 
 export const CreateUtilityServiceModal: React.FC<
   CreateUtilityServiceModalProps
 > = ({ propertyId, preset, onClose }) => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const schema = useLocalizedSchema(buildCreateUtilityServiceSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const { data: activeLeases } = useLeases({
     propertyId,
@@ -63,8 +74,8 @@ export const CreateUtilityServiceModal: React.FC<
   const createMutation = useCreateUtilityService();
   const isPending = createMutation.isPending;
   const form = useForm<CreateUtilityServiceFormValues>({
-    resolver: zodResolver(createUtilityServiceSchema),
-    defaultValues: buildDefaultValues(preset),
+    resolver: zodResolver(schema),
+    defaultValues: buildDefaultValues(t, preset),
     mode: "all",
   });
 
@@ -89,11 +100,10 @@ export const CreateUtilityServiceModal: React.FC<
       {
         onSuccess: () => {
           toast.success(
-            "Service added successfully",
+            t("utilityServices.added"),
             hasOpenLeases
               ? {
-                  description:
-                    "Existing leases don't include it automatically — add it from the lease page.",
+                  description: t("utilityServices.addedHint"),
                 }
               : undefined,
           );
@@ -101,11 +111,13 @@ export const CreateUtilityServiceModal: React.FC<
         },
         onError: (error: ApiError) => {
           if (isDuplicateNameError(error)) {
-            form.setError("name", { message: error.message });
+            form.setError("name", {
+              message: t("utilityServices.duplicateName"),
+            });
             return;
           }
           applyApiFormErrors(
-            error,
+            localizeApiError(error),
             FORM_FIELDS,
             form.setError,
             setGeneralError,
@@ -124,10 +136,10 @@ export const CreateUtilityServiceModal: React.FC<
     >
       <div className="no-scrollbar relative flex max-h-[90vh] w-full max-w-[640px] flex-col rounded-3xl bg-white p-6 lg:p-8 dark:bg-gray-900">
         <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
-          Add utility service
+          {t("utilityServices.addTitle")}
         </h4>
         <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-          Set up a service and how it is charged for this property.
+          {t("utilityServices.addHint")}
         </p>
 
         <FormProvider {...form}>
@@ -150,10 +162,12 @@ export const CreateUtilityServiceModal: React.FC<
                 disabled={isPending}
                 onClick={handleClose}
               >
-                Cancel
+                {t("common.actions.cancel")}
               </Button>
               <Button disabled={isPending}>
-                {isPending ? "Adding..." : "Add service"}
+                {isPending
+                  ? t("common.actions.adding")
+                  : t("utilityServices.add")}
               </Button>
             </div>
           </Form>

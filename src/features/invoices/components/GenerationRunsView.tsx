@@ -1,0 +1,132 @@
+"use client";
+
+import React from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { PageTitle } from "@/components/common/PageTitle";
+import { BackLink } from "@/components/ui/back-link/BackLink";
+import Label from "@/components/form/Label";
+import { Select } from "@/components/form/Select";
+import Pagination from "@/components/tables/Pagination";
+import { ROUTES } from "@/config/routeDefinition";
+import { INVOICE_FILTER_MONTH_LOOKBACK } from "@/features/invoices/constants";
+import { useInvoiceGenerationRuns } from "@/features/invoices/queries";
+import { parseGenerationRunListQuery } from "@/features/invoices/utils";
+import { usePropertyFilter } from "@/features/properties/usePropertyFilter";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
+import { toBillingMonth } from "@/utils/month";
+import { GenerationRunsTable } from "./GenerationRunsTable";
+import { InvoiceMonthSelect } from "./InvoiceMonthSelect";
+
+const PAGE_SIZE = 20;
+
+export const GenerationRunsView: React.FC = () => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const [{ propertyId: urlPropertyId, month, page }, updateFilters] =
+    useUrlFilters({
+      parse: parseGenerationRunListQuery,
+      toHref: (filters) =>
+        ROUTES.invoiceGenerationRuns({
+          propertyId: filters.propertyId,
+          month: filters.month,
+          page: filters.page > 1 ? filters.page : undefined,
+        }),
+    });
+
+  const {
+    properties,
+    propertyId,
+    isLoading: isLoadingProperties,
+  } = usePropertyFilter(urlPropertyId);
+  const { data, isLoading, isFetching, error } = useInvoiceGenerationRuns({
+    page,
+    pageSize: PAGE_SIZE,
+    propertyId: propertyId || undefined,
+    billingMonth: month ? toBillingMonth(month) : undefined,
+  });
+
+  const getPropertyName = (id: string | null) => {
+    if (!id) return t("common.allProperties");
+    const name = properties.find((property) => property.id === id)?.name;
+    return (
+      name ?? (isLoadingProperties ? "…" : t("invoices.runs.unknownProperty"))
+    );
+  };
+
+  return (
+    <div>
+      <PageTitle title={t("invoices.runs.title")} />
+
+      <BackLink fallbackHref={ROUTES.invoices()} />
+
+      <div className="space-y-5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <Label htmlFor="generationRunPropertyFilter" className="sr-only">
+            {t("common.fields.property")}
+          </Label>
+          <Select
+            id="generationRunPropertyFilter"
+            className="lg:w-52"
+            options={properties.map((property) => ({
+              value: property.id,
+              label: property.name,
+            }))}
+            placeholder={t("common.allProperties")}
+            value={propertyId}
+            onChange={(value) => updateFilters({ propertyId: value, page: 1 })}
+          />
+          <Label htmlFor="generationRunMonthFilter" className="sr-only">
+            {t("invoices.billingMonth")}
+          </Label>
+          <InvoiceMonthSelect
+            id="generationRunMonthFilter"
+            className="lg:w-40"
+            placeholder={t("invoices.allMonths")}
+            allowEmpty
+            lookback={INVOICE_FILTER_MONTH_LOOKBACK}
+            value={month}
+            onChange={(value) => updateFilters({ month: value, page: 1 })}
+          />
+        </div>
+
+        {propertyId && (
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {t("invoices.runs.automaticHidden")}
+          </p>
+        )}
+
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
+
+        <GenerationRunsTable
+          runs={data?.items ?? []}
+          getPropertyName={getPropertyName}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          hasError={!!error}
+          emptyMessage={
+            propertyId || month
+              ? t("invoices.runs.noMatch")
+              : t("invoices.runs.noneYet")
+          }
+        />
+
+        {data && data.totalPages > 1 && (
+          <Pagination
+            currentPage={data.page}
+            totalPages={data.totalPages}
+            onPageChange={(nextPage) =>
+              updateFilters({
+                page: Math.min(Math.max(nextPage, 1), data.totalPages),
+              })
+            }
+          />
+        )}
+      </div>
+    </div>
+  );
+};

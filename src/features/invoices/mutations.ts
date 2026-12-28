@@ -5,18 +5,24 @@ import {
 } from "@tanstack/react-query";
 import { HttpStatus } from "@/enums/httpStatus";
 import { paymentKeys } from "@/features/payments/queries";
+import { invalidateSystemTasks } from "@/features/tasks/queries";
 import { utilityReadingKeys } from "@/features/utility-readings/queries";
 import type { ApiError } from "@/lib/axios";
 import { invoicesApi } from "./api";
-import { invoiceKeys } from "./queries";
+import { invoiceGenerationRunKeys, invoiceKeys } from "./queries";
 import type {
   CancelInvoicePayload,
   CreateInvoicePayload,
+  GenerateInvoicesPayload,
   InvoiceDetail,
+  InvoiceGenerationRun,
+  SendInvoicesPayload,
+  SendInvoicesResult,
   UpdateInvoicePayload,
 } from "./types";
+import { isOutcomeUnknown } from "./utils";
 
-async function onInvoiceChanged(
+async function setInvoiceDetail(
   queryClient: QueryClient,
   invoice: InvoiceDetail,
 ) {
@@ -24,6 +30,13 @@ async function onInvoiceChanged(
   await queryClient.cancelQueries({ queryKey: detailKey, exact: true });
   queryClient.setQueryData(detailKey, invoice);
   queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
+}
+
+async function onInvoiceChanged(
+  queryClient: QueryClient,
+  invoice: InvoiceDetail,
+) {
+  await setInvoiceDetail(queryClient, invoice);
   queryClient.invalidateQueries({
     queryKey: invoiceKeys.statusHistories(invoice.id),
   });
@@ -31,6 +44,7 @@ async function onInvoiceChanged(
     queryKey: invoiceKeys.paymentQr(invoice.id),
   });
   queryClient.removeQueries({ queryKey: invoiceKeys.previews() });
+  invalidateSystemTasks(queryClient);
 }
 
 function onInvoiceChangeFailed(
@@ -91,5 +105,62 @@ export function useCancelInvoice() {
       await onInvoiceChanged(queryClient, data);
     },
     onError: (error, { id }) => onInvoiceChangeFailed(queryClient, error, id),
+  });
+}
+
+export function useSendInvoice() {
+  const queryClient = useQueryClient();
+
+  return useMutation<InvoiceDetail, ApiError, string>({
+    mutationFn: (id) => invoicesApi.sendInvoice(id),
+    async onSuccess(data) {
+      queryClient.invalidateQueries({
+        queryKey: invoiceKeys.reminders(data.id),
+      });
+      await setInvoiceDetail(queryClient, data);
+    },
+    onError(error, id) {
+      onInvoiceChangeFailed(queryClient, error, id);
+      if (isOutcomeUnknown(error)) {
+        queryClient.invalidateQueries({ queryKey: invoiceKeys.detail(id) });
+        queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
+      }
+    },
+  });
+}
+
+export function useSendInvoices() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    SendInvoicesResult,
+    ApiError,
+    { propertyId: string; payload: SendInvoicesPayload }
+  >({
+    mutationFn: ({ propertyId, payload }) =>
+      invoicesApi.sendInvoices(propertyId, payload),
+    onSettled() {
+      queryClient.invalidateQueries({ queryKey: invoiceKeys.all });
+    },
+  });
+}
+
+export function useGenerateInvoices() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    InvoiceGenerationRun,
+    ApiError,
+    { propertyId: string; payload: GenerateInvoicesPayload }
+  >({
+    mutationFn: ({ propertyId, payload }) =>
+      invoicesApi.generateInvoices(propertyId, payload),
+    onSettled() {
+      queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: invoiceGenerationRunKeys.all });
+      queryClient.invalidateQueries({ queryKey: utilityReadingKeys.all });
+      queryClient.removeQueries({ queryKey: invoiceKeys.previews() });
+      invalidateSystemTasks(queryClient);
+    },
   });
 }

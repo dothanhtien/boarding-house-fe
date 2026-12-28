@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { CreateRoomView } from "@/features/rooms/components/CreateRoomView";
 
-export const metadata: Metadata = {
-  title: "Add Room | Boarding House",
-  description: "Add a new room to a property in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("newRoom");
 
 export default async function CreateRoom({
   searchParams,

@@ -4,6 +4,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { invoiceKeys } from "@/features/invoices/queries";
+import { invalidateSystemTasks } from "@/features/tasks/queries";
 import type { ApiError } from "@/lib/axios";
 import { paymentsApi } from "./api";
 import { paymentKeys } from "./queries";
@@ -21,6 +22,7 @@ export function invalidateAfterPaymentChange(
   queryClient.invalidateQueries({ queryKey: paymentKeys.lists() });
   queryClient.invalidateQueries({ queryKey: invoiceKeys.detail(invoiceId) });
   queryClient.invalidateQueries({ queryKey: invoiceKeys.lists() });
+  invalidateSystemTasks(queryClient);
 }
 
 function onPaymentChanged(queryClient: QueryClient, payment: Payment) {

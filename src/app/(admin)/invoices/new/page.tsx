@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { CreateInvoiceView } from "@/features/invoices/components/CreateInvoiceView";
 
-export const metadata: Metadata = {
-  title: "New Invoice | Boarding House",
-  description: "Create an invoice for a lease in the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("newInvoice");
 
 export default function NewInvoice() {
   return <CreateInvoiceView />;

@@ -7,6 +7,7 @@ export type LeaseTenant = {
   userId: string;
   fullName: string;
   phone: string | null;
+  email: string | null;
   isRepresentative: boolean;
   joinedDate: string | null;
   leftDate: string | null;
@@ -34,12 +35,22 @@ export type Lease = {
   tenants: LeaseTenant[];
 };
 
+export type LeaseStatusHistory = {
+  id: string;
+  oldStatus: LeaseStatus | null;
+  newStatus: LeaseStatus;
+  reason: string | null;
+  changedBy: string | null;
+  changedAt: string;
+};
+
 export type GetLeasesParams = Omit<ListQueryParams, "isActive"> & {
   organizationId?: string;
   propertyId?: string;
   roomId?: string;
   status?: LeaseStatus;
   tenantUserId?: string;
+  awaitingDepositReturn?: boolean;
 };
 
 export type GetLeasesResponse = PagedResult<Lease>;
@@ -68,6 +79,7 @@ export type UpdateLeaseTenantPayload = {
   userId?: string;
   isRepresentative?: boolean;
   joinedDate?: string | null;
+  leftDate?: string | null;
   isDeleted?: boolean;
 };
 

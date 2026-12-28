@@ -1,13 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { PageTitle } from "@/components/common/PageTitle";
 import Pagination from "@/components/tables/Pagination";
 import { useUsers } from "@/features/users/queries";
 import { useMe } from "@/features/auth/queries";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
 import { UsersTable } from "@/features/users/components/UsersTable";
 import { useModal } from "@/hooks/useModal";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
 import Button from "@/components/ui/button/Button";
 import { PlusIcon } from "@/icons";
@@ -19,6 +22,8 @@ import { User } from "../types";
 const PAGE_SIZE = 20;
 
 export function UsersView() {
+  const t = useTranslations("users");
+  const localizeApiError = useLocalizeApiError();
   const {
     page,
     search,
@@ -42,52 +47,57 @@ export function UsersView() {
     sortOrder,
   });
 
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
+
   function handleUserDeleted() {
     handleItemDeleted(data?.items.length ?? 0, refetch);
   }
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Users" />
+      <PageTitle title={t("title")} />
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div className="space-y-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <SearchInput
-              placeholder="Search by name, email or phone"
-              onSearchChange={setSearch}
-            />
-
-            <Button size="sm" startIcon={<PlusIcon />} onClick={openModal}>
-              Add user
-            </Button>
-          </div>
-
-          {error && <p className="text-error-500 text-sm">{error.message}</p>}
-
-          <UsersTable
-            users={data?.items ?? []}
-            isLoading={isLoading}
-            isFetching={isFetching}
-            hasError={!!error}
-            sortBy={sortBy}
-            sortOrder={sortOrder}
-            onSortChange={handleSortChange}
-            onEdit={setEditingUser}
-            onDelete={setDeletingUser}
-            currentUserId={currentUser?.id}
+      <div className="space-y-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <SearchInput
+            placeholder={t("searchPlaceholder")}
+            value={search}
+            onSearchChange={setSearch}
           />
 
-          {data && data.totalPages > 1 && (
-            <Pagination
-              currentPage={data.page}
-              totalPages={data.totalPages}
-              onPageChange={(nextPage) =>
-                handlePageChange(nextPage, data.totalPages)
-              }
-            />
-          )}
+          <Button size="sm" startIcon={<PlusIcon />} onClick={openModal}>
+            {t("add")}
+          </Button>
         </div>
+
+        {error && (
+          <p className="text-error-500 text-sm">
+            {localizeApiError(error).message}
+          </p>
+        )}
+
+        <UsersTable
+          users={data?.items ?? []}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          hasError={!!error}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSortChange={handleSortChange}
+          onEdit={setEditingUser}
+          onDelete={setDeletingUser}
+          currentUserId={currentUser?.id}
+        />
+
+        {data && data.totalPages > 1 && (
+          <Pagination
+            currentPage={data.page}
+            totalPages={data.totalPages}
+            onPageChange={(nextPage) =>
+              handlePageChange(nextPage, data.totalPages)
+            }
+          />
+        )}
       </div>
 
       <CreateUserModal isOpen={isOpen} onClose={closeModal} />

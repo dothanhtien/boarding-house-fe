@@ -5,14 +5,16 @@ import { usePathname, useRouter } from "next/navigation";
 import { useMe } from "@/features/auth/queries";
 import { useAllowedNavItems } from "@/hooks/useAllowedNavItems";
 import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath";
+import { isPathAllowed } from "@/components/sidebar/navItems";
 import { Unauthorized } from "@/components/auth/Unauthorized";
 import { ROUTES } from "@/config/routeDefinition";
+import { SkeletonPage } from "@/components/ui/skeleton";
 
 interface RouteGuardProps {
   children: React.ReactNode;
 }
 
-const ALWAYS_ALLOWED_PATHS: string[] = [ROUTES.profile];
+const ALWAYS_ALLOWED_PATHS: string[] = [ROUTES.profile, ROUTES.notifications()];
 
 export const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
   const router = useRouter();
@@ -28,19 +30,12 @@ export const RouteGuard: React.FC<RouteGuardProps> = ({ children }) => {
     if (redirectHome) router.replace(homePath);
   }, [redirectHome, homePath, router]);
 
-  const isPathAllowed =
-    allowedNavItems.some(
-      (item) =>
-        item.path &&
-        (pathname === item.path || pathname.startsWith(`${item.path}/`)),
-    ) ||
-    ALWAYS_ALLOWED_PATHS.some(
-      (path) => pathname === path || pathname.startsWith(`${path}/`),
-    );
+  const isAllowed =
+    !isLoading &&
+    !!user &&
+    isPathAllowed(pathname, allowedNavItems, ALWAYS_ALLOWED_PATHS);
 
-  const isAllowed = !isLoading && !!user && isPathAllowed;
-
-  if (isLoading || redirectHome) return null;
+  if (isLoading || redirectHome) return <SkeletonPage />;
   if (!isAllowed) return <Unauthorized />;
 
   return <>{children}</>;

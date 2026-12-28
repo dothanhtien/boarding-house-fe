@@ -1,0 +1,106 @@
+{
+  "condition": {
+    "good": "Tốt",
+    "damaged": "Hư hại",
+    "broken": "Hỏng"
+  },
+  "menu": {
+    "view": "Xem chi tiết",
+    "edit": "Sửa thông tin",
+    "record": "Ghi nhận tình trạng",
+    "split": "Tách",
+    "delete": "Xoá"
+  },
+  "timeline": {
+    "to": "thành",
+    "addedAs": "Thêm vào với tình trạng",
+    "current": "Hiện tại · sửa ở phía trên",
+    "lockedHint": "Đã có tình trạng mới hơn nên không sửa được mục này",
+    "locked": "Đã khoá",
+    "edited": "· đã sửa {date}",
+    "photos": "{count, plural, other {# ảnh}}"
+  },
+  "create": {
+    "added": "Đã thêm tài sản",
+    "hint": "Ghi lại một đồ dùng hoặc thiết bị trong phòng. Tài sản mới có tình trạng tốt.",
+    "photos": "Ảnh tình trạng",
+    "photosHint": "Ảnh ban đầu để so sánh khi khách thuê trả phòng."
+  },
+  "add": "Thêm tài sản",
+  "current": {
+    "tooManyPicked": "Chỉ thêm được {count, plural, other {# ảnh}} nữa; các tệp thừa đã bị bỏ qua.",
+    "updated": "Đã cập nhật ảnh tình trạng",
+    "conflict": "Vừa có tình trạng mới hơn được ghi nhận nên không sửa được mục này nữa. Lịch sử đã được tải lại.",
+    "title": "Tình trạng hiện tại",
+    "photoCount": "{count} / {max} ảnh",
+    "since": "từ {date}",
+    "viewPhoto": "Xem {name}",
+    "willBeRemoved": "Sẽ bị gỡ",
+    "undoRemove": "Hoàn tác gỡ {name}",
+    "undo": "Hoàn tác",
+    "new": "Mới",
+    "entryLimit": "Mỗi mục có tối đa {max} ảnh",
+    "requestLimit": "Mỗi lần lưu thêm tối đa {max} ảnh mới",
+    "addPhotos": "Thêm ảnh",
+    "notePlaceholder": "Thêm ghi chú về tình trạng này",
+    "discard": "Bỏ thay đổi",
+    "save": "Lưu thay đổi ảnh"
+  },
+  "deleteDialog": {
+    "deleted": "Đã xoá tài sản",
+    "title": "Xoá tài sản",
+    "confirm": "Bạn có chắc muốn xoá <b>{name}</b>? Lịch sử tình trạng và ảnh cũng bị xoá. Không thể hoàn tác thao tác này."
+  },
+  "editForm": {
+    "updated": "Đã cập nhật tài sản",
+    "hint": "Cập nhật thông tin tài sản."
+  },
+  "edit": "Sửa tài sản",
+  "record": {
+    "recorded": "Đã ghi nhận tình trạng",
+    "title": "Ghi nhận tình trạng mới",
+    "hint": "Thêm một mục vào lịch sử tình trạng của <b>{name}</b>. Các mục trước đó sẽ không sửa được nữa.",
+    "select": "Chọn tình trạng",
+    "photos": "Ảnh"
+  },
+  "conditionLabel": "Tình trạng",
+  "recordCondition": "Ghi nhận tình trạng",
+  "actionsFor": "Thao tác với {name}",
+  "missing": "Tài sản này không còn tồn tại.",
+  "information": "Thông tin",
+  "editInfo": "Sửa thông tin",
+  "unitPrice": "Đơn giá",
+  "purchaseDate": "Ngày mua",
+  "addedAt": "Ngày thêm",
+  "splitFrom": "Tách từ",
+  "deletedAsset": "Một tài sản đã xoá",
+  "loadingHistory": "Đang tải lịch sử tình trạng...",
+  "history": "Lịch sử",
+  "purchaseUnitPrice": "Đơn giá mua",
+  "title": "Tài sản",
+  "none": "Chưa có tài sản nào.",
+  "asset": "Tài sản",
+  "viewPhotosOf": "Xem ảnh của {name}",
+  "splitFromAsset": "Tách từ {name}",
+  "splitFromDeleted": "Tách từ một tài sản đã xoá",
+  "split": {
+    "done": "Đã tách {quantity} × {name} thành một dòng riêng",
+    "title": "Tách tài sản",
+    "hint": "Chuyển một phần trong <b>{quantity} × {name}</b> thành một dòng riêng có tình trạng riêng, ví dụ khi 1 trong 4 cái ghế bị hỏng.",
+    "single": "Tài sản này chỉ có số lượng 1 nên không tách được. Hãy ghi nhận tình trạng mới.",
+    "quantity": "Số lượng cần tách",
+    "newCondition": "Tình trạng mới",
+    "splitting": "Đang tách...",
+    "submit": "Tách"
+  },
+  "errors": {
+    "tooManyImages": "Chỉ được tải lên tối đa {max} ảnh",
+    "fileEmpty": "\"{name}\" là tệp rỗng",
+    "fileTooLarge": "\"{name}\" lớn hơn {max} MB",
+    "fileType": "\"{name}\" không phải ảnh JPEG, PNG hoặc WebP",
+    "fileName": "Tên tệp \"{name}\" dài quá {max} ký tự",
+    "splitQuantity": "Số lượng phải là số nguyên từ 1 đến {max}",
+    "sameCondition": "Tình trạng mới phải khác tình trạng hiện tại"
+  },
+  "uploading": "Đang tải lên {progress}%..."
+}

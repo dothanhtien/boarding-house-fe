@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import React, { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { Select } from "@/components/form/Select";
 import {
   getCurrentReadingMonth,
@@ -19,10 +20,12 @@ export const ReadingMonthSelect: React.FC<ReadingMonthSelectProps> = ({
   onChange,
   className,
 }) => {
+  const t = useTranslations();
+
   const currentMonth = getCurrentReadingMonth();
   const options = useMemo(
-    () => getReadingMonthOptions(dayjs.utc(`${currentMonth}-01`)),
-    [currentMonth],
+    () => getReadingMonthOptions(t, dayjs.utc(`${currentMonth}-01`)),
+    [currentMonth, t],
   );
 
   return (
@@ -30,7 +33,7 @@ export const ReadingMonthSelect: React.FC<ReadingMonthSelectProps> = ({
       id={id}
       className={className}
       options={options}
-      placeholder="Select month"
+      placeholder={t("utilityReadings.selectMonth")}
       value={value}
       onChange={(month) => month && onChange(month)}
     />

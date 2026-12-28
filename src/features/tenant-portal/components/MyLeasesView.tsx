@@ -1,62 +1,85 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
+import { useTranslations } from "next-intl";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
+import { SkeletonList } from "@/components/ui/skeleton";
+import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatus } from "@/features/leases/constants";
+import { useClampPage } from "@/hooks/useClampPage";
+import { useListPageState } from "@/hooks/useListPageState";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { useMyLeases } from "../queries";
 import { MyLeaseCard } from "./MyLeaseCard";
 import { PortalList } from "./ui/PortalList";
+import { PortalErrorMessage } from "./ui/PortalErrorMessage";
 import { PortalMessage } from "./ui/PortalMessage";
 import { PortalPageHeader } from "./ui/PortalPageHeader";
 
 const PAGE_SIZE = 10;
 
-const STATUS_OPTIONS = [
-  { value: LeaseStatus.Active, label: "Active" },
-  { value: LeaseStatus.Expired, label: "Expired" },
-  { value: LeaseStatus.Terminated, label: "Terminated" },
+const FILTER_STATUSES: LeaseStatus[] = [
+  LeaseStatus.Active,
+  LeaseStatus.Expired,
+  LeaseStatus.Terminated,
 ];
 
+const parseMyLeaseListQuery = (
+  query: URLSearchParams,
+): { status: LeaseStatus | "" } => ({
+  status:
+    FILTER_STATUSES.find((status) => status === query.get("status")) ?? "",
+});
+
 export const MyLeasesView: React.FC = () => {
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<LeaseStatus | "">("");
-  const { data, isLoading, error } = useMyLeases({
+  const t = useTranslations();
+  const { page, handlePageChange } = useListPageState();
+  const [{ status }, updateFilters] = useUrlFilters({
+    parse: parseMyLeaseListQuery,
+    toHref: ROUTES.tenantPortalLeases,
+  });
+  const { data, isLoading, isFetching, error } = useMyLeases({
     page,
     pageSize: PAGE_SIZE,
     status: status || undefined,
   });
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
   const leases = data?.items ?? [];
 
   return (
     <div>
       <PortalPageHeader
-        title="Leases"
+        title={t("tenantPortal.leases.title")}
         aside={
           <div className="w-full sm:w-44">
             <Label htmlFor="myLeaseStatusFilter" className="sr-only">
-              Status
+              {t("tenantPortal.status")}
             </Label>
             <Select
               id="myLeaseStatusFilter"
-              options={STATUS_OPTIONS}
-              placeholder="All statuses"
+              options={FILTER_STATUSES.map((value) => ({
+                value,
+                label: t(`leases.status.${value}`),
+              }))}
+              placeholder={t("tenantPortal.allStatuses")}
               value={status}
-              onChange={(value) => {
-                setStatus(value as LeaseStatus | "");
-                setPage(1);
-              }}
+              onChange={(value) =>
+                updateFilters({ status: value as LeaseStatus | "" })
+              }
             />
           </div>
         }
       />
 
-      {isLoading && <PortalMessage>Loading...</PortalMessage>}
-      {error && <PortalMessage tone="error">{error.message}</PortalMessage>}
+      {isLoading && <SkeletonList rows={4} variant="cards" />}
+      {error && <PortalErrorMessage error={error} />}
       {data && leases.length === 0 && (
         <PortalMessage>
-          {status ? "No leases with this status." : "You have no leases yet."}
+          {status
+            ? t("tenantPortal.leases.emptyFiltered")
+            : t("tenantPortal.leases.empty")}
         </PortalMessage>
       )}
 
@@ -73,7 +96,9 @@ export const MyLeasesView: React.FC = () => {
           <Pagination
             currentPage={data.page}
             totalPages={data.totalPages}
-            onPageChange={setPage}
+            onPageChange={(nextPage) =>
+              handlePageChange(nextPage, data.totalPages)
+            }
           />
         </div>
       )}

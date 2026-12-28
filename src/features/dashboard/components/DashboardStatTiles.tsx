@@ -1,11 +1,13 @@
 import React from "react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { InvoiceStatus } from "@/features/invoices/constants";
-import { RoomStatus } from "@/features/rooms/constants";
+import { PaymentStatus } from "@/features/payments/constants";
 import { formatCurrency } from "@/utils/currency";
+import { formatPercent } from "@/utils/number";
 import type { DashboardSummary } from "../types";
-import { formatPercent } from "../utils";
 
 interface StatTileProps {
   label: string;
@@ -29,7 +31,7 @@ const StatTile: React.FC<StatTileProps> = ({
     <>
       <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
       <p
-        className={`mt-2 text-2xl font-semibold ${
+        className={`mt-2 text-2xl font-semibold xl:text-lg 2xl:text-2xl ${
           highlight
             ? "text-error-600 dark:text-error-500"
             : "text-gray-800 dark:text-white/90"
@@ -58,10 +60,10 @@ const StatTile: React.FC<StatTileProps> = ({
 export const DashboardStatTilesSkeleton: React.FC = () => (
   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
     {Array.from({ length: 4 }).map((_, index) => (
-      <div key={index} className={`${tileClassName} animate-pulse`}>
-        <div className="h-4 w-24 rounded bg-gray-200 dark:bg-gray-800" />
-        <div className="mt-3 h-7 w-32 rounded bg-gray-200 dark:bg-gray-800" />
-        <div className="mt-2 h-3 w-28 rounded bg-gray-100 dark:bg-gray-800/60" />
+      <div key={index} className={tileClassName}>
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="mt-3 h-7 w-32" />
+        <Skeleton className="mt-2 h-3 w-28" />
       </div>
     ))}
   </div>
@@ -76,35 +78,44 @@ export const DashboardStatTiles: React.FC<DashboardStatTilesProps> = ({
   summary,
   propertyId,
 }) => {
+  const t = useTranslations("dashboard");
+  const locale = useLocale();
+
   const { rooms, collections, receivables } = summary;
   const lettableRooms = rooms.total - rooms.maintenance;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
       <StatTile
-        label="Occupancy"
-        value={lettableRooms > 0 ? formatPercent(rooms.occupancyRate) : "—"}
-        hint={`${rooms.occupied} of ${lettableRooms} lettable rooms occupied`}
+        label={t("occupancy")}
+        value={
+          lettableRooms > 0 ? formatPercent(rooms.occupancyRate, locale) : "—"
+        }
+        hint={t("occupancyHint", {
+          occupied: rooms.occupied,
+          total: lettableRooms,
+        })}
       />
       <StatTile
-        label="Vacant rooms"
-        value={rooms.available}
-        hint={`${rooms.reserved} reserved · ${rooms.maintenance} in maintenance`}
-        href={ROUTES.rooms({ propertyId, status: RoomStatus.Available })}
-      />
-      <StatTile
-        label="Collected this month"
+        label={t("collectedThisMonth")}
         value={formatCurrency(collections.collectedAmount)}
-        hint={`${collections.confirmedCount} confirmed payment${
-          collections.confirmedCount === 1 ? "" : "s"
-        }`}
+        hint={t("confirmedPayments", { count: collections.confirmedCount })}
       />
       <StatTile
-        label="Overdue"
+        label={t("finance.awaiting")}
+        value={formatCurrency(collections.awaitingConfirmationAmount)}
+        hint={t("finance.awaitingHint", {
+          count: collections.awaitingConfirmationCount,
+        })}
+        href={ROUTES.payments({ propertyId, status: PaymentStatus.Pending })}
+      />
+      <StatTile
+        label={t("overdue")}
         value={formatCurrency(receivables.overdueAmount)}
-        hint={`${receivables.overdueInvoiceCount} overdue invoice${
-          receivables.overdueInvoiceCount === 1 ? "" : "s"
-        }`}
+        hint={t("overdueHint", {
+          count: receivables.overdueInvoiceCount,
+          unpaid: formatCurrency(receivables.outstandingAmount),
+        })}
         href={ROUTES.invoices({ propertyId, status: InvoiceStatus.Overdue })}
         highlight={receivables.overdueInvoiceCount > 0}
       />

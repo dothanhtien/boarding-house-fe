@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ImagePlus } from "lucide-react";
 import {
   getAmenityIconOption,
@@ -20,6 +21,7 @@ export const AmenityIconPicker: React.FC<AmenityIconPickerProps> = ({
   value,
   onChange,
 }) => {
+  const t = useTranslations("rooms");
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -44,6 +46,7 @@ export const AmenityIconPicker: React.FC<AmenityIconPickerProps> = ({
   }, [isOpen]);
 
   const selected = getAmenityIconOption(value);
+  const selectedLabel = selected && t(`amenityIcons.${selected.key}`);
 
   function select(key: string, option?: RoomAmenityIconOption) {
     onChange(key, option);
@@ -55,10 +58,14 @@ export const AmenityIconPicker: React.FC<AmenityIconPickerProps> = ({
       <button
         id={id}
         type="button"
-        aria-label={selected ? `Icon: ${selected.label}` : "Choose an icon"}
+        aria-label={
+          selectedLabel
+            ? t("amenities.iconValue", { name: selectedLabel })
+            : t("amenities.chooseIcon")
+        }
         aria-haspopup="true"
         aria-expanded={isOpen}
-        title={selected?.label ?? (value || "Choose an icon")}
+        title={selectedLabel ?? (value || t("amenities.chooseIcon"))}
         onClick={() => setIsOpen((open) => !open)}
         className={`shadow-theme-xs flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border bg-transparent dark:bg-gray-900 ${
           isOpen
@@ -79,13 +86,14 @@ export const AmenityIconPicker: React.FC<AmenityIconPickerProps> = ({
             {ROOM_AMENITY_ICON_OPTIONS.map((option) => {
               const Icon = option.icon;
               const isSelected = option.key === value;
+              const label = t(`amenityIcons.${option.key}`);
 
               return (
                 <button
                   key={option.key}
                   type="button"
-                  title={option.label}
-                  aria-label={option.label}
+                  title={label}
+                  aria-label={label}
                   aria-pressed={isSelected}
                   onClick={() => select(option.key, option)}
                   className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg ${
@@ -106,7 +114,7 @@ export const AmenityIconPicker: React.FC<AmenityIconPickerProps> = ({
               onClick={() => select("")}
               className="mt-2 w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
             >
-              Remove icon
+              {t("amenities.removeIcon")}
             </button>
           )}
         </div>

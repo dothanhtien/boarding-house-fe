@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { testTranslator as t } from "@/test/translator";
 import { UtilityBillingMethod, UtilityType } from "./constants";
 import type { UpdateUtilityServiceFormValues } from "./schemas";
 import type { UtilityService } from "./types";
@@ -38,7 +39,7 @@ describe("getDefaultUnit", () => {
     [UtilityType.Internet, UtilityBillingMethod.Fixed, "month"],
     [UtilityType.Other, UtilityBillingMethod.Fixed, ""],
   ])("returns the unit for %s billed %s", (type, billingMethod, unit) => {
-    expect(getDefaultUnit(type, billingMethod)).toBe(unit);
+    expect(getDefaultUnit(type, billingMethod, t)).toBe(unit);
   });
 });
 

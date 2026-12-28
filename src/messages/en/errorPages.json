@@ -1,0 +1,9 @@
+{
+  "backToHome": "Back to Home Page",
+  "goToDashboard": "Go to dashboard",
+  "notFoundTitle": "ERROR",
+  "notFoundMessage": "We can’t seem to find the page you are looking for!",
+  "unauthorizedMessage": "You don't have permission to access this page.",
+  "noWorkspaceAccess": "Your account doesn't have access to any organization or rental yet.",
+  "accountLoadFailed": "We couldn't load your account. Please try again."
+}

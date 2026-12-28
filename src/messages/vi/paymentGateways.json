@@ -1,0 +1,21 @@
+{
+  "accountMerchantCode": "Mã đơn vị <code>{value}</code>",
+  "accountAccessKey": "· Access key <code>{value}</code>",
+  "accountUpdated": "· Cập nhật {date}",
+  "notConfigured": "Chưa thiết lập",
+  "addAccount": "Thêm tài khoản cổng thanh toán để khách thuê trả hoá đơn online.",
+  "notSetUp": "Chưa được thiết lập.",
+  "configure": "Thiết lập",
+  "title": "Cổng thanh toán online",
+  "hint": "Khách thuê trả hoá đơn online và tiền vào thẳng tài khoản cổng thanh toán của tổ chức này.",
+  "saved": "Đã lưu thiết lập {gateway}",
+  "configureTitle": "Thiết lập {gateway}",
+  "editHint": "Tài khoản {gateway} cấp cho tổ chức này.",
+  "merchantCode": "Mã đơn vị",
+  "accessKey": "Access key",
+  "secretKey": "Secret key",
+  "secretHint": "Được lưu mã hoá và không bao giờ hiện lại.",
+  "secretKeepHint": "Để trống để giữ secret hiện tại.",
+  "acceptPayments": "Nhận thanh toán online",
+  "secretEdgeSpace": "Secret key không được bắt đầu hoặc kết thúc bằng dấu cách"
+}

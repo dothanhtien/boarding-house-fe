@@ -1,18 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
+import { SkeletonList } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
-import { LeaseOrigin } from "@/features/leases/constants";
 import { useLeases } from "@/features/leases/queries";
 import { formatLeaseTerm } from "@/features/leases/utils";
 import { formatCurrency } from "@/utils/currency";
 import { LeaseStatusBadge } from "./LeaseStatusBadge";
 import { LeaseTenantsSummary } from "./LeaseTenantsSummary";
+import { Card } from "@/components/ui/card";
 
 const PAGE_SIZE = 10;
 
@@ -25,6 +29,9 @@ interface RoomLeasesSectionProps {
 export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
   roomId,
 }) => {
+  const t = useTranslations();
+  const formatDate = useFormatDate();
+  const localizeApiError = useLocalizeApiError();
   const router = useRouter();
   const [page, setPage] = useState(1);
   const { data, isLoading, error } = useLeases({
@@ -37,11 +44,11 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
   const leases = data?.items ?? [];
 
   return (
-    <div className="rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
+    <Card>
       <div className="mb-5 flex items-center justify-between gap-3 lg:mb-6">
         <div className="flex items-center gap-3">
           <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-            Leases
+            {t("leases.title")}
           </h4>
           {data && (
             <span className="text-sm text-gray-500 dark:text-gray-400">
@@ -56,18 +63,22 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
           startIcon={<Plus className="h-4 w-4" aria-hidden />}
           onClick={() => router.push(ROUTES.createLease(roomId))}
         >
-          New lease
+          {t("leases.newLease")}
         </Button>
       </div>
 
-      {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+      {isLoading && <SkeletonList rows={2} />}
+
+      {error && (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
       )}
 
-      {error && <p className="text-error-500 text-sm">{error.message}</p>}
-
       {data && leases.length === 0 && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">No leases.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {t("leases.none")}
+        </p>
       )}
 
       {leases.length > 0 && (
@@ -75,10 +86,10 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
           <div
             className={`${ROW_GRID} hidden gap-x-4 px-4 pb-2 text-xs font-medium text-gray-500 md:grid dark:text-gray-400`}
           >
-            <span>Lease</span>
-            <span>Term</span>
-            <span>Monthly rent</span>
-            <span>Status</span>
+            <span>{t("common.fields.lease")}</span>
+            <span>{t("leases.term")}</span>
+            <span>{t("leases.monthlyRent")}</span>
+            <span>{t("common.fields.status")}</span>
           </div>
 
           <ul className="flex flex-col gap-3">
@@ -89,7 +100,7 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
               >
                 <div className="col-span-2 min-w-0 md:col-span-1">
                   <Link
-                    href={ROUTES.leaseDetail(lease.id, LeaseOrigin.Room)}
+                    href={ROUTES.leaseDetail(lease.id)}
                     className="text-brand-500 hover:text-brand-600 block truncate text-sm font-medium"
                   >
                     {lease.leaseCode}
@@ -99,7 +110,7 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
                   </p>
                 </div>
                 <p className="col-span-2 text-sm text-gray-800 md:col-span-1 dark:text-white/90">
-                  {formatLeaseTerm(lease)}
+                  {formatLeaseTerm(lease, t, formatDate)}
                 </p>
                 <p className="text-sm text-gray-800 dark:text-white/90">
                   {formatCurrency(lease.monthlyRent)}
@@ -122,6 +133,6 @@ export const RoomLeasesSection: React.FC<RoomLeasesSectionProps> = ({
           )}
         </div>
       )}
-    </div>
+    </Card>
   );
 };

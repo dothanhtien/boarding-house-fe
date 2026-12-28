@@ -1,0 +1,33 @@
+{
+  "select": {
+    "placeholder": "Chọn một mục",
+    "search": "Tìm kiếm...",
+    "empty": "Không tìm thấy kết quả"
+  },
+  "searchPlaceholder": "Tìm kiếm",
+  "textAreaPlaceholder": "Nhập nội dung",
+  "clearDate": "Xoá ngày",
+  "table": {
+    "sortBy": "Sắp xếp theo",
+    "sortAscending": "Thứ tự sắp xếp: tăng dần",
+    "sortDescending": "Thứ tự sắp xếp: giảm dần"
+  },
+  "timeline": {
+    "empty": "Chưa có lịch sử.",
+    "to": "thành",
+    "createdAs": "Tạo với trạng thái"
+  },
+  "imageViewer": {
+    "title": "Xem ảnh",
+    "previous": "Ảnh trước",
+    "next": "Ảnh sau",
+    "show": "Xem ảnh {number}"
+  },
+  "imageInput": {
+    "full": "{max, plural, other {Đã đủ # ảnh}}",
+    "drop": "Thả ảnh vào đây",
+    "browse": "Kéo thả ảnh vào đây, hoặc bấm để chọn",
+    "limits": "{extensions} · mỗi ảnh tối đa {maxSize} MB · tối đa {max, plural, other {# ảnh}}",
+    "remove": "Gỡ {name}"
+  }
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { money } from "./schemas";
+import { testTranslator as t } from "@/test/translator";
+import { money, password } from "./schemas";
 
 const errorsOf = (schema: ReturnType<typeof money>, value: string) => {
   const result = schema.safeParse(value);
@@ -8,11 +9,15 @@ const errorsOf = (schema: ReturnType<typeof money>, value: string) => {
 
 describe("money", () => {
   describe("negative amounts allowed", () => {
-    const schema = money("Unit price", {
-      required: true,
-      allowZero: false,
-      allowNegative: true,
-    });
+    const schema = money(
+      "Unit price",
+      {
+        required: true,
+        allowZero: false,
+        allowNegative: true,
+      },
+      t,
+    );
 
     it("accepts positive and negative amounts", () => {
       expect(errorsOf(schema, "50000")).toEqual([]);
@@ -32,7 +37,7 @@ describe("money", () => {
   });
 
   describe("required, zero not allowed", () => {
-    const schema = money("Rent", { required: true, allowZero: false });
+    const schema = money("Rent", { required: true, allowZero: false }, t);
 
     it("accepts positive amounts with up to 2 decimal places", () => {
       expect(errorsOf(schema, "1")).toEqual([]);
@@ -61,7 +66,7 @@ describe("money", () => {
   });
 
   describe("optional, zero allowed", () => {
-    const schema = money("Deposit", { required: false, allowZero: true });
+    const schema = money("Deposit", { required: false, allowZero: true }, t);
 
     it("accepts an empty value", () => {
       expect(errorsOf(schema, "")).toEqual([]);
@@ -79,7 +84,7 @@ describe("money", () => {
   });
 
   describe("non-numeric and non-finite input", () => {
-    const schema = money("Price", { required: false, allowZero: true });
+    const schema = money("Price", { required: false, allowZero: true }, t);
 
     it.each(["abc", "1,5", "1.", ".5", "1e3", " 1", "Infinity"])(
       "rejects %j",
@@ -95,5 +100,39 @@ describe("money", () => {
         "Price must not be negative",
       );
     });
+  });
+});
+
+describe("password", () => {
+  const errorsOf = (value: string) => {
+    const result = password(t).safeParse(value);
+    return result.success ? [] : result.error.issues.map((i) => i.message);
+  };
+
+  it("rejects leading or trailing whitespace", () => {
+    for (const value of [
+      " secret123",
+      "secret123 ",
+      "\tsecret123",
+      "secret123\n",
+    ]) {
+      expect(errorsOf(value)).toEqual([
+        "Password can't start or end with a space",
+      ]);
+    }
+  });
+
+  it("allows spaces inside the password", () => {
+    expect(errorsOf("my secret pass")).toEqual([]);
+  });
+
+  it("checks length", () => {
+    expect(errorsOf("")).toContain("Password is required");
+    expect(errorsOf("short")).toEqual([
+      "Password must be at least 8 characters",
+    ]);
+    expect(errorsOf("a".repeat(73))).toEqual([
+      "Password exceeds 72 characters",
+    ]);
   });
 });

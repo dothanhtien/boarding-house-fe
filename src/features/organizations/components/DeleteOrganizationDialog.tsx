@@ -1,5 +1,7 @@
 import React from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog/ConfirmDeleteDialog";
 import { useDeleteOrganization } from "../mutations";
 import type { Organization } from "../types";
@@ -15,6 +17,8 @@ export function DeleteOrganizationDialog({
   onClose,
   onDeleted,
 }: DeleteOrganizationDialogProps) {
+  const t = useTranslations("organizations");
+  const localizeApiError = useLocalizeApiError();
   const deleteOrganizationMutation = useDeleteOrganization();
 
   function handleClose() {
@@ -27,25 +31,32 @@ export function DeleteOrganizationDialog({
       onSuccess: () => {
         handleClose();
         onDeleted?.();
-        toast.success("Organization deleted successfully");
+        toast.success(t("deleted"));
       },
     });
   }
 
   return (
     <ConfirmDeleteDialog
-      title="Delete organization"
+      title={t("delete")}
       description={
         <>
-          Are you sure you want to delete{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {organization.name}
-          </span>
-          ? This action cannot be undone.
+          {t.rich("deleteConfirm", {
+            name: organization.name,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </>
       }
       isPending={deleteOrganizationMutation.isPending}
-      errorMessage={deleteOrganizationMutation.error?.message}
+      errorMessage={
+        deleteOrganizationMutation.error
+          ? localizeApiError(deleteOrganizationMutation.error).message
+          : undefined
+      }
       onClose={handleClose}
       onConfirm={handleConfirm}
     />

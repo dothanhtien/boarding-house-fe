@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import { HttpStatus } from "@/enums/httpStatus";
 import { toast } from "sonner";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog/ConfirmDeleteDialog";
@@ -16,6 +18,8 @@ export const DeleteLeaseDialog: React.FC<DeleteLeaseDialogProps> = ({
   onClose,
   onDeleted,
 }) => {
+  const t = useTranslations("leases");
+  const localizeApiError = useLocalizeApiError();
   const deleteLeaseMutation = useDeleteLease();
 
   const handleClose = () => {
@@ -28,11 +32,11 @@ export const DeleteLeaseDialog: React.FC<DeleteLeaseDialogProps> = ({
       onSuccess: () => {
         handleClose();
         onDeleted?.();
-        toast.success("Lease deleted successfully");
+        toast.success(t("deleteDialog.deleted"));
       },
       onError: (error) => {
         if (error.status === HttpStatus.NotFound) {
-          toast.error(error.message);
+          toast.error(localizeApiError(error).message);
           handleClose();
           onDeleted?.();
         }
@@ -42,19 +46,26 @@ export const DeleteLeaseDialog: React.FC<DeleteLeaseDialogProps> = ({
 
   return (
     <ConfirmDeleteDialog
-      title="Delete lease"
+      title={t("deleteDialog.title")}
       description={
         <>
-          Are you sure you want to delete draft lease{" "}
-          <span className="font-medium text-gray-800 dark:text-white/90">
-            {lease.leaseCode}
-          </span>{" "}
-          for room {lease.roomNumber}? Its tenant list will be removed too. This
-          action cannot be undone.
+          {t.rich("deleteDialog.confirm", {
+            code: lease.leaseCode,
+            room: lease.roomNumber,
+            b: (chunks) => (
+              <span className="font-medium text-gray-800 dark:text-white/90">
+                {chunks}
+              </span>
+            ),
+          })}
         </>
       }
       isPending={deleteLeaseMutation.isPending}
-      errorMessage={deleteLeaseMutation.error?.message}
+      errorMessage={
+        deleteLeaseMutation.error
+          ? localizeApiError(deleteLeaseMutation.error).message
+          : undefined
+      }
       onClose={handleClose}
       onConfirm={handleConfirm}
     />

@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/i18n/pageMetadata";
 import { DashboardView } from "@/features/dashboard/components/DashboardView";
 
-export const metadata: Metadata = {
-  title: "Dashboard | Boarding House",
-  description: "Overview dashboard for the Boarding House system",
-};
+export const generateMetadata = () => pageMetadata("dashboard");
 
 export default function Dashboard() {
   return <DashboardView />;

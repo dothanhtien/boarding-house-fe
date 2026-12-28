@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { MARKER_COOKIE } from "@/utils/sessionMarker";
 
 const PUBLIC_ONLY_PATHS = ["/signin", "/signup"];
+const PUBLIC_PATHS = [
+  "/check-email",
+  "/verify-email",
+  "/forgot-password",
+  "/reset-password",
+];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -10,6 +16,10 @@ export function proxy(req: NextRequest) {
   const isPublicOnlyPath = PUBLIC_ONLY_PATHS.some((p) =>
     pathname.startsWith(p),
   );
+
+  if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {
+    return NextResponse.next();
+  }
 
   if (!hasMaker && !isPublicOnlyPath) {
     const signInUrl = new URL("/signin", req.url);

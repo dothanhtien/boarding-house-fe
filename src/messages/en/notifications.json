@@ -1,0 +1,15 @@
+{
+  "title": "Notifications",
+  "bellWithUnread": "Notifications, {count, plural, other {# unread}}",
+  "unread": "Unread:",
+  "markAllRead": "Mark all as read",
+  "viewAll": "View all",
+  "filterLabel": "Filter notifications",
+  "filter": {
+    "all": "All",
+    "unread": "Unread"
+  },
+  "empty": "No notifications yet",
+  "emptyUnread": "You have read all your notifications",
+  "organizationAccessLost": "You no longer have access to this organization"
+}

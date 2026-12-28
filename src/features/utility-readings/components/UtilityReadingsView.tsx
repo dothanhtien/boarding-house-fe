@@ -1,34 +1,36 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { useTranslations } from "next-intl";
+import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
+import { PageTitle } from "@/components/common/PageTitle";
 import Checkbox from "@/components/form/input/Checkbox";
 import Label from "@/components/form/Label";
 import { Select } from "@/components/form/Select";
 import Pagination from "@/components/tables/Pagination";
 import Button from "@/components/ui/button/Button";
 import { SearchInput } from "@/components/ui/search-input/SearchInput";
+import { SkeletonRegion } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routeDefinition";
 import { usePropertyLookup } from "@/features/properties/queries";
 import { useUtilityReadingRooms } from "@/features/utility-readings/queries";
 import {
   getDefaultReadingMonth,
-  isSelectableReadingMonth,
+  parseUtilityReadingListQuery,
 } from "@/features/utility-readings/utils";
 import { toBillingMonth } from "@/utils/month";
+import { patchUrlQuery } from "@/utils/urlQuery";
+import { useClampPage } from "@/hooks/useClampPage";
 import { useListPageState } from "@/hooks/useListPageState";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { ReadingMonthSelect } from "./ReadingMonthSelect";
 import { RoomReadingsModal } from "./RoomReadingsModal";
 import { RoomReadingTile, RoomReadingTileSkeleton } from "./RoomReadingTile";
 
 const PAGE_SIZE = 40;
 
-const GRID_CLASSES = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4";
-
-interface UtilityReadingsViewProps {
-  initialPropertyId?: string;
-  initialMonth?: string;
-}
+const GRID_CLASSES =
+  "grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
 
 const EmptyMessage: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -39,30 +41,31 @@ const EmptyMessage: React.FC<{ children: React.ReactNode }> = ({
 );
 
 const RoomsSkeleton: React.FC = () => (
-  <div className={GRID_CLASSES}>
+  <SkeletonRegion className={GRID_CLASSES}>
     {Array.from({ length: 12 }).map((_, index) => (
       <RoomReadingTileSkeleton key={index} />
     ))}
-  </div>
+  </SkeletonRegion>
 );
 
-export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
-  initialPropertyId,
-  initialMonth,
-}) => {
-  const [selectedPropertyId, setSelectedPropertyId] = useState(
-    initialPropertyId ?? "",
-  );
-  const [month, setMonth] = useState(() =>
-    initialMonth && isSelectableReadingMonth(initialMonth)
-      ? initialMonth
-      : getDefaultReadingMonth(),
-  );
-  const [readOn, setReadOn] = useState("");
-  const [onlyNotDone, setOnlyNotDone] = useState(false);
+export const UtilityReadingsView: React.FC = () => {
+  const t = useTranslations();
+  const localizeApiError = useLocalizeApiError();
+  const [
+    { propertyId: selectedPropertyId, month: urlMonth, notDone: onlyNotDone },
+    updateFilters,
+  ] = useUrlFilters({
+    parse: parseUtilityReadingListQuery,
+    toHref: ROUTES.utilityReadings,
+  });
+  const month = urlMonth || getDefaultReadingMonth();
+  useEffect(() => {
+    if (!urlMonth) patchUrlQuery({ month });
+  }, [urlMonth, month]);
+  const [pickedReadOn, setPickedReadOn] = useState({ month, date: "" });
+  const readOn = pickedReadOn.month === month ? pickedReadOn.date : "";
   const [openRoomId, setOpenRoomId] = useState<string | null>(null);
-  const { page, search, setSearch, handlePageChange, resetPage } =
-    useListPageState();
+  const { page, search, setSearch, handlePageChange } = useListPageState();
 
   const {
     data: propertiesData,
@@ -80,32 +83,24 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
     : (properties[0]?.id ?? "");
   const readingMonth = toBillingMonth(month);
 
-  const { data, isLoading, isPlaceholderData, error } = useUtilityReadingRooms(
-    propertyId,
-    {
+  const { data, isLoading, isFetching, isPlaceholderData, error } =
+    useUtilityReadingRooms(propertyId, {
       readingMonth,
       page,
       pageSize: PAGE_SIZE,
       search: search || undefined,
       recorded: onlyNotDone ? false : undefined,
-    },
-  );
+    });
+  useClampPage(page, isFetching ? undefined : data?.totalPages);
   const rooms = data?.items ?? [];
-
-  useEffect(() => {
-    if (!hasProperties) return;
-    window.history.replaceState(
-      null,
-      "",
-      ROUTES.utilityReadings({ propertyId, month }),
-    );
-  }, [hasProperties, propertyId, month]);
 
   const renderContent = () => {
     if (!hasProperties && propertiesError) {
       return (
         <div className="flex flex-col items-start gap-3">
-          <p className="text-error-500 text-sm">{propertiesError.message}</p>
+          <p className="text-error-500 text-sm">
+            {localizeApiError(propertiesError).message}
+          </p>
           <Button
             type="button"
             size="sm"
@@ -113,7 +108,9 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
             disabled={isFetchingProperties}
             onClick={() => refetchProperties()}
           >
-            {isFetchingProperties ? "Retrying..." : "Try again"}
+            {isFetchingProperties
+              ? t("common.actions.retrying")
+              : t("common.actions.tryAgain")}
           </Button>
         </div>
       );
@@ -123,21 +120,26 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
       return (
         <EmptyMessage>
           {properties.length === 0
-            ? "There are no properties yet."
-            : "Select a property to start recording meter readings."}
+            ? t("utilityReadings.noProperties")
+            : t("utilityReadings.selectPropertyHint")}
         </EmptyMessage>
       );
     }
-    if (error) return <p className="text-error-500 text-sm">{error.message}</p>;
+    if (error)
+      return (
+        <p className="text-error-500 text-sm">
+          {localizeApiError(error).message}
+        </p>
+      );
     if (isLoading || !data) return <RoomsSkeleton />;
     if (rooms.length === 0) {
       return (
         <EmptyMessage>
           {search
-            ? "No rooms match your search."
+            ? t("utilityReadings.noRoomsMatch")
             : onlyNotDone
-              ? "Every room is done for this month."
-              : "This property has no rooms yet."}
+              ? t("utilityReadings.allDone")
+              : t("utilityReadings.noRooms")}
         </EmptyMessage>
       );
     }
@@ -164,71 +166,64 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
 
   return (
     <div>
-      <PageBreadcrumb pageTitle="Meter readings" />
+      <PageTitle title={t("utilityReadings.title")} />
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6 dark:border-gray-800 dark:bg-white/3">
-        <div className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
-            <div>
-              <Label htmlFor="readingProperty">Property</Label>
-              <Select
-                id="readingProperty"
-                options={properties.map((property) => ({
-                  value: property.id,
-                  label: property.name,
-                }))}
-                placeholder="Select property"
-                value={propertyId}
-                onChange={(value) => {
-                  setSelectedPropertyId(value);
-                  resetPage();
-                }}
-              />
-            </div>
-            <div>
-              <Label htmlFor="readingMonth">Billing month</Label>
-              <ReadingMonthSelect
-                id="readingMonth"
-                value={month}
-                onChange={(value) => {
-                  setMonth(value);
-                  setReadOn("");
-                  resetPage();
-                }}
-              />
-            </div>
-          </div>
-
-          {propertyId && (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-              <SearchInput
-                placeholder="Search by room number"
-                onSearchChange={setSearch}
-              />
-              <Checkbox
-                id="onlyNotDone"
-                label="Only rooms not done yet"
-                checked={onlyNotDone}
-                onChange={(checked) => {
-                  setOnlyNotDone(checked);
-                  resetPage();
-                }}
-              />
-            </div>
-          )}
-
-          {renderContent()}
-
-          {data && data.totalPages > 1 && (
-            <Pagination
-              currentPage={data.page}
-              totalPages={data.totalPages}
-              onPageChange={(nextPage) =>
-                handlePageChange(nextPage, data.totalPages)
-              }
+      <div className="space-y-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-3xl">
+          <div>
+            <Label htmlFor="readingProperty">
+              {t("common.fields.property")}
+            </Label>
+            <Select
+              id="readingProperty"
+              options={properties.map((property) => ({
+                value: property.id,
+                label: property.name,
+              }))}
+              placeholder={t("utilityReadings.selectProperty")}
+              value={propertyId}
+              onChange={(value) => updateFilters({ propertyId: value })}
             />
-          )}
+          </div>
+          <div>
+            <Label htmlFor="readingMonth">
+              {t("utilityReadings.billingMonth")}
+            </Label>
+            <ReadingMonthSelect
+              id="readingMonth"
+              value={month}
+              onChange={(value) => updateFilters({ month: value })}
+            />
+          </div>
         </div>
+
+        {propertyId && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <SearchInput
+              placeholder={t("utilityReadings.searchPlaceholder")}
+              value={search}
+              onSearchChange={setSearch}
+            />
+            <Checkbox
+              id="onlyNotDone"
+              label={t("utilityReadings.notDoneOnly")}
+              checked={onlyNotDone}
+              onChange={(checked) => updateFilters({ notDone: checked })}
+            />
+          </div>
+        )}
+
+        {renderContent()}
+
+        {data && data.totalPages > 1 && (
+          <Pagination
+            currentPage={data.page}
+            totalPages={data.totalPages}
+            onPageChange={(nextPage) =>
+              handlePageChange(nextPage, data.totalPages)
+            }
+          />
+        )}
       </div>
 
       {openRoomId && (
@@ -237,7 +232,7 @@ export const UtilityReadingsView: React.FC<UtilityReadingsViewProps> = ({
           roomId={openRoomId}
           readingMonth={readingMonth}
           readOn={readOn}
-          onReadOnChange={setReadOn}
+          onReadOnChange={(date) => setPickedReadOn({ month, date })}
           onClose={() => setOpenRoomId(null)}
         />
       )}

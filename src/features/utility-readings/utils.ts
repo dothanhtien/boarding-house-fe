@@ -1,7 +1,9 @@
 import dayjs from "dayjs";
-import { DateFormat } from "@/utils/date";
+import type { AppTranslator } from "@/i18n/translator";
+import { DateFormat, DateStyle, type FormatDate } from "@/utils/date";
 import {
   MonthFormat,
+  formatMonth,
   getCurrentUtcMonth,
   getMonthOptions,
   toBillingMonth,
@@ -11,9 +13,15 @@ import {
   READING_MONTH_DEFAULT_SWITCH_DAY,
   READING_MONTH_LOOKBACK,
   UtilityReadingRoomStatus,
+  UtilityReadingType,
 } from "./constants";
+import { LeaseStatus } from "@/features/leases/constants";
+import type { Lease } from "@/features/leases/types";
 import type {
+  GetLeaseUtilityReadingsResponse,
+  RecordRoomUtilityReadingsPayload,
   RecordUtilityReadingItem,
+  UtilityReading,
   UtilityReadingRoomListItem,
   UtilityReadingRoomMeter,
   UtilityReadingRoomMeters,
@@ -39,25 +47,44 @@ export function formatInvoiceMonth(month: string) {
   };
 }
 
-export function getReadingMonthOptions(today = utcNow()) {
+export function getReadingMonthOptions(t: AppTranslator, today = utcNow()) {
   return getMonthOptions({
     today,
     lookback: READING_MONTH_LOOKBACK,
     formatLabel: (value) => {
       const { invoice, usage } = formatInvoiceMonth(value);
-      return `Invoice ${invoice} · usage ${usage}`;
+      return t("utilityReadings.invoiceUsage", { invoice, usage });
     },
   });
 }
 
 export const isSelectableReadingMonth = (month: string, today = utcNow()) =>
-  getReadingMonthOptions(today).some((option) => option.value === month);
+  getMonthOptions({ today, lookback: READING_MONTH_LOOKBACK }).some(
+    (option) => option.value === month,
+  );
 
-export function getReadOnRange(readingMonth: string, today: string) {
-  const month = dayjs(readingMonth);
-  const lastDay = month.endOf("month").format(DateFormat.Date);
+export const parseUtilityReadingListQuery = (query: URLSearchParams) => {
+  const month = query.get("month");
   return {
-    min: month.subtract(1, "month").format(DateFormat.Date),
+    propertyId: query.get("propertyId") ?? "",
+    month: month && isSelectableReadingMonth(month) ? month : "",
+    notDone: query.get("notDone") === "1",
+  };
+};
+
+const lastDayOfMonth = (readingMonth: string) =>
+  dayjs(readingMonth).endOf("month").format(DateFormat.Date);
+
+export function getReadOnRange(
+  readingMonth: string,
+  today: string,
+  latestReadOn?: string,
+) {
+  const month = dayjs(readingMonth);
+  const lastDay = lastDayOfMonth(readingMonth);
+  const monthStart = month.subtract(1, "month").format(DateFormat.Date);
+  return {
+    min: latestReadOn && latestReadOn > monthStart ? latestReadOn : monthStart,
     max: lastDay < today ? lastDay : today,
   };
 }
@@ -66,13 +93,20 @@ export function validateReadOn(
   readOn: string,
   readingMonth: string,
   today: string,
+  t: AppTranslator,
+  formatDate: FormatDate,
+  latestReadOn?: string,
 ): string | undefined {
-  const { min, max } = getReadOnRange(readingMonth, today);
+  const { min, max } = getReadOnRange(readingMonth, today, latestReadOn);
   const date = readOn || today;
   if (date >= min && date <= max) return undefined;
+  const range = {
+    min: formatDate(min, DateStyle.Date),
+    max: formatDate(max, DateStyle.Date),
+  };
   return readOn
-    ? `Pick a date from ${min} to ${max}`
-    : `Today is outside this billing month, pick a date from ${min} to ${max}`;
+    ? t("utilityReadings.errors.dateRange", range)
+    : t("utilityReadings.errors.todayOutside", range);
 }
 
 export function parseMeterValue(input: string): number | undefined {
@@ -100,11 +134,14 @@ export function getMeterCellState(
   readingMonth: string,
 ): MeterCellState {
   if (meter.reading) return MeterCellState.Recorded;
-  if (!meter.latest) return MeterCellState.First;
-  if (meter.latest.readingMonth > readingMonth) {
-    return MeterCellState.Superseded;
-  }
-  return MeterCellState.Editable;
+  if (meter.pendingMoveOutLeaseId) return MeterCellState.Blocked;
+  const { latest } = meter;
+  if (!latest) return MeterCellState.First;
+  const isLater =
+    latest.type === UtilityReadingType.Periodic
+      ? !!latest.readingMonth && latest.readingMonth > readingMonth
+      : latest.readOn > lastDayOfMonth(readingMonth);
+  return isLater ? MeterCellState.Superseded : MeterCellState.Editable;
 }
 
 export const isInputState = (state: MeterCellState) =>
@@ -127,12 +164,42 @@ export type MeterCell = {
   state: MeterCellState;
 };
 
-export const buildMeterCells = (room: UtilityReadingRoomMeters): MeterCell[] =>
+export const buildMeterCells = (
+  room: UtilityReadingRoomMeters,
+  readingMonth: string,
+): MeterCell[] =>
   room.meters.map((meter) => ({
     key: cellKey(room.roomId, meter.serviceId),
     meter,
-    state: getMeterCellState(meter, room.readingMonth),
+    state: getMeterCellState(meter, readingMonth),
   }));
+
+export function getLatestMoveReadOn(cells: MeterCell[]): string | undefined {
+  let latestReadOn: string | undefined;
+  for (const { meter, state } of cells) {
+    const { latest } = meter;
+    if (
+      !isInputState(state) ||
+      !latest ||
+      latest.type === UtilityReadingType.Periodic
+    )
+      continue;
+    if (!latestReadOn || latest.readOn > latestReadOn)
+      latestReadOn = latest.readOn;
+  }
+  return latestReadOn;
+}
+
+export function formatReadingPeriod(
+  reading: Pick<UtilityReading, "type" | "readingMonth" | "readOn">,
+  t: AppTranslator,
+  formatDate: FormatDate,
+) {
+  if (reading.type === UtilityReadingType.Periodic && reading.readingMonth) {
+    return formatMonth(reading.readingMonth);
+  }
+  return `${t(`utilityReadings.type.${reading.type}`)} · ${formatDate(reading.readOn, DateStyle.Date)}`;
+}
 
 export const isRoomDone = (room: UtilityReadingRoomListItem) =>
   room.status === UtilityReadingRoomStatus.Recorded ||
@@ -151,23 +218,27 @@ export const hasCellErrors = (errors: CellErrors | undefined) =>
 
 const MAX_INTEGER_DIGITS = 13;
 
-function validateMeterNumber(input: string): {
+function validateMeterNumber(
+  input: string,
+  t: AppTranslator,
+): {
   value?: number;
   error?: string;
 } {
   const value = parseMeterValue(input);
   if (value === undefined) return {};
-  if (Number.isNaN(value)) return { error: "Enter a valid number" };
+  if (Number.isNaN(value))
+    return { error: t("utilityReadings.errors.invalidNumber") };
 
   const [integerPart, fractionPart = ""] = input
     .trim()
     .replace(",", ".")
     .split(".");
   if (fractionPart.length > 2) {
-    return { error: "Use at most 2 decimal places" };
+    return { error: t("utilityReadings.errors.decimals") };
   }
   if (integerPart.replace(/^0+(?=\d)/, "").length > MAX_INTEGER_DIGITS) {
-    return { error: "The value is too large" };
+    return { error: t("utilityReadings.errors.tooLarge") };
   }
   return { value };
 }
@@ -176,14 +247,16 @@ export function validateCell(
   meter: UtilityReadingRoomMeter,
   draft: CellDraft | undefined,
   readOn: string,
+  t: AppTranslator,
+  formatDate: FormatDate,
 ): CellErrors {
   if (!draft) return {};
 
   const errors: CellErrors = {};
-  const current = validateMeterNumber(draft.currentValue);
+  const current = validateMeterNumber(draft.currentValue, t);
   const start = meter.latest
     ? {}
-    : validateMeterNumber(draft.previousValue ?? "");
+    : validateMeterNumber(draft.previousValue ?? "", t);
 
   if (current.error) errors.currentValue = current.error;
   if (start.error) errors.previousValue = start.error;
@@ -191,20 +264,24 @@ export function validateCell(
 
   if (current.value === undefined) {
     if (start.value !== undefined) {
-      errors.currentValue = "Enter the current value";
+      errors.currentValue = t("utilityReadings.errors.currentRequired");
     }
     return errors;
   }
 
   if (meter.latest) {
     if (current.value < meter.latest.currentValue) {
-      errors.currentValue = `Must be at least ${formatMeterValue(meter.latest.currentValue)}`;
+      errors.currentValue = t("utilityReadings.errors.atLeast", {
+        min: formatMeterValue(meter.latest.currentValue),
+      });
     }
     if (readOn && meter.latest.readOn > readOn) {
-      errors.row = `A later reading (${meter.latest.readOn}) already exists`;
+      errors.row = t("utilityReadings.errors.laterReading", {
+        date: formatDate(meter.latest.readOn, DateStyle.Date),
+      });
     }
   } else if (start.value !== undefined && start.value > current.value) {
-    errors.previousValue = "Can't be greater than the current value";
+    errors.previousValue = t("utilityReadings.errors.startTooLarge");
   }
 
   return errors;
@@ -272,3 +349,102 @@ export function mapItemErrors(
 
   return { cellErrors, generalErrors };
 }
+
+export type MoveReadingType =
+  typeof UtilityReadingType.MoveIn | typeof UtilityReadingType.MoveOut;
+
+export const buildMoveMeterCells = (
+  room: UtilityReadingRoomMeters,
+): MeterCell[] =>
+  room.meters.map((meter) => ({
+    key: cellKey(room.roomId, meter.serviceId),
+    meter,
+    state: meter.latest ? MeterCellState.Editable : MeterCellState.First,
+  }));
+
+export function getMoveReadOnMin(
+  meters: Pick<UtilityReadingRoomMeter, "latest">[],
+): string | undefined {
+  let min: string | undefined;
+  for (const { latest } of meters) {
+    if (latest && (!min || latest.readOn > min)) min = latest.readOn;
+  }
+  return min;
+}
+
+export function validateMoveReadOn(
+  readOn: string,
+  min: string | undefined,
+  today: string,
+  t: AppTranslator,
+  formatDate: FormatDate,
+): string | undefined {
+  const date = readOn || today;
+  if (date > today) return t("utilityReadings.errors.dateInFuture");
+  if (min && date < min)
+    return t("utilityReadings.errors.laterReadingFrom", {
+      min: formatDate(min, DateStyle.Date),
+    });
+  return undefined;
+}
+
+export function toMoveReadingsPayload(
+  type: MoveReadingType,
+  {
+    leaseId,
+    readOn,
+    items,
+  }: { leaseId: string; readOn: string; items: RecordUtilityReadingItem[] },
+): RecordRoomUtilityReadingsPayload {
+  const base = { ...(readOn && { readOn }), items };
+  return type === UtilityReadingType.MoveOut
+    ? { ...base, type, leaseId }
+    : { ...base, type };
+}
+
+export function getLeaseMoveOutDate(
+  lease: Pick<Lease, "status" | "endDate" | "terminatedAt" | "tenants">,
+): string | undefined {
+  let latest: string | undefined;
+  for (const { leftDate } of lease.tenants) {
+    const date = leftDate?.slice(0, 10);
+    if (date && (!latest || date > latest)) latest = date;
+  }
+  if (latest) return latest;
+  if (lease.status === LeaseStatus.Expired) return lease.endDate?.slice(0, 10);
+  if (lease.status === LeaseStatus.Terminated)
+    return lease.terminatedAt?.slice(0, 10);
+  return undefined;
+}
+
+export const needsMoveOut = (
+  lease: Pick<Lease, "status">,
+  readings: GetLeaseUtilityReadingsResponse,
+  renewed: boolean,
+  meteredServiceIds: string[],
+) => {
+  if (
+    (lease.status !== LeaseStatus.Terminated &&
+      lease.status !== LeaseStatus.Expired) ||
+    renewed ||
+    meteredServiceIds.length === 0
+  )
+    return false;
+  const movedOut = new Set(
+    readings.items
+      .filter((reading) => reading.type === UtilityReadingType.MoveOut)
+      .map((reading) => reading.serviceId),
+  );
+  if (movedOut.size === 0) return true;
+  return meteredServiceIds.some((serviceId) => !movedOut.has(serviceId));
+};
+
+export const canRecordMoveIn = (
+  lease: Pick<Lease, "status" | "previousLeaseId">,
+  readings: GetLeaseUtilityReadingsResponse,
+  room: Pick<UtilityReadingRoomMeters, "meters">,
+) =>
+  lease.status === LeaseStatus.Active &&
+  !lease.previousLeaseId &&
+  readings.totalItems === 0 &&
+  room.meters.some((meter) => meter.latest?.type !== UtilityReadingType.MoveIn);

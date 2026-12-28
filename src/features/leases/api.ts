@@ -4,6 +4,7 @@ import {
   GetLeasesParams,
   GetLeasesResponse,
   Lease,
+  LeaseStatusHistory,
   TerminateLeasePayload,
   UpdateLeasePayload,
 } from "./types";
@@ -46,6 +47,17 @@ export const leasesApi = {
     payload: TerminateLeasePayload,
   ): Promise<Lease> {
     const res = await api.post<Lease>(`/leases/${id}/terminate`, payload);
+    return res.data;
+  },
+
+  async getStatusHistories(
+    id: string,
+    signal?: AbortSignal,
+  ): Promise<LeaseStatusHistory[]> {
+    const res = await api.get<LeaseStatusHistory[]>(
+      `/leases/${id}/status-histories`,
+      { signal },
+    );
     return res.data;
   },
 };

@@ -1,12 +1,14 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { ArrowRight, Images, Lock } from "lucide-react";
+import { useFormatDate } from "@/hooks/useFormatDate";
 import { Tooltip } from "@/components/ui/tooltip/Tooltip";
 import type { ImageViewerItem } from "@/components/ui/image-viewer/ImageViewer";
 import type { RoomAssetConditionHistory } from "@/features/room-assets/types";
 import { useActorName } from "@/hooks/useActorName";
-import { DateFormat, formatDate } from "@/utils/date";
+import { DateStyle } from "@/utils/date";
 import { AssetConditionBadge } from "./AssetConditionBadge";
 
 interface ConditionHistoryTimelineProps {
@@ -17,7 +19,9 @@ interface ConditionHistoryTimelineProps {
 export const ConditionHistoryTimeline: React.FC<
   ConditionHistoryTimelineProps
 > = ({ histories, onViewPhotos }) => {
+  const t = useTranslations("roomAssets");
   const actorName = useActorName();
+  const formatDate = useFormatDate();
 
   return (
     <ol className="relative ml-2 border-l border-gray-200 dark:border-gray-800">
@@ -38,12 +42,12 @@ export const ConditionHistoryTimeline: React.FC<
                   <AssetConditionBadge condition={history.oldCondition} />
                   <ArrowRight
                     className="h-3.5 w-3.5 text-gray-400"
-                    aria-label="to"
+                    aria-label={t("timeline.to")}
                   />
                 </>
               ) : (
                 <span className="text-xs text-gray-500 dark:text-gray-400">
-                  Added as
+                  {t("timeline.addedAs")}
                 </span>
               )}
               <AssetConditionBadge condition={history.newCondition} />
@@ -51,13 +55,13 @@ export const ConditionHistoryTimeline: React.FC<
               <span className="ml-auto flex items-center">
                 {isLatest ? (
                   <span className="text-brand-500 text-xs font-medium">
-                    Current · editable above
+                    {t("timeline.current")}
                   </span>
                 ) : (
-                  <Tooltip content="A newer condition has been recorded, so this entry can't be edited">
+                  <Tooltip content={t("timeline.lockedHint")}>
                     <span
                       className="flex h-6 w-6 items-center justify-center text-gray-400"
-                      aria-label="Locked"
+                      aria-label={t("timeline.locked")}
                     >
                       <Lock className="h-3.5 w-3.5" aria-hidden />
                     </span>
@@ -67,12 +71,14 @@ export const ConditionHistoryTimeline: React.FC<
             </div>
 
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              {formatDate(history.changedAt, DateFormat.DateTime)} ·{" "}
+              {formatDate(history.changedAt, DateStyle.DateTime)} ·{" "}
               {actorName(history.changedBy)}
               {history.updatedAt && (
                 <>
                   {" "}
-                  · edited {formatDate(history.updatedAt, DateFormat.DateTime)}
+                  {t("timeline.edited", {
+                    date: formatDate(history.updatedAt, DateStyle.DateTime),
+                  })}
                 </>
               )}
             </p>
@@ -98,8 +104,7 @@ export const ConditionHistoryTimeline: React.FC<
                 className="text-brand-500 hover:text-brand-600 mt-1.5 inline-flex cursor-pointer items-center gap-1 text-xs font-medium"
               >
                 <Images className="h-3.5 w-3.5" aria-hidden />
-                {history.media.length} photo
-                {history.media.length === 1 ? "" : "s"}
+                {t("timeline.photos", { count: history.media.length })}
               </button>
             )}
           </li>
