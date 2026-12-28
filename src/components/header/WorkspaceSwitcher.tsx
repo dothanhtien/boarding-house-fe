@@ -123,7 +123,7 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
       >
         <span className="truncate">{buttonLabel}</span>
         <ChevronDownIcon
-          className={`text-gray-500 transition-transform duration-200 dark:text-gray-400 ${
+          className={`shrink-0 text-gray-500 transition-transform duration-200 dark:text-gray-400 ${
             isOpen ? "rotate-180" : ""
           }`}
         />
@@ -132,7 +132,7 @@ export const WorkspaceSwitcher: React.FC<WorkspaceSwitcherProps> = ({
       <Dropdown
         isOpen={isOpen}
         onClose={closeDropdown}
-        className="shadow-theme-lg dark:bg-gray-dark left-0 flex w-full min-w-max flex-col gap-1 rounded-xl border border-gray-200 bg-white p-2 dark:border-gray-800"
+        className="shadow-theme-lg dark:bg-gray-dark left-0 flex w-max max-w-[calc(100vw-2.5rem)] min-w-full flex-col gap-1 rounded-xl border border-gray-200 bg-white p-2 dark:border-gray-800"
       >
         {manageOptions.length > 0 && (
           <>

@@ -21,7 +21,7 @@ export const AuthPanel: React.FC<AuthPanelProps> = ({
           {title}
         </h1>
         {description && (
-          <div className="text-sm text-gray-500 dark:text-gray-400">
+          <div className="text-sm wrap-anywhere text-gray-500 dark:text-gray-400">
             {description}
           </div>
         )}

@@ -31,7 +31,7 @@ const StatTile: React.FC<StatTileProps> = ({
     <>
       <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
       <p
-        className={`mt-2 text-2xl font-semibold ${
+        className={`mt-2 text-2xl font-semibold xl:text-lg 2xl:text-2xl ${
           highlight
             ? "text-error-600 dark:text-error-500"
             : "text-gray-800 dark:text-white/90"

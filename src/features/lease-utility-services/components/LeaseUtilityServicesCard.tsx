@@ -171,13 +171,13 @@ export const LeaseUtilityServicesCard: React.FC<
                         </Badge>
                       )}
                     </div>
-                    <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
+                    <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-sm text-gray-500 dark:text-gray-400">
                       {formatUnitPrice(
                         service.effectiveUnitPrice,
                         service.unit,
                       )}
                       {hasCustomPrice && (
-                        <span className="ml-2 text-xs text-gray-400 line-through dark:text-gray-500">
+                        <span className="text-xs text-gray-400 line-through dark:text-gray-500">
                           {formatUnitPrice(
                             service.defaultUnitPrice,
                             service.unit,
