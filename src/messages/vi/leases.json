@@ -25,6 +25,7 @@
     "termsLocked": "Không thể sửa điều khoản hoặc xoá hợp đồng nữa.",
     "roomOccupied": "Phòng {room} sẽ chuyển sang trạng thái đang có khách thuê.",
     "firstInvoice": "Nếu bật tự động tạo hoá đơn, hoá đơn đầu tiên được tạo ngay sau khi kích hoạt.",
+    "firstInvoiceOnStart": "Nếu bật tự động tạo hoá đơn, hoá đơn đầu tiên được tạo vào ngày bắt đầu hợp đồng.",
     "startsOn": "Hợp đồng bắt đầu từ ngày {date}.",
     "activating": "Đang kích hoạt..."
   },
@@ -105,6 +106,7 @@
     "noTenant": "Thêm ít nhất một khách thuê",
     "noRepresentative": "Chọn đúng một người đại diện",
     "ended": "Ngày kết thúc đã qua",
+    "endOnPeriodStart": "Ngày kết thúc là ngày đầu của kỳ tính tiền mới và sẽ bị tính trọn tháng. Hãy đổi sang ngày liền trước",
     "roomMaintenance": "Phòng đang bảo trì"
   },
   "errors": {

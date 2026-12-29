@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import dayjs from "dayjs";
 import { toast } from "sonner";
 import { useFormatDate } from "@/hooks/useFormatDate";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
@@ -11,7 +10,7 @@ import { useActivateLease } from "@/features/leases/mutations";
 import type { Lease } from "@/features/leases/types";
 import { formatLeaseTerm } from "@/features/leases/utils";
 import { formatCurrency } from "@/utils/currency";
-import { DateFormat, DateStyle } from "@/utils/date";
+import { DateStyle, getUtcToday } from "@/utils/date";
 
 interface ActivateLeaseDialogProps {
   lease: Lease;
@@ -36,7 +35,7 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
     [lease.tenants],
   );
   const startsInFuture = useMemo(
-    () => lease.startDate.slice(0, 10) > dayjs().format(DateFormat.Date),
+    () => lease.startDate.slice(0, 10) > getUtcToday(),
     [lease.startDate],
   );
 
@@ -141,7 +140,11 @@ export const ActivateLeaseDialog: React.FC<ActivateLeaseDialogProps> = ({
               room: lease.roomNumber,
             })}
           </li>
-          <li>{t("leases.activateDialog.firstInvoice")}</li>
+          <li>
+            {startsInFuture
+              ? t("leases.activateDialog.firstInvoiceOnStart")
+              : t("leases.activateDialog.firstInvoice")}
+          </li>
           {startsInFuture && (
             <li>
               {t("leases.activateDialog.startsOn", {

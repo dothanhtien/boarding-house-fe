@@ -25,6 +25,7 @@
     "termsLocked": "The lease terms can no longer be edited and the lease can no longer be deleted.",
     "roomOccupied": "Room {room} will be marked as occupied.",
     "firstInvoice": "If automatic invoicing is on, the first invoice is created right after activation.",
+    "firstInvoiceOnStart": "If automatic invoicing is on, the first invoice is created on the start date.",
     "startsOn": "The lease starts on {date}.",
     "activating": "Activating..."
   },
@@ -105,6 +106,7 @@
     "noTenant": "Add at least one tenant",
     "noRepresentative": "Mark exactly one tenant as the representative",
     "ended": "The end date has already passed",
+    "endOnPeriodStart": "The end date is the first day of a new billing period, which would be billed in full. Change it to the day before",
     "roomMaintenance": "The room is under maintenance"
   },
   "errors": {

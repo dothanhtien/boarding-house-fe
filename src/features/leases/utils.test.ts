@@ -217,6 +217,7 @@ describe("getActivationBlockers", () => {
     overrides: Partial<Parameters<typeof getActivationBlockers>[0]> = {},
   ) => ({
     status: "draft" as const,
+    startDate: "2026-10-01",
     endDate: null,
     tenants: [tenant()],
     ...overrides,

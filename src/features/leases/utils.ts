@@ -63,7 +63,7 @@ export type ActivationBlocker = {
 };
 
 export function getActivationBlockers(
-  lease: Pick<Lease, "status" | "endDate" | "tenants">,
+  lease: Pick<Lease, "status" | "startDate" | "endDate" | "tenants">,
   room: Pick<Room, "capacity" | "roomStatus"> | undefined,
   t: AppTranslator,
   today: string = getUtcToday(),
@@ -96,6 +96,14 @@ export function getActivationBlockers(
   if (lease.endDate && lease.endDate.slice(0, 10) <= today)
     blockers.push({
       message: t("leases.blockers.ended"),
+      fixableInForm: true,
+    });
+  else if (
+    lease.endDate &&
+    isBillingPeriodStart(lease.endDate, lease.startDate)
+  )
+    blockers.push({
+      message: t("leases.blockers.endOnPeriodStart"),
       fixableInForm: true,
     });
 
