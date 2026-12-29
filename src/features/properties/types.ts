@@ -11,7 +11,6 @@ export type Property = {
   ward: string | null;
   address: string | null;
   isActive: boolean;
-  defaultBillingDay: number | null;
   lateFeeType: LateFeeType | null;
   lateFeeValue: number | null;
   lateFeeGraceDays: number | null;
@@ -32,7 +31,6 @@ export type CreatePropertyPayload = {
   district?: string | null;
   ward?: string | null;
   address?: string | null;
-  defaultBillingDay?: number | null;
   lateFeeType?: LateFeeType | null;
   lateFeeValue?: number | null;
   lateFeeGraceDays?: number | null;
@@ -46,7 +44,6 @@ export type UpdatePropertyPayload = Partial<{
   ward: string | null;
   address: string | null;
   isActive: boolean;
-  defaultBillingDay: number | null;
   lateFeeType: LateFeeType | null;
   lateFeeValue: number | null;
   lateFeeGraceDays: number | null;

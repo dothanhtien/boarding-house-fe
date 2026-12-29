@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { useLocalizedSchema } from "@/i18n/translator";
+import { type AppTranslator, useLocalizedSchema } from "@/i18n/translator";
 import { useLocalizeApiError } from "@/i18n/useLocalizeApiError";
 import Form from "@/components/form/Form";
 import Button from "@/components/ui/button/Button";
@@ -36,7 +36,6 @@ const buildDefaultValues = (lease: Lease): UpdateLeaseFormValues => ({
   leaseCode: lease.leaseCode,
   startDate: lease.startDate,
   endDate: lease.endDate ?? "",
-  billingDay: lease.billingDay?.toString() ?? "",
   monthlyRent: lease.monthlyRent.toString(),
   depositAmount: lease.depositAmount.toString(),
   tenants: lease.tenants.map((tenant) => ({
@@ -56,7 +55,12 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
 }) => {
   const t = useTranslations();
   const localizeApiError = useLocalizeApiError();
-  const schema = useLocalizedSchema(buildUpdateLeaseSchema);
+  const [defaultValues] = useState(() => buildDefaultValues(lease));
+  const buildSchema = useCallback(
+    (t: AppTranslator) => buildUpdateLeaseSchema(t, defaultValues),
+    [defaultValues],
+  );
+  const schema = useLocalizedSchema(buildSchema);
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const [initialTenants] = useState(lease.tenants);
@@ -67,7 +71,7 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
     updateLeaseMutation.isPending || updateLeaseMutation.isSuccess;
   const form = useForm<UpdateLeaseFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: buildDefaultValues(lease),
+    defaultValues,
     mode: "all",
   });
   const {
@@ -93,9 +97,6 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
     if (dirtyFields.leaseCode) payload.leaseCode = values.leaseCode.trim();
     if (dirtyFields.startDate) payload.startDate = values.startDate;
     if (dirtyFields.endDate) payload.endDate = values.endDate || null;
-    if (dirtyFields.billingDay)
-      payload.billingDay =
-        values.billingDay === "" ? null : Number(values.billingDay);
     if (dirtyFields.monthlyRent)
       payload.monthlyRent = Number(values.monthlyRent);
     if (dirtyFields.depositAmount)
@@ -119,9 +120,7 @@ export const EditLeaseForm: React.FC<EditLeaseFormProps> = ({
         onError: (error: ApiError) => {
           applyApiFormErrors(
             localizeApiError(error),
-            Object.keys(
-              buildDefaultValues(lease),
-            ) as (keyof UpdateLeaseFormValues)[],
+            Object.keys(defaultValues) as (keyof UpdateLeaseFormValues)[],
             form.setError,
             setGeneralError,
           );

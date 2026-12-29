@@ -35,7 +35,6 @@ const DEFAULT_VALUES: CreatePropertyFormValues = {
   district: "",
   ward: "",
   address: "",
-  defaultBillingDay: "",
   lateFeeType: "",
   lateFeeValue: "",
   lateFeeGraceDays: "",
@@ -84,10 +83,6 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
         district: values.district.trim() || null,
         ward: values.ward.trim() || null,
         address: values.address.trim() || null,
-        defaultBillingDay:
-          values.defaultBillingDay === ""
-            ? null
-            : Number(values.defaultBillingDay),
         lateFeeType: values.lateFeeType === "" ? null : values.lateFeeType,
         lateFeeValue:
           values.lateFeeValue === "" ? null : Number(values.lateFeeValue),
@@ -215,20 +210,6 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-3">
               <div>
-                <Label htmlFor="defaultBillingDay">
-                  {t("billingSettings.defaultBillingDay")}
-                </Label>
-                <Input
-                  id="defaultBillingDay"
-                  type="number"
-                  min={1}
-                  max={28}
-                  error={!!errors.defaultBillingDay}
-                  hint={errors.defaultBillingDay?.message}
-                  {...register("defaultBillingDay")}
-                />
-              </div>
-              <div>
                 <Label htmlFor="lateFeeType">
                   {t("billingSettings.lateFeeTypeLabel")}
                 </Label>
@@ -275,9 +256,6 @@ export const CreatePropertyModal: React.FC<CreatePropertyModalProps> = ({
                   {...register("lateFeeValue")}
                 />
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <div>
                 <Label htmlFor="lateFeeGraceDays">
                   {t("billingSettings.graceDays")}

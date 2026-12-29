@@ -43,7 +43,6 @@ const buildDefaultValues = (room?: Room): CreateLeaseFormValues => ({
   leaseCode: "",
   startDate: "",
   endDate: "",
-  billingDay: "",
   monthlyRent: "",
   depositAmount: "",
   tenants: [],
@@ -134,7 +133,6 @@ export const CreateLeaseForm: React.FC<CreateLeaseFormProps> = ({
         leaseCode: values.leaseCode.trim() || undefined,
         startDate: values.startDate,
         endDate: values.endDate || null,
-        billingDay: toOptionalNumber(values.billingDay) ?? null,
         monthlyRent: toOptionalNumber(values.monthlyRent),
         depositAmount: toOptionalNumber(values.depositAmount),
         tenants: values.tenants.map((tenant) => ({

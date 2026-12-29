@@ -10,6 +10,7 @@ import { SkeletonList } from "@/components/ui/skeleton";
 import { BackLink } from "@/components/ui/back-link/BackLink";
 import { ROUTES } from "@/config/routeDefinition";
 import { LeaseStatusBadge } from "@/features/leases/components/LeaseStatusBadge";
+import { formatBillingPeriod } from "@/features/leases/utils";
 import {
   UTILITY_TYPE_ICONS,
   UtilityBillingMethod,
@@ -74,13 +75,9 @@ const LeaseSummary: React.FC<{ lease: MyLeaseDetail }> = ({ lease }) => {
         <InfoItem label={t("tenantPortal.leaseDetail.deposit")}>
           {formatCurrency(lease.depositAmount)}
         </InfoItem>
-        {lease.billingDay !== null && (
-          <InfoItem label={t("tenantPortal.leaseDetail.billingDay")}>
-            {t("tenantPortal.leaseDetail.billingDayValue", {
-              day: lease.billingDay,
-            })}
-          </InfoItem>
-        )}
+        <InfoItem label={t("leases.billingPeriod")}>
+          {formatBillingPeriod(lease.startDate, t)}
+        </InfoItem>
         {lease.signedAt && (
           <InfoItem label={t("tenantPortal.leaseDetail.signed")}>
             {formatDate(lease.signedAt, DateStyle.Date)}
