@@ -83,7 +83,6 @@ export type LateFeeType = (typeof LATE_FEE_TYPES)[number];
 
 export type OrganizationSettings = {
   organizationId: string;
-  defaultBillingDay: number | null;
   lateFeeType: LateFeeType | null;
   lateFeeValue: number | null;
   lateFeeGraceDays: number | null;
@@ -100,7 +99,6 @@ export type OrganizationSettings = {
 };
 
 export type UpdateOrganizationSettingsPayload = Partial<{
-  defaultBillingDay: number | null;
   lateFeeType: LateFeeType | null;
   lateFeeValue: number | null;
   lateFeeGraceDays: number | null;

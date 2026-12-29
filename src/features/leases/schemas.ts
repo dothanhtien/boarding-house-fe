@@ -9,7 +9,7 @@ import {
   TERMINATION_REASON_MAX_LENGTH,
 } from "./constants";
 import type { Lease } from "./types";
-import { getLatestLeftDate } from "./utils";
+import { getLatestLeftDate, isBillingPeriodStart } from "./utils";
 
 const leaseTenantSchema = z.object({
   tenantId: z.string().optional(),
@@ -44,28 +44,31 @@ const buildLeaseTermsShape = (t: AppTranslator) => ({
     .string()
     .min(1, t("validation.required", { label: t("leases.startDate") })),
   endDate: z.string(),
-  billingDay: z
-    .string()
-    .refine(
-      (value) =>
-        value === "" ||
-        (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 28),
-      { message: t("leases.errors.billingDayInvalid") },
-    ),
   tenants: buildLeaseTenantsSchema(t),
 });
 
 const refineDates =
-  (t: AppTranslator) =>
-  (values: { startDate: string; endDate: string }, ctx: z.RefinementCtx) => {
-    if (
-      values.startDate &&
-      values.endDate &&
-      values.endDate <= values.startDate
-    ) {
+  <T extends { startDate: string; endDate: string }>(
+    t: AppTranslator,
+    canKeepPeriodStart: (values: T) => boolean = () => false,
+  ) =>
+  (values: T, ctx: z.RefinementCtx) => {
+    const { startDate, endDate } = values;
+    if (!startDate || !endDate) return;
+
+    if (endDate <= startDate) {
       ctx.addIssue({
         code: "custom",
         message: t("leases.errors.endBeforeStart"),
+        path: ["endDate"],
+      });
+    } else if (
+      isBillingPeriodStart(endDate, startDate) &&
+      !canKeepPeriodStart(values)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: t("leases.errors.endOnPeriodStart"),
         path: ["endDate"],
       });
     }
@@ -110,7 +113,21 @@ export type CreateLeaseFormValues = z.infer<
   ReturnType<typeof buildCreateLeaseSchema>
 >;
 
-export const buildUpdateLeaseSchema = (t: AppTranslator) =>
+const LEASE_TERM_FIELDS = [
+  "previousLeaseId",
+  "leaseCode",
+  "startDate",
+  "endDate",
+  "monthlyRent",
+  "depositAmount",
+] as const;
+
+type SavedLeaseTerms = Record<(typeof LEASE_TERM_FIELDS)[number], string>;
+
+export const buildUpdateLeaseSchema = (
+  t: AppTranslator,
+  savedTerms: SavedLeaseTerms,
+) =>
   z
     .object({
       ...buildLeaseTermsShape(t),
@@ -139,7 +156,11 @@ export const buildUpdateLeaseSchema = (t: AppTranslator) =>
         t,
       ),
     })
-    .superRefine(refineDates(t));
+    .superRefine(
+      refineDates(t, (values) =>
+        LEASE_TERM_FIELDS.every((field) => values[field] === savedTerms[field]),
+      ),
+    );
 
 export type UpdateLeaseFormValues = z.infer<
   ReturnType<typeof buildUpdateLeaseSchema>
@@ -151,7 +172,6 @@ export type LeaseTermsFormValues = Pick<
   | "leaseCode"
   | "startDate"
   | "endDate"
-  | "billingDay"
   | "monthlyRent"
   | "depositAmount"
   | "tenants"

@@ -52,7 +52,6 @@
   "settings": {
     "billing": "Hoá đơn",
     "currency": "Tiền tệ",
-    "billingDayValue": "Ngày {day}",
     "gracePeriod": "Số ngày được trễ",
     "graceDaysValue": "{count, plural, other {# ngày}}",
     "vatRate": "Thuế suất VAT",
@@ -70,7 +69,7 @@
     "edit": "Sửa cài đặt tổ chức",
     "editHint": "Hoá đơn, phí trễ hạn, VAT và tài khoản ngân hàng của tổ chức này.",
     "vatRatePercent": "Thuế suất VAT (%)",
-    "autoGenerateHint": "Mỗi ngày lúc 07:30, tạo hoá đơn tháng này cho các hợp đồng đã đến ngày chốt hoá đơn. Hợp đồng thiếu chỉ số điện nước được bỏ qua và thử lại hằng ngày đến hết tháng; sau đó, hãy tạo từ trang Hoá đơn.",
+    "autoGenerateHint": "Tạo hoá đơn đầu tiên khi kích hoạt hợp đồng, sau đó mỗi đầu kỳ tính tiền một hoá đơn (chạy lúc 07:30 hằng ngày). Hợp đồng thiếu chỉ số điện nước được bỏ qua và thử lại hằng ngày đến hết kỳ; sau đó, hãy tạo từ trang Hoá đơn.",
     "bankAccount": "Tài khoản ngân hàng<hint>· dùng cho mã QR thanh toán trên hoá đơn</hint>",
     "accountHolderHint": "Đúng như ngân hàng hiển thị, ví dụ chữ in hoa không dấu.",
     "save": "Lưu cài đặt",

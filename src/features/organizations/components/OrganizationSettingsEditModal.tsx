@@ -36,7 +36,6 @@ const buildDefaultValues = (
   settings: OrganizationSettings,
 ): OrganizationSettingsFormValues => {
   return {
-    defaultBillingDay: settings.defaultBillingDay?.toString() ?? "",
     lateFeeType: settings.lateFeeType ?? "",
     lateFeeValue: settings.lateFeeValue?.toString() ?? "",
     lateFeeGraceDays: settings.lateFeeGraceDays?.toString() ?? "",
@@ -111,12 +110,6 @@ export const OrganizationSettingsEditModal: React.FC<
     setWarning(null);
 
     const payload: UpdateOrganizationSettingsPayload = {};
-    if (dirtyFields.defaultBillingDay) {
-      payload.defaultBillingDay =
-        values.defaultBillingDay === ""
-          ? null
-          : Number(values.defaultBillingDay);
-    }
     if (dirtyFields.lateFeeType) {
       payload.lateFeeType =
         values.lateFeeType === "" ? null : values.lateFeeType;
@@ -172,7 +165,6 @@ export const OrganizationSettingsEditModal: React.FC<
           applyApiFormErrors(
             localizeApiError(error),
             [
-              "defaultBillingDay",
               "lateFeeType",
               "lateFeeValue",
               "lateFeeGraceDays",
@@ -220,20 +212,6 @@ export const OrganizationSettingsEditModal: React.FC<
             {warning && <p className="text-warning-500 text-sm">{warning}</p>}
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
-              <div>
-                <Label htmlFor="defaultBillingDay">
-                  {t("billingSettings.defaultBillingDay")}
-                </Label>
-                <Input
-                  id="defaultBillingDay"
-                  type="number"
-                  min={1}
-                  max={28}
-                  error={!!errors.defaultBillingDay}
-                  hint={errors.defaultBillingDay?.message}
-                  {...register("defaultBillingDay")}
-                />
-              </div>
               <div>
                 <Label htmlFor="vatRate">
                   {t("organizations.settings.vatRatePercent")}

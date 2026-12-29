@@ -41,7 +41,6 @@ export type MyLease = {
   status: LeaseStatus;
   startDate: string;
   endDate: string | null;
-  billingDay: number | null;
   monthlyRent: number;
   depositAmount: number;
   signedAt: string | null;

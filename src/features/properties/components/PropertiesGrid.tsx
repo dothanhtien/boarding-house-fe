@@ -163,23 +163,12 @@ export function PropertiesGrid({
               <div className="text-theme-xs mt-4 grid grid-cols-2 gap-3">
                 <div>
                   <p className="text-gray-400 dark:text-gray-500">
-                    {t("billingSettings.billingDay")}
-                  </p>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    {property.defaultBillingDay ?? "—"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-gray-400 dark:text-gray-500">
                     {t("billingSettings.lateFee")}
                   </p>
                   <p className="text-gray-700 dark:text-gray-300">
                     {formatPropertyLateFee(property, t, locale)}
                   </p>
                 </div>
-              </div>
-
-              <div className="text-theme-xs mt-4 grid grid-cols-2 gap-3">
                 <div>
                   <p className="text-gray-400 dark:text-gray-500">
                     {t("properties.createdOn")}

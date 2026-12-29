@@ -115,10 +115,6 @@ export const PropertyDetailView: React.FC<PropertyDetailViewProps> = ({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-7 xl:grid-cols-3">
                 <InfoItem
-                  label={t("billingSettings.defaultBillingDay")}
-                  value={property.defaultBillingDay}
-                />
-                <InfoItem
                   label={t("billingSettings.lateFee")}
                   value={formatPropertyLateFee(property, t, locale)}
                 />

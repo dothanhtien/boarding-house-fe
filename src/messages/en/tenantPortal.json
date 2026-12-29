@@ -49,8 +49,6 @@
     "period": "Period",
     "monthlyRent": "Monthly rent",
     "deposit": "Deposit",
-    "billingDay": "Billing day",
-    "billingDayValue": "Day {day}",
     "signed": "Signed",
     "terminated": "Terminated",
     "yourStay": "Your stay",

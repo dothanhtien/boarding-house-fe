@@ -41,7 +41,6 @@ const buildDefaultValues = (property: Property): UpdatePropertyFormValues => ({
   district: property.district ?? "",
   ward: property.ward ?? "",
   address: property.address ?? "",
-  defaultBillingDay: property.defaultBillingDay?.toString() ?? "",
   lateFeeType: property.lateFeeType ?? "",
   lateFeeValue: property.lateFeeValue?.toString() ?? "",
   lateFeeGraceDays: property.lateFeeGraceDays?.toString() ?? "",
@@ -108,12 +107,6 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
     if (dirtyFields.district) payload.district = values.district.trim() || null;
     if (dirtyFields.ward) payload.ward = values.ward.trim() || null;
     if (dirtyFields.address) payload.address = values.address.trim() || null;
-    if (dirtyFields.defaultBillingDay) {
-      payload.defaultBillingDay =
-        values.defaultBillingDay === ""
-          ? null
-          : Number(values.defaultBillingDay);
-    }
     if (dirtyFields.lateFeeType) {
       payload.lateFeeType =
         values.lateFeeType === "" ? null : values.lateFeeType;
@@ -258,20 +251,6 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-3">
               <div>
-                <Label htmlFor="defaultBillingDay">
-                  {t("billingSettings.defaultBillingDay")}
-                </Label>
-                <Input
-                  id="defaultBillingDay"
-                  type="number"
-                  min={1}
-                  max={28}
-                  error={!!errors.defaultBillingDay}
-                  hint={errors.defaultBillingDay?.message}
-                  {...register("defaultBillingDay")}
-                />
-              </div>
-              <div>
                 <Label htmlFor="lateFeeType">
                   {t("billingSettings.lateFeeTypeLabel")}
                 </Label>
@@ -318,9 +297,6 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                   {...register("lateFeeValue")}
                 />
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <div>
                 <Label htmlFor="lateFeeGraceDays">
                   {t("billingSettings.graceDays")}
