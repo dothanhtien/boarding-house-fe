@@ -2,12 +2,7 @@ import type { Decorator, Preview } from "@storybook/nextjs";
 import { withThemeByClassName } from "@storybook/addon-themes";
 import { NextIntlClientProvider } from "next-intl";
 import { Lexend } from "next/font/google";
-import {
-  DEFAULT_LOCALE,
-  isLocale,
-  type Locale,
-  TIME_ZONE,
-} from "@/i18n/config";
+import { isLocale, type Locale, TIME_ZONE } from "@/i18n/config";
 import { mergeMessages } from "@/i18n/mergeMessages";
 import en, { type Messages } from "@/messages/en";
 import vi from "@/messages/vi";
@@ -20,6 +15,8 @@ const MESSAGES: Record<Locale, Messages> = {
   en,
   vi: mergeMessages(en, vi) as Messages,
 };
+
+const DEFAULT_LOCALE: Locale = "en";
 
 const withIntl: Decorator = (Story, { globals }) => {
   const locale = isLocale(globals.locale) ? globals.locale : DEFAULT_LOCALE;
@@ -48,8 +45,8 @@ const preview: Preview = {
       toolbar: {
         icon: "globe",
         items: [
-          { value: "vi", title: "Tiếng Việt" },
           { value: "en", title: "English" },
+          { value: "vi", title: "Tiếng Việt" },
         ],
         dynamicTitle: true,
       },
