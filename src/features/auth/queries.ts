@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ApiError } from "@/lib/axios";
 import { authApi } from "./api";
+import type { LoginResponse } from "./types";
 
 export const authKeys = {
   all: ["auth"] as const,
@@ -11,7 +13,7 @@ interface UseMeOptions {
 }
 
 export function useMe(options: UseMeOptions = {}) {
-  return useQuery({
+  return useQuery<LoginResponse, ApiError>({
     queryKey: authKeys.me(),
     queryFn: authApi.getMe,
     retry: false,
