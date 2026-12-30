@@ -16,7 +16,7 @@ export const MyAccountView: React.FC = () => {
   const { data: user, isLoading, error } = useMe();
 
   if (isLoading) return <SkeletonDetailPage infoCount={4} extraCards={2} />;
-  if (error || !user) {
+  if (!user) {
     return (
       <p className="text-error-500 text-sm">
         {error ? localizeApiError(error).message : t("loadFailed")}

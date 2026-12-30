@@ -67,18 +67,43 @@ const SKIP_REFRESH_PATHS = [
 
 type RetriableConfig = AxiosRequestConfig & { _retried?: boolean };
 
-let refreshPromise: Promise<boolean> | null = null;
+let refreshPromise: Promise<void> | null = null;
 
-function refreshAccessToken(): Promise<boolean> {
+function refreshAccessToken(): Promise<void> {
   refreshPromise ??= refreshApi
     .post("/auth/refresh-token")
-    .then(() => true)
-    .catch(() => false)
+    .then(() => undefined)
     .finally(() => {
       refreshPromise = null;
     });
 
   return refreshPromise;
+}
+
+function toApiError(error: AxiosError<ProblemDetails>): ApiError {
+  const data = error.response?.data;
+  const isTimeout = error.code === "ECONNABORTED";
+  const noResponseCode = isTimeout
+    ? ApiErrorCode.Timeout
+    : ApiErrorCode.Network;
+  const firstFieldMessage = data?.errors
+    ? Object.values(data.errors)[0]?.[0]
+    : undefined;
+
+  return {
+    status: error.response?.status ?? null,
+    message:
+      firstFieldMessage ??
+      data?.message ??
+      data?.detail ??
+      data?.title ??
+      (isTimeout
+        ? "Request timed out"
+        : "Something went wrong, please try again"),
+    errors: data?.errors,
+    errorCode: error.response ? data?.errorCode : noResponseCode,
+    retryAfterSeconds: data?.retryAfterSeconds,
+  };
 }
 
 api.interceptors.request.use((config) => {
@@ -109,35 +134,17 @@ api.interceptors.response.use(
 
     if (shouldTryRefresh) {
       config._retried = true;
-      const refreshed = await refreshAccessToken();
-      if (refreshed) {
-        return api(config);
+      try {
+        await refreshAccessToken();
+      } catch (e) {
+        const refreshError = e as AxiosError<ProblemDetails>;
+        const isSessionOver =
+          refreshError.response?.status === HttpStatus.Unauthorized;
+        return Promise.reject(toApiError(isSessionOver ? error : refreshError));
       }
+      return api(config);
     }
 
-    const data = error.response?.data;
-    const isTimeout = error.code === "ECONNABORTED";
-    const noResponseCode = isTimeout
-      ? ApiErrorCode.Timeout
-      : ApiErrorCode.Network;
-    const firstFieldMessage = data?.errors
-      ? Object.values(data.errors)[0]?.[0]
-      : undefined;
-
-    const apiError: ApiError = {
-      status: error.response?.status ?? null,
-      message:
-        firstFieldMessage ??
-        data?.message ??
-        data?.detail ??
-        data?.title ??
-        (isTimeout
-          ? "Request timed out"
-          : "Something went wrong, please try again"),
-      errors: data?.errors,
-      errorCode: error.response ? data?.errorCode : noResponseCode,
-      retryAfterSeconds: data?.retryAfterSeconds,
-    };
-    return Promise.reject(apiError);
+    return Promise.reject(toApiError(error));
   },
 );

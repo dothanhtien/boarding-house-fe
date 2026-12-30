@@ -1,10 +1,10 @@
 export function getSafeRedirect(redirect: string | null): string {
-  if (!redirect) return "/";
-  if (
-    !redirect.startsWith("/") ||
-    redirect.startsWith("//") ||
-    redirect.includes("\\")
-  )
+  if (!redirect?.startsWith("/")) return "/";
+
+  try {
+    const url = new URL(redirect, window.location.origin);
+    return url.origin === window.location.origin ? url.href : "/";
+  } catch {
     return "/";
-  return redirect;
+  }
 }
