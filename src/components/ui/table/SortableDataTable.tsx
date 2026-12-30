@@ -197,7 +197,7 @@ export function SortableDataTable<T>({
                 {skeletonKeys.map((rowIndex) => (
                   <TableRow key={`skeleton-${rowIndex}`}>
                     {columns.map((col, colIndex) => (
-                      <TableCell key={col.label} className="px-4 py-4">
+                      <TableCell key={col.label} className="px-5 py-4">
                         <Skeleton
                           className={`h-4 ${
                             SKELETON_BAR_WIDTHS[
@@ -220,7 +220,7 @@ export function SortableDataTable<T>({
                             key={col.label}
                             className={
                               col.cellClassName ??
-                              "text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400"
+                              "text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400"
                             }
                           >
                             {col.render(row)}

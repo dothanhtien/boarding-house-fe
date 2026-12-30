@@ -15,7 +15,7 @@ import { DateStyle } from "@/utils/date";
 import { TenantStayStatusBadge } from "./TenantStayStatusBadge";
 
 const cellClassName =
-  "text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400";
+  "text-theme-sm px-5 py-3 text-start text-gray-500 dark:text-gray-400";
 const linkClassName = "text-brand-500 hover:text-brand-600 font-medium";
 
 interface TenantProps {
