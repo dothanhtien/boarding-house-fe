@@ -44,10 +44,16 @@ export const Default: Story = {
   render: function Render(args) {
     const [sortBy, setSortBy] = useState("name");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+    const sortedRows = [...args.rows].sort((a, b) => {
+      const field = sortBy as keyof Row;
+      const result = a[field].localeCompare(b[field]);
+      return sortOrder === "asc" ? result : -result;
+    });
 
     return (
       <SortableDataTable
         {...args}
+        rows={sortedRows}
         sortBy={sortBy}
         sortOrder={sortOrder}
         onSortChange={(field) => {

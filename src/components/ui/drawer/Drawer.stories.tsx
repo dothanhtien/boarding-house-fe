@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { useState } from "react";
+import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 import Button from "@/components/ui/button/Button";
 import { Drawer } from "./Drawer";
@@ -21,17 +21,18 @@ const meta = {
     ),
   },
   render: function Render(args) {
-    const [isOpen, setIsOpen] = useState(args.isOpen);
+    const [, updateArgs] = useArgs<typeof args>();
 
     return (
       <>
-        <Button onClick={() => setIsOpen(true)}>Open drawer</Button>
+        <Button onClick={() => updateArgs({ isOpen: true })}>
+          Open drawer
+        </Button>
         <Drawer
           {...args}
-          isOpen={isOpen}
           onClose={() => {
             args.onClose();
-            setIsOpen(false);
+            updateArgs({ isOpen: false });
           }}
         />
       </>

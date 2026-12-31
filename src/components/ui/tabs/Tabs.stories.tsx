@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { useState } from "react";
+import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 import { Tabs } from "./Tabs";
 
@@ -17,15 +17,14 @@ const meta = {
     onChange: fn(),
   },
   render: function Render(args) {
-    const [value, setValue] = useState(args.value);
+    const [, updateArgs] = useArgs<typeof args>();
 
     return (
       <Tabs
         {...args}
-        value={value}
         onChange={(next) => {
           args.onChange(next);
-          setValue(next);
+          updateArgs({ value: next });
         }}
       />
     );
