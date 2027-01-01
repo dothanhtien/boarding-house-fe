@@ -33,7 +33,7 @@ interface TableCellProps {
 }
 
 // Table Component
-const Table: React.FC<TableProps> = ({ children, className }) => {
+const Table: React.FC<TableProps> = ({ children, className = "" }) => {
   return <table className={`min-w-full ${className}`}>{children}</table>;
 };
 
@@ -56,12 +56,12 @@ const TableRow: React.FC<TableRowProps> = ({ children, className }) => {
 const TableCell: React.FC<TableCellProps> = ({
   children,
   isHeader = false,
-  className,
+  className = "",
   colSpan,
 }) => {
   const CellTag = isHeader ? "th" : "td";
   return (
-    <CellTag className={` ${className}`} colSpan={colSpan}>
+    <CellTag className={className} colSpan={colSpan}>
       {children}
     </CellTag>
   );
