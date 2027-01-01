@@ -3,7 +3,8 @@
     "manual": "Tự tạo",
     "missing-utility-reading": "Ghi chỉ số",
     "overdue-invoice": "Hoá đơn quá hạn",
-    "expiring-lease": "Hợp đồng sắp hết hạn"
+    "expiring-lease": "Hợp đồng sắp hết hạn",
+    "unactivated-lease": "Hợp đồng chưa kích hoạt"
   },
   "status": {
     "open": "Chưa làm",
@@ -102,7 +103,10 @@
     "outstanding": "Còn nợ {amount}",
     "expiringLease": "Gia hạn hoặc kết thúc hợp đồng {code}",
     "expiringLeaseShort": "Gia hạn hoặc kết thúc hợp đồng",
-    "endsOn": "Kết thúc ngày {date}"
+    "endsOn": "Kết thúc ngày {date}",
+    "unactivatedLease": "Kích hoạt hợp đồng nháp {code}",
+    "unactivatedLeaseShort": "Kích hoạt hợp đồng nháp",
+    "startsOn": "Ngày bắt đầu: {date} · Không dùng nữa thì dời ngày hoặc xoá"
   },
   "source": {
     "readings": "Ghi chỉ số",
