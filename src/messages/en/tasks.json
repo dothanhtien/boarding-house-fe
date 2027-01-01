@@ -3,7 +3,8 @@
     "manual": "Manual",
     "missing-utility-reading": "Meter reading",
     "overdue-invoice": "Overdue invoice",
-    "expiring-lease": "Expiring lease"
+    "expiring-lease": "Expiring lease",
+    "unactivated-lease": "Lease not activated"
   },
   "status": {
     "open": "Open",
@@ -102,7 +103,10 @@
     "outstanding": "Outstanding {amount}",
     "expiringLease": "Renew or end lease {code}",
     "expiringLeaseShort": "Renew or end lease",
-    "endsOn": "Ends on {date}"
+    "endsOn": "Ends on {date}",
+    "unactivatedLease": "Activate draft lease {code}",
+    "unactivatedLeaseShort": "Activate draft lease",
+    "startsOn": "Start date: {date} · Not needed? Reschedule or delete it"
   },
   "source": {
     "readings": "Record readings",

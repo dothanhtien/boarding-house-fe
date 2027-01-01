@@ -117,6 +117,15 @@ export function describeTask(
           date: formatDate(metadata.endDate, DateStyle.Date),
         }),
       };
+    case TaskKind.UnactivatedLease:
+      return {
+        title: metadata.leaseCode
+          ? t("tasks.describe.unactivatedLease", { code: metadata.leaseCode })
+          : t("tasks.describe.unactivatedLeaseShort"),
+        detail: t("tasks.describe.startsOn", {
+          date: formatDate(metadata.startDate, DateStyle.Date),
+        }),
+      };
     default:
       return { title: task.title, detail: null };
   }

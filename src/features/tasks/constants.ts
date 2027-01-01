@@ -3,6 +3,7 @@ export const TaskKind = {
   MissingUtilityReading: "missing-utility-reading",
   OverdueInvoice: "overdue-invoice",
   ExpiringLease: "expiring-lease",
+  UnactivatedLease: "unactivated-lease",
 } as const;
 
 export type TaskKind = (typeof TaskKind)[keyof typeof TaskKind];
